@@ -1,16 +1,14 @@
-# How far away are the moving dots in Roman’s first ecliptic time series?
+# Inconclusive — One night leaves the distances of several moving sources open
 
-**A test of eight previously reported candidates · 18 December 2026**
+**Maintainer’s brief · Inconclusive · Research record · 18 December 2026**
 
-Two small bodies can trace almost the same path across the sky for a few hours even if one is much closer to the Sun. How well can a single night of data distinguish them?
+In three of eight cases, one night of positions can be fitted by a path that always stays inside Neptune’s approximate distance from the Sun and by one that always stays outside it. The outer examples fit better in all three. Two of the eight tracks fail our checks even when we let the distance vary freely.
 
-**For three Roman candidates, we found two very different orbits that fit the reported positions within our stated error test.** In one example the object stays closer to the Sun than 30 astronomical units throughout its orbit. In the other, it stays farther away than 30 au. One au is the mean Earth–Sun distance. Neptune orbits at roughly 30 au.
-
-**The outer orbits fit better in all three comparisons.** A passing inner example shows how much depends on the allowed orbit shapes and measurement uncertainties. It does not establish that any of the objects actually follows the inner orbit.
+**What would persuade an orbit specialist?** First, recover the candidates on another night when the predicted paths have separated. The catalogue is preliminary. Second, account for which orbit shapes occur in nature. A highly stretched orbit can pass a mathematical test while being unlikely in the real population. Recovery teams should keep alternative search areas open until those questions are settled.
 
 ![Three pairs of example orbits and NMSR08’s path across the WFI09 detector edge](evidence/orbit_examples.png)
 
-The left panel gives the range of distances over each example orbit. The dots show where the object would have been during the observations. The right panel shows why the third filter provides less leverage on NMSR08 than the length of the observing run might suggest.
+One astronomical unit (au) is the mean distance from Earth to the Sun. Neptune orbits at about 30 au. The left panel gives the range of distances over each example orbit. The dots show where the object would have been during the observations. The right panel shows why the third filter provides less leverage on NMSR08 than the length of the observing run might suggest.
 
 ## What the earlier analysis established
 
@@ -47,7 +45,17 @@ For the stricter inside/outside pairs below, each row gives **two possible orbit
 
 ## Methods
 
+[Bernstein & Khushalani](https://arxiv.org/abs/astro-ph/0008348) describe the distance ambiguity in short arcs and how to predict recovery positions. Our grid searches for examples that pass a specified test. It does not estimate a probability distribution over orbits.
+
 We kept all eight previously selected Tier A tracks and treated the other five as exploratory. At each trial range and line-of-sight speed, we fitted two sky coordinates and their rates using the reported uncertainties, Roman's motion and light travel time. We retained gravitationally bound examples and propagated them under solar gravity. We checked a second numerical propagation, alternative exposure averaging and a different spacecraft ephemeris. The following table gives the [predefined test](PLAN.md) for each track. The [reproduction guide](REPRODUCE.md) describes the grid and input hashes.
+
+## Error budget and review status
+
+Each track has only four to six positions. Reducing the assumed errors by 10% removes the inner example for NMSR06. Shared astrometric offsets and selection along trial paths are unmeasured. The fitted examples show sensitivity to these assumptions and carry no distance confidence interval.
+
+The grid can process dozens of tracks. A methods study for *The Astronomical Journal* would need validated detections, repeated arcs and realistic, correlated position errors. It could then measure how often a single night predicts the right recovery field.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## What fits the eight tracks
 
