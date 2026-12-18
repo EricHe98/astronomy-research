@@ -68,10 +68,17 @@ python investigations/ecliptic/measure_edge.py --band f146
 python investigations/ecliptic/measure_edge.py --band f106
 python investigations/ecliptic/measure_edge.py --band f158
 python investigations/ecliptic/export_edge.py
-python investigations/ecliptic/check_edge.py
 python investigations/ecliptic/edge_diagnostics.py
+python investigations/ecliptic/field_registration.py --refresh-wcs
+python investigations/ecliptic/check_edge.py
 ```
 
 The archive steps use HTTP ranges and may transfer over a gigabyte. Cached arrays are stored under `data/cache/ecliptic/edge/`. Image versions and header hashes come from the WFI09 ledger. The measurement checks the cached science and quality array digests. Compare the resulting per-band position tables with the originals to check the released digests. Masked pixels can trigger all-NaN warnings. The primary score uses a fitted Gaussian with a constant local background. The later diagnostic sums a two-pixel-radius aperture and subtracts a local annulus using a stricter mask and a separate reference. The [report](NMSR08.md) explains what these scores can establish.
 
 Run `python investigations/ecliptic/archive_screen.py` to refresh the [fixed-field inventory](evidence/archive_screen.json). MAST holdings can change. The two interfaces have different search radii and product groupings. Counts include multiple detectors in the same exposure.
+
+### Relative registration
+
+The field test uses median images of the science frames with all nonzero quality flags masked. It starts with F146 local peaks above 20 robust scatter units, omits the target trail and fits a circular Gaussian and flat sky. Of 29 compact references, 24 pass the same profile quality cuts in every band. The detector position of each reference is projected to a common sky anchor with F146 frame 13. The median of its predicted locations across each band's headers estimates the effect of pointing and filter changes. Subtract the predicted displacement from the measured one, then take the median over sources. The spatial check fits each offset as a plane in detector coordinates and evaluates it at the mean predicted F158 position. Source scatter is not the uncertainty of the moving object.
+
+Omit `--refresh-wcs` to reuse the [saved coordinate transforms](evidence/nmsr08_field_mapping.json) with cached cutouts. The offline check recalculates the median field displacement, scatter and target drift from the stored individual fits and verifies the exposure lists.

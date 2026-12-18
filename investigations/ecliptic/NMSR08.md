@@ -36,9 +36,15 @@ We also changed the order of adjacent exposure pairs. A detector mask in the sec
 
 The fitted center in the late-reference stack lies 0.72 pixel left and 0.12 pixel below the outer prediction. The scatter estimated by leaving out successive pairs is 0.29 and 0.17 pixel, respectively. With the original reference the horizontal offsets are +0.06, −0.18 and −0.60 pixel in successive filters. This drift could reflect trajectory error, calibration near the edge or noisy centering. It limits the use of the stack as precise astrometry.
 
+## Did the whole field shift?
+
+We matched [24 compact sources](evidence/nmsr08_field_registration.json) across all three filters and compared them with the positions predicted by each image’s coordinate system. Between F146 and F158 their typical horizontal shift was **−0.02 pixel** with a scatter of 0.04 pixel. The moving source’s offset from its prediction changed by **−0.65 pixel**. The nearer half and the brighter half of the comparison sources each had shifts smaller than 0.03 pixel in magnitude.
+
+An overall shift in the images therefore explains very little of the difference. The closest usable comparison source was 56 pixels from the predicted position. An effect confined to the last few detector columns, differences in how well we can locate a faint moving source, and errors in the predicted path remain plausible. These same images cannot establish which explanation is correct.
+
 ## Why the extra time matters
 
-Motion across the sky changes slightly as Roman moves around the Sun. An observation several hours later can help distinguish trajectories that overlap earlier. Here the two predictions still overlap enough that a positive flux on one path cannot determine the orbit. A second night or a position tied to a calibrated field-star frame would be more informative. Treat the F158 excess as **evidence for continued motion of the reported source**, with the association and absolute position still open to independent checks.
+Motion across the sky changes slightly as Roman moves around the Sun. An observation several hours later can help distinguish trajectories that overlap earlier. Here the two predictions still overlap enough that a positive flux on one path cannot determine the orbit. A second night or an independent calibration of the detector edge would be more informative. Treat the F158 excess as **evidence for continued motion of the reported source**, with the association and absolute position still open to independent checks.
 
 The flux scale is affected by the assumed image profile, reference subtraction, different filters and commissioning calibration. We have not measured a reliable color or established a unique distance. This work makes no claim to the original discovery, a new designation or a second-night recovery.
 
