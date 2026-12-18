@@ -1,6 +1,10 @@
-# Which star do the planets of Kepler-132 orbit?
+# Suggestive — The transit positions favour planets around both stars
 
-**The Kepler images favor b and d around the brighter, western star and c around the fainter, eastern star.** We see the same arrangement in two separate stretches of the mission. A small offset in the wrong direction for a simple two-star model, and a disagreement with one catalog position, leave the assignments provisional. We have no useful position for planet e.
+**Maintainer’s brief · Suggestive · Research record · 18 December 2026**
+
+Two planets with orbits only six hours apart in length are very unlikely to circle the same star. In both halves of the Kepler mission, the missing light from planets b and d falls west of the dip from c. That favours b and d around the western star and c around its eastern neighbour. We cannot place planet e.
+
+**The main warning is a disagreement across the pair.** The archive puts b and d south of c. We put them north. An expert would want to know why before assigning the planets. Both mission halves also share a camera model, and TESS could not resolve the question. Catching a transit while imaging the two stars separately would decide which star dims.
 
 | Known planet | Period | Proposed host | Usable Kepler events |
 | --- | ---: | --- | ---: |
@@ -56,7 +60,17 @@ The [offline DR25 comparison](compare_dr25.py) rebuilds these differences and th
 
 ## Methods
 
+[Bryson et al.](https://arxiv.org/abs/1303.0052) describe Kepler difference-image localization. Here the quantity of interest is the difference between two transit locations within a single target.
+
 We used the catalogued periods to identify transits, excluded other signals' windows and estimated the undimmed image from observations on both sides of each transit. We corrected for pointing drift and fitted the Kepler pixel response to the missing light. We differenced the resulting positions in sky coordinates and projected them onto the [2011 binary vector](evidence/geometry_check.json) and its perpendicular. The two halves contributed inverse-variance weights from their resampling scatter. We then added a 0.05″ floor in quadrature. The [selection and validation plan](TRANSIT_TEST.md) required both halves to distinguish the proposed arrangement from the alternative, with multiple telescope orientations in each. The full [reduction guide](REPRODUCE.md) includes control windows, injections and a second estimator.
+
+## Error budget and review status
+
+The 0.05″ allowance and resampling errors describe the tested Kepler extraction. The difference across the pair for d minus c is −0.806″ in DR25 and −0.037″ here. This difference between reductions exceeds the internal error. It cannot be averaged away. The plotted bars are partial and the host assignments remain provisional.
+
+For a survey in *The Astronomical Journal*, process the full eligible sample, validate with resolved transits and measure false assignments by spacecraft orientation. The five selected systems are a feasibility check. They do not determine how often planets in binaries orbit different stars.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## Reading the evidence
 
@@ -64,9 +78,9 @@ When a planet passes in front of a star, subtracting the dimmer image from the u
 
 ![Kepler-132 transit differences in early and late data. Along the binary, b and d appear west of c. Across it, the b signal leaves a small recurring residual.](evidence/kepler132.png)
 
-**Left panel.** The purple line marks the separation we expect when the first planet transits A and the second transits B. The dashed line marks the same star. For b minus c and d minus c, both time intervals prefer the western side. For d minus b, both are near zero. Error bars show one estimated standard error including a 0.05″ floor. The late sample contains no measurements in one of the four spacecraft orientations.
+**Along the binary.** The purple line marks the separation we expect when the first planet transits A and the second transits B. The dashed line marks the same star. For b minus c and d minus c, both time intervals prefer the western side. For d minus b, both are near zero. For the two new fits, bars include a 0.05″ floor. DR25 bars use the independence assumption above. The sky diagram uses Gaia positions and shows the orientation of the pair. The late sample contains no measurements in one of the four spacecraft orientations.
 
-**Right panel.** Ideally, every difference here would be zero. The b signal stays somewhat north of the line defined by the other two. This is the main internal warning about the interpretation.
+**Across the binary.** Ideally, every difference here would be zero. The b signal stays somewhat north of the line defined by the other two. This is the main internal warning about the interpretation.
 
 | First minus second | Q1–8 along axis | Q9–17 along axis | Combined across axis |
 | --- | ---: | ---: | ---: |
