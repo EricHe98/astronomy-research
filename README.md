@@ -26,9 +26,9 @@ Uncertainties here describe statistical scatter. The measured flux scale depends
 With Python 3.12, run this command from the repository root. It requires no package installation or data downloads.
 
 ```sh
-python scripts/check_lightcurves.py
+python scripts/reproduce_m13g.py
 ```
 
-The script refits both corrected light curves, compares the target with the control tables and checks the November exposure selection. The [full procedure](REPRODUCE.md) starts with individual detector images and includes the [test definition](evidence/M13_NOVEMBER_TEST.md), [selection ledger](evidence/m13_nov_selection.csv) and [decision checks](evidence/m13_nov_decision.json).
+The script verifies the original method files, refits both corrected light curves, compares the target with the control tables and checks the November exposure selection. After installing the [pinned environment](REPRODUCE.md#2-rebuild-the-main-result-from-roman-exposures), add `--pixels` to rebuild the result from the detector images in a separate folder. The [test definition](evidence/M13_NOVEMBER_TEST.md), [selection ledger](evidence/m13_nov_selection.csv) and [decision checks](evidence/m13_nov_decision.json) show what qualified as a repeat detection.
 
 **Status · 18 December 2026.** This is a public code and data release. OpenAI Codex designed and executed the analysis and drafted the findings under human direction. The test was fixed locally before measuring the November target. This analysis has had no peer review or external validation. The original October detection belongs to Stinga.

@@ -1,14 +1,14 @@
 # Reproduce the M13G analysis
 
-Run commands from the root of this repository. The quick check uses only the distributed tables. The pixel-level run downloads several gigabytes from public archives and rewrites derived outputs in `evidence/`. Use a fresh working tree for each full run. Additional images in a cache can change the selected sample.
+Run commands from the root of this repository. The quick check reads only the distributed files. The automated pixel-level run downloads several gigabytes and writes to a new directory under `scratch/`. The manual commands write to the current checkout. Use a fresh working tree for a manual run because extra cached images can change the sample.
 
 ## 1. Check the released light curves offline
 
 ```sh
-python scripts/check_lightcurves.py
+python scripts/reproduce_m13g.py
 ```
 
-This standard-library script recalculates orbital phase from the barycentric times and the [radio ephemeris](seeds/m13.csv). It fits sine and cosine coefficients including exposure integration, checks the spatial ranks against the saved statistics and matches the November exposure IDs, versions and science hashes across the ledgers.
+The runner checks the hashes of the original six method files, then calls [the standard-library light-curve check](scripts/check_lightcurves.py). It recalculates orbital phase from the barycentric times and the [radio ephemeris](seeds/m13.csv). It fits sine and cosine coefficients including exposure integration, checks the spatial ranks against the saved statistics and matches the November exposure IDs, versions and science hashes across the ledgers.
 
 ```text
 2026-10: 90 exposures, 0.06572 uJy, phase 0.72550, 0/235 controls at least as high
@@ -31,6 +31,18 @@ In PowerShell use `.\.venv\Scripts\Activate.ps1`. In a POSIX shell use `. .venv/
 ```sh
 python -m pip install -r requirements.lock
 ```
+
+### Automated run
+
+```sh
+python scripts/reproduce_m13g.py --pixels
+```
+
+Use `--plan` alone to inspect the commands offline. The runner starts with a clean `scratch/m13g-run/` containing scripts, seeds and input ledgers. It downloads public cutouts, runs the twenty steps below and compares the October, November and native-pixel sample sizes, amplitudes, phases and uncertainties with the release. It also checks the November decision. A disagreement or failed command produces a nonzero exit. The original evidence remains untouched.
+
+Use `--pixels --run-name repeat-2` for another run. To resume an interrupted download, change to the existing run folder, repeat the failed command and continue down the manual list. The manual sequence ends with the light-curve check. The automated run also compares freshly generated values with the original release.
+
+### Manual run
 
 The commands below use the supplied [inventory](evidence/m13_inventory.csv), [header ledger](evidence/m13_headers.csv), Gaia calibrations and [Hubble neighbors](evidence/m13_hugs_neighbors.csv). Section 3 explains how to regenerate the auxiliary inputs. Each cutout request checks the public archive version. The November target alone required 6.32 GB of HTTP range reads for 728 products totaling 151 GB. Downloads resume by skipping completed stamps.
 

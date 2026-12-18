@@ -2,7 +2,13 @@
 
 **Public analysis note · No peer review · 18 December 2026**
 
-Roman detected infrared light varying at the 2.89257-hour orbital period of the black-widow pulsar PSR J1641+3627G (M13G) on two detectors 33.30 days apart. In November, the center of the varying light lay 17 milliarcseconds from the predicted radio position after a Gaia field-star correction. At both epochs the system was brightest near the phase when we see the largest fraction of the companion’s pulsar-facing side.
+Every 2 hours and 54 minutes, a faint companion circles the pulsar PSR J1641+3627G (M13G) in the globular cluster M13. If the pulsar heats one side of the companion, the system should brighten once per orbit as that side turns toward us.
+
+**What did the short exposures reveal?** Stefano Ivan Stinga had already reported that pattern in October. The November comparison was inconclusive. Each combined image averaged over much of an orbit, weakening the signal. We went back to the individual 66-second exposures. The same rhythm appears again, 33 days later on a different detector, near the sky position predicted by radio observations.
+
+The November peak came about two minutes earlier in the orbit than the October peak. The uncertainty on that difference is about three minutes, so the two measurements are consistent with the same timing. This supports heating of the companion. The data leave open how much energy the companion absorbs and how fast it may be losing mass.
+
+[See the light curves](#measurements-at-the-two-epochs) · [Read the limits](#physical-interpretation-and-limits) · [Reproduce the result](REPRODUCE.md)
 
 ## Why M13G matters
 
@@ -15,6 +21,8 @@ Radio timing gives a minimum companion mass of about nine Jupiter masses, assumi
 **The light curve tests what powers the variation.** A heated hemisphere should produce one broad brightness peak per orbit as it turns toward us. A tidally stretched companion of uniform surface brightness should appear brightest twice per orbit, each time we see it broadside. We used seven November visits to predict the eighth, taking each visit in turn. The once-per-orbit model improved on a constant in all eight tests. A model with only two cycles per orbit performed worse than a constant overall. This favors heating as the dominant source of the variation. Models must reproduce the observed brightness swing through some combination of orbital tilt, emitting area and temperature contrast between the two sides. [Prediction tests](evidence/m13_epoch_prediction.json) · [Li et al. on heating and tidal distortion](https://arxiv.org/abs/1409.3877) · [Draghis et al. on multiband modeling](https://arxiv.org/abs/1908.00992)
 
 ## Measurements at the two epochs
+
+Phase measures progress through the 2.89257-hour orbit. Simple, symmetric heating predicts a maximum near phase 0.75. The semi-amplitude is half the fitted difference between brightest and faintest light. A microjansky (µJy) measures flux density. The last row gives the separation on the sky between the varying light and the predicted radio position in milliarcseconds (mas).
 
 | F146 measurement | October 2 · WFI02 | November 4–5 · WFI14 |
 | --- | ---: | ---: |
@@ -31,6 +39,8 @@ Individual exposures appear in light blue. Black points show ten phase-bin means
 
 ## Independent epoch test
 
+Two questions guided the tests. Could other locations in the image produce a signal this strong? Could random changes from visit to visit produce this much agreement? Both checks use the same target exposures.
+
 The [test definition](evidence/M13_NOVEMBER_TEST.md) fixes one sky position, filter, radio period and terminal analysis. October used every eighth available F146 exposure followed by the WFI02 restriction. November used all eight long WFI14 visits. All 728 file versions and cutout hashes passed verification. Six exposures coincided with high-gain antenna motion. One failed field-star registration. The 721 accepted exposures cover all ten phase bins. JPL Horizons independently reproduces the Roman-header light-time corrections within 0.00020 s at six timestamps. [Selection ledger](evidence/m13_nov_selection.csv) · [Timing audit](evidence/m13_horizons_check.json)
 
 - **False alarms.** None of 268 eligible spatial controls reached the target’s signed statistic. The finite-sample rank probability was 1/269, or 0.00372. The one-sided visit-block sign test gave 1/256, or 0.00391. Both passed the preassigned 0.01 threshold. They use the same target data and should not be multiplied. The rank comparison relies on representative control sites. The sign test relies on approximate symmetry and independence across the eight visit scores. Each visit separately gave a positive heating coefficient. [Frozen decision](evidence/m13_nov_decision.json) · [Control fits](evidence/m13_G_11_controls.csv)
@@ -45,6 +55,8 @@ The phase of maximum in the table describes the best-fitting sinusoid at the orb
 F087 supplied the best phase contrast between runs among their common additional filters. The cross-epoch comparison-field scatter was 0.268 µJy, too large for a useful color at the measured F146 amplitude. The 2006 Hubble stacks give conditional optical bounds of F606W > 25.98 and F814W > 24.61 Vega magnitudes at their respective epochs. Measuring how the companion’s color changes over an orbit could help distinguish a small, hot emitting area from a larger, cooler one. The current data leave the companion’s true mass, heating efficiency and rate of mass loss undetermined. [F087 controls](evidence/m13_f087_control.json) · [Hubble aperture measurements](evidence/m13_hst_optical.json)
 
 ## Reproduction and provenance
+
+Run `python scripts/reproduce_m13g.py` with Python 3.12 to check the six original method files and refit the corrected light curves offline. Expect fitted maxima at phases 0.72550 and 0.71343. The [pixel-level run](REPRODUCE.md#2-rebuild-the-main-result-from-roman-exposures) re-estimates the corrections, fits and uncertainties using the public Roman images.
 
 The [reproduction guide](REPRODUCE.md) gives acquisition and reduction commands. The package includes the [per-product archive manifest](evidence/m13_products.csv), [spacecraft timing and quality ledger](evidence/m13_headers.csv), [cutout checksums](evidence/m13_nov_stamps.csv), [October light curve](evidence/m13_G_10_lightcurve.csv) and [November light curve](evidence/m13_G_11_lightcurve.csv). The [method checksums](evidence/m13_method_sha256.json) identify six files fixed before measuring the November target. This freeze was local, without public preregistration. The October report and its November coadd discussion were known in advance.
 
