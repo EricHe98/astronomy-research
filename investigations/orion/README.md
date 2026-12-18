@@ -92,4 +92,8 @@ The earlier Gemini rates predict a decrease of about 0.14″ in the separation o
 
 A new epoch through the **same narrow molecular filter** and an unsaturated image isolating the iron line would test the pair much more directly. Repeating the F162M measurement with a second public Webb epoch would also help separate wavelength effects from changes over time.
 
+### Search for a clean repeat
+
+The [18 December archive check](repeat_coverage.csv) covered both target positions and all seven comparison regions. Two public F162M time series from [programme 8155](https://www.stsci.edu/jwst-program-info/program/?program=8155) were worth checking, but even their nearest listed footprint misses the selected positions by at least 40″. No public, later F212N or F164N repeat appeared. One [programme 7782](https://www.stsci.edu/jwst-program-info/program/?program=7782) F162M footprint includes region 2, with a listed release on **4 March 2027**. It places the HH 207 centre only 2.33″ inside the nominal boundary. Usable detector coverage, saturation and knot identity still need checking after release. An iron-band repeat alone cannot measure closure of the pair.
+
 [Reproduce the measurements](REPRODUCE.md) · [Research journal and prior art](JOURNAL.md) · [Original question](PLAN.md) · [Detector protocol](VALIDATION.md) · [Window and filter protocol](BAND_TEST.md)
