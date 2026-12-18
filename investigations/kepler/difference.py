@@ -130,7 +130,7 @@ def events(block,index,phase=0,window=(.4,.8,2.),raw=False):
         on = (np.abs(z)<=inner)&eligible
         left = (z>=-far)&(z<=-near)&eligible
         right = (z<=far)&(z>=near)&eligible
-        if min(on.sum(),left.sum(),right.sum())<2 or on.sum()<.4*duration/.020434:
+        if min(on.sum(),left.sum(),right.sum())<2 or on.sum()<.4*duration/block.get("cadence",.020434):
             continue
         w = (z[right].mean()-z[on].mean())/(z[right].mean()-z[left].mean())
         diff = w*flux[left].mean(0)+(1-w)*flux[right].mean(0)-flux[on].mean(0)
