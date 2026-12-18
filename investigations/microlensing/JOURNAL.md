@@ -36,4 +36,10 @@ python investigations/microlensing/check_coverage.py
 
 [Event list and matching files](evidence/coverage.json) · [Header versions and projected positions](evidence/wfi_headers.json) · [Independent archive dates](evidence/external_epochs.json)
 
-Next, follow the [source-identification protocol](PLAN.md) on the September 15 discovery images. Leave the remaining exposures and Hubble source measurements unopened.
+## 18 December 2026 · September 15 fails the six-frame requirement
+
+All ten [discovery cutouts](evidence/discovery_frames.json) were retrieved. Nine passed a local mask using science values, errors and quality bits 0 and 1. Frame 6 had an unusable central pixel. The first image of each pair showed severe trailing. The [STScI notes](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets) describe unguided settling. [Terry et al.](https://arxiv.org/html/2612.19240v1) excluded this execution from their source catalog.
+
+To measure the blur, correlate high-pass filtered images with the other compact frames, using a threshold of 0.75 chosen after inspecting the images. The five first exposures scored 0.33–0.46. The four usable second exposures scored 0.89–0.94. Only those four were used for exploratory peak measurements. Field references came from [Gaia DR3](https://doi.org/10.1051/0004-6361/202243940) at the European Space Agency Gaia archive. We advanced their positions with the catalog proper motions to September 2026, neglecting parallax. The median leave-one-out residual after fitting a translation ranged from 21 to 56 milliarcseconds. This diagnostic selects matches before leave-one-out fitting and can understate absolute errors. [Fits and exclusions](evidence/discovery_registration.json)
+
+The first sample cannot support a source identification. We froze a [follow-up test](GUIDED_TEST.md) for all five candidate positions before acquiring the 35 guided frames. A field star that repeats can still be unrelated to the lensing event. The October and Hubble images are still reserved.
