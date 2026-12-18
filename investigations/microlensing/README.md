@@ -14,6 +14,32 @@ A brief brightening in June 2011 may have been caused by an object with roughly 
 
 Fifteen years later, the reported relative motion corresponds to about 0.17 arcsecond as a rough scale. To look for a possible host, we first need to know where to center the search. The background star and any foreground host play different roles. Identifying the wrong background star could put the entire search area in the wrong place. None of the stars below has been identified as the lens or its host.
 
+## Prior work and new measurements
+
+The source is the star that brightened. The lens is the intervening object. The following checks concern the **source** and use [the survey coordinates](evidence/event_astrometry.json) and [Hubble comparison stars](evidence/optical_checks.json).
+
+| Quantity | Prior observation or expectation | New comparison |
+|---|---|---|
+| Source location | MOA-9y-2415 at 17h54m42.343s, −28°54′59.28″ | Peak A lies 0.345″ east and 0.527″ south, 0.630″ away |
+| Brightness | [Freeman et al.](https://arxiv.org/pdf/1412.1546#page=11) give dereddened I = 17.96 ± 0.10, about 3.55 mag fainter than the reference clump | A is 3.47–3.67 mag below the measured clump in F814W |
+| Colour | Dereddened V − I = 0.76 ± 0.10, about 0.30 mag bluer than the reference clump | A is 0.015–0.224 mag bluer in F606W − F814W across six reductions |
+| Source versus blend | MOA-II simple fit gives I = 20.24 for the source versus 15.78 for the catalogue object | Two stars meet all six optical screens, including one 1.18″ from the alert |
+
+The colour and brightness comparisons use different filters and a [reference red clump](SOURCE_TEST.md). Saturation compromises the local calibration. The MOA-II magnitudes above include extinction, unlike the dereddened literature values.
+
+## Physical parameters
+
+| Quantity | Value | Origin and limit |
+|---|---:|---|
+| Angular Einstein radius | About 0.083 mas | [Finite-source light-curve fit](https://arxiv.org/pdf/1412.1546#page=16) |
+| Relative proper motion | 11.18 or 9.29 mas per year | [Choi et al. and Freeman et al., compared in Table 2](https://arxiv.org/pdf/1412.1546#page=16), different light-curve fits |
+| Expected displacement after 15 years | About 0.17″ or 0.14″ | Rate times elapsed time, direction undetermined here |
+| Lens mass and distance | 0.80 ± 0.30 Jupiter masses and 0.80 ± 0.25 kpc | [Freeman et al.](https://arxiv.org/abs/1412.1546), conditional on tentative terrestrial parallax |
+
+## Methods
+
+We tested five predicted locations on 35 guided Roman images. After the primary reference-star alignment failed, we used saturation masks for an exploratory registration. We matched recurring peaks to Gaia-aligned Hubble images, checked their colours and brightnesses at two apertures and three field radii, and compared April and May observations. To estimate the scale of ground-based position errors we separately matched MOA and OGLE events on the same chip. The [reproduction guide](REPRODUCE.md) retains the failed alignment and the alternate extraction. The ambiguous identification stopped the host-sensitivity analysis.
+
 ## What held up across instruments
 
 We compared five predicted locations with 35 guided Roman F146 images. The initial calibration failed because too few bright reference stars had usable, unsaturated cores. We then used the centers of the saturated regions on other stars to locate the field. This second analysis is exploratory. It leaves the failed test in the record.

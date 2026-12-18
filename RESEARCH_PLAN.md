@@ -8,6 +8,10 @@ Start with a question whose answer would change an astronomical interpretation. 
 4. Preserve the decisions, code, inputs or a way to retrieve them, hashes, summary measurements and a fast offline check. Keep raw images in ignored caches. Document failed checks, unresolved questions and the next executable step.
 5. Use the public repository for all work. Open one pull request per individual notable result, with the full analysis, a readable report explaining its value and uncertainty, figures where informative, credits and exact reproduction steps. Update that request for follow-up tests of the same claim. Leave it open for the owner. No direct outreach, journal submissions, paid services or automatic merges.
 
+### Required report format
+
+Every result, including a null result, needs a prior-work table with old and new numbers side by side, a physical-parameter table with units and assumptions, and a methods section. Compare in the same reference frame and state when filters, models or samples differ. Report the parent sample, every exclusion, any subset rationale, the measurements used, the uncertainty calculation and the validation design. Use all usable data for the final comparison when feasible and preserve the original pilot separately. Include the evidence and commands needed to check derived quantities.
+
 ### Checkpoints
 
 - [M13G](https://github.com/EricHe98/roman-m13g/pull/1) repeats an earlier signal in independent Roman data. The pixel replay reproduced all 25 released products.
