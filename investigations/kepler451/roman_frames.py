@@ -17,7 +17,7 @@ DIR=CACHE/"stamps"
 
 def stars(band):
     t=pd.read_csv(HERE/"comparisons.csv",dtype={"Source":str})
-    dist={"F213":"dk","F184":"dh"}[band]
+    dist={"F213":"dk","F184":"dh","F158":"dh"}[band]
     return t[t.eligible&(t[dist]<=.5)].sort_values("Source"),t[t.target]
 
 
@@ -57,6 +57,10 @@ def process(band,tag):
         result=json.loads((HERE/"F213_calibration.json").read_text())
         if not result["pass"]:
             raise ValueError("Predeclared F213 calibration failed")
+        if band=="F158":
+            mask_check=json.loads((HERE/"mask_advance.json").read_text())
+            if not mask_check["pass"]:
+                raise ValueError("F158 preflight failed")
     elif tag!="controls":
         raise ValueError(tag)
     t=controls if tag=="controls" else target

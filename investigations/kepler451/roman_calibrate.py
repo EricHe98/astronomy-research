@@ -22,7 +22,7 @@ def weights(x,y):
         yield lo,w
 
 
-def collect(band,tag):
+def collect(band,tag,limit=.90,masks=None):
     h=pd.read_csv(HERE/"windows.csv")
     out=[]
     for r in h[h.optical_element==band].itertuples():
@@ -33,6 +33,8 @@ def collect(band,tag):
         for k,x,y,a,q in zip(item["stars"],item["x"],item["y"],data,dq):
             rad=np.hypot(X-x,Y-y)
             ok=np.isfinite(a)&((q&3)==0)
+            if masks is not None:
+                ok&=masks[r.fileSetName]
             local=ok&(rad>18)&(rad<=25)
             sky=np.median(a[local])
             scat=1.4826*np.median(abs(a[local]-sky))
@@ -41,20 +43,27 @@ def collect(band,tag):
                 area=m.sum()
                 frac=area/w.sum()
                 strength=(m[ok]@(a[ok]-sky))/max(area,.00001)
-                good=bool(frac>=.90 and local.sum()>=700 and strength>0)
+                good=bool(frac>=limit and local.sum()>=700 and strength>0)
                 out.append(dict(source=k,file=r.fileSetName,block=r.block,phase=r.phase,out=r.out,ring=lo,
                       usable=good,coverage=frac,sky=sky,noise=scat,rate=strength,
                       sat_core=int(((rad<5)&((q&2)!=0)).sum()),sat_ring=int(((w>0)&((q&2)!=0)).sum())))
     return pd.DataFrame(out)
 
 
-def calibrate(a):
+def calibrate(a,ordinary=None):
     rows=[]
     for ring,d in a.groupby("ring"):
         x=d.pivot(index="file",columns="source",values="rate").where(
                     d.pivot(index="file",columns="source",values="usable"))
-        x=x/x.median()
-        common=x.drop(columns=[STAR],errors="ignore")
+        norm=x.median()
+        if ordinary is None:
+            common=(x/norm).drop(columns=[STAR],errors="ignore")
+        else:
+            o=ordinary[ordinary.ring==ring]
+            base=o.pivot(index="file",columns="source",values="rate").where(
+                    o.pivot(index="file",columns="source",values="usable"))
+            common=base/base.median()
+        x=x/norm
         for col in x:
             peers=common.drop(columns=[col],errors="ignore")
             ref=peers.median(axis=1).where(peers.count(axis=1)>=9)
