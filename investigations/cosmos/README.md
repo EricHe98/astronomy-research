@@ -1,10 +1,10 @@
-# How much did two images of a distant source change in three years?
+# Probable — Two lensed images stayed comparably bright on three Webb dates
 
-**COSMOS 5921+0638 · 18 December 2026 · Three Webb visits and five Roman dates**
+**Maintainer’s brief · Probable · Research record · 18 December 2026**
 
-The foreground galaxy at the centre of the image bends light from a distant source into four views. Two of them, B and C, have puzzled astronomers for years. A published lens model predicts C should be about half as bright as B. In three Webb observations through the same filter, **C's local excess light was 1.10 to 1.19 times B's**.
+A galaxy acts like a lens, giving us four views of a more distant source. Two views were comparably bright on three Webb dates. In the same infrared filter, the local light at C was roughly 1.1–1.2 times the light at B. The original search found no convincing change. Only the later, coarser stability test succeeded. Roman’s combined two-filter check failed.
 
-The new result is a limit on how much that ratio changed at the sampled dates. A factor of 1.5 between any two of the three measurements is disfavoured under the noise and foreground tests described below. Roman independently saw a high ratio in visible light. Its infrared data fell just short of our advance requirement for confirmation in both bands.
+**The largest uncertainty is what the camera blends together.** Light from the arc around the source could hide a change in the small central object. The next problem is sparse sampling. A flare between dates would escape us. A lens specialist would want a model separating the arc from the centre and more visits in the same filter.
 
 ![Webb and Roman cutouts with the four images labelled alongside measured brightness ratios and extraction ranges](lens.png)
 
@@ -45,6 +45,14 @@ The first two rows compare different passbands and extraction methods. Only the 
 ## Methods
 
 The [archive selection](inventory.json) yielded six Webb mosaics and 30 Roman frames. Ten F062 and twelve F158 exposures enter the Roman comparisons. Eight frames in other bands supply context. We centred the sky coordinates on the foreground nucleus. Webb photometry subtracts a local plane estimated in a 0.126–0.180″ annulus. The Roman fit estimates four compact components and a smooth foreground simultaneously. We compared ratios within each filter, using the [predefined tests](VALIDATION.md), alternative backgrounds, artificial sources and control positions. The [complete outputs](all.json) separate the primary test from the two-epoch F200W comparison.
+
+## Error budget and review status
+
+For the three Webb pairs the largest tested change factor, including statistical and extraction allowances, is 1.318. This is a sensitivity calculation conditional on the local-light estimator. Only one date was reserved for that test. The common ring contamination is unbounded for the nucleus. The Roman infrared contrast reached 2.972 against a threshold of 3.0, so the joint result stays negative.
+
+A monitoring study in *Astronomy & Astrophysics* would need repeated same-band measurements with a fitted ring and point sources, plus enough systems with comparable coverage to quantify sensitivity. Three dates cannot measure a flare rate.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## What the data say
 
