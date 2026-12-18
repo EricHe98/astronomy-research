@@ -1,0 +1,330 @@
+{
+  "snapshot": "2026-12-18",
+  "interval_mjd": [
+    61253.0,
+    61392.791666666664
+  ],
+  "field_centre_deg": [
+    303.122787,
+    -19.925674
+  ],
+  "inventory": {
+    "roman_files": 3888,
+    "original": 2160,
+    "programs": {
+      "1083": 2160,
+      "1086": 1728
+    },
+    "start_end_mjd": [
+      61313.6808853125,
+      61314.254538900466
+    ],
+    "roman_sha256": "51efc83621c0ce4bdedcf07322f73a7ae18ca547f7ee9d5c2d4d8a65760237a2",
+    "hst_jwst_sha256": "722e11f41418249b974d87cfb95051df85e81cad0cd88a0c5325d8d4e660769e",
+    "complement": {
+      "JWST": 101
+    },
+    "counts": [
+      {
+        "archive": "JWST",
+        "access": "EXCLUSIVE_ACCESS",
+        "independent": true,
+        "n": 35
+      },
+      {
+        "archive": "JWST",
+        "access": "PUBLIC",
+        "independent": false,
+        "n": 2
+      },
+      {
+        "archive": "JWST",
+        "access": "PUBLIC",
+        "independent": true,
+        "n": 64
+      },
+      {
+        "archive": "Roman",
+        "access": "L2 listed",
+        "independent": true,
+        "n": 1728
+      }
+    ],
+    "position_controls": {
+      "NMSR01": {
+        "dataset": "r0108301001001001001_0001_wfi12_f146",
+        "edge_arcsec": 139.63142994956095
+      },
+      "NMSR02": {
+        "dataset": "r0108301001001001001_0001_wfi18_f146",
+        "edge_arcsec": 29.52633148139544
+      },
+      "NMSR03": {
+        "dataset": "r0108301001001001001_0001_wfi05_f146",
+        "edge_arcsec": 14.188194031721238
+      },
+      "NMSR04": {
+        "dataset": "r0108301001001001001_0001_wfi03_f146",
+        "edge_arcsec": 18.339119023565658
+      },
+      "NMSR05": {
+        "dataset": "r0108301001001001001_0001_wfi08_f146",
+        "edge_arcsec": 161.307546578137
+      },
+      "NMSR06": {
+        "dataset": "r0108301001001001001_0001_wfi01_f146",
+        "edge_arcsec": 65.65624804686897
+      },
+      "NMSR07": {
+        "dataset": "r0108301001001001001_0001_wfi11_f146",
+        "edge_arcsec": 115.01013271196767
+      },
+      "NMSR08": {
+        "dataset": "r0108301001001001001_0001_wfi09_f146",
+        "edge_arcsec": 8.062197180695009
+      }
+    }
+  },
+  "objects": {
+    "NMSR01": {
+      "f146_mag": 28.31,
+      "ra": 303.074102,
+      "dec": -19.662074,
+      "accepted": 36758,
+      "min_rho_au": 29.524999999999906,
+      "extra_examples": 8,
+      "max_extent_deg": 5.715251301698209,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 5.922859545222371,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.775109132408173,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR02": {
+      "f146_mag": 27.81,
+      "ra": 302.739313,
+      "dec": -19.712012,
+      "accepted": 41927,
+      "min_rho_au": 15.249999999999957,
+      "extra_examples": 8,
+      "max_extent_deg": 5.392071250743425,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 5.829255726549495,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.703537404433379,
+          "closest": "jw12772-o003_t004_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": false,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR03": {
+      "f146_mag": 27.91,
+      "ra": 303.298239,
+      "dec": -19.823752,
+      "accepted": 0,
+      "min_rho_au": null,
+      "extra_examples": 8,
+      "max_extent_deg": 5.863903272975076,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 5.940712098189374,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.7414130819168228,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR04": {
+      "f146_mag": 27.92,
+      "ra": 303.257155,
+      "dec": -19.649423,
+      "accepted": 26480,
+      "min_rho_au": 19.84999999999994,
+      "extra_examples": 8,
+      "max_extent_deg": 5.834186981634347,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 5.869780035497276,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.6577198126797623,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR05": {
+      "f146_mag": 28.11,
+      "ra": 303.491854,
+      "dec": -19.983197,
+      "accepted": 0,
+      "min_rho_au": null,
+      "extra_examples": 8,
+      "max_extent_deg": 6.0315812618348605,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 5.774847589794246,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.58740668778069,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR06": {
+      "f146_mag": 27.92,
+      "ra": 303.206002,
+      "dec": -20.019889,
+      "accepted": 42632,
+      "min_rho_au": 12.624999999999966,
+      "extra_examples": 8,
+      "max_extent_deg": 5.7564662521206955,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 6.021303119559273,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.8460036632658694,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR07": {
+      "f146_mag": 27.96,
+      "ra": 303.076275,
+      "dec": -19.835147,
+      "accepted": 44340,
+      "min_rho_au": 12.474999999999966,
+      "extra_examples": 8,
+      "max_extent_deg": 5.658763648466579,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 6.095727761586377,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.9221328710324883,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    },
+    "NMSR08": {
+      "f146_mag": 27.89,
+      "ra": 303.442312,
+      "dec": -19.837435,
+      "accepted": 43034,
+      "min_rho_au": 9.624999999999977,
+      "extra_examples": 8,
+      "max_extent_deg": 6.0245114569518865,
+      "archives": {
+        "Roman": {
+          "n": 1728,
+          "min_clearance_deg": 5.811236709717812,
+          "closest": "r0108601001004001005_0003_wfi17_f106",
+          "program": "1086",
+          "access": "L2 listed",
+          "independent": true,
+          "possible": []
+        },
+        "JWST": {
+          "n": 101,
+          "min_clearance_deg": 3.6224314749062176,
+          "closest": "jw12772-o003_t003_miri_f560w",
+          "program": "12772",
+          "access": "PUBLIC",
+          "independent": true,
+          "possible": []
+        },
+        "HST": null
+      }
+    }
+  }
+}

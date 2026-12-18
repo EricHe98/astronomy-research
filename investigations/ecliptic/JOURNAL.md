@@ -17,3 +17,7 @@ The first comparison to Horizons exposed a time endpoint roundoff and a nearly c
 ## 18 December 2026 · Follow-up prediction
 
 The NMSR08 astrometry ends after two filters. In the later F158 filter both example paths reach the WFI09 edge. The projected positions give 12 usable exposures in common under the five-pixel criterion. Commit `93d71ea` records the planned extraction, controls and exposure rule before acquiring its F158 target pixels. The next step is to compare the forced measurement with control trajectories and the two earlier bands. Keep that result separate from this orbit analysis.
+
+## 18 December 2026 · Archive coverage
+
+The [18 December follow-up](recovery/README.md) found no second image in the bounded archive search. All 235,171 passing grid states were tested, along with the saved examples for both failed targets. A changed catalogue or independent deep exposure would reopen it. The original night has a separate unresolved problem. The brightness values of matched sources in two catalogues differ by nearly a magnitude. Check definitions, aperture loss, units and an external calibration before using them to forecast exposure times.

@@ -5,3 +5,7 @@ Apply the [research standard](RESEARCH_STANDARD.md) and [selection template](PRO
 ## 18 December 2026
 
 The LMC experiment ended before new target measurements. Focus is now the [independent moving-object epoch](investigations/ecliptic/recovery/SELECTION.md). An earlier one-night fit cannot serve as its own corroboration. We have inspected published measurements, existing fit parameters and exposure metadata only. Repeat the original-field coverage count as a positive control and bound the search region across all archival epochs before any image request.
+
+## 18 December 2026 · Epoch screen closed
+
+[Archive geometry](investigations/ecliptic/recovery/README.md) recovered the 2,160 original WFI records. None of 1,829 other archive rows intersected the daily search regions. The original two failed orbit fits remain failed. Keep the eight candidates on hold for new astrometry or deeper footprint coverage. The same-night overlap raised a separate calibration question. Establish prior work on the flux difference before choosing a new experiment.

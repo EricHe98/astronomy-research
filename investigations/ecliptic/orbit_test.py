@@ -129,7 +129,7 @@ def independent(obs, basis, t, r, v, rho):
     return np.array(values)
 
 
-def fit(df, obs, spacing=0.025, wide_gap=False):
+def fit(df, obs, spacing=0.025, wide_gap=False, *, return_states=False):
     t = days(df.mjd.to_numpy())
     basis, data = basis_and_offsets(df)
     errors = df[["ra_err_arcsec", "dec_err_arcsec"]].to_numpy()
@@ -155,6 +155,10 @@ def fit(df, obs, spacing=0.025, wide_gap=False):
     ecc = norm(np.cross(v, np.cross(r, v))/MU - r/R[:, None])
     threshold = float(chi2.ppf(.95, 2*len(t)-4))
     good = (sq < threshold) & (np.max(np.abs(wr), axis=(1, 2)) < 3.)
+    if return_states:
+        # Expose the original full passing grid for independent-epoch footprint checks.
+        selected = good & (a > 0)
+        return r[selected], v[selected], rho[selected]
     masks = {"bound": a > 0, "inner_a": (a > 0) & (a <= 29.9),
              "inner_r": (a > 0) & (R <= 29.9), "outer_a": a > 30,
              "inside": (a > 0) & (a*(1+ecc) < 29.9) & (a*(1-ecc) > 5.2),
