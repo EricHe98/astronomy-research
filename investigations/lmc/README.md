@@ -1,8 +1,10 @@
-# Which star eclipses in OGLE-LMC-ECL-31706?
+# Probable — Both eclipses come from the northeastern peak, with depth still uncertain
 
-**Roman sees both eclipses at the updated OGLE position.** Two light peaks in the Large Magellanic Cloud are only 0.618 arcseconds apart. At each predicted eclipse, light disappears from the northeastern peak, A. The southwestern peak, B, lies near the 2016 coordinates. Combining their light hides about **60% of the fractional dip** in these Roman F146 measurements.
+**Maintainer’s brief · Probable · Research record · 18 December 2026**
 
-The position is the strongest finding. The full photometric test failed twice because a flagged detector pixel left too few usable measurements in some apertures. The depth estimates below describe a specific sample and extraction. They should not be used as intrinsic eclipse depths.
+Two close points of light look like one in many images. During each eclipse, Roman sees light disappear at the northeastern point, A, near OGLE’s revised position. Choosing the other point would assign the binary to the wrong star.
+
+**What would an expert trust?** The location is the strongest evidence. A flagged detector pixel caused both full brightness tests to fail. Combining the two stars hides roughly 60% of the dip in the chosen measurement, but that fraction depends on which pixels we use. The second set of pictures also covers the same eclipses. Another eclipse pair on clean pixels, observed in two colours, could measure the dilution reliably.
 
 ![Roman resolves two neighboring peaks. Light disappears at A in both eclipse difference images. The light curve of B stays nearly flat.](eclipses.png)
 
@@ -47,7 +49,17 @@ The depth conversion is 100 × (1 − 10^(−0.4 × depth in mag)). The Roman va
 
 ## Methods
 
+The method follows the principle of [difference imaging](https://arxiv.org/abs/astro-ph/9712287). We subtract matched stacks directly and do not perform the full kernel fit of Alard & Lupton.
+
 We used 26 exploratory frames to locate A and B. After aligning images on neighbouring stars, we subtracted median eclipse images from the baseline and searched within equal 0.26″ radii of both positions. We measured paired fluxes at three radii and excluded flagged aperture pixels. We treated the initial 75 frames and the 48-frame follow-up separately, because they cover the same eclipse pair. We estimated depth uncertainty by resampling three-frame blocks and tested localization by injecting missing light at each peak. [Full method and replay](REPRODUCE.md).
+
+## Error budget and review status
+
+The 0.618″ separation is larger than twice the 0.26″ search radius. The two peaks are distinguishable in the difference images. The three-frame resampling ranges below describe sampling within the events. They omit repeat-event scatter, mask dependence and aperture losses. No calibrated uncertainty on intrinsic eclipse depth follows.
+
+The 27 systems meeting the alternative selection could support a crowding study in *The Astronomical Journal*. That requires measuring both successes and failures across the sample, repeating events on clean pixels and calibrating the loss of depth against resolved photometry.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## Locating the missing light
 
