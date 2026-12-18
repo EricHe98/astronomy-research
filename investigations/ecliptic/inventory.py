@@ -116,7 +116,10 @@ def identify(row, detector):
         raise ValueError(str(result)[:400])
     save(OUT / f"wfi{detector:02d}_identification.json",
          dict(url=r.url, dataset=row["dataset"], query=params, response=result))
-    print(result.get("fields_second"), len(result.get("data_second", [])), "predictions")
+    count = len(result["data_second_pass"])
+    if int(result["n_second_pass"]) != count:
+        raise ValueError("Catalog row count mismatch")
+    print(count, "predictions within the search box, including positions outside WFI01")
 
 
 def main():

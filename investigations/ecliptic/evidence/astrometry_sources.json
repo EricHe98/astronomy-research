@@ -1,0 +1,10 @@
+{
+  "roman_13_novel_astrometry.csv": {
+    "url": "https://raw.githubusercontent.com/Belzedar94/roman-day1-13-ultrafaint-tnos/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/roman_13_novel_astrometry.csv",
+    "sha256": "a1c933ac9e07f04fcd4277dd861c304d10ccf79d5f446e5dde735ef0d1977c92"
+  },
+  "roman_l2_ephemeris_icrf_km.csv": {
+    "url": "https://raw.githubusercontent.com/Belzedar94/roman-day1-13-ultrafaint-tnos/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/roman_l2_ephemeris_icrf_km.csv",
+    "sha256": "b544d975ffa708bc0b179ca69635056e03cc72eb9b961f07cdf6c12a2fe1ff98"
+  }
+}
