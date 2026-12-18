@@ -7,7 +7,8 @@ from scipy.spatial import cKDTree
 
 from census import RR,unit
 from november import ARC,match,write
-from october_catalogues import manifest
+from october_catalogues import manifest,path
+from shape_columns import DIR,COLS
 from october_match import read,locate,controls,EXPTIME
 
 
@@ -38,6 +39,7 @@ def run():
     np.save(RR/"anchor.npy",anchor)
     chunks=[]
     audits=[]
+    flags=[]
     trees=[cKDTree(p) for p in (points,fixed)]
     for k,r in enumerate(rows):
         data=read(r)
@@ -53,6 +55,16 @@ def run():
                 ids=ids[eligible[ids]]
             j,d,used,near,single,unique=locate(arr[ids],data,rad)
             ii=ids[used]
+            if mode=="broad" and date!="2026-10-24" and np.any(ii<len(x)):
+                # read() excludes nonfinite catalogue positions before its spatial index.
+                coords=pd.read_parquet(path(r),columns=["ra_psf","dec_psf"])
+                ok=np.isfinite(coords.ra_psf)&np.isfinite(coords.dec_psf)
+                form=pd.read_parquet(DIR/(r["name"]+".parquet"),columns=COLS)
+                assert len(form)==len(coords)
+                use=ii<len(x)
+                f=form.loc[ok].iloc[j[used][use]]
+                flags.append(pd.DataFrame(dict(ogle=x.ogle.to_numpy()[ii[use]],date=date,
+                    extended=f.is_extended.to_numpy(int),warning=(f.warning_flags.to_numpy()!=0).astype(int))))
             if len(ii):
                 chunks.append(pd.DataFrame(dict(idx=ii,arm=mode,date=date,detector=r["detector"],
                     mjd=t,sep=d[used],flux=data[2][j[used]],err=data[3][j[used]])))
@@ -65,6 +77,9 @@ def run():
     table=pd.concat(chunks,ignore_index=True)
     table.to_parquet(RR/"reserve.parquet",index=False)
     (RR/"reserve_members.json").write_text(json.dumps({k:(len(x)+v).tolist() for k,v in members.items()}))
+    flags=pd.concat(flags,ignore_index=True).groupby(["ogle","date"]).agg(
+        extended=("extended","sum"),warnings=("warning","sum"),n=("extended","size")).reset_index()
+    write(flags,"shape_reserve_ledger.csv")
     write(pd.DataFrame(audits),"reserve_counts.csv")
     print(table.groupby(["arm","date"]).size().to_string())
 
