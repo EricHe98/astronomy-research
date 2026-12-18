@@ -20,7 +20,16 @@ def sample():
 
 
 def save(name,table):
-    (HERE/name).write_text(json.dumps(table,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    # Missing values on a vetoed image must remain missing in the released data.
+    def clean(item):
+        if isinstance(item,dict):
+            return {k:clean(v) for k,v in item.items()}
+        if isinstance(item,(list,tuple)):
+            return [clean(x) for x in item]
+        if isinstance(item,float) and not np.isfinite(item):
+            return None
+        return item
+    (HERE/name).write_text(json.dumps(clean(table),indent=2,allow_nan=False)+"\n",encoding="utf-8")
 
 
 def fetch(path,url,params=None):

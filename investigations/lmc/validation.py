@@ -24,12 +24,16 @@ def windows(ph):
                 baseline=(np.abs(ph[:,0])>.17)&(np.abs(ph[:,0])<.33))
 
 
-def run():
-    batch = list(load("late"))
+def run(stage="late"):
+    batch = list(load(stage))
     sky = reference()
     catalog = json.loads((HERE/"catalog.json").read_text())["entries"]
     ph = phases(batch,catalog)
     win = windows(ph)
+    if stage=="extra":
+        jobs = json.loads((HERE/"selection.json").read_text())["jobs"]
+        assert [z["index"] for z in jobs]==[row[0]["index"] for row in batch]
+        win = {name:np.array([z["role"]==name for z in jobs]) for name in win}
     output = {}
     for name in ("primary","secondary"):
         test = measure(batch,sky,ph,win[name],win["baseline"])
@@ -50,18 +54,21 @@ def run():
     output["primary_deeper"] = bool(output["primary"]["radii"]["2.1"]["depth"][0]>
                                     output["secondary"]["radii"]["2.1"]["depth"][0])
     f = np.array(output["primary"]["radii"]["2.1"]["light"],float)
-    on = abs(ph[:,1])<.025
-    off = (abs(ph[:,1])>.16)&(abs(ph[:,1])<.34)&win["baseline"]
-    output["other_binary"] = dict(on=int(on.sum()),off=int(off.sum()),
-        depths=(1-np.nanmedian(f[on],axis=0)/np.nanmedian(f[off],axis=0)).tolist())
-    print(output["other_binary"])
-    save("validation.json",output)
+    if stage=="late":
+        on = abs(ph[:,1])<.025
+        off = (abs(ph[:,1])>.16)&(abs(ph[:,1])<.34)&win["baseline"]
+        output["other_binary"] = dict(on=int(on.sum()),off=int(off.sum()),
+            depths=(1-np.nanmedian(f[on],axis=0)/np.nanmedian(f[off],axis=0)).tolist())
+        print(output["other_binary"])
+    save("validation.json" if stage=="late" else "extra.json",output)
 
 
 if __name__=="__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--fetch",action="store_true")
-    if p.parse_args().fetch:
+    p.add_argument("--extra",action="store_true")
+    args = p.parse_args()
+    if args.fetch:
         assert min(LATE)>=216 and max(LATE)<795
         download("late",LATE,14)
-    run()
+    run("extra" if args.extra else "late")

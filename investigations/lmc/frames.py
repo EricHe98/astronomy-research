@@ -27,7 +27,7 @@ def frame(task):
     if path.exists():
         with np.load(path) as f:
             return json.loads(str(f["record"]))
-    image = RomanImage(key,1018)
+    image = RomanImage(key,int(key[1:6]))
     try:
         wcs = image.meta["wcs"]
         x,y = wcs.invert(*CENTER,with_bounding_box=False)
