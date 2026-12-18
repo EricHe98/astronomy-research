@@ -53,3 +53,23 @@ python investigations/ecliptic/inventory.py --detector 1 --known
 ```
 
 The bright query is a field inventory. It cannot establish that an object is new. Earlier [short-arc admissible-region methods](https://dev.pan-starrs.ifa.hawaii.edu/project/MOPS/papers/Milani.2003.I-OrbitDeterminationWithVeryShortArcs.pdf) motivate testing a range of gravitationally allowed trajectories. The contribution here is their application to these particular reported positions and the associated Roman detector geometry.
+
+## Measure NMSR08 in three filters
+
+Run `python investigations/ecliptic/check_edge.py` for an offline recalculation of the fixed scores. In the [sample table](evidence/nmsr08_samples_uJy.csv), each row gives the filter, exposure and orbit example. The `dy_0` column contains the fitted target amplitude. The other 92 columns give equally processed trajectories offset along the edge by the indicated number of pixels. The robust scatter is 1.4826 times the median absolute deviation of the path means.
+
+For a full replay use the environment above and the released orbit states. The following commands acquire all 120 WFI09 cutouts, including the later background images, and write new evidence in the investigation folder. Use a clean checkout if you want to compare files afterward.
+
+```sh
+python investigations/ecliptic/target_frames.py --band f146 --pixels
+python investigations/ecliptic/target_frames.py --band f106 --pixels
+python investigations/ecliptic/target_frames.py --band f158 --pixels
+python investigations/ecliptic/measure_edge.py --band f146
+python investigations/ecliptic/measure_edge.py --band f106
+python investigations/ecliptic/measure_edge.py --band f158
+python investigations/ecliptic/export_edge.py
+python investigations/ecliptic/check_edge.py
+python investigations/ecliptic/edge_diagnostics.py
+```
+
+The archive steps use HTTP ranges and may transfer over a gigabyte. Cached arrays are stored under `data/cache/ecliptic/edge/`. Image versions and header hashes come from the WFI09 ledger. The measurement checks the cached science and quality array digests. Compare the resulting per-band position tables with the originals to check the released digests. Masked pixels can trigger all-NaN warnings. The primary score uses a fitted Gaussian with a constant local background. The later diagnostic sums a two-pixel-radius aperture and subtracts a local annulus using a stricter mask and a separate reference. The [report](NMSR08.md) explains what these scores can establish.

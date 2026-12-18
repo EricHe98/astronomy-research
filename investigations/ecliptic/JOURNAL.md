@@ -17,3 +17,9 @@ The first comparison to Horizons exposed a time endpoint roundoff and a nearly c
 ## 18 December 2026 · Follow-up prediction
 
 The NMSR08 astrometry ends after two filters. In the later F158 filter both example paths reach the WFI09 edge. The projected positions give 12 usable exposures in common under the five-pixel criterion. Commit `93d71ea` records the planned extraction, controls and exposure rule before acquiring its F158 target pixels. The next step is to compare the forced measurement with control trajectories and the two earlier bands. Keep that result separate from this orbit analysis.
+
+## 18 December 2026 · F158 follow-up
+
+The original F146 and F106 detections passed the control tests. Both fixed trajectories passed the F158 screen on the same 12 images. The primary path gave a score of 7.59. The aperture and time-order checks are subsequent diagnostics. A first time-order calculation stopped because image 2 masked three off-path locations. Keeping all 12 measured fluxes and using only the five fully sampled pairs for the time-order diagnostic avoids comparing permutations of different sizes.
+
+The [original catalog](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/blob/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/ROMAN_ALL18_NOVEL_CATALOG.csv) lists `v4B_full_013` as a two-band source. Searches using NMSR08, the candidate ID, its published coordinates, WFI09, F158 and Roman 1083 located the originating report and no separate third-band position. Indexing is incomplete. The [follow-up](NMSR08.md) claims a signal along the predicted path, without asserting priority. Next, test the edge astrometry against field stars and ask whether public images supply an independent date.

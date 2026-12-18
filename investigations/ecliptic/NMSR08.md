@@ -1,0 +1,49 @@
+# A third infrared signal along NMSR08’s path at the edge of Roman’s detector
+
+**18 December 2026 · Follow-up to a previously reported moving object**
+
+The faint moving source called NMSR08 seemed to disappear in the last of three infrared filters. There is a simple observational complication. By the time Roman switched to that filter, the source was predicted to be only about 12 pixels from the edge of detector WFI09 and moving out of view.
+
+**The first 12 exposures show a positive signal along the predicted path.** It appears in both halves of that sequence and weakens when we hold the position fixed or reverse the path. The measurement falls about **3 hours and 8 minutes after the last position in the earlier table**. If associated with NMSR08, it extends the time span traced by its light from 6.59 to 9.72 hours.
+
+![Two six-exposure detector images and a stack aligned with the predicted motion of NMSR08](evidence/nmsr08_f158_motion.png)
+
+The first two panels show the same small patch of the detector, with the left edge at column zero. The circles mark where the moving source was expected in each half. Red means more light than in a later reference image. The third panel follows the predicted motion across all twelve exposures. The brightest region is slightly left of center. Individual images are noisy, so the quantitative checks below matter more than the visual impression.
+
+## What was known
+
+David Jiménez Alba’s [Roman commissioning analysis](https://skydex.org/roman-1083-13-ultrafaint-tnos) identified NMSR08 in the ecliptic field. The [original table](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/blob/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/ROMAN_ALL18_NOVEL_CATALOG.csv) lists it as a two-band candidate with an F158 score of 0.0. The [astrometry table](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/blob/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/roman_13_novel_astrometry.csv) gives two F146 and two F106 positions. A zero in the catalog cannot tell us whether the source emitted light in F158.
+
+We used those four positions to calculate two [example trajectories](README.md) before extracting F158 pixels. The outer orbit fits the earlier positions better, so we chose its path for the primary test. On that path the source moves from x = 11.55 to x = −16.15 pixels across the visit. Its predicted center is on the detector in 20 of 48 images. The inner example gives 22. Only the first 12 keep both centers at least five pixels inside the detector. Applying the same margin to both paths avoids selecting images according to their brightness.
+
+## What the detector recorded
+
+We subtracted the light that stayed at each detector position and measured the remaining brightness along each path. We repeated the measurement at 92 nearby positions shifted parallel to the detector edge. The score below expresses the excess over the typical comparison path in units of their robust scatter. The comparison paths are correlated, so **7.59 is a contrast score**, with no conversion to a Gaussian detection significance.
+
+| Filter | Exposures used | Outer-path score | First half | Second half | Controls as high |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [F146](evidence/nmsr08_f146_photometry.json) | 24 | 23.90 | 17.66 | 13.12 | 0 of 92 |
+| [F106](evidence/nmsr08_f106_photometry.json) | 48 | 19.98 | 11.06 | 11.03 | 0 of 92 |
+| [F158](evidence/nmsr08_f158_photometry.json) | 12 | 7.59 | 5.36 | 4.49 | 0 of 92 |
+
+The F158 exposure midpoints run from 02:06:22 to 03:03:09 UTC on 1 October 2026. Their mean is MJD 61314.107473 UTC. The outer path predicts a displacement of about seven pixels in that interval. The measured F158 excess was 0.048 µJy on the Gaussian fit scale, against a control scatter of 0.0063 µJy. The inner path also passes the [fixed screen](EDGE_TEST.md), with a score of 5.02. The two paths overlap within roughly a pixel over these frames and sample the same photons.
+
+## Could a stationary feature have fooled us?
+
+We changed both the background image and the measurement method. The last 16 frames, when both predictions were more than five pixels outside the active detector, supplied the reference. A circular aperture gave a score of **4.97 following the motion**, 1.90 at the stationary midpoint and 0.38 following the reversed path. The moving-minus-stationary contrast was more modest, 2.24 units of control scatter. Removing one exposure at a time left scores of at least 3.96.
+
+We also changed the order of adjacent exposure pairs. A detector mask in the second image blocked some displaced test positions. Excluding the first pair from this diagnostic gave every ordering the same ten usable images. The actual ordering ranked first out of 120. These extra checks were designed after reading the primary result. They reuse the same images and do not supply independent probabilities. [Secondary measurements](evidence/nmsr08_secondary.json)
+
+The fitted center in the late-reference stack lies 0.72 pixel left and 0.12 pixel below the outer prediction. The scatter estimated by leaving out successive pairs is 0.29 and 0.17 pixel, respectively. With the original reference the horizontal offsets are +0.06, −0.18 and −0.60 pixel in successive filters. This drift could reflect trajectory error, calibration near the edge or noisy centering. It limits the use of the stack as precise astrometry.
+
+## Why the extra time matters
+
+Motion across the sky changes slightly as Roman moves around the Sun. An observation several hours later can help distinguish trajectories that overlap earlier. Here the two predictions still overlap enough that a positive flux on one path cannot determine the orbit. A second night or a position tied to a calibrated field-star frame would be more informative. Treat the F158 excess as **evidence for continued motion of the reported source**, with the association and absolute position still open to independent checks.
+
+The flux scale is affected by the assumed image profile, reference subtraction, different filters and commissioning calibration. We have not measured a reliable color or established a unique distance. This work makes no claim to the original discovery, a new designation or a second-night recovery.
+
+## Check the result
+
+From the repository root, run `python investigations/ecliptic/check_edge.py`. Standard Python suffices. This recomputes the full and half-sequence contrasts for both predictions from the [per-frame measurements](evidence/nmsr08_samples_uJy.csv). The [full instructions](REPRODUCE.md#measure-nmsr08-in-three-filters) start from the archive pixels. [Predicted positions and cutout hashes](evidence/nmsr08_f158_positions.csv) · [Analysis log](JOURNAL.md)
+
+This analysis used NASA Roman WFI commissioning data from MAST, program 1083, dataset K. OpenAI Codex ran the analysis and drafted the report under human direction. The test was fixed locally without public preregistration. No outside team has verified the additional measurement for this project. [Credits](../../CREDITS.md)

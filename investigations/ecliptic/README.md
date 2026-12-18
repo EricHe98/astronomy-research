@@ -2,6 +2,8 @@
 
 **A test of eight previously reported candidates · 18 December 2026**
 
+**Follow-up measurement** · [NMSR08 in the final infrared filter as it approaches the detector edge](NMSR08.md)
+
 Two small bodies can trace almost the same path across the sky for a few hours even if one is much closer to the Sun. How well can a single night of data distinguish them?
 
 **For three Roman candidates, we found two very different orbits that fit the reported positions within our stated error test.** In one example the object stays closer to the Sun than 30 astronomical units throughout its orbit. In the other, it stays farther away than 30 au. One au is the mean Earth–Sun distance. Neptune orbits at roughly 30 au.

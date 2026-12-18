@@ -1,0 +1,85 @@
+{
+  "band": "f158",
+  "scheduled": 48,
+  "common_frames": 12,
+  "used": [
+    "r0108301003001001001_0001_wfi09_f158",
+    "r0108301003001001001_0002_wfi09_f158",
+    "r0108301003001001001_0003_wfi09_f158",
+    "r0108301003001001001_0004_wfi09_f158",
+    "r0108301003001001001_0005_wfi09_f158",
+    "r0108301003001001001_0006_wfi09_f158",
+    "r0108301003001001001_0007_wfi09_f158",
+    "r0108301003001001001_0008_wfi09_f158",
+    "r0108301003001001001_0009_wfi09_f158",
+    "r0108301003001001001_0010_wfi09_f158",
+    "r0108301003001001001_0011_wfi09_f158",
+    "r0108301003001001001_0012_wfi09_f158"
+  ],
+  "paths": {
+    "inside": {
+      "full": {
+        "valid": 12,
+        "controls": 92,
+        "control_median_uJy": -0.00011247906674900805,
+        "excess_uJy": 0.031718468279457575,
+        "control_mad_sigma_uJy": 0.006320647889412631,
+        "robust_score": 5.018230541300589,
+        "controls_at_least_as_high": 0
+      },
+      "halves": [
+        {
+          "valid": 6,
+          "controls": 92,
+          "control_median_uJy": 0.00024387720863211358,
+          "excess_uJy": 0.02923619030442944,
+          "control_mad_sigma_uJy": 0.01125211478592999,
+          "robust_score": 2.5982840435459584,
+          "controls_at_least_as_high": 0
+        },
+        {
+          "valid": 6,
+          "controls": 92,
+          "control_median_uJy": -2.4788488170223697e-05,
+          "excess_uJy": 0.033756699400525815,
+          "control_mad_sigma_uJy": 0.008120078642621788,
+          "robust_score": 4.157188727623769,
+          "controls_at_least_as_high": 1
+        }
+      ],
+      "passes_screen": true
+    },
+    "outside": {
+      "full": {
+        "valid": 12,
+        "controls": 92,
+        "control_median_uJy": 2.159703774053777e-05,
+        "excess_uJy": 0.04819117532938044,
+        "control_mad_sigma_uJy": 0.006348037749674387,
+        "robust_score": 7.5915073649100995,
+        "controls_at_least_as_high": 0
+      },
+      "halves": [
+        {
+          "valid": 6,
+          "controls": 92,
+          "control_median_uJy": 0.0010567932533399116,
+          "excess_uJy": 0.04855844944868229,
+          "control_mad_sigma_uJy": 0.009054117195670747,
+          "robust_score": 5.363134626962931,
+          "controls_at_least_as_high": 0
+        },
+        {
+          "valid": 6,
+          "controls": 92,
+          "control_median_uJy": 0.0010573873594001471,
+          "excess_uJy": 0.04575291467281958,
+          "control_mad_sigma_uJy": 0.01018615969942039,
+          "robust_score": 4.491674588159364,
+          "controls_at_least_as_high": 1
+        }
+      ],
+      "passes_screen": true
+    }
+  }
+}
