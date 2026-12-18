@@ -1,10 +1,18 @@
-# A half-hour shift in the eclipses of OGLE-LMC-ECL-31706
+# Suggestive — The interval between two eclipses appears to have changed
 
-The two eclipses of this binary in the Large Magellanic Cloud are no longer spaced as they were a decade ago. **The secondary eclipse fell about 23 minutes early in the 2014–2020 optical data and about 30 minutes late in Roman's November 2026 images.** Both numbers are relative to half an orbit after the primary eclipse.
+**Maintainer’s brief · Suggestive · Research record · 18 December 2026**
 
-The measurements support a change in the timing of the light minima. A slowly rotating elliptical orbit could explain it. We cannot yet distinguish that explanation from changes in how light is distributed across the stars.
+One eclipse used to arrive about 23 minutes before the halfway point between successive primary eclipses. Later it came roughly half an hour after that point. A prediction based on optical data matched newly examined Roman images. The older and newer observations make this short-period binary worth monitoring.
 
-![Eclipse timing measured in four groups of OGLE observations and one Roman series. The secondary eclipse changes from early to late. Two optical extrapolations diverge after 2026. The Roman light curves below show the fitted centers.](spacing.png)
+**Can we say the orbit turned?** A specialist would first ask whether a darker patch on a star could move the deepest part of an eclipse. It could. A gap near minimum also matters. Plausible Roman fits put the delay between about 22 and 32 minutes. The extra images cover the same two events. Spectra and complete eclipses in several colours would distinguish a changing orbit from uneven light.
+
+![Eclipse timing measured in four groups of OGLE observations and one Roman series. The secondary eclipse changes from early to late. The Roman light curves below show the fitted centers.](spacing.png)
+
+The vertical bars show sampling uncertainty. They exclude the model shifts discussed below. The dotted reference marks equal spacing. The two coloured curves below fit the observed dips separately.
+
+![Roman field and measured light loss at both eclipses, showing the neighbouring star that dilutes the signal](../eclipses.png)
+
+The upper row of these field images identifies the eclipsing peak A. The nearby peak B is the main source of dilution. This earlier imaging uses the same eclipse pair.
 
 ## Why this system is worth following
 
@@ -42,6 +50,14 @@ Run [eccentricity.py](eccentricity.py) to convert the saved timings, bootstrap p
 ## Methods
 
 We folded each survey at the updated period and fitted the two eclipse centres separately. The optical analysis used [local profiles](profiles.py) within 0.13 cycles of each expected centre, with free depth, width and shape. We subtracted the primary shift from the secondary shift and converted to minutes by multiplying by 1,399.29. We resampled entire OGLE nights 800 times and used blocks of three usable Roman exposures to preserve short-range correlations. We fitted alternative clocks to the optical data, then checked their predictions with the reserved Roman exposures. The [reduction instructions](REPRODUCE.md) cover the mask, profile and alias tests.
+
+## Error budget and review status
+
+The table gives within-survey resampling ranges. Alternative Roman profiles and apertures move the fitted delay down to 22.3 minutes, below the nominal 25.9-minute lower endpoint. The 136 frames cannot measure event-to-event scatter. Dropping one optical season changes a forecast by about 21 minutes. Neither a single formal interval nor the conditional eccentricity estimate captures all these effects.
+
+A timing survey in *Monthly Notices of the Royal Astronomical Society* would need repeat eclipse pairs, a test for surface structure and an independently selected sample of short-period binaries. Complete multi-colour ingress and egress plus radial velocities would reopen the orbital interpretation of this example.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## What the observations say
 
@@ -85,7 +101,7 @@ A sinusoid fitted to the optical fluxes alone favors a period near 17.6 years. A
 
 For scale, if the system is nearly edge-on and each minimum traces conjunction, the [first-order timing relation](https://arxiv.org/pdf/1001.2010#page=7) gives e cos ω ≈ πD/2, about +0.033 in 2026. This conditional estimate combines eccentricity and orientation. It is not an orbital solution.
 
-**A useful next observation is a well-sampled pair of eclipses in late 2029.** The two optical curves in the figure extrapolate to roughly −4 and +15 minutes then. Resolved measurements of both wings, recorded in multiple filters, would test the predicted turnover and whether the shift depends on wavelength. Spectroscopy that separates the nearby star could test eccentricity directly.
+**A useful next observation is a well-sampled pair of eclipses in late 2029.** The two candidate clocks disagree on whether the secondary eclipse should still be late by then. The difference between those scenarios is not a forecast interval. Resolved measurements of both wings, recorded in multiple filters, would test the predicted turnover and whether the shift depends on wavelength. Spectroscopy that separates the nearby star could test eccentricity directly.
 
 [How to reproduce the analysis](REPRODUCE.md) · [Prior work, archive checks and journal](JOURNAL.md) · [Original localization report](../README.md)
 
