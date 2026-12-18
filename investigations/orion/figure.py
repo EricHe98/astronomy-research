@@ -38,31 +38,36 @@ def render(det,center):
 def main():
     measurements = json.loads((HERE/"result.json").read_text())["regions"][2:]
     robustness = json.loads((HERE/"robustness.json").read_text())["regions"]
-    item = measurements[1]
-    assert item["identifier"]==3
-    fig = plt.figure(figsize=(10,9))
-    fig.text(.078,.951,"Motion in the northern Orion fingers",fontsize=20,color=INK,weight="bold")
-    fig.text(.079,.914,"Region 3   /   The same patch of sky on two dates. North is up and east is left.",fontsize=11,color=GRAY)
+    fig = plt.figure(figsize=(10,12.35))
+    fig.text(.078,.958,"Can we follow the same patch of glowing gas?",fontsize=18,color=INK,weight="bold")
+    fig.text(.079,.927,"Orion   /   Webb and Roman   /   Same sky area in each row, north up and east left.",fontsize=11,color=GRAY)
     cmap = plt.get_cmap("inferno").copy()
     cmap.set_bad("#627184")
-    for j,(det,title) in enumerate([("NIRCAM","Webb  F162M  ·  2022"),("WFI18","Roman  WFI18  ·  2026"),
-                                     ("WFI16","Roman  WFI16  ·  2026")]):
-        ax = fig.add_axes([.078+.288*j,.56,.268,.2978])
-        d = render(det,item["center"])
-        lo,hi = np.nanpercentile(d,[4,99.6])
-        ax.imshow(d,cmap=cmap,origin="lower",extent=[1.45,-1.45,-1.45,1.45],vmin=lo,vmax=hi)
-        ax.add_patch(plt.Circle((0,0),.20,ec="white",ls="--",lw=1.2,fill=False))
-        if j:
-            pt = item["detectors"][j-1]["vector"]
-            ax.add_patch(plt.Circle(pt,.20,ec="#4EFFE9",lw=1.5,fill=False))
-        else:
-            ax.plot([1.23,.73],[-1.2,-1.2],lw=2,color="white")
-            ax.text(.98,-1.095,"0.5″",ha="center",color="white",size=9)
-        ax.set_title(title,color=INK,weight="bold",size=11,pad=8)
-        ax.axis("off")
-    fig.text(.078,.526,"Dashed circles mark the 2022 position. Solid circles show the fitted shifts. Gray pixels are masked.",color=GRAY,size=10)
-    fig.text(.078,.463,"How much does the choice of fitting window matter?",fontsize=14,color=INK,weight="bold")
-    ax = fig.add_axes([.132,.145,.79,.233])
+    for row,(item,label) in enumerate(zip(measurements[:2],["2  /  conflicting matches","3  /  consistent matches"])):
+        y = .676 - row*.237
+        fig.text(.079,y+.208,"Region "+label,size=11.5,color=INK,weight="bold")
+        for j,(det,title) in enumerate([("NIRCAM","Webb F162M · 2022"),("WFI18","Roman WFI18 · 2026"),
+                                         ("WFI16","Roman WFI16 · 2026")]):
+            ax = fig.add_axes([.078+.288*j,y,.264,.198])
+            d = render(det,item["center"])
+            lo,mid,hi = np.nanpercentile(d,[10,50,90])
+            ax.imshow((d-mid)/(hi-lo),cmap=cmap,origin="lower",extent=[1.45,-1.45,-1.45,1.45],vmin=-.65,vmax=1.25)
+            ax.add_patch(plt.Circle((0,0),.20,ec="white",ls="--",lw=1.2,fill=False))
+            if j:
+                pt = item["detectors"][j-1]["vector"]
+                ax.add_patch(plt.Circle(pt,.20,ec="#4EFFE9",lw=1.5,fill=False))
+                alternative = robustness[row]["variants"][1]["vector"]
+                ax.plot(*alternative,marker="+",color="white",mew=1.8,ms=10)
+            else:
+                ax.plot([1.23,.73],[-1.2,-1.2],lw=2,color="white")
+                ax.text(.98,-1.095,"0.5″",ha="center",color="white",size=9)
+            ax.text(.037,.91,title,transform=ax.transAxes,color="white",size=9,
+                    bbox=dict(boxstyle="round,pad=.24",fc="#142D43",ec="none",alpha=.90))
+            ax.axis("off")
+    fig.text(.078,.415,"Dashed circle = earlier position. Cyan = first fit. Cross = mean alternative match. Grey = masked.",color=GRAY,size=10)
+    fig.text(.078,.394,"All stamps show local contrast on a common normalized scale. Compare positions and shapes only.",color=GRAY,size=10)
+    fig.text(.078,.355,"How much does the choice of fitting window matter?",fontsize=14,color=INK,weight="bold")
+    ax = fig.add_axes([.132,.118,.79,.18])
     ax.axvline(0,color="#9BAEB9",lw=1.1)
     for i,(r,q) in enumerate(zip(measurements,robustness,strict=True)):
         center = np.subtract(r["center"],[26.434429308807825,-95.9])
@@ -70,6 +75,8 @@ def main():
         a,b = [unit@v["vector"] for v in q["variants"][:2]]
         y = 6-i
         ax.plot([a,b],[y,y],lw=2,color="#A3B2BC")
+        individual = [unit@d["vector"] for d in r["detectors"]]
+        ax.scatter(individual,[y+.065]*2,marker="|",s=122,lw=1.15,color=INK,zorder=4)
         ax.scatter([a],[y+.065],marker="o",s=52,color=TEAL,zorder=3)
         ax.scatter([b],[y-.065],marker="D",s=39,fc="white",ec=RED,lw=1.5,zorder=3)
     ax.set_xlim(-.285,.595)
@@ -85,7 +92,7 @@ def main():
     ax.legend(handles=[Line2D([],[],marker="o",ls="none",color=TEAL,label="Window at historical prediction"),
                        Line2D([],[],marker="D",ls="none",mfc="white",mec=RED,label="Window at 2022 position")],
               frameon=False,loc="lower center",ncol=2,bbox_to_anchor=(.5,1.0),fontsize=10)
-    fig.text(.08,.05,"Each point averages two F158 detector measurements. Region 2 changes direction when the window moves.",size=9.5,color=GRAY)
+    fig.text(.08,.05,"Ticks show the two original detector fits. The two windows give opposite directions in region 2.",size=9.5,color=GRAY)
     fig.text(.08,.025,"The broader F146 images lacked usable alignment stars. A second passband could not verify the shifts.",size=9.5,color=GRAY)
     fig.savefig(HERE/"orion.png",dpi=145,facecolor="white")
     plt.close(fig)

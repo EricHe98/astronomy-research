@@ -1,12 +1,14 @@
-# Which features in Orion’s outflow can we track across four years?
+# Inconclusive — The Orion images cannot establish whether two shocks are closing
 
-**Six patches of infrared emission in the northern Orion fingers move outward by 0.17–0.49 arcseconds in projection between 2022 and 2026.** Their apparent motion survives a change in where we fit each feature. A seventh patch gives a particularly useful warning. Two Roman detectors agree closely on its displacement, yet changing the fitting window reverses the inferred direction.
+**Maintainer’s brief · Inconclusive · Research record · 18 December 2026**
 
-Our original question was whether a fast molecular knot is closing on the bow shock HH 207. **We could not measure that closing rate reliably.** A separate check in a broader Roman filter also failed because too few usable stars remained for alignment. The successful measurements below refer specifically to Webb F162M and Roman F158.
+We could not show whether a fast knot of hot gas is catching the curved shock ahead of it. A filament confuses the first match and a bright star spoils part of the second. The wider-filter check also failed. No reliable closing speed follows.
 
-![Region 3 has shifted north in both Roman images relative to Webb. The chart shows how the radial displacement depends on the fitting window across all seven selected regions.](orion.png)
+**Why should an expert doubt an apparently good match?** Movies of a changing glow can make different parts of it look like the same moving point. In region 2, two detectors agree, yet shifting the comparison box reverses the direction. Both use the same earlier image. Six other patches move outward under either choice. New images through the same narrow filters could test whether we are following the same structures.
 
-*The images cover 2.9″ on each side. Webb has been blurred to approximate the Roman resolution for display. The stretches are independent. In the chart, the rightward direction means away from the proposed explosion site. The lines between points show the effect of changing the window, not statistical error bars.*
+![Region 2 gives conflicting matches, while region 3 shifts north in both Roman images. The chart shows how the radial displacement depends on the fitting window across all seven selected regions.](orion.png)
+
+*The images cover 2.9″ on each side. Webb has been blurred to approximate the Roman resolution for display. Each panel shows contrast relative to its median, in units of its 90th minus 10th percentile. The shared scale compares shapes only. Absolute brightness cannot be compared across filters. In the chart, the rightward direction means away from the proposed explosion site. The joining lines show the effect of changing the window. Small ticks mark individual detector fits for the original window. These comparisons do not provide a confidence interval.*
 
 ## Why the distinction matters
 
@@ -47,6 +49,14 @@ The [offline vector check](compare_vectors.py) recomputes the extrapolations and
 ## Methods
 
 For a published shift *s* and position angle *θ*, we used *s* × (sin *θ*, cos *θ*) × 4.02 / (2,125 / 365.25) for the comparison regions. The [primary pair calculation](prior.py) uses the precise adopted timestamps. We registered the images on stars, blurred the Webb templates and fitted shifts on unmasked Roman pixels while varying the background and fitting radius. We used WFI18 to select the seven comparison regions, then applied the [frozen tests](VALIDATION.md) on WFI16. We checked the effect of centering each window on the earlier peak and repeated the full selection audit in [the reproduction guide](REPRODUCE.md). The comparison uses one Webb image per filter for both Roman detectors.
+
+## Error budget and review status
+
+Typical reference residuals of 0.006–0.013″ and a 0.023″ detector difference in region 2 miss a 0.647″ change in the radial answer when the fitting box moves. Shape and wavelength differences dominate there. The comparison plot shows alternative fits and detector spread. Two detectors sharing a template cannot supply a total confidence interval.
+
+A proper-motion catalogue for *The Astronomical Journal* would require matched filters, an independent template epoch and a complete list of attempted matches, including blends. Extending the current fit to more knots without those changes would multiply the identification problem.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## A new comparison of seven regions
 
