@@ -33,3 +33,16 @@ python investigations/lmc/sample/figure.py
 - Intermediate images, catalogue responses and [per-field reductions](control_measure.py) live under ignored `data/cache/lmc/`. Use `control_measure.py --check` after a first reduction to compare every intermediate value. The [decision code](control_decision.py) replays 2,000 field resamples as well as the tests checked by the separate audit. Omit its `--check` only in a working copy where regenerating the summary and ledgers is intended. The [plotting code](figure.py) writes the PNG in place. Minor floating point and font differences can occur across platforms.
 
 The definitive scripts use the full set of comparison fields. The optional single-field switches are for diagnosis. They cannot create a full decision on their own. A cached replay checks reproducibility on the same photons and adds no independent astronomical evidence.
+
+## Conditional eclipse recovery and the later stress test
+
+After the control reduction, run these commands from the repository root.
+
+```sh
+python investigations/lmc/sample/recovery.py --check
+python investigations/lmc/sample/dispositions.py --check
+python investigations/lmc/sample/thresholds.py --check
+python investigations/lmc/sample/recovery_figure.py
+```
+
+[recovery.py](recovery.py) uses the [fixed design](RECOVERY.md), the intermediate comparison reductions and the cached control stamps. It reproduces all 320 planned rows with field and detector omissions. [dispositions.py](dispositions.py) and [thresholds.py](thresholds.py) also work offline from Git alone, with the standard library. The latter independently recomputes the scales, matches the grid to the early control ledger, verifies the two-date decisions and repeats the exploratory amplitude changes. [recovery_figure.py](recovery_figure.py) uses only the derived files plus Matplotlib and NumPy.

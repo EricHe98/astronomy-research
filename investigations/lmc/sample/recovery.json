@@ -1,0 +1,2820 @@
+{
+  "scales": {
+    "early": {
+      "all": 0.023648539221114775,
+      "01": 0.023891422207655597,
+      "02": 0.023523111477672696,
+      "03": 0.023521865861346986,
+      "04": 0.023614428536368956,
+      "10": 0.023743649585588934,
+      "12": 0.02090834678613995,
+      "14": 0.024151341638938943,
+      "15": 0.024474473139415937,
+      "16": 0.023794228806189106,
+      "17": 0.024785167268647792,
+      "18": 0.023799839741745654
+    },
+    "late": {
+      "all": 0.01735642111861522,
+      "01": 0.017670446997295235,
+      "02": 0.0176555633621689,
+      "10": 0.017499046579944038,
+      "12": 0.018124175364398497,
+      "13": 0.017604252378942958,
+      "14": 0.017650034234067264,
+      "15": 0.013713898589160242,
+      "16": 0.017729292087537197,
+      "17": 0.01749861583014392,
+      "18": 0.017946715627889995
+    }
+  },
+  "cutoffs": {
+    "early": 0.12392583634323896,
+    "late": 0.09062087682199249
+  },
+  "coverage": {
+    "eligible": 13,
+    "field": 11,
+    "masked": 3,
+    "changed_bright": 2,
+    "different_band": 1,
+    "missing_alternative": 1,
+    "no_pair": 1
+  },
+  "trials": {
+    "alternative_0.00": {
+      "all_early": {
+        "n": 32,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 13,
+          "unavailable": 19
+        },
+        "fields": 0
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 13
+        },
+        "fields": 0
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 12
+        },
+        "fields": 0
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        },
+        {
+          "n": 5,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 5
+          },
+          "fields": 0
+        },
+        {
+          "n": 6,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 6
+          },
+          "fields": 0
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 7
+          },
+          "fields": 0
+        },
+        {
+          "n": 4,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 4
+          },
+          "fields": 0
+        },
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "03": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12": {
+          "n": 9,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 9
+          },
+          "fields": 0
+        },
+        "15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      }
+    },
+    "alternative_0.15": {
+      "all_early": {
+        "n": 32,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 13,
+          "unavailable": 19
+        },
+        "fields": 0
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 13
+        },
+        "fields": 0
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 12
+        },
+        "fields": 0
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        },
+        {
+          "n": 5,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 5
+          },
+          "fields": 0
+        },
+        {
+          "n": 6,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 6
+          },
+          "fields": 0
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 7
+          },
+          "fields": 0
+        },
+        {
+          "n": 4,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 4
+          },
+          "fields": 0
+        },
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "03": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12": {
+          "n": 9,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 9
+          },
+          "fields": 0
+        },
+        "15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      }
+    },
+    "alternative_0.28": {
+      "all_early": {
+        "n": 32,
+        "correct": 4,
+        "by_outcome": {
+          "alternative": 4,
+          "weak": 9,
+          "unavailable": 19
+        },
+        "fields": 3
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 4,
+        "by_outcome": {
+          "alternative": 4,
+          "weak": 9
+        },
+        "fields": 3
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 3,
+        "by_outcome": {
+          "alternative": 3,
+          "weak": 9
+        },
+        "fields": 3
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        },
+        {
+          "n": 5,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 2
+          },
+          "fields": 3
+        },
+        {
+          "n": 6,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 6
+          },
+          "fields": 0
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 7
+          },
+          "fields": 0
+        },
+        {
+          "n": 4,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 2
+          },
+          "fields": 2
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "alternative": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 2,
+          "by_outcome": {
+            "weak": 9,
+            "alternative": 2
+          },
+          "fields": 2
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 7
+          },
+          "fields": 3
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 8
+          },
+          "fields": 2
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 8
+          },
+          "fields": 2
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 7
+          },
+          "fields": 3
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 2,
+          "by_outcome": {
+            "weak": 9,
+            "alternative": 2
+          },
+          "fields": 2
+        },
+        "02": {
+          "n": 10,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 7
+          },
+          "fields": 3
+        },
+        "03": {
+          "n": 10,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 8
+          },
+          "fields": 2
+        },
+        "10": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "12": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "15": {
+          "n": 10,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 8
+          },
+          "fields": 2
+        },
+        "16": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "18": {
+          "n": 10,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 7
+          },
+          "fields": 3
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 2,
+          "by_outcome": {
+            "weak": 9,
+            "alternative": 2
+          },
+          "fields": 2
+        },
+        "02": {
+          "n": 10,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 7
+          },
+          "fields": 3
+        },
+        "10": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "12": {
+          "n": 9,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 7
+          },
+          "fields": 2
+        },
+        "15": {
+          "n": 10,
+          "correct": 2,
+          "by_outcome": {
+            "alternative": 2,
+            "weak": 8
+          },
+          "fields": 2
+        },
+        "16": {
+          "n": 11,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 8
+          },
+          "fields": 3
+        },
+        "18": {
+          "n": 10,
+          "correct": 3,
+          "by_outcome": {
+            "alternative": 3,
+            "weak": 7
+          },
+          "fields": 3
+        }
+      }
+    },
+    "alternative_0.40": {
+      "all_early": {
+        "n": 32,
+        "correct": 9,
+        "by_outcome": {
+          "alternative": 9,
+          "weak": 4,
+          "unavailable": 19
+        },
+        "fields": 6
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 9,
+        "by_outcome": {
+          "alternative": 9,
+          "weak": 4
+        },
+        "fields": 6
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 8,
+        "by_outcome": {
+          "alternative": 8,
+          "weak": 4
+        },
+        "fields": 6
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        },
+        {
+          "n": 5,
+          "correct": 4,
+          "by_outcome": {
+            "alternative": 4,
+            "weak": 1
+          },
+          "fields": 3
+        },
+        {
+          "n": 6,
+          "correct": 4,
+          "by_outcome": {
+            "weak": 2,
+            "alternative": 4
+          },
+          "fields": 3
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 3,
+          "by_outcome": {
+            "weak": 4,
+            "alternative": 3
+          },
+          "fields": 3
+        },
+        {
+          "n": 4,
+          "correct": 4,
+          "by_outcome": {
+            "alternative": 4
+          },
+          "fields": 4
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "alternative": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "weak": 4,
+            "alternative": 7
+          },
+          "fields": 5
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 8,
+          "by_outcome": {
+            "alternative": 8,
+            "weak": 2
+          },
+          "fields": 6
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 3
+          },
+          "fields": 5
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 8,
+          "by_outcome": {
+            "alternative": 8,
+            "weak": 3
+          },
+          "fields": 6
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6,
+            "weak": 4
+          },
+          "fields": 5
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "weak": 4,
+            "alternative": 7
+          },
+          "fields": 5
+        },
+        "02": {
+          "n": 10,
+          "correct": 8,
+          "by_outcome": {
+            "alternative": 8,
+            "weak": 2
+          },
+          "fields": 6
+        },
+        "03": {
+          "n": 10,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 3
+          },
+          "fields": 5
+        },
+        "10": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "12": {
+          "n": 11,
+          "correct": 8,
+          "by_outcome": {
+            "alternative": 8,
+            "weak": 3
+          },
+          "fields": 6
+        },
+        "15": {
+          "n": 10,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "16": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "18": {
+          "n": 10,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6,
+            "weak": 4
+          },
+          "fields": 5
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "weak": 4,
+            "alternative": 7
+          },
+          "fields": 5
+        },
+        "02": {
+          "n": 10,
+          "correct": 8,
+          "by_outcome": {
+            "alternative": 8,
+            "weak": 2
+          },
+          "fields": 6
+        },
+        "10": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "12": {
+          "n": 9,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 2
+          },
+          "fields": 5
+        },
+        "15": {
+          "n": 10,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "16": {
+          "n": 11,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7,
+            "weak": 4
+          },
+          "fields": 5
+        },
+        "18": {
+          "n": 10,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6,
+            "weak": 4
+          },
+          "fields": 5
+        }
+      }
+    },
+    "alternative_0.56": {
+      "all_early": {
+        "n": 32,
+        "correct": 13,
+        "by_outcome": {
+          "alternative": 13,
+          "unavailable": 19
+        },
+        "fields": 8
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 13,
+        "by_outcome": {
+          "alternative": 13
+        },
+        "fields": 8
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 12,
+        "by_outcome": {
+          "alternative": 12
+        },
+        "fields": 8
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "alternative": 1
+          },
+          "fields": 1
+        },
+        {
+          "n": 5,
+          "correct": 5,
+          "by_outcome": {
+            "alternative": 5
+          },
+          "fields": 4
+        },
+        {
+          "n": 6,
+          "correct": 6,
+          "by_outcome": {
+            "alternative": 6
+          },
+          "fields": 5
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 7,
+          "by_outcome": {
+            "alternative": 7
+          },
+          "fields": 6
+        },
+        {
+          "n": 4,
+          "correct": 4,
+          "by_outcome": {
+            "alternative": 4
+          },
+          "fields": 4
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "alternative": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "03": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 9,
+          "correct": 9,
+          "by_outcome": {
+            "alternative": 9
+          },
+          "fields": 6
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "alternative": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "alternative": 10
+          },
+          "fields": 7
+        }
+      }
+    },
+    "bright_0.00": {
+      "all_early": {
+        "n": 32,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 13,
+          "unavailable": 19
+        },
+        "fields": 0
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 13
+        },
+        "fields": 0
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 0,
+        "by_outcome": {
+          "weak": 12
+        },
+        "fields": 0
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        },
+        {
+          "n": 5,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 5
+          },
+          "fields": 0
+        },
+        {
+          "n": 6,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 6
+          },
+          "fields": 0
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 7
+          },
+          "fields": 0
+        },
+        {
+          "n": 4,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 4
+          },
+          "fields": 0
+        },
+        {
+          "n": 1,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 1
+          },
+          "fields": 0
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "03": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "02": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "10": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "12": {
+          "n": 9,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 9
+          },
+          "fields": 0
+        },
+        "15": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        },
+        "16": {
+          "n": 11,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 11
+          },
+          "fields": 0
+        },
+        "18": {
+          "n": 10,
+          "correct": 0,
+          "by_outcome": {
+            "weak": 10
+          },
+          "fields": 0
+        }
+      }
+    },
+    "bright_0.15": {
+      "all_early": {
+        "n": 32,
+        "correct": 12,
+        "by_outcome": {
+          "bright": 12,
+          "unavailable": 19,
+          "weak": 1
+        },
+        "fields": 7
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 12,
+        "by_outcome": {
+          "bright": 12,
+          "weak": 1
+        },
+        "fields": 7
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 11,
+        "by_outcome": {
+          "bright": 11,
+          "weak": 1
+        },
+        "fields": 7
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        },
+        {
+          "n": 5,
+          "correct": 5,
+          "by_outcome": {
+            "bright": 5
+          },
+          "fields": 4
+        },
+        {
+          "n": 6,
+          "correct": 5,
+          "by_outcome": {
+            "bright": 5,
+            "weak": 1
+          },
+          "fields": 4
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 6,
+          "by_outcome": {
+            "bright": 6,
+            "weak": 1
+          },
+          "fields": 5
+        },
+        {
+          "n": 4,
+          "correct": 4,
+          "by_outcome": {
+            "bright": 4
+          },
+          "fields": 4
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "02": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "03": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "10": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "16": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "18": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "02": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "10": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "12": {
+          "n": 9,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9
+          },
+          "fields": 6
+        },
+        "15": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "16": {
+          "n": 11,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10,
+            "weak": 1
+          },
+          "fields": 6
+        },
+        "18": {
+          "n": 10,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9,
+            "weak": 1
+          },
+          "fields": 6
+        }
+      }
+    },
+    "bright_0.28": {
+      "all_early": {
+        "n": 32,
+        "correct": 13,
+        "by_outcome": {
+          "bright": 13,
+          "unavailable": 19
+        },
+        "fields": 8
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 13,
+        "by_outcome": {
+          "bright": 13
+        },
+        "fields": 8
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 12,
+        "by_outcome": {
+          "bright": 12
+        },
+        "fields": 8
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        },
+        {
+          "n": 5,
+          "correct": 5,
+          "by_outcome": {
+            "bright": 5
+          },
+          "fields": 4
+        },
+        {
+          "n": 6,
+          "correct": 6,
+          "by_outcome": {
+            "bright": 6
+          },
+          "fields": 5
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 7,
+          "by_outcome": {
+            "bright": 7
+          },
+          "fields": 6
+        },
+        {
+          "n": 4,
+          "correct": 4,
+          "by_outcome": {
+            "bright": 4
+          },
+          "fields": 4
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "03": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 9,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9
+          },
+          "fields": 6
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      }
+    },
+    "bright_0.40": {
+      "all_early": {
+        "n": 32,
+        "correct": 13,
+        "by_outcome": {
+          "bright": 13,
+          "unavailable": 19
+        },
+        "fields": 8
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 13,
+        "by_outcome": {
+          "bright": 13
+        },
+        "fields": 8
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 12,
+        "by_outcome": {
+          "bright": 12
+        },
+        "fields": 8
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        },
+        {
+          "n": 5,
+          "correct": 5,
+          "by_outcome": {
+            "bright": 5
+          },
+          "fields": 4
+        },
+        {
+          "n": 6,
+          "correct": 6,
+          "by_outcome": {
+            "bright": 6
+          },
+          "fields": 5
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 7,
+          "by_outcome": {
+            "bright": 7
+          },
+          "fields": 6
+        },
+        {
+          "n": 4,
+          "correct": 4,
+          "by_outcome": {
+            "bright": 4
+          },
+          "fields": 4
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "03": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 9,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9
+          },
+          "fields": 6
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      }
+    },
+    "bright_0.56": {
+      "all_early": {
+        "n": 32,
+        "correct": 13,
+        "by_outcome": {
+          "bright": 13,
+          "unavailable": 19
+        },
+        "fields": 8
+      },
+      "eligible": {
+        "n": 13,
+        "correct": 13,
+        "by_outcome": {
+          "bright": 13
+        },
+        "fields": 8
+      },
+      "distinct": {
+        "n": 12,
+        "correct": 12,
+        "by_outcome": {
+          "bright": 12
+        },
+        "fields": 8
+      },
+      "separation": [
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        },
+        {
+          "n": 5,
+          "correct": 5,
+          "by_outcome": {
+            "bright": 5
+          },
+          "fields": 4
+        },
+        {
+          "n": 6,
+          "correct": 6,
+          "by_outcome": {
+            "bright": 6
+          },
+          "fields": 5
+        }
+      ],
+      "ratio": [
+        {
+          "n": 7,
+          "correct": 7,
+          "by_outcome": {
+            "bright": 7
+          },
+          "fields": 6
+        },
+        {
+          "n": 4,
+          "correct": 4,
+          "by_outcome": {
+            "bright": 4
+          },
+          "fields": 4
+        },
+        {
+          "n": 1,
+          "correct": 1,
+          "by_outcome": {
+            "bright": 1
+          },
+          "fields": 1
+        }
+      ],
+      "omit_field": {
+        "01-01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02-02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "03-12": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10-10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12-12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15-15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16-16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18-18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_early": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "03": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      },
+      "omit_late": {
+        "01": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "02": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "10": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "12": {
+          "n": 9,
+          "correct": 9,
+          "by_outcome": {
+            "bright": 9
+          },
+          "fields": 6
+        },
+        "15": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        },
+        "16": {
+          "n": 11,
+          "correct": 11,
+          "by_outcome": {
+            "bright": 11
+          },
+          "fields": 7
+        },
+        "18": {
+          "n": 10,
+          "correct": 10,
+          "by_outcome": {
+            "bright": 10
+          },
+          "fields": 7
+        }
+      }
+    }
+  },
+  "wrong_null_or_bright": 0,
+  "passes": false
+}

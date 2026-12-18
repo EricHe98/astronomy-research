@@ -32,3 +32,11 @@ The [replay](pilot_replay.json) used only the 26 early and 123 later images alre
 | 12694 later | 12 / 66 | 82.2% | Fails the minimum area of 85% |
 
 Neither binary yields a two-date identification. In 31706 the two strongest peaks themselves pass the coverage check. A fainter peak can still veto the search because the missing light could occur there. The one measurable 12694 date has no qualifying replication. No adjustment to these rules was made. The ratio in the table is a smoothed image statistic, not an intrinsic eclipse depth.
+
+### Control decision and stop
+
+All 480 off-target stamps from 352 files passed the checksum replay. Image plane reads totalled 5.117 GB and the compressed cutouts occupy 81.7 MB locally. All 30 field-date reductions reproduced. [Offline checks](audit.py) recover both passing strata, the complete 762-row window ledger and nine passing positional fields. Fifteen potential systems survived field calibration, including two with a detector change. No new target images were measured.
+
+At e00dcc6 we froze the [conditional grid](RECOVERY.md) using the experience of these fields. The [replay](recovery.json) gave 12/12 versus 3/12 at the 28% reference loss. The latter is below the minimum half. All nine failures were low amplitude. [Changing the rule afterwards](thresholds.json) recovers as many as 11/12 at three scales, a reason to test a different rule on independent data. It cannot rescue the current one. All 25 [prospective systems](dispositions.csv) stay unresolved. The planned study is closed as an [inconclusive research record](README.md). No new discovery or astronomical rate is claimed.
+
+**Next step.** Check public designations, astrometry, independent epoch coverage and the practical search area for all eight moving-object candidates. Require a second date capable of discriminating competing tracks before any target-pixel work. Reopen this eclipse project with independent calibration across contrast, separation and masking.

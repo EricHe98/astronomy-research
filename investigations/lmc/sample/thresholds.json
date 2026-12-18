@@ -1,0 +1,58 @@
+[
+  {
+    "factor": 0,
+    "zero": {
+      "inconsistent": 11,
+      "other_position": 1
+    },
+    "bright": {
+      "bright": 12
+    },
+    "alternative": {
+      "alternative": 12
+    },
+    "wrong_bright_any_nonzero_depth": 0
+  },
+  {
+    "factor": 3,
+    "zero": {
+      "weak": 12
+    },
+    "bright": {
+      "bright": 12
+    },
+    "alternative": {
+      "alternative": 11,
+      "weak": 1
+    },
+    "wrong_bright_any_nonzero_depth": 0
+  },
+  {
+    "factor": 4,
+    "zero": {
+      "weak": 12
+    },
+    "bright": {
+      "bright": 12
+    },
+    "alternative": {
+      "alternative": 5,
+      "weak": 7
+    },
+    "wrong_bright_any_nonzero_depth": 0
+  },
+  {
+    "factor": 5,
+    "zero": {
+      "weak": 12
+    },
+    "bright": {
+      "bright": 12
+    },
+    "alternative": {
+      "alternative": 3,
+      "weak": 9
+    },
+    "wrong_bright_any_nonzero_depth": 0
+  }
+]
