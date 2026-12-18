@@ -1,0 +1,55 @@
+# Reproduce the ecliptic orbit test
+
+Use the top level of the public repository as your starting directory. The analysis used Python 3.12 on Windows. The quick test needs only Python.
+
+```sh
+python investigations/ecliptic/check_examples.py
+```
+
+The offline check derives orbital elements from the saved Cartesian positions and velocities, checks the decisions and counts the frames with a five-pixel margin. It expects NMSR02, 06, 07 and 08 to pass the primary screen and NMSR06, 07 and 08 to have both more restrictive examples. Checking the sky residuals afresh requires downloading the original astrometry.
+
+## Refit the orbits
+
+In a fresh virtual environment, install [the dependencies](../../requirements.lock). Run the following commands in order.
+
+```sh
+python -m pip install -r requirements.lock
+python investigations/ecliptic/orbit_test.py
+python investigations/ecliptic/orbit_test.py --wide-gap
+python investigations/ecliptic/audit_orbits.py
+python investigations/ecliptic/check_examples.py
+python investigations/ecliptic/figures.py
+```
+
+The first program downloads two small files from the [pinned public candidate repository](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/tree/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data) into `data/cache/ecliptic/` and checks the [input digests](evidence/astrometry_sources.json). The primary run uses the supplied WFI01 header states. The audit uses the [JPL Horizons query and cached state vectors](evidence/roman_horizons.json). To refresh those vectors in a separate checkout, move that file aside before the audit. The raw service text can change between requests.
+
+### Orbit model
+
+1. Convert the UTC stack epochs to TDB. Interpolate the barycentric Roman positions and velocities with cubic Hermite polynomials. Use an inertial frame translating at the Sun's barycentric velocity at the reference time, MJD 61313.96 UTC. Over this short arc the Sun's acceleration in the barycentric frame is neglected.
+2. Sample observer range from 3 to 85 au every 0.025 au and 21 line-of-sight velocity fractions between −1 and +1 times the local escape speed for the object. Fit the tangent-plane position and angular velocity in both coordinates, correcting for the moving observer, solar gravity and changing light time. Reject examples with nonnegative heliocentric two-body energy. Treat reported RA errors as eastward sky-plane errors.
+3. Compute residuals using a third-order expansion for the short arc. Check each saved example by integrating the Cartesian differential equations with DOP853 and iterating the emission time. The saved states are heliocentric, with ICRS axes, in au and au per TDB day at the stated emission time. For each trial family save the lowest χ² passing example if one exists, otherwise the lowest χ² failure. The unrestricted bound result always gives the lowest χ² sampled. The finite grid provides examples and does not find a guaranteed continuous optimum.
+4. In the [independent observer audit](audit_orbits.py), compare the Roman observer with 28 JPL samples, retain the raw comparison and translate the reference position by the observer difference. This keeps the fitted line of sight fixed. Check uniform stacks with Simpson integration across each 294.11-second exposure. The two F146 windows use the first and last 12 images. The two windows in each 48-image filter use the first and last 21. The single combined F158 time uses all 48. These averages reproduce the published times to their quoted precision. Actual weights are unknown.
+
+The [criterion](PLAN.md) was fixed in local commit `1654cd0`. The comparison of wholly interior and exterior example ellipses and the wider-gap stress test were added during analysis. The tabulated confidence threshold describes goodness of fit at fixed range and range rate. The search does not assign likelihoods to populations.
+
+## Recompute the detector geometry
+
+Use a clean cache. The source [visit list](evidence/visits.json) was obtained from [STScI](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets). The per-exposure version and header hashes are in [WFI01](evidence/wfi01_headers.json) and [WFI09](evidence/wfi09_headers.json). The shared [ASDF reader](../../scripts/roman_cutout.py) uses HTTP byte ranges. A connection that strips the Range header will fail.
+
+```sh
+python investigations/ecliptic/target_frames.py --band f158
+python investigations/ecliptic/figures.py
+python investigations/ecliptic/check_examples.py
+```
+
+This uses only sky-to-pixel transforms for the two stored example trajectories. No F158 flux enters the orbit calculation. The [follow-up protocol](EDGE_TEST.md) defines a separate photometric test, with the trajectory predictions and code fixed locally in `93d71ea`.
+
+To reconstruct the original observing inventory separately, the following optional commands read the WFI headers. The last one repeats a live JPL query for bright control objects and may return a different catalog as orbits are updated.
+
+```sh
+python investigations/ecliptic/inventory.py --detector 1 --headers
+python investigations/ecliptic/inventory.py --detector 9 --headers
+python investigations/ecliptic/inventory.py --detector 1 --known
+```
+
+The bright query is a field inventory. It cannot establish that an object is new. Earlier [short-arc admissible-region methods](https://dev.pan-starrs.ifa.hawaii.edu/project/MOPS/papers/Milani.2003.I-OrbitDeterminationWithVeryShortArcs.pdf) motivate testing a range of gravitationally allowed trajectories. The contribution here is their application to these particular reported positions and the associated Roman detector geometry.
