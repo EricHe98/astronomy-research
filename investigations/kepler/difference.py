@@ -104,7 +104,7 @@ def quarter(meta,eph):
     def pattern(grid):
         return model(origin+np.asarray(grid)@np.linalg.inv(transform).T)*norm/sigma
     return dict(refs=refs,t=t,flux=corrected,sigma=sigma,folded=folded,pattern=pattern,
-                mean=mean,
+                mean=mean,beta=beta,transform=transform,pos=pos,
                 outside=outside,ephemeris=eph,raw=flux)
 
 
