@@ -1,0 +1,22 @@
+{
+  "rv_query": "select pl_name,hostname,pl_rvamp,pl_rvamperr1,pl_rvamperr2,pl_orbper,pl_bmassprov,pl_bmassj,pl_bmassjerr1,rv_flag,sy_kepmag,default_flag from ps where default_flag=1 and pl_name like 'Kepler-%' order by pl_name",
+  "ephemeris": "https://raw.githubusercontent.com/JeffLCoughlin/EphemMatch/9178ff30c5916d3459c63a222abf6f6f42cd713b/",
+  "empirical": {
+    "oot": {
+      "n": 36,
+      "floor": 0.1,
+      "median_offset": 0.0529528091794949
+    },
+    "kic": {
+      "n": 36,
+      "floor": 0.1327670577947226,
+      "median_offset": 0.1530130713370593
+    }
+  },
+  "hashes": {
+    "rv.csv": "2e3c1521c12fd217d2a56a4c74190a32cd5ce8a9818c6226bd533d9026c2ab6b",
+    "offsets.csv": "72c3246131ea9adc92b80d5c0d5778d6e47c316eb06c7f39318c7409187f1cfb",
+    "Results-Final.txt": "aaf45cac1be92f12df0f00f95c424234cc78f2289cb702fb07637251ef55daa4",
+    "KIC-CCD-Params.txt": "eebe227888bef878e598267ee6e72c65c850dc3b10b8f13438554cf9ad77cafb"
+  }
+}
