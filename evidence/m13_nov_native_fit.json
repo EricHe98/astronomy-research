@@ -1,0 +1,18 @@
+{
+  "psf_stars": 25,
+  "method": "Original detector pixels, HST positions, strict DQ, formal pixel-error weights and two ensemble trends",
+  "fit": {
+    "cos": -0.014067750860685374,
+    "sin": -0.060868611517281346,
+    "amp": 0.06247311007401528,
+    "phase": 0.7138513453237958,
+    "heating": 0.060868611517281346,
+    "se_heating": 0.0029091870873968867,
+    "se_amp": 0.00325275866873115,
+    "se_phase": 0.007117640490566141,
+    "snr": 20.922893471160705,
+    "rms": 0.05789474444148905,
+    "n": 720
+  },
+  "block_p": 0.00390625
+}

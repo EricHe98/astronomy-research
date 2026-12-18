@@ -1,0 +1,23 @@
+{
+  "visits_L.csv": {
+    "url": "https://roman-docs.stsci.edu/files/278176851/278176859/1/1796739026385/visits_L.csv",
+    "bytes": 15115,
+    "sha256": "62c423cb431799570d81c8390686e92b4ba21f52d4deae36345de5a1924adacc"
+  },
+  "m13g-roman-zenodo.zip": {
+    "url": "https://zenodo.org/records/25110624/files/m13g-roman-zenodo.zip?download=1",
+    "bytes": 268275,
+    "sha256": "c3d9e4ad622d24f700b581522fc338053f37c128835095e261f7f9378eb02840"
+  },
+  "m13g_gaia.tsv": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F355%2Fgaiadr3&-c=250.428975+36.489366&-c.rs=55&-out=Source%2CRA_ICRS%2CDE_ICRS%2CpmRA%2CpmDE%2CGmag%2CRUWE&-out.max=5000",
+    "bytes": 142124,
+    "sha256": "229d5ce4027c6fb0a5e46798eff74e152a0f6d8b22d0c26af76f3aecaa09ac95",
+    "data_rows_sha256": "49f92643141eb16fb2a98ad82395ed78c4d289fcddf88a651a4fb1ee1f6f927e"
+  },
+  "r0105501001001003001_0001_wfi02_f146_cal.asdf": {
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1055/L2/r0105501001001003001_0001_wfi02_f146_cal.asdf",
+    "bytes": 213182620,
+    "sha256": "f18c19a5e18e7293fbf8556ca2784495ec4eb9daa05faeee32b3302c3c06b03d"
+  }
+}

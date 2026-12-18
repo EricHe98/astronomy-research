@@ -1,0 +1,73 @@
+{
+  "url": "https://www.atnf.csiro.au/research/pulsar/psrcat/downloads/psrcat_pkg.tar.gz",
+  "archive_sha256": "55daa29f71f344c8de4064969b5812d6cb3a9b851efae0bef004ac9d5f6740c0",
+  "catalogue": "#CATALOGUE 2.9.0",
+  "pulsars": {
+    "J1641+3627G": {
+      "parameters": {
+        "RAJ": [
+          "16:41:42.9541",
+          "1",
+          "ywz+25"
+        ],
+        "DECJ": [
+          "+36:29:21.717",
+          "2",
+          "ywz+25"
+        ],
+        "BINARY": [
+          "BT",
+          "ywz+25"
+        ],
+        "POSEPOCH": [
+          "60256.228538",
+          "ywz+25"
+        ],
+        "PB": [
+          "0.1205237188",
+          "4",
+          "ywz+25"
+        ],
+        "T0": [
+          "60256.359652",
+          "2",
+          "ywz+25"
+        ]
+      },
+      "max_formal_phase_sd_by_mjd_61350": 4.670970176726204e-05
+    },
+    "J1641+3627E": {
+      "parameters": {
+        "RAJ": [
+          "16:41:42.0221",
+          "1",
+          "wps+20"
+        ],
+        "DECJ": [
+          "+36:27:34.9676",
+          "9",
+          "wps+20"
+        ],
+        "BINARY": [
+          "ELL1",
+          "wps+20"
+        ],
+        "POSEPOCH": [
+          "58397.28",
+          "wps+20"
+        ],
+        "PB": [
+          "0.11261745834",
+          "4",
+          "wps+20"
+        ],
+        "TASC": [
+          "58397.276216670",
+          "10",
+          "wps+20"
+        ]
+      },
+      "max_formal_phase_sd_by_mjd_61350": 9.40140520962497e-06
+    }
+  }
+}

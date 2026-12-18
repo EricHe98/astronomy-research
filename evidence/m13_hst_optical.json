@@ -1,0 +1,64 @@
+[
+  {
+    "url": "https://archive.stsci.edu/hlsps/hugs/ngc6205/hlsp_hugs_hst_acs-wfc_ngc6205_f606w_v1_stack-0140s.fits",
+    "obs_start": 53827.451262,
+    "obs_end": 53827.473102,
+    "cutout_sha256": "7d2beaeb4f5b1970633ff9d557f855224d91780e08c20f88f352f89e9468820d",
+    "band": "F606W",
+    "radius_pix": 2,
+    "calibrators": 135,
+    "zeropoint": 31.519278799497947,
+    "zeropoint_mad_mag": 0.046092340842036096,
+    "xy_shift_pix": [
+      0.005434258767991196,
+      -0.061070963277927603
+    ],
+    "target_xy": [
+      179.75681599566246,
+      179.47132605293558
+    ],
+    "target_nearest_distance_pix": 7.556546933858522,
+    "target_nearest_mag": 21.203,
+    "matched_apertures": 534,
+    "target_counts": -2.0833333333333304,
+    "blank_q05_q50_q95": [
+      -165.81250000000003,
+      3.2916666666666643,
+      256.24444444444447
+    ],
+    "empirical_one_sided_p": 0.5476635514018692,
+    "empirical_95pct_flux_upper_counts": 163.72916666666669,
+    "empirical_95pct_mag_bound": 25.983963671003508
+  },
+  {
+    "url": "https://archive.stsci.edu/hlsps/hugs/ngc6205/hlsp_hugs_hst_acs-wfc_ngc6205_f814w_v1_stack-0140s.fits",
+    "obs_start": 53827.51662,
+    "obs_end": 53827.538461,
+    "cutout_sha256": "21a903b3a7b5b5a8b06062038434135ae35aaae07ee846c391f63b1888e36154",
+    "band": "F814W",
+    "radius_pix": 2,
+    "calibrators": 228,
+    "zeropoint": 30.52264112877573,
+    "zeropoint_mad_mag": 0.04298612048131181,
+    "xy_shift_pix": [
+      0.013653082228820779,
+      -0.040973160875120485
+    ],
+    "target_xy": [
+      179.7650348191233,
+      179.49142385533838
+    ],
+    "target_nearest_distance_pix": 7.556546933858522,
+    "target_nearest_mag": 20.4625,
+    "matched_apertures": 643,
+    "target_counts": 77.61111111111111,
+    "blank_q05_q50_q95": [
+      -153.14166666666665,
+      3.8888888888888897,
+      238.95277777777767
+    ],
+    "empirical_one_sided_p": 0.15683229813664595,
+    "empirical_95pct_flux_upper_counts": 230.75277777777777,
+    "empirical_95pct_mag_bound": 24.61477378447344
+  }
+]

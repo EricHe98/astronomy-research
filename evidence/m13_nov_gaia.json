@@ -1,0 +1,27 @@
+{
+  "dataset": "r0105502001001008001_0001_wfi14_f146",
+  "full_sha256": "3490941f90ecb8760652197b2b00ff36d41f355ef34ebd72bedb55ee1f58c7e6",
+  "plane_equality": {
+    "data": true,
+    "err": true,
+    "dq": true,
+    "dq2": true
+  },
+  "gaia_catalog_sources": 1606,
+  "gaia_selected": 242,
+  "gaia_centroids": 184,
+  "median_delta_xy_pix": [
+    0.029639367303161634,
+    0.013706648141578626
+  ],
+  "median_residual_norm_pix": 0.1253949306428911,
+  "radio_center_xy": [
+    2674.1034686509347,
+    1352.6849509657313
+  ],
+  "bytes_full": 208369181,
+  "bytes_range": 8689882,
+  "bytes_stamp": 51181,
+  "dn_per_sec_to_microjy": 0.04997121017001107,
+  "bary_delay_s": -250.7607324336862
+}

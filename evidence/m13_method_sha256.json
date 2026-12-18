@@ -1,0 +1,8 @@
+{
+  "evidence/M13_NOVEMBER_TEST.md": "10ffee859b5d1fd7c5fbfd5fbcd71c1df0519e52dbb00433dc898baa83c4907b",
+  "scripts/m13_stamps.py": "64769d66150f3d1dac3c338b732128d08f50da8d1682c2ca224c7837e0dc9e9c",
+  "scripts/roman_cutout.py": "2b3bf1537c0f8969b128fb508936bbcad38eee08d2d4bbf6a75c7851a39f9602",
+  "scripts/m13_reduce.py": "f7b104e999a81c5df391a484309ffe362a63697a75fa69ce24ae3473dc77482d",
+  "scripts/m13_orbit.py": "c3bb23decf1f7f08ff99837f75186942175da5395dfb2e6a6d545e8a2be47036",
+  "scripts/m13_validation.py": "3f142c8b6997ca33991bef1950401680b41f73712c28ad8db2297ce512704f11"
+}

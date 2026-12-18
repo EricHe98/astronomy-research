@@ -1,0 +1,12 @@
+{
+  "field": "16 arcsec east",
+  "n_oct": 8,
+  "n_nov": 12,
+  "oct_minus_nov_heating_factor": 1.476508364632208,
+  "matched_sites": 80,
+  "scale_ratio": 0.9837951382220841,
+  "local_median_flux_difference": -0.03238700222663213,
+  "local_mad_sigma_uJy": 0.2677530352246449,
+  "q95_abs_delta_uJy": 1.4964162590831094,
+  "q95_equivalent_semi_amplitude_uJy": 1.0134830895156226
+}

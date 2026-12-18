@@ -1,0 +1,21 @@
+{
+  "image_quality_stars": 37,
+  "fit_with_psf_shape_centroid_and_registration_terms": {
+    "cos": -0.01321854963781815,
+    "sin": -0.06561888915763306,
+    "amp": 0.06693705004561522,
+    "phase": 0.7183625596185261,
+    "heating": 0.06561888915763306,
+    "se_heating": 0.007454605629483335,
+    "se_amp": 0.007042093940465253,
+    "se_phase": 0.018031458927441728,
+    "snr": 8.802462855728692,
+    "rms": 0.04110713057988135,
+    "n": 90
+  },
+  "matched_control_count": 67,
+  "matched_control_exceedances": 0,
+  "matched_control_max_snr": 2.0004014891541835,
+  "best_relative_frequency": 0.99,
+  "radio_period_fraction_of_peak": 0.983345323697899
+}

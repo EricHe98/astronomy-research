@@ -1,0 +1,21 @@
+{
+  "image": "https://archive.stsci.edu/hlsps/hugs/ngc6205/hlsp_hugs_hst_acs-wfc_ngc6205_f814w_v1_stack-0140s.fits",
+  "pixel_xy": [
+    4468.76153458613,
+    7692.49870390725
+  ],
+  "pixel_zero_fraction": 0.012075151421627251,
+  "image_cutout_sha256": "28c003116ea3fa62be4383e2d4a266337f67be89da2658122362274fb79b0077",
+  "obs_start": 53827.51662,
+  "obs_end": 53827.538461,
+  "catalog_sha256": "677d29220fdaf789db6f51c195ce143c0c1bc1bf0b4b6a23e735523a139b2a00",
+  "catalog": "https://archive.stsci.edu/hlsps/hugs/ngc6205/hlsp_hugs_hst_wfc3-uvis-acs-wfc_ngc6205_multi_v1_catalog-meth1.txt",
+  "hugs_stars_60arcsec": 21795,
+  "fit_gaia_stars": 118,
+  "gaia_tie_offset_arcsec": [
+    -0.0004233377591421909,
+    -0.0010825464308135244
+  ],
+  "gaia_tie_med_residual_arcsec": 0.0027275019025685488,
+  "n_within_2arcsec": 41
+}

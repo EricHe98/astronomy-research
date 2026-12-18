@@ -1,0 +1,33 @@
+{
+  "n_images": 90,
+  "n_flux": 90,
+  "occupied_phase_tenths": 10,
+  "phase_span_orbits": 6.0938859283786595,
+  "centroid_offset_east_north_mas": [
+    -3.012212748977944,
+    8.277518043078064
+  ],
+  "centroid_distance_mas": 8.80856007521026,
+  "hst_nearest_distance_arcsec": 0.3062812146895458,
+  "nearest_hst_mahalanobis": 14.92275519627799,
+  "alternate_hst_neighbor_fit": {
+    "cos": -0.012734170732410174,
+    "sin": -0.06555005630929263,
+    "amp": 0.0667755118766873,
+    "phase": 0.7194619203495003,
+    "heating": 0.06555005630929263,
+    "se_heating": 0.00657169718442408,
+    "se_amp": 0.006774687329621266,
+    "se_phase": 0.019782867783970714,
+    "snr": 9.974600848112146,
+    "rms": 0.04769035970460574,
+    "n": 90
+  },
+  "hst_neighbor_ids": [
+    "R0171246",
+    "R0172051",
+    "R0172055",
+    "R0171268"
+  ],
+  "calibration_fraction_median": 0.05593312580940102
+}

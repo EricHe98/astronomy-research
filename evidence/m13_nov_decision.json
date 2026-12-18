@@ -1,0 +1,18 @@
+{
+  "pre_result_commit": "10f4cac",
+  "checks": {
+    "verified_files": true,
+    "usable_fraction": true,
+    "all_visits": true,
+    "full_phase": true,
+    "spatial_control": true,
+    "training_threshold": true,
+    "visit_control": true,
+    "phase": true,
+    "located": true,
+    "separates_neighbor": true,
+    "aperture": true,
+    "harmonic": true
+  },
+  "all_pass": true
+}

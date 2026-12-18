@@ -1,0 +1,3 @@
+object,role,ra_j2000_hms,dec_j2000_dms,period_days,orbital_model,epoch_type,epoch_mjd,reference,table
+PSR J1641+3627G,reported_signal,16:41:42.9541,+36:29:21.717,0.1205237188,BT,T0,60256.359652,https://arxiv.org/abs/2508.05998,1
+PSR J1641+3627E,counterpart_search,16:41:42.0221,+36:27:34.9676,0.11261745834,ELL1,Tasc,58397.27621667,https://doi.org/10.3847/1538-4357/ab76cc,2

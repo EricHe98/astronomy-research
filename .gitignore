@@ -1,0 +1,21 @@
+# Local environments, credentials and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+.env.*
+.netrc
+*.pem
+*.key
+.cache/
+
+# Large local astronomy products. Track provenance and small derived tables.
+data/raw/
+data/cache/
+scratch/
+*.asdf
+*.fits
+*.fits.gz
+*.fits.fz
+*.zarr/

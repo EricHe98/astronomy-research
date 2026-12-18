@@ -1,0 +1,28 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - {name: product_key, datatype: string}
+# - {name: access, datatype: string}
+# - {name: dataset, datatype: string}
+# - {name: instrument_name, datatype: string}
+# - {name: filters, datatype: string}
+# - {name: filename, datatype: string}
+# - {name: uri, datatype: string}
+# - {name: jdaviz_uri, datatype: string}
+# - {name: authz_primary_identifier, datatype: string}
+# - {name: authz_secondary_identifier, datatype: string}
+# - {name: file_suffix, datatype: string}
+# - {name: suffix_description, datatype: string}
+# - {name: category, datatype: string}
+# - {name: size, datatype: int64}
+# - {name: type, datatype: string}
+# - {name: obs_collection, datatype: string}
+# - {name: project, datatype: string}
+# - {name: mrp, datatype: bool}
+# - {name: calibration_software_version, datatype: string}
+# - {name: crds_context_used, datatype: string}
+# - {name: crds_software_version, datatype: string}
+# - {name: edp_url, datatype: string}
+# schema: astropy-2.0
+product_key access dataset instrument_name filters filename uri jdaviz_uri authz_primary_identifier authz_secondary_identifier file_suffix suffix_description category size type obs_collection project mrp calibration_software_version crds_context_used crds_software_version edp_url
+r0105501001001003001_0001_wfi02_f146_r0105501001001003001_0001_wfi02_f146_cal.asdf PUBLIC r0105501001001003001_0001_wfi02_f146 WFI F146 r0105501001001003001_0001_wfi02_f146_cal.asdf r0105501001001003001_0001_wfi02_f146/r0105501001001003001_0001_wfi02_f146_cal.asdf mast:ROMAN/product/r0105501001001003001_0001_wfi02_f146_cal.asdf r0105501001001003001_0001_wfi02_f146_cal.asdf r0105501001001003001_0001_wfi02_f146_cal.asdf _cal "" 2 213182620 science "" "" False 1.2.0 roman_0104.pmap 14.0.6 /edp/#/roman?start_date=2026-10-02&start_time=03:49:13&end_date=2026-10-02&end_time=03:50:23
