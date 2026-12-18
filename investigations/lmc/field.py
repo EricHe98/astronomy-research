@@ -155,7 +155,9 @@ def measure(batch,sky,phase,on,off):
                   shifts=shifts.tolist(),positions=sky.tolist(),phase=phase.tolist(),radii={})
     for rad in (1.5,2.1,2.7):
         f = np.array([aperture(d,q,p,rad) for (r,d,q,e),p in zip(batch,positions)])
-        typical = np.nanmedian(f,axis=0)
+        present = np.isfinite(f).any(axis=0)
+        typical = np.full(f.shape[1],np.nan)
+        typical[present] = np.nanmedian(f[:,present],axis=0)
         ref = f[:,3:]/typical[3:]
         norm = np.nanmedian(ref,axis=1)
         corrected = f/norm[:,None]
