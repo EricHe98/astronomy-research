@@ -73,3 +73,5 @@ python investigations/ecliptic/edge_diagnostics.py
 ```
 
 The archive steps use HTTP ranges and may transfer over a gigabyte. Cached arrays are stored under `data/cache/ecliptic/edge/`. Image versions and header hashes come from the WFI09 ledger. The measurement checks the cached science and quality array digests. Compare the resulting per-band position tables with the originals to check the released digests. Masked pixels can trigger all-NaN warnings. The primary score uses a fitted Gaussian with a constant local background. The later diagnostic sums a two-pixel-radius aperture and subtracts a local annulus using a stricter mask and a separate reference. The [report](NMSR08.md) explains what these scores can establish.
+
+Run `python investigations/ecliptic/archive_screen.py` to refresh the [fixed-field inventory](evidence/archive_screen.json). MAST holdings can change. The two interfaces have different search radii and product groupings. Counts include multiple detectors in the same exposure.

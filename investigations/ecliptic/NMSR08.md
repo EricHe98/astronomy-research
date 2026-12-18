@@ -42,6 +42,8 @@ Motion across the sky changes slightly as Roman moves around the Sun. An observa
 
 The flux scale is affected by the assumed image profile, reference subtraction, different filters and commissioning calibration. We have not measured a reliable color or established a unique distance. This work makes no claim to the original discovery, a new designation or a second-night recovery.
 
+On 18 December a [MAST search around the original field](evidence/archive_screen.json) found no second Roman sequence in a 0.20° radius. All 56 records from another program were calibration data. A 0.15° search found no Hubble or Webb observations. The object moves, so images at other sky positions could still provide another date.
+
 ## Check the result
 
 From the repository root, run `python investigations/ecliptic/check_edge.py`. Standard Python suffices. This recomputes the full and half-sequence contrasts for both predictions from the [per-frame measurements](evidence/nmsr08_samples_uJy.csv). The [full instructions](REPRODUCE.md#measure-nmsr08-in-three-filters) start from the archive pixels. [Predicted positions and cutout hashes](evidence/nmsr08_f158_positions.csv) · [Analysis log](JOURNAL.md)
