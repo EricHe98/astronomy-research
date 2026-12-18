@@ -1,0 +1,100 @@
+{
+  "inputs": {
+    "nasa_query": "select kepid,kepoi_name,kepler_name,ra,dec,koi_disposition,koi_pdisposition,koi_score,koi_kepmag,koi_model_snr,koi_time0bk,koi_period,koi_duration,koi_depth,koi_prad,koi_num_transits,koi_tce_plnt_num from q1_q17_dr25_koi order by kepid,kepoi_name",
+    "dr25_sha256": "89e6b5dcbc9b3801a8dc517971c73ecca215c413a6043a093b417bc68023aaf8",
+    "vizier": {
+      "-source": "J/AJ/153/71/table8",
+      "-out.all": 1,
+      "-out.max": 50000
+    },
+    "furlan_sha256": "7841095dfb67c9980509db70b0a8dc19d3d64a1ac07ce773785a940c5a4c99ca",
+    "geometry_sha256": "39425206a9cec678427a5fee3984bd587f59d79634e97addf7da006445596178"
+  },
+  "counts": {
+    "kois": 8054,
+    "targets": 6923,
+    "table8": 2297,
+    "in_annulus": 577,
+    "files": 17784
+  },
+  "any": {
+    "all": {
+      "signals": 621,
+      "targets": 487,
+      "pairs": 515,
+      "combinations": 663
+    },
+    "one": {
+      "signals": 581,
+      "targets": 453,
+      "pairs": 477,
+      "combinations": 618
+    },
+    "two": {
+      "signals": 392,
+      "targets": 298,
+      "pairs": 317,
+      "combinations": 422
+    }
+  },
+  "confirmed": {
+    "all": {
+      "signals": 268,
+      "targets": 176,
+      "pairs": 187,
+      "combinations": 285
+    },
+    "one": {
+      "signals": 251,
+      "targets": 162,
+      "pairs": 171,
+      "combinations": 266
+    },
+    "two": {
+      "signals": 169,
+      "targets": 108,
+      "pairs": 116,
+      "combinations": 181
+    }
+  },
+  "candidates": {
+    "all": {
+      "signals": 136,
+      "targets": 121,
+      "pairs": 136,
+      "combinations": 153
+    },
+    "one": {
+      "signals": 126,
+      "targets": 112,
+      "pairs": 124,
+      "combinations": 140
+    },
+    "two": {
+      "signals": 88,
+      "targets": 76,
+      "pairs": 86,
+      "combinations": 100
+    }
+  },
+  "false": {
+    "all": {
+      "signals": 217,
+      "targets": 211,
+      "pairs": 218,
+      "combinations": 225
+    },
+    "one": {
+      "signals": 204,
+      "targets": 198,
+      "pairs": 205,
+      "combinations": 212
+    },
+    "two": {
+      "signals": 135,
+      "targets": 130,
+      "pairs": 135,
+      "combinations": 141
+    }
+  }
+}

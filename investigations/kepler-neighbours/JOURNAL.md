@@ -1,0 +1,11 @@
+# Research journal · 18 December 2026
+
+**Inconclusive host test. Probable diagnostic for the fitted peaks.** This is one investigation of Kepler source confusion. The measurement warning arose while trying to validate the neighbour positions.
+
+1. [Initial commitment](SELECTION.md) at a184c4f used public DR25 offsets, Furlan, Fung's six reported distances, nominal footprints, Gaia and historical positional weights. These were known when selecting the test. We did not know our Roman fits.
+2. We searched every angle. Six radii had repeated peaks, with competing repeats elsewhere near 827 and 1906. All six bright cores were saturated. The [UKIRT plan](SECOND_EPOCH.md) at a437ac0 records the rounded predictions before opening the images or their source lists. Peak searches recovered matching light at three of six positions. We grouped multiple fits to one J source within 0.20″. The strongest fit replaces the nearest duplicate for the image comparison. The first nearest-fit numbers remain in the [six-field ledger](six.csv).
+3. The Roman absolute accuracy and unrelated-host checks failed. A post hoc association with adjacent masked pixels prompted the [held-out design](MASK_TEST.md) at b56e033. Neither follow-up resets the failed test. The 190 other fields were defined from the original census. Only the 141 with suitable independent Gaia pairs entered new image processing.
+4. After the reserved comparison we checked the cost of rejecting individual exposures before regrouping. Recovery fell from 122/146 to 72/146. The benefit is concentrated in saturated objects. Accuracy for most of the fainter overlapping brightness bins barely changed. No claim about all Roman photometry follows.
+5. We checked alternate planet names, challenged the eclipse-control identities and retained two obsolete planet labels in the original denominator. We tested both motion models and both reference frames. No host was reassigned.
+
+**Reopen** when independent time-resolved images separate the sources during a dip, or when another calibrated field provides an unsaturated test of the position estimator. No follow-up observations, outside messages or submissions have been initiated. The [ranked queue](../../ALTERNATIVES.md) lists the next screen.
