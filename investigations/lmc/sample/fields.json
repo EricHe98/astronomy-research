@@ -1,0 +1,242 @@
+{
+  "side": 181,
+  "fields": [
+    {
+      "key": "01-01",
+      "association": [
+        "OGLE-LMC-ECL-48390",
+        "OGLE-LMC-ECL-13942",
+        "OGLE-LMC-ECL-48449"
+      ],
+      "sky": [
+        80.43096782052243,
+        -69.5174926733251
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 137.01
+    },
+    {
+      "key": "02-02",
+      "association": [
+        "OGLE-LMC-ECL-12944",
+        "OGLE-LMC-ECL-48185",
+        "OGLE-LMC-ECL-12961"
+      ],
+      "sky": [
+        80.21711730662169,
+        -69.44876827365094
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 58.957
+    },
+    {
+      "key": "03-12",
+      "association": [
+        "OGLE-LMC-ECL-31688"
+      ],
+      "sky": [
+        79.7787288358244,
+        -69.52738156125255
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 57.159
+    },
+    {
+      "key": "04-04",
+      "association": [
+        "OGLE-LMC-ECL-48695",
+        "OGLE-LMC-ECL-48671"
+      ],
+      "sky": [
+        80.64523975825394,
+        -69.39485839119992
+      ],
+      "nearest_ogle_arcsec": 42.415,
+      "detector_margin_arcsec": 125.606
+    },
+    {
+      "key": "10-10",
+      "association": [
+        "OGLE-LMC-ECL-13814",
+        "OGLE-LMC-ECL-13714",
+        "OGLE-LMC-ECL-48337"
+      ],
+      "sky": [
+        80.39618487235381,
+        -69.60278737231819
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 113.237
+    },
+    {
+      "key": "12-12",
+      "association": [
+        "OGLE-LMC-ECL-12496"
+      ],
+      "sky": [
+        79.70661735570076,
+        -69.6060090148078
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 60.667
+    },
+    {
+      "key": "14-13",
+      "association": [
+        "OGLE-LMC-ECL-32009"
+      ],
+      "sky": [
+        80.21879199607466,
+        -69.78858055547549
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 73.215
+    },
+    {
+      "key": "14-14",
+      "association": [
+        "OGLE-LMC-ECL-48012",
+        "OGLE-LMC-ECL-47968"
+      ],
+      "sky": [
+        80.04261822996881,
+        -69.74842798040046
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 84.703
+    },
+    {
+      "key": "15-15",
+      "association": [
+        "OGLE-LMC-ECL-47514"
+      ],
+      "sky": [
+        79.62676114819526,
+        -69.71141390045476
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 68.456
+    },
+    {
+      "key": "15-18",
+      "association": [
+        "OGLE-LMC-ECL-47658"
+      ],
+      "sky": [
+        79.69034622757248,
+        -69.79699629461001
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 59.541
+    },
+    {
+      "key": "16-16",
+      "association": [
+        "OGLE-LMC-ECL-13965"
+      ],
+      "sky": [
+        80.58229968894963,
+        -69.88789789994644
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 65.951
+    },
+    {
+      "key": "17-16",
+      "association": [
+        "OGLE-LMC-ECL-48197"
+      ],
+      "sky": [
+        80.26582243638104,
+        -69.94802497589552
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 52.303
+    },
+    {
+      "key": "17-17",
+      "association": [
+        "OGLE-LMC-ECL-48094",
+        "OGLE-LMC-ECL-48146"
+      ],
+      "sky": [
+        80.17560386540903,
+        -69.85324105509622
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 51.033
+    },
+    {
+      "key": "18-17",
+      "association": [
+        "OGLE-LMC-ECL-47975",
+        "OGLE-LMC-ECL-31878"
+      ],
+      "sky": [
+        80.0137832019524,
+        -69.88188516649156
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 66.876
+    },
+    {
+      "key": "18-18",
+      "association": [
+        "OGLE-LMC-ECL-12627"
+      ],
+      "sky": [
+        79.76007577304773,
+        -69.88572930717274
+      ],
+      "nearest_ogle_arcsec": 45.0,
+      "detector_margin_arcsec": 42.177
+    }
+  ],
+  "windows": {
+    "early": {
+      "test": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "reference": [
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215
+      ]
+    },
+    "late": {
+      "test": [
+        789,
+        790,
+        791,
+        792,
+        793,
+        794
+      ],
+      "reference": [
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225
+      ]
+    }
+  },
+  "jobs_digest": "f8bd3b918494bdf61c7e7ee5a9ad7148176fca02576e8c0e10c3438e323e3290"
+}
