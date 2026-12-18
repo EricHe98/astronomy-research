@@ -1,0 +1,112 @@
+{
+  "url": "https://huggingface.co/datasets/vishnu597/roman-wfi-lmc-timeseries-variables/resolve/4cb0683ff2838b86e0657e09fce8caef86cb4100/data/",
+  "files": [
+    {
+      "path": "variables.parquet",
+      "sha256": "ff20ad6ddd88a83d89b9dee26e69e4d7cd4357eaae46ac068ef9805c805cdfd6",
+      "rows": 4076,
+      "columns": [
+        "source_id",
+        "ra",
+        "dec",
+        "f146_ab_mag_median",
+        "class_guess",
+        "amplitude_mag",
+        "amplitude_frac",
+        "ls_peak_period_d",
+        "ls_peak_power",
+        "top_frac",
+        "bottom_frac",
+        "point_to_point_noise_frac",
+        "amplitude_snr",
+        "n_points_nov29_30",
+        "n_points_nov17",
+        "nov17_median_rel_flux",
+        "detector"
+      ]
+    },
+    {
+      "path": "visits.parquet",
+      "sha256": "98660ffde607e68d75b7d91946f3b68dcbecd918b3c06b1db76b2681bceddff7",
+      "rows": 865,
+      "columns": [
+        "visit_id",
+        "example_l2_key",
+        "start_time_utc",
+        "exposure_time_s",
+        "ma_table",
+        "filter",
+        "target_ra",
+        "target_dec",
+        "pa_aperture",
+        "visit_type",
+        "program_title"
+      ]
+    },
+    {
+      "path": "lightcurves/part-00.parquet",
+      "sha256": "64333c26c8478893fe3219014f7271c4508882747c3c24076a89aae3ba9020a8",
+      "rows": 626668,
+      "columns": [
+        "source_id",
+        "visit_id",
+        "mjd_utc_start",
+        "flux_njy",
+        "flux_err_njy",
+        "flagged"
+      ]
+    },
+    {
+      "path": "lightcurves/part-01.parquet",
+      "sha256": "7c9fe647951bd7d56cb0becccb27270e1bc45965785af7e25d7815a378d5b7e7",
+      "rows": 620402,
+      "columns": [
+        "source_id",
+        "visit_id",
+        "mjd_utc_start",
+        "flux_njy",
+        "flux_err_njy",
+        "flagged"
+      ]
+    },
+    {
+      "path": "lightcurves/part-02.parquet",
+      "sha256": "bc7c1835befdd7c84152c8273d5131b72536b679dfc59979ba6d543725138c49",
+      "rows": 622494,
+      "columns": [
+        "source_id",
+        "visit_id",
+        "mjd_utc_start",
+        "flux_njy",
+        "flux_err_njy",
+        "flagged"
+      ]
+    },
+    {
+      "path": "lightcurves/part-03.parquet",
+      "sha256": "465bd0a3ca43745d90460bc1b532eb8f8c252d5c6a35c30b8d75643d90fda73c",
+      "rows": 623350,
+      "columns": [
+        "source_id",
+        "visit_id",
+        "mjd_utc_start",
+        "flux_njy",
+        "flux_err_njy",
+        "flagged"
+      ]
+    },
+    {
+      "path": "lightcurves/part-04.parquet",
+      "sha256": "09ab364a793a3cf1fa82117b340fb841f162d1a3dce4682cd4fc44780152ad02",
+      "rows": 624839,
+      "columns": [
+        "source_id",
+        "visit_id",
+        "mjd_utc_start",
+        "flux_njy",
+        "flux_err_njy",
+        "flagged"
+      ]
+    }
+  ]
+}
