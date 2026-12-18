@@ -1,7 +1,7 @@
 # Ranked alternatives · 18 December 2026
 
-1. **Active.** [Kepler host feasibility](investigations/window-screen/README.md). Validate the six reported neighbours before using them. Establish how many other systems are eligible, and check whether earlier transit work already settles the question before selecting any images.
-2. **Next.** Screen the twelve F146 visits near NGC 6811 for a defined population with independent optical clocks and measured calibration. [LMC RR Lyrae](https://github.com/EricHe98/roman-m13g/pull/9) need a fresh field with full cycles. The screened bulge windows fall short.
+1. **Active.** [NGC 6811 archive screen](investigations/window-screen/README.md). Test whether any of the 27 binaries in program 1043 can discriminate between physical models with independent photometry, publishable timing and saturation controls.
+2. **Pending.** The twelve 1042 F146 blocks belong to a field near Euclid Deep Field North. Check whether the independent Euclid and Roman baselines enable a population measurement there. [LMC RR Lyrae](https://github.com/EricHe98/roman-m13g/pull/9) still need another well-sampled full cycle.
 3. **LMC eclipses.** [Calibration failed](investigations/lmc/sample/README.md). Require new matched controls and independently labelled eclipses. Keep all 25 prospective targets reserved.
 4. **Orion and the moving objects.** Reopen when independent unsaturated same-band data for the limiting knots, or an independent arc for the eight reported tracks, become available. Check the March 2027 Orion release first.
 5. **M13.** Revisit E if bright-neighbour controls can bound false modulation well below 0.06 µJy. Revisit G with new colours, timing or an independent epoch.
