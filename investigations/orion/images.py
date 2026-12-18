@@ -133,8 +133,10 @@ def fetch(task):
 
 def load(band,detector):
     file = "webb" if detector=="NIRCAM" else detector.lower()
+    if band=="F146":
+        file = "wide"
     records = json.loads((HERE/(file+".json")).read_text())
-    record, = [r for r in records if r["band"]==band]
+    record, = [r for r in records if r["band"]==band and r["detector"]==detector]
     with np.load(CACHE/(detector+"_"+band+".npz")) as f:
         planes = {k:f[k] for k in record["sha256"]}
     if any(digest(a.tobytes())!=record["sha256"][k] for k,a in planes.items()):
@@ -144,9 +146,11 @@ def load(band,detector):
 
 if __name__=="__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("group",choices=["webb","wfi18","wfi16"])
+    p.add_argument("group",choices=["webb","wfi18","wfi16","wide"])
     group = p.parse_args().group
     tasks = [(b,"NIRCAM") for b in WEBB] if group=="webb" else [(b,group.upper()) for b in ("F158","F213")]
+    if group=="wide":
+        tasks = [("F146",d) for d in ("WFI18","WFI16")]
     with ThreadPoolExecutor(2) as pool:
         records = list(pool.map(fetch,tasks))
     save(HERE/(group+".json"),records)

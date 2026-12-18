@@ -1,0 +1,51 @@
+# Which features in Orion’s outflow can we track across four years?
+
+**Six patches of infrared emission in the northern Orion fingers move outward by 0.17–0.49 arcseconds in projection between 2022 and 2026.** Their apparent motion survives a change in where we fit each feature. A seventh patch gives a particularly useful warning. Two Roman detectors agree closely on its displacement, yet changing the fitting window reverses the inferred direction.
+
+Our original question was whether a fast molecular knot is closing on the bow shock HH 207. **We could not measure that closing rate reliably.** A separate check in a broader Roman filter also failed because too few usable stars remained for alignment. The successful measurements below refer specifically to Webb F162M and Roman F158.
+
+![Region 3 has shifted north in both Roman images relative to Webb. The chart shows how the radial displacement depends on the fitting window across all seven selected regions.](orion.png)
+
+*The images cover 2.9″ on each side. Webb has been blurred to approximate the Roman resolution for display. The stretches are independent. In the chart, the rightward direction means away from the proposed explosion site. The lines between points show the effect of changing the window, not statistical error bars.*
+
+## Why the distinction matters
+
+Fast shocks in Orion trace a [protostellar explosion](https://arxiv.org/abs/1701.01906). Astronomers use their present positions and motions to reconstruct where and when the event happened. The bright arc of a shock can change shape as it crosses uneven gas. If we match a different part of the arc on each date, the resulting speed and inferred age can be misleading even when measurements from two detectors agree.
+
+[Bally et al. (2015)](https://arxiv.org/pdf/1502.04711#page=25) already measured motions in these regions using Gemini images from 2007 and 2013. The contribution here is a new four-year comparison using different telescopes, with measurements of how much each answer depends on the chosen patch of sky. These are **motions of brightness patterns**. We cannot identify the same parcel of gas in all four epochs. The measurements alone therefore cannot establish deceleration, a new explosion date or a collision.
+
+## A new comparison of seven regions
+
+The first two numerical columns give the fitted motion east and north, averaged across two Roman detectors. The next two give the component directed away from the proposed origin at 05h35m14.35s, −05°22′28.5″. The first fit centered the window near the extrapolation of the historical motion. The second centered it on the 2022 peak with no assumed movement. Both searches allowed shifts in every direction.
+
+| Region | East (″) | North (″) | Outward, predicted window (″) | Outward, 2022 window (″) | Detector disagreement (″) |
+|---|---:|---:|---:|---:|---:|
+| 2 | −0.147 | +0.422 | +0.446 | **−0.201** | 0.023 |
+| 3 | −0.138 | +0.473 | +0.492 | +0.538 | 0.020 |
+| 7 | −0.052 | +0.334 | +0.338 | +0.328 | 0.034 |
+| 9 | −0.095 | +0.156 | +0.171 | +0.154 | 0.014 |
+| 10 | −0.167 | +0.184 | +0.209 | +0.183 | 0.017 |
+| 13 | −0.073 | +0.203 | +0.215 | +0.219 | 0.018 |
+| 16 | −0.186 | +0.206 | +0.269 | +0.262 | 0.031 |
+
+Numbers refer to the [Fe II] entries in Table 2 of the earlier study. Each identifies a neighborhood. Within that neighborhood we chose the brightest compact peak in a filtered 2022 Webb image. The exact positions are in [the measurement table](result.json). The bands include other emission and continuum. We cannot attribute all measured light to the iron line.
+
+**Region 2 is ambiguous.** With the initial window the brightest matching structure moves northwest. The alternative window favors a different match to the southeast. The second fit still has correlations above 0.91 on both detectors. The two solutions differ by about 0.67″. A high correlation alone does not identify the same shock.
+
+The six remaining regions show total apparent rates of about 45–122 milliarcseconds per year under the initial fit. Their vector shifts change by at most 0.075″ between the two window choices on individual detectors. Direction is less secure in some regions. Region 10 lies about 33° from the local radial direction in the first fit and about 48° in the second. The results support outward components without requiring all motion to follow straight radial paths.
+
+## Which tests passed?
+
+- **Sample selection.** Of 17 historical iron regions, number 1 was the primary pair’s bow shock. Number 14 selected a bright star. Numbers 12 and 15 overlapped alignment candidates. Six other regions failed the initial consistency requirements. The seven above were [fixed before opening WFI16](VALIDATION.md). The sample favors compact, persistent structures and cannot estimate the fraction of all Orion shocks moving outward.
+- **Second detector.** All seven passed the initial [WFI16 comparison](result.json). Their median absolute angle from the proposed radial direction was 3.8°. Moving the assumed center 60″ west or east gave 39.5° and 20.7°. These tests use the same region selection and a limited range of sky directions. They provide a consistency check on the published origin.
+- **Reference frame.** F158 used 10 and 11 local stellar references. Median radial residuals were 0.013″ and 0.006″. The median difference between WFI16 and WFI18 motion vectors was −0.013″ east and −0.018″ north, suggesting a shared systematic offset. Removing two stellar candidates near the original regions or fitting a spatially varying correction changed rates by up to about 3.5 milliarcseconds per year. [Sensitivity results](robustness.json) retain all variants. The last column above is a two-detector discrepancy, not an uncertainty on the full physical motion.
+- **False matches.** Across HH 207 and the comparison areas, 638 of 640 [planted shifts](controls.json) were recovered within 0.08″. For each area, no usable displaced Webb patch matched better at the original predicted shift on WFI16. In [560 stationary trials](stationary.json) all shifts stayed within 0.08″ of zero. These trials use the fitted templates and real residuals. They do not simulate changing shock morphology. The two Roman detectors also share a single Webb template.
+- **Window and passband.** Six regions passed the F158 portion of the [additional test](BAND_TEST.md). The complete test failed. No star among 15 fixed candidates met the same fit requirements in F146 on either detector. The fractions of pixels with low quality bits set in the two cutouts were 45% and 31%. No F146 displacement was inferred. See [the failed check](wide_results.json).
+
+## Why the original question remains open
+
+The earlier Gemini rates predict a decrease of about 0.14″ in the separation of the molecular knot and HH 207. In the 2022 Webb F212N and 2026 Roman F213 images, molecular emission blends into a filament. Changes in the window switch the preferred match by more than an arcsecond. Even the two nominal detector fits differ by 0.73″. For HH 207 the nominal shifts agree within 0.028″, but a nearby saturated star compromises the largest window. Its weakest WFI16 correlation is 0.669, below the required 0.75. [Both failures remain in the record](result.json).
+
+A new epoch through the **same narrow molecular filter** and an unsaturated image isolating the iron line would test the pair much more directly. Repeating the F162M measurement with a second public Webb epoch would also help separate wavelength effects from changes over time.
+
+[Reproduce the measurements](REPRODUCE.md) · [Research journal and prior art](JOURNAL.md) · [Original question](PLAN.md) · [Detector protocol](VALIDATION.md) · [Window and filter protocol](BAND_TEST.md)

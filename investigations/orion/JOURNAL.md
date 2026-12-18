@@ -11,3 +11,15 @@ Run `python investigations/orion/inventory.py` in the public checkout with the r
 **The discovery sample uses** October 2022 JWST F212N and F162M plus Roman F213 and F158 on WFI18 only. WFI16 is reserved for independent detector sampling. F146, F106 and F062 remain unopened until the evidence warrants an explicit additional test. The two Roman detectors provide nearly simultaneous observations and share wavelength-dependent biases. No images have yet been examined. Use stars near both shocks to estimate relative registration. A line at the same sky position need not have the same contrast in a broad filter.
 
 The next independent opportunity, if the Orion observations lack usable counterparts, is a two-epoch transient and moving-object screen in the Roman COSMOS mosaics. Check cadence, releases, lensing and prior detections before ranking it against the ecliptic and microlensing follow-ups.
+
+## 18 December 2026 · What replicated?
+
+The [first detector](motion_WFI18.json) exposed a problem with the molecular knot. A filament changes the match as the fitted area grows. The [locked WFI16 comparison](https://github.com/EricHe98/roman-m13g/commit/13b6622) failed for the pair. HH 207 also missed a minimum-correlation threshold beside a saturated star. Seven other selected iron neighborhoods passed the detector checks. All pointed outward under the original window choice.
+
+The [additional check](https://github.com/EricHe98/roman-m13g/commit/c605cd5) failed to register F146. Both F158 samples could still be tested around the unshifted Webb peaks. Six areas retained comparable shifts. Region 2 changed direction. Keep this exception in any interpretation. The new measurements constrain pattern displacements in specific filters. They do not determine a collision, slowing of gas or an ejection epoch. A renewed search for Webb–Roman proper motions of the Orion fingers found the established Gemini work and [other tracer studies](https://arxiv.org/abs/2605.18438), without finding earlier measurements of this particular 2022–2026 baseline. Priority remains uncertain.
+
+### Ranked checkpoint
+
+1. Check the two COSMOS commissioning epochs against public transient records and deeper imaging. Inspect footprint overlap and cadence before selecting a target or spending time on pixels.
+2. Revisit moving objects using independent tracks outside the previously examined region if the COSMOS epochs do not support a constrained test.
+3. Revisit the Orion field after accessible matched-filter imaging becomes available. Check the public status of JWST 7782 in March 2027. Any future matched-epoch test must retain the Region 2 ambiguity and keep the original HH 207 failure separate.

@@ -29,7 +29,8 @@ def setup(key,det):
 
 
 def field_state(band,det,sky,pred):
-    shift = np.array(json.loads((HERE/("registration_"+det+".json")).read_text())[band]["shift"])
+    path = ("wide_" if band=="F146" else "registration_")+det+".json"
+    shift = np.array(json.loads((HERE/path).read_text())[band]["shift"])
     w,web = stamp(BANDS[band],"NIRCAM")
     r,roman = stamp(band,det)
     cx,cy = np.rint(native(r,*(sky+pred+shift))).astype(int)
