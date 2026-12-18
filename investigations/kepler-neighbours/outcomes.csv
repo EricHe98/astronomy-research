@@ -1,0 +1,286 @@
+kepid,kepoi_name,planet,source,letter,sep,secure,app,bases,tests,all_geometries,status
+1161345,K00984.01,Kepler-1973 b,Furlan,B,1.739,1,0.3274,unverified,0,False,outside repeat sample
+2161536,K02130.01,Kepler-1798 b,Furlan,B,1.789,1,0.8308,single,2,False,outside repeat sample
+2442448,K02812.01,Kepler-1354 b,Furlan,B,2.089,1,0.9958,roman,2,False,outside repeat sample
+2985767,K02032.01,Kepler-1063 b,Furlan,C,1.085,2,0.3436,unverified,0,False,no qualifying pair
+2985767,K02032.01,Kepler-1063 b,Furlan,D,1.147,2,0.3436,unverified,0,False,no qualifying pair
+3120904,K03277.01,Kepler-1452 b,Furlan,B,2.45,2,0.9393,roman,2,False,ambiguous
+3217264,K00401.01,Kepler-149 b,Furlan,B,1.967,2,1,roman,2,True,geometric tension
+3217264,K00401.02,Kepler-149 d,Furlan,B,1.967,2,0.9996,roman,2,False,ambiguous
+3217264,K00401.03,Kepler-149 c,Furlan,B,1.967,2,0.4731,roman,2,False,ambiguous
+3239945,K00490.01,Kepler-167 b,Furlan,B,2.177,2,1,roman,2,True,geometric tension
+3239945,K00490.02,Kepler-167 e,Furlan,B,2.177,2,1,roman,2,True,geometric tension
+3239945,K00490.03,Kepler-167 c,Furlan,B,2.177,2,0.9986,roman,2,False,ambiguous
+3239945,K00490.04,Kepler-167 d,Furlan,B,2.177,2,0.2256,roman,2,False,diagnostic
+3245969,K01101.01,Kepler-768 b,Furlan,B,1.707,2,0.9395,roman,2,False,ambiguous
+3338885,K01845.01,Kepler-975 b,Furlan,B,1.991,2,0.926,roman,2,False,ambiguous
+3338885,K01845.02,Kepler-975 c,Furlan,B,1.991,2,1,roman,2,True,geometric tension
+3446746,K00385.01,Kepler-542 b,Furlan,B,2.097,2,0.999,unverified,0,False,no qualifying pair
+3531558,K00118.01,Kepler-467 b,Furlan,B,1.334,2,0.9387,unverified,0,False,no qualifying pair
+3544595,K00069.01,Kepler-93 b,Furlan,B,2.288,2,,unverified,0,False,no qualifying pair
+3629330,K03418.01,Kepler-1495 b,Furlan,B,1.13,1,0.6368,unverified,0,False,outside repeat sample
+3632418,K00975.01,Kepler-21 b,Furlan,C,1.084,2,,unverified,0,False,no qualifying pair
+3640905,K01221.01,Kepler-278 b,Furlan,B,1.985,1,1,unverified,0,False,outside repeat sample
+3640905,K01221.02,Kepler-278 c,Furlan,B,1.985,1,0.9999,unverified,0,False,outside repeat sample
+3733628,K00387.01,Kepler-543 b,Furlan,D,1.901,2,0.9998,unverified,0,False,no qualifying pair
+3756264,K03108.01,Kepler-1906 b,Fung,,1.726,2,0.9999,roman+j,4,False,ambiguous
+3847907,K00229.01,Kepler-497 b,Furlan,B,1.627,2,1,roman,2,True,geometric tension
+3937519,K00221.01,Kepler-495 b,Furlan,B,1.573,2,1,roman,2,True,geometric tension
+3937519,K00221.01,Kepler-495 b,Furlan,C,1.808,2,1,roman,2,True,geometric tension
+3937519,K00221.02,Kepler-495 c,Furlan,B,1.573,2,0.5273,roman,2,False,diagnostic
+3937519,K00221.02,Kepler-495 c,Furlan,C,1.808,2,0.5273,roman,2,False,diagnostic
+4135665,K01339.01,Kepler-823 b,Furlan,B,2.467,2,1,unverified,0,False,no qualifying pair
+4247991,K02311.03,Kepler-1185 b,Furlan,B,1.028,1,0.8817,unverified,0,False,outside repeat sample
+4365645,K01738.01,Kepler-1671 b,Furlan,B,2.032,2,0.9637,unverified,0,False,no qualifying pair
+4644604,K00628.01,Kepler-626 b,Furlan,B,1.815,1,1,roman,2,True,outside repeat sample
+4814502,K04004.01,Kepler-1933 b,Furlan,B,1.932,1,0.9656,unverified,0,False,outside repeat sample
+4852528,K00500.01,Kepler-80 b,Furlan,B,1.698,1,1,single,2,False,outside repeat sample
+4852528,K00500.02,Kepler-80 c,Furlan,B,1.698,1,1,single,2,False,outside repeat sample
+4852528,K00500.03,Kepler-80 d,Furlan,B,1.698,1,0.9998,single,2,False,outside repeat sample
+4852528,K00500.04,Kepler-80 e,Furlan,B,1.698,1,0.9996,single,2,False,outside repeat sample
+4852528,K00500.05,Kepler-80 f,Furlan,B,1.698,1,1,single,2,False,outside repeat sample
+4914423,K00108.01,Kepler-103 b,Furlan,B,2.496,1,1,single,2,True,outside repeat sample
+4914423,K00108.02,Kepler-103 c,Furlan,B,2.496,1,1,single,2,False,outside repeat sample
+5121511,K00640.01,Kepler-632 b,Furlan,C,1.168,1,0.3661,unverified,0,False,outside repeat sample
+5211199,K02158.01,Kepler-1800 b,Furlan,B,1.647,0,0.9423,unverified,0,False,outside repeat sample
+5211199,K02158.01,Kepler-1800 b,Furlan,C,2.251,0,0.9423,unverified,0,False,outside repeat sample
+5213404,K03468.01,Kepler-1508 b,Furlan,B,1.49,2,0.616,unverified,0,False,no qualifying pair
+5364071,K00248.01,Kepler-49 b,Furlan,B,2.255,4,1,roman,2,True,geometric tension
+5364071,K00248.02,Kepler-49 c,Furlan,B,2.255,4,0.9999,roman,2,False,ambiguous
+5364071,K00248.03,Kepler-49 d,Furlan,B,2.255,4,1,roman,2,True,geometric tension
+5364071,K00248.04,Kepler-49 e,Furlan,B,2.255,4,0.9965,roman,2,False,ambiguous
+5514383,K00257.01,Kepler-506 b,Furlan,B,1.869,1,1,unverified,0,False,outside repeat sample
+5562090,K02664.01,Kepler-1309 b,Furlan,B,1.175,1,0.9039,single,2,False,outside repeat sample
+5601258,K02191.01,Kepler-1805 b,Furlan,B,1.735,1,0.9511,unverified,0,False,outside repeat sample
+5617854,K01588.01,Kepler-901 b,Furlan,B,1.493,2,1,unverified,0,False,no qualifying pair
+5629353,K06132.02,Kepler-1640 b,Furlan,B,1.23,2,0.7565,roman,2,False,ambiguous
+5644412,K04194.01,Kepler-1565 b,Furlan,B,2.195,2,0.9016,unverified,0,False,no qualifying pair
+5688910,K02856.01,Kepler-1369 b,Furlan,B,2.329,2,0.985,unverified,0,False,no qualifying pair
+5689351,K00505.01,Kepler-169 e,Furlan,B,1.97,2,1,unverified,0,False,no qualifying pair
+5689351,K00505.02,Kepler-169 c,Furlan,B,1.97,2,1,unverified,0,False,no qualifying pair
+5689351,K00505.03,Kepler-169 b,Furlan,B,1.97,2,1,unverified,0,False,no qualifying pair
+5689351,K00505.04,Kepler-169 d,Furlan,B,1.97,2,1,unverified,0,False,no qualifying pair
+5689351,K00505.05,Kepler-169 f,Furlan,B,1.97,2,1,unverified,0,False,no qualifying pair
+5705819,K02091.01,Kepler-1793 b,Furlan,B,1.3,1,0.9588,single,2,False,outside repeat sample
+5706966,K01908.01,Kepler-333 b,Furlan,B,1.269,3,0.9677,roman,2,False,ambiguous
+5706966,K01908.02,Kepler-333 c,Furlan,B,1.269,3,0.5269,roman,2,False,diagnostic
+5780885,K00097.01,Kepler-7 b,Furlan,B,1.903,2,1,unverified,0,False,no qualifying pair
+5792202,K00841.01,Kepler-27 b,Furlan,B,1.975,3,1,roman,2,True,geometric tension
+5792202,K00841.02,Kepler-27 c,Furlan,B,1.975,3,1,roman,2,True,geometric tension
+5792202,K00841.03,Kepler-27 d,Furlan,B,1.975,3,0.9339,roman,2,True,geometric tension
+5796675,K00652.01,Kepler-636 b,Furlan,B,1.246,2,1,unverified,0,False,no qualifying pair
+5809890,K01050.01,Kepler-755 b,Furlan,B,2.069,3,1,unverified,0,False,no qualifying pair
+5809890,K01050.02,Kepler-755 c,Furlan,B,2.069,3,1,unverified,0,False,no qualifying pair
+5812701,K00012.01,Kepler-448 b,Furlan,C,1.903,1,1,unverified,0,False,outside repeat sample
+5812960,K00507.01,Kepler-582 b,Furlan,B,2.039,1,1,single,2,True,outside repeat sample
+5905822,K02801.01,Kepler-1876 b,Furlan,B,1.474,0,0.975,unverified,0,False,outside repeat sample
+5938970,K04016.01,Kepler-1540 b,Furlan,B,1.769,2,1,unverified,0,False,no qualifying pair
+5972334,K00191.01,Kepler-487 b,Furlan,B,1.672,1,1,unverified,0,False,outside repeat sample
+5972334,K00191.02,Kepler-487 d,Furlan,B,1.672,1,0.4938,unverified,0,False,outside repeat sample
+5972334,K00191.04,Kepler-487 c,Furlan,B,1.672,1,0.9618,unverified,0,False,outside repeat sample
+5977470,K04550.01,Kepler-1653 b,Furlan,B,1.045,2,0.3824,roman,2,False,diagnostic
+6020753,K00657.01,Kepler-202 b,Furlan,B,1.191,0,1,unverified,0,False,outside repeat sample
+6020753,K00657.02,Kepler-202 c,Furlan,B,1.191,0,1,unverified,0,False,outside repeat sample
+6026438,K02045.01,Kepler-354 b,Furlan,B,1.289,2,0.8888,unverified,0,False,no qualifying pair
+6026438,K02045.02,Kepler-354 d,Furlan,B,1.289,2,0.6297,unverified,0,False,no qualifying pair
+6026438,K02045.03,Kepler-354 c,Furlan,B,1.289,2,0.7365,unverified,0,False,no qualifying pair
+6037187,K01061.01,Kepler-759 b,Furlan,B,1.22,2,0.74,unverified,0,False,no qualifying pair
+6061773,K02001.01,Kepler-1783 b,Furlan,B,1.174,1,1,single,2,False,outside repeat sample
+6062088,K00658.01,Kepler-203 b,Furlan,B,1.918,1,1,single,2,True,outside repeat sample
+6062088,K00658.02,Kepler-203 c,Furlan,B,1.918,1,1,single,2,False,outside repeat sample
+6062088,K00658.03,Kepler-203 d,Furlan,B,1.918,1,0.7826,single,2,False,outside repeat sample
+6071903,K00306.01,Kepler-519 b,Furlan,B,2.084,1,0.9997,unverified,0,False,outside repeat sample
+6152974,K00216.01,Kepler-118 c,Furlan,B,1.829,2,1,roman,2,True,geometric tension
+6152974,K00216.02,Kepler-118 b,Furlan,B,1.829,2,0.9999,roman,2,False,ambiguous
+6196457,K00285.01,Kepler-92 b,Furlan,B,1.49,1,1,single,2,False,outside repeat sample
+6196457,K00285.01,Kepler-92 b,Furlan,C,2.33,1,1,unverified,0,False,outside repeat sample
+6196457,K00285.02,Kepler-92 c,Furlan,B,1.49,1,0.782,single,2,False,outside repeat sample
+6196457,K00285.02,Kepler-92 c,Furlan,C,2.33,1,0.782,unverified,0,False,outside repeat sample
+6196457,K00285.03,Kepler-92 d,Furlan,B,1.49,1,0.9486,single,2,False,outside repeat sample
+6196457,K00285.03,Kepler-92 d,Furlan,C,2.33,1,0.9486,unverified,0,False,outside repeat sample
+6198999,K01687.01,Kepler-928 b,Furlan,B,2.11,2,1,unverified,0,False,no qualifying pair
+6263593,K03049.01,Kepler-1418 b,Furlan,D,1.207,2,0.2992,unverified,0,False,no qualifying pair
+6263593,K03049.01,Kepler-1418 b,Furlan,E,1.221,2,0.2992,unverified,0,False,no qualifying pair
+6278762,K03158.01,Kepler-444 b,Furlan,B,1.879,3,,unverified,0,False,no qualifying pair
+6278762,K03158.02,Kepler-444 c,Furlan,B,1.879,3,,unverified,0,False,no qualifying pair
+6278762,K03158.03,Kepler-444 d,Furlan,B,1.879,3,,unverified,0,False,no qualifying pair
+6278762,K03158.04,Kepler-444 e,Furlan,B,1.879,3,,unverified,0,False,no qualifying pair
+6278762,K03158.05,Kepler-444 f,Furlan,B,1.879,3,,unverified,0,False,no qualifying pair
+6349881,K04121.01,Kepler-1554 b,Furlan,B,2.128,0,1,unverified,0,False,outside repeat sample
+6422155,K00510.01,Kepler-172 b,Furlan,B,2.418,1,1,single,2,True,outside repeat sample
+6422155,K00510.02,Kepler-172 c,Furlan,B,2.418,1,1,single,2,True,outside repeat sample
+6422155,K00510.03,Kepler-172 d,Furlan,B,2.418,1,0.9809,single,2,True,outside repeat sample
+6422155,K00510.04,Kepler-172 e,Furlan,B,2.418,1,0.8582,single,2,False,outside repeat sample
+6425957,K00663.01,Kepler-205 b,Furlan,B,1.769,1,1,unverified,0,False,outside repeat sample
+6425957,K00663.02,Kepler-205 c,Furlan,B,1.769,1,1,unverified,0,False,outside repeat sample
+6451936,K00511.01,Kepler-173 c,Furlan,B,1.28,3,1,roman,2,False,ambiguous
+6451936,K00511.02,Kepler-173 b,Furlan,B,1.28,3,0.9998,roman,2,False,ambiguous
+6521045,K00041.01,Kepler-100 c,Furlan,B,1.832,3,0.4116,unverified,0,False,no qualifying pair
+6521045,K00041.02,Kepler-100 b,Furlan,B,1.832,3,0.8564,unverified,0,False,no qualifying pair
+6521045,K00041.03,Kepler-100 d,Furlan,B,1.832,3,0.4626,unverified,0,False,no qualifying pair
+6541920,K00157.01,Kepler-11 c,Furlan,B,1.315,2,1,roman,2,False,ambiguous
+6541920,K00157.02,Kepler-11 d,Furlan,B,1.315,2,1,roman,2,False,ambiguous
+6541920,K00157.03,Kepler-11 e,Furlan,B,1.315,2,1,roman,2,False,ambiguous
+6541920,K00157.04,Kepler-11 f,Furlan,B,1.315,2,0.9719,roman,2,False,ambiguous
+6541920,K00157.05,Kepler-11 g,Furlan,B,1.315,2,0.9999,roman,2,False,ambiguous
+6541920,K00157.06,Kepler-11 b,Furlan,B,1.315,2,0.9924,roman,2,False,ambiguous
+6607357,K02838.01,Kepler-1365 b,Furlan,B,1.745,3,0.7846,roman,2,False,ambiguous
+6607357,K02838.02,Kepler-1365 c,Furlan,B,1.745,3,0.4653,roman,2,False,diagnostic
+6616218,K01692.01,Kepler-314 c,Furlan,B,2.111,4,1,unverified,0,False,no qualifying pair
+6616218,K01692.02,Kepler-314 b,Furlan,B,2.111,4,0.9993,unverified,0,False,no qualifying pair
+6665512,K02005.01,Kepler-1048 b,Furlan,C,2.058,2,1,roman,2,True,geometric tension
+6678383,K00111.01,Kepler-104 b,Furlan,B,1.856,1,1,unverified,0,False,outside repeat sample
+6678383,K00111.02,Kepler-104 c,Furlan,B,1.856,1,1,unverified,0,False,outside repeat sample
+6678383,K00111.03,Kepler-104 d,Furlan,B,1.856,1,1,unverified,0,False,outside repeat sample
+6803202,K00177.01,Kepler-1711 b,Furlan,C,2.286,2,0.5445,roman,2,False,missing astrometry
+6849046,K00201.01,Kepler-491 b,Furlan,B,2.331,1,1,unverified,0,False,outside repeat sample
+6851425,K00163.01,Kepler-477 b,Furlan,B,1.22,2,0.0004406,unverified,0,False,no qualifying pair
+6878240,K02681.01,Kepler-397 c,Furlan,B,1.117,2,1,unverified,0,False,no qualifying pair
+6878240,K02681.02,Kepler-397 b,Furlan,B,1.117,2,0.5418,unverified,0,False,no qualifying pair
+6945786,K03136.01,Kepler-1909 b,Furlan,B,1.83,3,0.8029,roman,2,False,diagnostic
+6946199,K01359.01,Kepler-1744 b,Furlan,B,1.408,4,,roman,2,False,diagnostic
+6960913,K01361.01,Kepler-61 b,Furlan,C,1.105,2,0.6818,unverified,0,False,no qualifying pair
+6962109,K02182.01,Kepler-1134 b,Fung,,2.25,2,0.9998,unverified,0,False,no qualifying pair
+7046804,K00205.01,Kepler-492 b,Furlan,B,2.262,2,1,unverified,0,False,no qualifying pair
+7047922,K01899.01,Kepler-1006 b,Furlan,B,1.844,2,0.9358,unverified,0,False,no qualifying pair
+7098355,K00454.01,Kepler-558 b,Furlan,B,1.49,2,1,unverified,0,False,no qualifying pair
+7211141,K01355.01,Kepler-827 b,Fung,,1.225,2,1,roman+j,4,False,ambiguous
+7295235,K00987.01,Kepler-743 b,Furlan,B,1.973,2,0.9995,unverified,0,False,no qualifying pair
+7295235,K00987.01,Kepler-743 b,Furlan,C,2.175,2,0.9995,roman,2,True,geometric tension
+7450747,K04267.01,Kepler-1949 b,Furlan,B,1.66,2,0.6411,roman,2,False,diagnostic
+7503885,K03417.01,Kepler-1494 b,Furlan,B,2.153,0,0.9957,unverified,0,False,outside repeat sample
+7532973,K01450.01,Kepler-854 b,Furlan,B,1.555,2,1,roman,2,True,geometric tension
+7659389,K02734.01,Kepler-1872 b,Furlan,B,2.319,1,0.6735,single,2,False,outside repeat sample
+7685981,K00893.01,Kepler-717 b,Furlan,B,2.252,3,1,roman,2,True,geometric tension
+7749773,K02848.01,Kepler-1882 b,Furlan,B,2.137,2,0.8141,roman,2,False,ambiguous
+7802719,K02247.01,Kepler-1157 b,Furlan,B,1.908,2,0.8276,unverified,0,False,no qualifying pair
+7810483,K01943.01,Kepler-1676 b,Furlan,B,1.209,2,0.9797,unverified,0,False,no qualifying pair
+7870032,K01818.01,Kepler-961 b,Furlan,B,2.355,2,1,unverified,0,False,no qualifying pair
+7871954,K01515.01,Kepler-303 b,Furlan,B,1.109,1,1,unverified,0,False,outside repeat sample
+7871954,K01515.02,Kepler-303 c,Furlan,B,1.109,1,1,unverified,0,False,outside repeat sample
+7907423,K00899.01,Kepler-249 c,Furlan,B,2.222,2,1,unverified,0,False,no qualifying pair
+7907423,K00899.02,Kepler-249 b,Furlan,B,2.222,2,1,unverified,0,False,no qualifying pair
+7907423,K00899.03,Kepler-249 d,Furlan,B,2.222,2,0.9999,unverified,0,False,no qualifying pair
+7983117,K03214.01,Kepler-1988 b,Furlan,C,1.336,0,0.355,unverified,0,False,outside repeat sample
+7987866,K02363.01,Kepler-1832 b,Furlan,B,1.952,0,0.9999,unverified,0,False,outside repeat sample
+8039892,K00903.01,Kepler-719 b,Furlan,B,2.349,2,1,roman,2,True,geometric tension
+8073705,K03245.01,Kepler-1445 b,Furlan,B,1.539,1,0.6652,unverified,0,False,outside repeat sample
+8087812,K04343.01,Kepler-1952 b,Furlan,C,2.464,1,0.4607,single,2,False,outside repeat sample
+8095441,K02743.01,Kepler-1332 b,Furlan,B,2.34,3,0.9894,unverified,0,False,no qualifying pair
+8142787,K04005.01,Kepler-439 b,Furlan,B,1.961,2,0.9987,unverified,0,False,no qualifying pair
+8161561,K00688.01,Kepler-645 b,Furlan,B,1.701,2,1,unverified,0,False,no qualifying pair
+8255887,K00908.01,Kepler-720 b,Furlan,B,1.078,0,1,unverified,0,False,outside repeat sample
+8255887,K00908.01,Kepler-720 b,Furlan,C,1.461,0,1,unverified,0,False,outside repeat sample
+8263545,K02822.01,Kepler-1878 b,Furlan,B,2.357,0,0.9999,unverified,0,False,outside repeat sample
+8367644,K01879.01,Kepler-993 b,Furlan,B,1.526,0,1,unverified,0,False,outside repeat sample
+8379705,K02507.01,Kepler-1847 b,Furlan,B,2.208,2,0.7986,roman,2,False,ambiguous
+8394721,K00152.01,Kepler-79 d,Furlan,B,2.498,0,1,unverified,0,False,outside repeat sample
+8394721,K00152.02,Kepler-79 c,Furlan,B,2.498,0,1,unverified,0,False,outside repeat sample
+8394721,K00152.03,Kepler-79 b,Furlan,B,2.498,0,1,unverified,0,False,outside repeat sample
+8394721,K00152.04,Kepler-79 e,Furlan,B,2.498,0,0.9094,unverified,0,False,outside repeat sample
+8395660,K00116.01,Kepler-106 c,Furlan,B,1.69,2,1,unverified,0,False,no qualifying pair
+8395660,K00116.02,Kepler-106 e,Furlan,B,1.69,2,1,unverified,0,False,no qualifying pair
+8395660,K00116.03,Kepler-106 b,Furlan,B,1.69,2,0.9948,unverified,0,False,no qualifying pair
+8395660,K00116.04,Kepler-106 d,Furlan,B,1.69,2,0.9665,unverified,0,False,no qualifying pair
+8494142,K00370.01,Kepler-145 c,Furlan,B,1.451,1,1,unverified,0,False,outside repeat sample
+8494142,K00370.02,Kepler-145 b,Furlan,B,1.451,1,1,unverified,0,False,outside repeat sample
+8552719,K01792.01,Kepler-953 b,Furlan,C,1.959,1,0.2778,unverified,0,False,outside repeat sample
+8552719,K01792.03,Kepler-953 c,Furlan,C,1.959,1,0.5202,unverified,0,False,outside repeat sample
+8678594,K01261.01,Kepler-799 b,Furlan,B,1.809,1,1,single,2,True,outside repeat sample
+8678594,K01261.02,Kepler-799 c,Furlan,B,1.809,1,0.9502,single,2,True,outside repeat sample
+8680979,K01891.01,Kepler-330 c,Furlan,B,2.079,2,0.9988,unverified,0,False,no qualifying pair
+8680979,K01891.02,Kepler-330 b,Furlan,B,2.079,2,0.8986,unverified,0,False,no qualifying pair
+8686097,K00374.01,Kepler-540 b,Furlan,B,1.831,2,0.9991,unverified,0,False,no qualifying pair
+8758204,K02841.01,Kepler-1881 b,Furlan,B,1.872,2,0.9854,unverified,0,False,no qualifying pair
+8805348,K00695.01,Kepler-649 b,Furlan,B,1.959,1,1,unverified,0,False,outside repeat sample
+8866102,K00042.01,Kepler-410 A b,Furlan,B,1.667,1,,unverified,0,False,outside repeat sample
+8892303,K02688.01,Kepler-1314 b,Furlan,B,1.09,2,1,unverified,0,False,no qualifying pair
+8892303,K02688.01,Kepler-1314 b,Furlan,C,1.722,2,1,unverified,0,False,no qualifying pair
+8956206,K02048.01,Kepler-1071 b,Furlan,B,1.901,2,0.9996,unverified,0,False,no qualifying pair
+8973129,K02286.01,Kepler-1176 b,Furlan,B,1.775,0,0.9999,unverified,0,False,outside repeat sample
+9002278,K00701.01,Kepler-62 d,Furlan,B,2.11,2,1,unverified,0,False,no qualifying pair
+9002278,K00701.02,Kepler-62 b,Furlan,B,2.11,2,1,unverified,0,False,no qualifying pair
+9002278,K00701.03,Kepler-62 e,Furlan,B,2.11,2,0.977,unverified,0,False,no qualifying pair
+9002278,K00701.04,Kepler-62 f,Furlan,B,2.11,2,1,unverified,0,False,no qualifying pair
+9002278,K00701.05,Kepler-62 c,Furlan,B,2.11,2,0.9004,unverified,0,False,no qualifying pair
+9044228,K01988.01,Kepler-1039 b,Furlan,B,1.58,0,1,unverified,0,False,outside repeat sample
+9115800,K00421.01,Kepler-548 b,Furlan,B,2.384,0,1,unverified,0,False,outside repeat sample
+9146018,K00584.01,Kepler-192 b,Furlan,B,1.83,2,0.9998,roman,2,False,ambiguous
+9146018,K00584.02,Kepler-192 c,Furlan,B,1.83,2,1,roman,2,True,geometric tension
+9146018,K00584.03,Kepler-192 d,Furlan,B,1.83,2,0.5931,roman,2,False,ambiguous
+9150827,K01408.01,Kepler-1749 b,Furlan,B,2.428,3,1,unverified,0,False,no qualifying pair
+9166862,K00931.01,Kepler-731 b,Furlan,B,1.321,2,0.9999,roman,2,False,primary also fails
+9209624,K02443.01,Kepler-387 b,Furlan,B,1.387,1,0.8712,single,2,False,outside repeat sample
+9209624,K02443.02,Kepler-387 c,Furlan,B,1.387,1,0.5425,single,2,False,outside repeat sample
+9266431,K00704.01,Kepler-1726 b,Furlan,B,1.637,1,1,single,2,True,outside repeat sample
+9304101,K02067.01,Kepler-1079 b,Furlan,B,1.621,0,0.9981,unverified,0,False,outside repeat sample
+9334893,K02298.02,Kepler-1178 b,Furlan,B,1.52,2,0.4191,unverified,0,False,no qualifying pair
+9391208,K01409.01,Kepler-837 b,Furlan,B,2.182,0,0.9999,unverified,0,False,outside repeat sample
+9471268,K01835.01,Kepler-326 c,Furlan,C,1.438,2,1,unverified,0,False,no qualifying pair
+9471268,K01835.02,Kepler-326 b,Furlan,C,1.438,2,1,unverified,0,False,no qualifying pair
+9471268,K01835.03,Kepler-326 d,Furlan,C,1.438,2,1,unverified,0,False,no qualifying pair
+9471974,K00119.01,Kepler-108 b,Furlan,B,1.044,2,0.4361,unverified,0,False,no qualifying pair
+9471974,K00119.02,Kepler-108 c,Furlan,B,1.044,2,0.1434,unverified,0,False,no qualifying pair
+9579641,K00115.01,Kepler-105 b,Furlan,B,2.43,2,1,unverified,0,False,no qualifying pair
+9579641,K00115.02,Kepler-105 c,Furlan,B,2.43,2,0.9999,unverified,0,False,no qualifying pair
+9635606,K02535.01,Kepler-1853 b,Furlan,B,1.633,2,0.8549,unverified,0,False,no qualifying pair
+9785921,K03372.01,Kepler-1997 b,Furlan,B,2.367,2,0.9887,roman,2,False,ambiguous
+9941662,K00013.01,Kepler-13 b,Furlan,B,1.144,1,,unverified,0,False,outside repeat sample
+9957627,K00592.01,Kepler-1723 b,Furlan,B,2.312,1,1,single,2,True,outside repeat sample
+9964801,K00721.01,Kepler-654 b,Furlan,B,1.888,2,0.9668,roman,2,False,ambiguous
+10004738,K01598.01,Kepler-310 c,Furlan,B,2.275,2,1,roman,2,True,geometric tension
+10004738,K01598.02,Kepler-310 d,Furlan,B,2.275,2,1,roman,2,False,ambiguous
+10004738,K01598.03,Kepler-310 b,Furlan,B,2.275,2,0.8464,roman,2,False,ambiguous
+10027247,K02418.01,Kepler-1229 b,Furlan,C,2.387,1,0.5002,unverified,0,False,outside repeat sample
+10063208,K04292.01,Kepler-1583 b,Furlan,B,1.944,2,0.9985,roman,2,False,diagnostic
+10136549,K01929.01,Kepler-337 c,Furlan,B,1.349,2,0.9148,roman,2,False,ambiguous
+10136549,K01929.02,Kepler-337 b,Furlan,B,1.349,2,0.9941,roman,2,False,ambiguous
+10190777,K01937.01,Kepler-1019 b,Furlan,B,2.312,1,1,single,2,True,outside repeat sample
+10227020,K00730.01,Kepler-223 d,Furlan,B,2.049,1,0.9862,single,2,False,outside repeat sample
+10227020,K00730.02,Kepler-223 c,Furlan,B,2.049,1,0.7882,single,2,False,outside repeat sample
+10227020,K00730.03,Kepler-223 e,Furlan,B,2.049,1,0.836,single,2,False,outside repeat sample
+10227020,K00730.04,Kepler-223 b,Furlan,B,2.049,1,0.9584,single,2,False,outside repeat sample
+10329196,K04446.01,Kepler-1605 b,Furlan,B,2.054,2,1,roman,2,False,diagnostic
+10332883,K01880.01,Kepler-994 b,Furlan,B,1.685,2,1,unverified,0,False,no qualifying pair
+10360722,K04051.01,Kepler-1545 b,Furlan,B,1.509,2,0.8998,roman,2,False,ambiguous
+10363115,K03908.01,Kepler-1929 b,Furlan,C,1.696,2,0.9871,unverified,0,False,no qualifying pair
+10471515,K02961.01,Kepler-1395 b,Furlan,B,1.95,2,0.9729,unverified,0,False,no qualifying pair
+10684670,K02317.01,Kepler-1189 b,Furlan,B,1.511,0,0.9243,unverified,0,False,outside repeat sample
+10905911,K02754.01,Kepler-1339 b,Furlan,C,2.431,2,0.8232,unverified,0,False,no qualifying pair
+10922659,K03335.01,Kepler-1916 b,Furlan,B,2.368,1,0.9636,single,2,False,outside repeat sample
+10937029,K00433.01,Kepler-553 b,Furlan,B,2.377,1,1,single,2,True,outside repeat sample
+10937029,K00433.02,Kepler-553 c,Furlan,B,2.377,1,1,single,2,True,outside repeat sample
+11100383,K00346.01,Kepler-532 b,Furlan,B,1.609,2,1,roman,2,False,ambiguous
+11125613,K02485.01,Kepler-1254 b,Fung,,2.28,2,0.9998,roman+j,4,False,diagnostic
+11125613,K02485.02,Kepler-1254 c,Fung,,2.28,2,1,roman+j,4,True,geometric tension
+11125613,K02485.03,Kepler-1254 d,Fung,,2.28,2,0.9999,roman+j,4,False,diagnostic
+11194032,K00348.01,Kepler-533 b,Furlan,B,2.238,0,1,unverified,0,False,outside repeat sample
+11236244,K02460.01,Kepler-1246 b,Furlan,B,2.319,2,0.9996,unverified,0,False,no qualifying pair
+11253711,K01972.02,Kepler-1031 b,Furlan,B,1.05,2,0.592,unverified,0,False,no qualifying pair
+11259686,K00294.01,Kepler-512 b,Furlan,B,1.598,1,0.7726,single,2,False,outside repeat sample
+11360571,K02069.01,Kepler-1080 b,Furlan,B,1.12,1,0.96,single,2,False,outside repeat sample
+11403339,K02143.01,Kepler-1117 b,Furlan,B,2.16,1,0.9995,single,2,False,outside repeat sample
+11446443,K00001.01,Kepler-1 b,Furlan,B,1.112,1,1,unverified,0,False,outside repeat sample
+11453592,K02705.01,Kepler-1319 b,Furlan,B,1.878,1,1,unverified,0,False,outside repeat sample
+11499192,K03120.01,Kepler-1433 b,Furlan,B,1.14,2,0.4573,unverified,0,False,no qualifying pair
+11566064,K00353.02,Kepler-1717 b,Furlan,B,1.04,2,0.7011,roman,2,False,ambiguous
+11566064,K00353.02,Kepler-1717 b,Furlan,C,1.43,2,0.7011,roman,2,False,ambiguous
+11569782,K02225.01,Kepler-1150 b,Furlan,B,2.398,1,1,single,2,False,outside repeat sample
+11600889,K01442.01,Kepler-407 b,Furlan,B,2.133,2,1,unverified,0,False,no qualifying pair
+11601584,K01831.01,Kepler-324 c,Furlan,B,1.928,2,1,unverified,0,False,no qualifying pair
+11601584,K01831.01,Kepler-324 c,Furlan,C,2.234,2,1,unverified,0,False,no qualifying pair
+11601584,K01831.02,Kepler-324 b,Furlan,B,1.928,2,0.9992,unverified,0,False,no qualifying pair
+11601584,K01831.02,Kepler-324 b,Furlan,C,2.234,2,0.9992,unverified,0,False,no qualifying pair
+11601584,K01831.03,Kepler-324 d,Furlan,B,1.928,2,0.299,unverified,0,False,no qualifying pair
+11601584,K01831.03,Kepler-324 d,Furlan,C,2.234,2,0.299,unverified,0,False,no qualifying pair
+11601584,K01831.04,Kepler-324 e,Furlan,B,1.928,2,0.8147,unverified,0,False,no qualifying pair
+11601584,K01831.04,Kepler-324 e,Furlan,C,2.234,2,0.8147,unverified,0,False,no qualifying pair
+11705004,K02199.01,Kepler-1806 b,Furlan,B,2.291,2,0.9666,roman,2,False,ambiguous
+11904151,K00072.01,Kepler-10 b,Furlan,B,2,2,1,unverified,0,False,no qualifying pair
+11904151,K00072.02,Kepler-10 c,Furlan,B,2,2,1,unverified,0,False,no qualifying pair
+12254792,K01506.01,Kepler-869 b,Furlan,B,1.15,2,0.9655,unverified,0,False,no qualifying pair
+12406749,K01476.01,Kepler-1752 b,Fung,,2.191,2,1,unverified,0,False,no qualifying pair
+12459913,K00602.01,Kepler-620 b,Fung,,2.382,2,1,unverified,0,False,no qualifying pair
+12602568,K01583.01,Kepler-897 b,Furlan,B,1.988,3,0.9999,unverified,0,False,no qualifying pair
+12785320,K00298.01,Kepler-515 b,Furlan,B,2.011,2,0.9735,unverified,0,False,no qualifying pair
+12785320,K00298.01,Kepler-515 b,Furlan,C,2.011,2,0.9735,unverified,0,False,no qualifying pair
