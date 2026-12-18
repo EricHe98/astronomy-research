@@ -16,6 +16,33 @@ David Jiménez Alba’s [Roman commissioning analysis](https://skydex.org/roman-
 
 We used those four positions to calculate two [example trajectories](README.md) before extracting F158 pixels. The outer orbit fits the earlier positions better, so we chose its path for the primary test. On that path the source moves from x = 11.55 to x = −16.15 pixels across the visit. Its predicted center is on the detector in 20 of 48 images. The inner example gives 22. Only the first 12 keep both centers at least five pixels inside the detector. Applying the same margin to both paths avoids selecting images according to their brightness.
 
+## Prior work and new measurements
+
+The first column of numbers comes from the [published NMSR08 row](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/blob/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/ROMAN_ALL18_NOVEL_CATALOG.csv). The new scores compare the moving track with 92 nearby tracks. The two scoring systems have different denominators. Their numerical difference cannot measure an increase in significance.
+
+| Quantity | Earlier analysis | This extraction |
+|---|---:|---:|
+| F146 score | 19.6 | 23.90 from 24 exposures |
+| F106 score | 8.0 | 19.98 from 48 exposures |
+| F158 score | 0.0 | 7.59 from 12 of 48 exposures |
+| Time spanned | 6.59 h from four astrometric positions | 9.72 h to the mean time of the candidate F158 signal |
+
+The extension is conditional on association. It does not turn the F158 stack into a fifth position with the precision of the four published measurements.
+
+## Physical parameters
+
+| Quantity | Value | Basis |
+|---|---:|---|
+| F146 apparent magnitude | 27.89 AB | Published catalogue |
+| Example heliocentric distances | 13.02 / 50.12 au | [Inside / outside solutions](evidence/orbit_compatibility.json) |
+| Example eccentricities | 0.395 / 0.250 | Same two solutions, neither unique |
+| F158 fitted excess | 0.048 µJy | Outer path, control scatter 0.0063 µJy |
+| F158 centroid offset from outer path | (−0.72, −0.12) pixels | Late-reference stack, pair-deletion scatter (0.29, 0.17) pixels |
+
+## Methods
+
+We projected both orbit examples onto each WFI09 frame and required both centres to clear the detector edge by five pixels. After quality masking and subtraction of frame and temporal medians, we fitted a Gaussian with width 1.2 pixels and constant background in an 11 × 11 pixel window. The [planned comparison](EDGE_TEST.md) repeated this measurement in two six-frame halves and along parallel control tracks. A second extraction used the last 16 images as a stationary reference, then compared the actual, fixed and reversed tracks using apertures. All checks reuse this one night.
+
 ## What the detector recorded
 
 We subtracted the light that stayed at each detector position and measured the remaining brightness along each path. We repeated the measurement at 92 nearby positions shifted parallel to the detector edge. The score below expresses the excess over the typical comparison path in units of their robust scatter. The comparison paths are correlated, so **7.59 is a contrast score**, with no conversion to a Gaussian detection significance.
