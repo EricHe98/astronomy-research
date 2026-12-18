@@ -20,3 +20,14 @@ Start with the change in SE/NW at matched wavelength. A relative change cannot b
 Before unsealing the second pair or the December images, freeze the estimator and recovery thresholds. Require at least five estimated errors on the discovery difference and three in the same direction on a separate pair, with signs robust to the frozen alternative reductions. For a Roman claim require a corroborating split by visit or detector. Account for shared reference data. Cross-filter morphology alone is insufficient. A missing pair, an uncontrolled PSF or an unstable registration limits the conclusion to feasibility.
 
 Keep query returns, cutouts and detailed residual arrays under ignored `data/cache/cid42/`. Retain the input manifests, code, compact results and diagnostic figures in Git.
+
+## Footprint amendment before looking at fluxes
+
+The 10 April mosaic places the query centre 19 pixels outside the array. The 21 April 2025 mosaic has only 88% valid coverage in the central 121-pixel square. That is the only science stamp whose coverage mask was counted. No brightnesses, images or nuclear contrasts have been inspected. [Individual detector headers](coverage.json) show that neither 10 April frame includes the centre, four independent exposures cover it on 15 April 2023, and one on each 2025 date. Replace the mosaic pairs above by independent calibrated exposures. The input membership is fixed from detector coverage alone.
+
+| Split | 15 April 2023, observation 099 | 2025 |
+|---|---|---|
+| Discovery | exposures 1 and 3 (A2 and A4) | 21 April, observation 011, A1, sequence 03101 exposure 1 |
+| Reserved | exposures 2 and 4 (A2 and A4) | 11 May, observation 007, B2, sequence 03101 exposure 1 |
+
+Each 2025 exposure is only about 38 detector pixels from an edge. Check DQ, missing pixels and sampling in each stamp. A repeated change can test detector and photometry effects. The common 2023 date remains one astrophysical epoch. The Roman split is unchanged.
