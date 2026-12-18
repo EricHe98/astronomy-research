@@ -1,0 +1,36 @@
+[
+  {
+    "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/jfhl3up7q_drc.fits",
+    "sha256": "ac53c85e666d7baeac1bf8c19223bfccca28611e4c1af9c9c4d4d8299ff90d17",
+    "bytes": 214496640,
+    "filter": [
+      "F606W",
+      "CLEAR2L"
+    ],
+    "start": "2025-05-08T05:40:38.409",
+    "exptime": 340.0,
+    "product": "jfhl3up7q_drc.fits",
+    "extensions": [
+      "PRIMARY",
+      "SCI",
+      "WHT",
+      "CTX",
+      "HDRTAB"
+    ],
+    "data_checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "hdu_checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "unit": "ELECTRONS/S"
+  }
+]

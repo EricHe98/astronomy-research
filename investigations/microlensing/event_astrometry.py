@@ -1,5 +1,6 @@
 """Local positional uncertainty from MOA-II events on the same survey chip."""
 import argparse
+from collections import Counter
 import csv
 import hashlib
 import io
@@ -150,6 +151,11 @@ def main():
         med = np.median(xy,axis=0)
         summary[key] = dict(pairs=len(sample),median=med.tolist(),
                             scatter=(1.4826*np.median(abs(xy-med),axis=0)).tolist())
+        counts = Counter(r["moa"] for r in sample)
+        one = np.array([r["ogle_minus_moa"] for r in sample if counts[r["moa"]]==1])
+        c = np.median(one,axis=0)
+        summary[key]["single_alert_only"] = dict(distinct_moa=len(counts),kept=len(one),
+            median=c.tolist(),scatter=(1.4826*np.median(abs(one-c),axis=0)).tolist())
         print(key,summary[key])
     print("event",event)
     print("OGLE matches for target",[r for r in pairs if r["moa"]==event["name"]])

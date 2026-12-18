@@ -1,0 +1,30 @@
+{
+  "2px_brightness": {
+    "n": 4113,
+    "at_least_as_large": 114,
+    "target_change": 0.38777445449079906,
+    "median_change": -0.009271081221989164,
+    "robust_scatter": 0.08175693821543725
+  },
+  "2px_brightness_sky": {
+    "n": 1085,
+    "at_least_as_large": 32,
+    "target_change": 0.38777445449079906,
+    "median_change": -0.015814215764137884,
+    "robust_scatter": 0.09120944381522313
+  },
+  "3px_brightness": {
+    "n": 4038,
+    "at_least_as_large": 121,
+    "target_change": 0.45873422448611834,
+    "median_change": -0.008889764965529068,
+    "robust_scatter": 0.07193696099502274
+  },
+  "3px_brightness_sky": {
+    "n": 1036,
+    "at_least_as_large": 31,
+    "target_change": 0.45873422448611834,
+    "median_change": -0.021089255685122765,
+    "robust_scatter": 0.09842382743599909
+  }
+}
