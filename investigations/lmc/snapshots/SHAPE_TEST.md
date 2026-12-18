@@ -1,0 +1,14 @@
+# Test of the catalogue shape flag · 18 December 2026
+
+A follow-up nested in the same clock investigation. The five-column program 1006 projection is transferring. No 1006 target or reference changes have been measured, and no program 1006 shape column has been read. This addition leaves all earlier gates and all-source outcomes intact.
+
+**Sentence.** Can a warning about a star’s shape identify bad brightness measurements even when the ordinary warning column is clear? **Decision.** Decide whether to tabulate the shape flag alongside the standard catalogue flags for cross-date comparisons. Science **3/5**, story **4/5**. A conditional reduction in risk would be useful for screening crowded fields. It would not make a selected set representative.
+
+| Reference | Already known | Test |
+|---|---|---|
+| [Roman pipeline catalogue methods](https://roman-pipeline.readthedocs.io/en/stable/roman/source_catalog/main.html) | The is_extended flag checks whether a detection looks broader than a point source. The PSF fit flag has a different purpose. | Count failures even with zero PSF flag and report ordinary warning flags. No claim to have discovered this quality field. |
+| October broad associations, exploratory | 33/88 with at least one extended detection have corrected errors >0.30 mag versus 2/100 without. All 11 errors >1 mag are in the former group. All 188 have zero ordinary warning flags throughout. | Repeat this binary split on 18 October paired separately with 9 and 10 November, without using 24 October in either prediction. |
+
+Use the original broad primary sample and unaltered predictions and local reference offsets for each date. Mark a star if **any** accepted target detection on either date is extended. No clipping, no culling single epochs, no new cut optimized for the number of exposures. Compare the proportion above 0.30 mag absolute corrected residual, a ~15% distance-equivalent mistake and about three times the expected phase signal. Report >1 mag separately. A star with more available exposures has more chances to trigger the flag. Repeat descriptively above and below the median later count and outside the time-series selection. A shape marker cannot prove contamination or establish why a fit failed.
+
+Require ≥30 stars in each group across ≥8 anchor detectors per group, a positive lower 95% detector-block bound on the difference of risks on each reserved date, a positive difference on every one-detector deletion, and a positive direction outside the time-series selection. If the comparison-field rms meets or exceeds the 0.30 mag threshold or groups are too small, no validation of a sky interpretation. Retain failures. Show both arms with common axes. New images and detector placements change the second date, but share the first date, optical sample, software and sometimes the same blends. A result confined to 24 October cannot support a general filter.

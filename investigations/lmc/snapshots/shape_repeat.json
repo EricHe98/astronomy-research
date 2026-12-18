@@ -1,0 +1,594 @@
+{
+  "2026-10-24": {
+    "flagged": {
+      "n": 88,
+      "detectors": 15,
+      "bad": 33,
+      "extreme": 11,
+      "warnings": 0,
+      "risk": 0.375,
+      "score": {
+        "n": 88,
+        "detectors": 15,
+        "raw": 0.9327109021144964,
+        "corrected": 0.9385840389067336,
+        "gain": -0.006296845870379153,
+        "bias": 0.4107484313837921,
+        "predicted": 0.10300210105401021,
+        "shifted": 0.9459423243791708,
+        "improved": 53,
+        "median_abs_raw": 0.22963708923999998,
+        "median_abs_corrected": 0.17741629318500002
+      }
+    },
+    "clear": {
+      "n": 100,
+      "detectors": 16,
+      "bad": 2,
+      "extreme": 0,
+      "warnings": 0,
+      "risk": 0.02,
+      "score": {
+        "n": 100,
+        "detectors": 16,
+        "raw": 0.14898427806340456,
+        "corrected": 0.10533251144072073,
+        "gain": 0.2929957925097745,
+        "bias": -0.025205679551411998,
+        "predicted": 0.10103436631221534,
+        "shifted": 0.22252624998892448,
+        "improved": 73,
+        "median_abs_raw": 0.0878716771,
+        "median_abs_corrected": 0.03893550493999999
+      }
+    },
+    "difference": 0.355,
+    "ci": [
+      0.264663946996123,
+      0.4624577290058054
+    ],
+    "missing_draws": 0,
+    "deletion_range": [
+      0.3316805146073439,
+      0.3840985442329227
+    ],
+    "low_count": {
+      "flagged": {
+        "n": 58,
+        "detectors": 14,
+        "bad": 22,
+        "extreme": 9,
+        "warnings": 0,
+        "risk": 0.3793103448275862,
+        "score": {
+          "n": 58,
+          "detectors": 14,
+          "raw": 0.9759397395037043,
+          "corrected": 0.9971726588782489,
+          "gain": -0.021756383632192566,
+          "bias": 0.4331694218443259,
+          "predicted": 0.09428211519151869,
+          "shifted": 0.9793149743109381,
+          "improved": 34,
+          "median_abs_raw": 0.26432415756,
+          "median_abs_corrected": 0.209170751265
+        }
+      },
+      "clear": {
+        "n": 78,
+        "detectors": 16,
+        "bad": 1,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.01282051282051282,
+        "score": {
+          "n": 78,
+          "detectors": 16,
+          "raw": 0.1566078491626855,
+          "corrected": 0.10745582201813969,
+          "gain": 0.3138541740234634,
+          "bias": -0.025689168902335895,
+          "predicted": 0.09780394350757111,
+          "shifted": 0.22751397679592086,
+          "improved": 56,
+          "median_abs_raw": 0.08842411425,
+          "median_abs_corrected": 0.040653395440000004
+        }
+      }
+    },
+    "high_count": {
+      "flagged": {
+        "n": 30,
+        "detectors": 7,
+        "bad": 11,
+        "extreme": 2,
+        "warnings": 0,
+        "risk": 0.36666666666666664,
+        "score": {
+          "n": 30,
+          "detectors": 7,
+          "raw": 0.8428717065480472,
+          "corrected": 0.8134336227443842,
+          "gain": 0.03492593662234278,
+          "bias": 0.36740118316009335,
+          "predicted": 0.11804819468989952,
+          "shifted": 0.8778316474094123,
+          "improved": 19,
+          "median_abs_raw": 0.19481690813000002,
+          "median_abs_corrected": 0.13493267007999998
+        }
+      },
+      "clear": {
+        "n": 22,
+        "detectors": 6,
+        "bad": 1,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.045454545454545456,
+        "score": {
+          "n": 22,
+          "detectors": 6,
+          "raw": 0.11805277600546307,
+          "corrected": 0.09743226298880096,
+          "gain": 0.17467198751605695,
+          "bias": -0.023491490034499997,
+          "predicted": 0.11173764546142384,
+          "shifted": 0.20386154411185498,
+          "improved": 17,
+          "median_abs_raw": 0.084605624405,
+          "median_abs_corrected": 0.02835077218
+        }
+      }
+    },
+    "median_count": 8.0,
+    "outside": {
+      "flagged": {
+        "n": 37,
+        "detectors": 12,
+        "bad": 14,
+        "extreme": 4,
+        "warnings": 0,
+        "risk": 0.3783783783783784,
+        "score": {
+          "n": 37,
+          "detectors": 12,
+          "raw": 1.0627079664964618,
+          "corrected": 1.0626594039080586,
+          "gain": 4.569702113299545e-05,
+          "bias": 0.4372089578189188,
+          "predicted": 0.0989196720716873,
+          "shifted": 1.0759704656410018,
+          "improved": 23,
+          "median_abs_raw": 0.24334289932000003,
+          "median_abs_corrected": 0.13859873161
+        }
+      },
+      "clear": {
+        "n": 42,
+        "detectors": 14,
+        "bad": 1,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.023809523809523808,
+        "score": {
+          "n": 42,
+          "detectors": 14,
+          "raw": 0.12376164699414396,
+          "corrected": 0.10102235544316722,
+          "gain": 0.1837345583486999,
+          "bias": -0.013531297996140475,
+          "predicted": 0.07164167296759304,
+          "shifted": 0.1853555181322128,
+          "improved": 27,
+          "median_abs_raw": 0.06584402862500001,
+          "median_abs_corrected": 0.03316534231
+        }
+      }
+    },
+    "control_rms": 0.5835989389243776,
+    "checks": {
+      "size": true,
+      "blocks": true,
+      "lower": true,
+      "deletion": true,
+      "outside": true,
+      "controls": false
+    },
+    "passes": false
+  },
+  "2026-11-09": {
+    "flagged": {
+      "n": 42,
+      "detectors": 14,
+      "bad": 3,
+      "extreme": 0,
+      "warnings": 0,
+      "risk": 0.07142857142857142,
+      "score": {
+        "n": 42,
+        "detectors": 14,
+        "raw": 0.1657992728412003,
+        "corrected": 0.12976166594120558,
+        "gain": 0.21735684531325372,
+        "bias": 0.014755917890830953,
+        "predicted": 0.10573826162086959,
+        "shifted": 0.23111848137806804,
+        "improved": 30,
+        "median_abs_raw": 0.105819525013,
+        "median_abs_corrected": 0.05940232697650001
+      }
+    },
+    "clear": {
+      "n": 249,
+      "detectors": 16,
+      "bad": 9,
+      "extreme": 0,
+      "warnings": 0,
+      "risk": 0.03614457831325301,
+      "score": {
+        "n": 249,
+        "detectors": 16,
+        "raw": 0.155405995925854,
+        "corrected": 0.11441844830409818,
+        "gain": 0.2637449564128237,
+        "bias": -0.0041712727192538155,
+        "predicted": 0.10695835919598153,
+        "shifted": 0.23097561059580538,
+        "improved": 186,
+        "median_abs_raw": 0.09368849810999999,
+        "median_abs_corrected": 0.037855027332
+      }
+    },
+    "difference": 0.035283993115318414,
+    "ci": [
+      -0.021506230636048843,
+      0.11852060890332114
+    ],
+    "missing_draws": 0,
+    "deletion_range": [
+      0.011808367071524967,
+      0.046893046893046894
+    ],
+    "low_count": {
+      "flagged": {
+        "n": 23,
+        "detectors": 11,
+        "bad": 2,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.08695652173913043,
+        "score": {
+          "n": 23,
+          "detectors": 11,
+          "raw": 0.1600392098548313,
+          "corrected": 0.1379454668901771,
+          "gain": 0.1380520622708339,
+          "bias": -0.011154783688634786,
+          "predicted": 0.10474363991992142,
+          "shifted": 0.21068158151944225,
+          "improved": 16,
+          "median_abs_raw": 0.074443255615,
+          "median_abs_corrected": 0.043573722319999994
+        }
+      },
+      "clear": {
+        "n": 141,
+        "detectors": 16,
+        "bad": 3,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.02127659574468085,
+        "score": {
+          "n": 141,
+          "detectors": 16,
+          "raw": 0.1511310269557943,
+          "corrected": 0.1005300112790018,
+          "gain": 0.3348155352083544,
+          "bias": -0.020515985797169508,
+          "predicted": 0.10488219054966214,
+          "shifted": 0.2294628195621246,
+          "improved": 104,
+          "median_abs_raw": 0.0867530347,
+          "median_abs_corrected": 0.03290526355999999
+        }
+      }
+    },
+    "high_count": {
+      "flagged": {
+        "n": 19,
+        "detectors": 12,
+        "bad": 1,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.05263157894736842,
+        "score": {
+          "n": 19,
+          "detectors": 12,
+          "raw": 0.1725148556294458,
+          "corrected": 0.11910497041896095,
+          "gain": 0.30959586069043754,
+          "bias": 0.046121504013342106,
+          "predicted": 0.10692989990516408,
+          "shifted": 0.2536643908005341,
+          "improved": 14,
+          "median_abs_raw": 0.161753190505,
+          "median_abs_corrected": 0.085997798315
+        }
+      },
+      "clear": {
+        "n": 108,
+        "detectors": 15,
+        "bad": 6,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.05555555555555555,
+        "score": {
+          "n": 108,
+          "detectors": 15,
+          "raw": 0.16081626444625585,
+          "corrected": 0.13034206492893752,
+          "gain": 0.18949699908930973,
+          "bias": 0.017167658243580547,
+          "predicted": 0.10960974294135575,
+          "shifted": 0.23293585740218734,
+          "improved": 82,
+          "median_abs_raw": 0.1014741881575,
+          "median_abs_corrected": 0.04219683698
+        }
+      }
+    },
+    "median_count": 35.0,
+    "outside": {
+      "flagged": {
+        "n": 22,
+        "detectors": 12,
+        "bad": 2,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.09090909090909091,
+        "score": {
+          "n": 22,
+          "detectors": 12,
+          "raw": 0.14289995452382395,
+          "corrected": 0.11428881781554723,
+          "gain": 0.20021795530737374,
+          "bias": 0.016203019149540903,
+          "predicted": 0.10322429577968527,
+          "shifted": 0.20542623842916405,
+          "improved": 15,
+          "median_abs_raw": 0.08541993942750001,
+          "median_abs_corrected": 0.045434053129
+        }
+      },
+      "clear": {
+        "n": 104,
+        "detectors": 16,
+        "bad": 3,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.028846153846153848,
+        "score": {
+          "n": 104,
+          "detectors": 16,
+          "raw": 0.142273732593174,
+          "corrected": 0.10667754791165936,
+          "gain": 0.2501950573216526,
+          "bias": -0.005380461380206735,
+          "predicted": 0.09386871676158051,
+          "shifted": 0.20984549806083286,
+          "improved": 77,
+          "median_abs_raw": 0.07557290126899999,
+          "median_abs_corrected": 0.029257806694999996
+        }
+      }
+    },
+    "control_rms": 0.04887129587987335,
+    "checks": {
+      "size": true,
+      "blocks": true,
+      "lower": false,
+      "deletion": true,
+      "outside": true,
+      "controls": true
+    },
+    "passes": false
+  },
+  "2026-11-10": {
+    "flagged": {
+      "n": 44,
+      "detectors": 13,
+      "bad": 0,
+      "extreme": 0,
+      "warnings": 0,
+      "risk": 0.0,
+      "score": {
+        "n": 44,
+        "detectors": 13,
+        "raw": 0.1559357326641726,
+        "corrected": 0.10353369805240882,
+        "gain": 0.3360489203883642,
+        "bias": 0.011189132653669774,
+        "predicted": 0.09531006462485785,
+        "shifted": 0.226595955489971,
+        "improved": 33,
+        "median_abs_raw": 0.074021532167,
+        "median_abs_corrected": 0.05515550625399998
+      }
+    },
+    "clear": {
+      "n": 248,
+      "detectors": 16,
+      "bad": 9,
+      "extreme": 0,
+      "warnings": 0,
+      "risk": 0.036290322580645164,
+      "score": {
+        "n": 248,
+        "detectors": 16,
+        "raw": 0.15900000345551774,
+        "corrected": 0.10849481486527045,
+        "gain": 0.31764268863287637,
+        "bias": -0.00573491351442213,
+        "predicted": 0.11133679015226311,
+        "shifted": 0.24740759586735128,
+        "improved": 193,
+        "median_abs_raw": 0.11092703818124999,
+        "median_abs_corrected": 0.038760239337
+      }
+    },
+    "difference": -0.036290322580645164,
+    "ci": [
+      -0.06463919299855775,
+      -0.014183560818948211
+    ],
+    "missing_draws": 0,
+    "deletion_range": [
+      -0.04035874439461883,
+      -0.026200873362445413
+    ],
+    "low_count": {
+      "flagged": {
+        "n": 26,
+        "detectors": 10,
+        "bad": 0,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.0,
+        "score": {
+          "n": 26,
+          "detectors": 10,
+          "raw": 0.1584086049132976,
+          "corrected": 0.11500520699477292,
+          "gain": 0.27399646592608307,
+          "bias": 0.029112704757187302,
+          "predicted": 0.09737894072454846,
+          "shifted": 0.2227577868290769,
+          "improved": 20,
+          "median_abs_raw": 0.07724229409899999,
+          "median_abs_corrected": 0.056337118264999986
+        }
+      },
+      "clear": {
+        "n": 134,
+        "detectors": 15,
+        "bad": 2,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.014925373134328358,
+        "score": {
+          "n": 134,
+          "detectors": 15,
+          "raw": 0.15621494581377743,
+          "corrected": 0.10092780072037064,
+          "gain": 0.35391712877021475,
+          "bias": -1.9757269676037734e-05,
+          "predicted": 0.11237013876637858,
+          "shifted": 0.24727632810609929,
+          "improved": 103,
+          "median_abs_raw": 0.1051842720965,
+          "median_abs_corrected": 0.03959342011509999
+        }
+      }
+    },
+    "high_count": {
+      "flagged": {
+        "n": 18,
+        "detectors": 7,
+        "bad": 0,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.0,
+        "score": {
+          "n": 18,
+          "detectors": 7,
+          "raw": 0.1522929342622182,
+          "corrected": 0.08424990382198574,
+          "gain": 0.4467904618810211,
+          "bias": -0.014700471495855552,
+          "predicted": 0.09223980218082774,
+          "shifted": 0.23202791600921974,
+          "improved": 13,
+          "median_abs_raw": 0.066721282425,
+          "median_abs_corrected": 0.05456194714649999
+        }
+      },
+      "clear": {
+        "n": 114,
+        "detectors": 11,
+        "bad": 7,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.06140350877192982,
+        "score": {
+          "n": 114,
+          "detectors": 11,
+          "raw": 0.1622125426961238,
+          "corrected": 0.11676406542312247,
+          "gain": 0.28017856398528285,
+          "bias": -0.012452728749474562,
+          "predicted": 0.11010975406126093,
+          "shifted": 0.24756180406875966,
+          "improved": 90,
+          "median_abs_raw": 0.1235797667505,
+          "median_abs_corrected": 0.036338703524999995
+        }
+      }
+    },
+    "median_count": 19.0,
+    "outside": {
+      "flagged": {
+        "n": 26,
+        "detectors": 12,
+        "bad": 0,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.0,
+        "score": {
+          "n": 26,
+          "detectors": 12,
+          "raw": 0.16371642724535637,
+          "corrected": 0.11787150274975151,
+          "gain": 0.28002641681704055,
+          "bias": 0.0022439038528807714,
+          "predicted": 0.09822047560788108,
+          "shifted": 0.236931529351637,
+          "improved": 20,
+          "median_abs_raw": 0.09754019408205,
+          "median_abs_corrected": 0.080304233856
+        }
+      },
+      "clear": {
+        "n": 101,
+        "detectors": 16,
+        "bad": 4,
+        "extreme": 0,
+        "warnings": 0,
+        "risk": 0.039603960396039604,
+        "score": {
+          "n": 101,
+          "detectors": 16,
+          "raw": 0.15184362614650118,
+          "corrected": 0.11363403723093884,
+          "gain": 0.25163775316256676,
+          "bias": -0.00015696086509405923,
+          "predicted": 0.10638672190429609,
+          "shifted": 0.23310312496975014,
+          "improved": 72,
+          "median_abs_raw": 0.09392104829,
+          "median_abs_corrected": 0.035253211100000015
+        }
+      }
+    },
+    "control_rms": 0.04978984144604693,
+    "checks": {
+      "size": true,
+      "blocks": true,
+      "lower": false,
+      "deletion": false,
+      "outside": false,
+      "controls": true
+    },
+    "passes": false
+  },
+  "both": false
+}
