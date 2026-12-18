@@ -1,0 +1,45 @@
+{
+  "varwisepure": {
+    "radius_arcsec": 12,
+    "rows": 0,
+    "sha256": "e3e3ced6e38fcb4e05168b95b5352f4fbf009008f6cd51804b05a99e31a4ebf0"
+  },
+  "varwiseext": {
+    "radius_arcsec": 12,
+    "rows": 0,
+    "sha256": "e3e3ced6e38fcb4e05168b95b5352f4fbf009008f6cd51804b05a99e31a4ebf0"
+  },
+  "allwise_p3as_psd": {
+    "radius_arcsec": 12,
+    "rows": 1,
+    "sha256": "abb9e6a4d336c2f3bfa869dd44b00a681e1ae7ad14f7dda7332c0e3f3af08a63",
+    "sources": [
+      {
+        "designation": "J193832.61+460358.9",
+        "ra": "294.6358920",
+        "dec": "46.0663858",
+        "w1mpro": "12.862",
+        "w1sigmpro": "0.023",
+        "w2mpro": "12.920",
+        "w2sigmpro": "0.024",
+        "w1sigp1": "0.089",
+        "w2sigp1": "0.108",
+        "var_flg": "86nn",
+        "nb": "1",
+        "w1rchi2": "2.038e+00",
+        "w2rchi2": "1.095e+00"
+      }
+    ]
+  },
+  "I/358/veb": {
+    "radius_arcsec": 10,
+    "rows": 1,
+    "sha256": "31802b11c27f21719f0c312fc58cc0a8451838ecee783facf346445297929f00",
+    "freq_per_day": 3.9756702991987853
+  },
+  "J/ApJS/237/28": {
+    "radius_arcsec": 10,
+    "rows": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

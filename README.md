@@ -1,5 +1,7 @@
 # M13G’s infrared signal repeats on a second Roman detector
 
+**Also on this branch** · [Kepler-451, a probable infrared signal from a heated star](investigations/kepler451/README.md) · [Evidence and limitations](investigations/kepler451/REPORT.md) · [Research journal](RESEARCH_PLAN.md)
+
 The black-widow pulsar **PSR J1641+3627G** in the globular cluster M13 has a companion that orbits it every 2.89 hours. When the companion turns its pulsar-facing side toward us, the system brightens in the infrared. We see that pattern in two sets of Nancy Grace Roman Space Telescope observations taken 33 days apart.
 
 [Read the findings](FINDINGS.md) · [Reproduce the measurement](REPRODUCE.md) · [Browse the code](scripts/) · [Data sources and credits](CREDITS.md)

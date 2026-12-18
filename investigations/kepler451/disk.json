@@ -1,0 +1,60 @@
+{
+  "w1": {
+    "url": "https://wise2.ipac.caltech.edu/docs/release/prelim/expsup/figures/RSR-W1.txt",
+    "sha256": "6ade5b074dc7652e08c4de7767969126b7e48fdf4b6295bbf7f44e22d33ec1e9",
+    "standard": {
+      "band": "w1",
+      "geometry": "phoebe2",
+      "parallax_mas": 2.441,
+      "extinction_mag": 0.0,
+      "primary_mjy": 2.7428479013390126,
+      "day_k": 10791.847644377322,
+      "low_k": 9361.523018290805,
+      "high_k": 12216.881616169234,
+      "weak_mjy": 0.25744622605463896,
+      "strong_mjy": 0.5218023891930164
+    },
+    "envelope_k": [
+      8753.803335478147,
+      13622.60031849518
+    ],
+    "weak_mjy": [
+      0.2227930384397833,
+      0.2830791133287899
+    ],
+    "strong_mjy": [
+      0.45156591158876563,
+      0.5732630705395056
+    ],
+    "lambert_scattered_fraction": 0.022260582550335316
+  },
+  "w2": {
+    "url": "https://wise2.ipac.caltech.edu/docs/release/prelim/expsup/figures/RSR-W2.txt",
+    "sha256": "b0a86a7e86b07713cecfe9c853292d56f19da6c385de45f6265b676cc1330f2a",
+    "standard": {
+      "band": "w2",
+      "geometry": "phoebe2",
+      "parallax_mas": 2.441,
+      "extinction_mag": 0.0,
+      "primary_mjy": 1.479051327064361,
+      "day_k": 9766.721477201781,
+      "low_k": 7856.000134635188,
+      "high_k": 11670.623796448574,
+      "weak_mjy": 0.14076120146807564,
+      "strong_mjy": 0.2815750376548629
+    },
+    "envelope_k": [
+      7374.150627020326,
+      13015.390915990945
+    ],
+    "weak_mjy": [
+      0.12181423767638083,
+      0.15485060952550167
+    ],
+    "strong_mjy": [
+      0.24367402524909884,
+      0.3094351969056848
+    ],
+    "lambert_scattered_fraction": 0.022260582550335316
+  }
+}
