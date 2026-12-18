@@ -1,0 +1,10 @@
+# Kepler host investigation
+
+## 18 December 2026 · Selection and independent imaging
+
+Started after the [microlensing source test](https://github.com/EricHe98/roman-m13g/tree/codex/roman-microlensing/investigations/microlensing) left multiple plausible stars. Follow the [research plan](https://github.com/EricHe98/roman-m13g/blob/codex/roman-microlensing/RESEARCH_PLAN.md) and [ranked queue](https://github.com/EricHe98/roman-m13g/blob/codex/roman-microlensing/ALTERNATIVES.md). Work stays in public branches. The next independent directions are blended variables in the Large Magellanic Cloud and Orion ejecta.
+
+- [Initial plan](PLAN.md) set the sample cuts before downloading transit-dependent positions. Verified all 17,784 WFI detector records against 499 planned visits. Of 8,054 DR25 rows, 4,033 passed the candidate disposition cuts. Of those, 2,165 signals on 1,694 KIC targets passed the signal and event thresholds. Of 323 multis, 307 had some Roman coverage and 195 had two frames with the required margin, totaling 473 selected signals.
+- The ESA upload and bulk cross-match services timed out. Individual six-arcsecond Gaia DR3 cones at the Harvard VizieR mirror completed. Of the 195 targets, 194 had Gaia entries, 72 had multiple entries and 64 appeared in Furlan’s imaging table. KOI-3158 has a large proper motion and an empty nominal cone. An empty cone is not a contrast limit.
+- Inspected 17 public F146 exposures of six systems, including candidates, the known split architecture Kepler-132 and two short-period control systems. Only five had matching close pairs with usable Gaia predictions. Two Roman pointings in Kepler-132 show one connected saturated region. The other four pairs with predictions have separable centers in all 11 images. One cannot identify the transited component from static images.
+- [Frozen comparisons and thresholds](TRANSIT_TEST.md) give the first and reserved quarters. Next, implement and run the early-quarter extraction and check control sensitivity before opening the reserved quarters. All transit-dependent pixels and DR25 centroid columns remain unexamined at this checkpoint.

@@ -1,0 +1,614 @@
+[
+  {
+    "koi": 284,
+    "dataset": "r0108701002001001018_0001_wfi10_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108701002001001018_0001_wfi10_f146_cal.asdf",
+    "etag": "\"32268fb127607680f0bc8120f2a40f7b\"",
+    "version": "aBZIJfmi.hL3pMaawSiNibo62UIUIvjb",
+    "header_sha256": "4cbc43cff562c9de399c9673b8f34136b49de4957325f92d2d6ed417106cdfed",
+    "utc": "2026-10-09T15:21:01.739",
+    "xy_origin": [
+      2319,
+      3205
+    ],
+    "nominal": [
+      71.65490063014568,
+      71.6534188545229
+    ],
+    "jac": [
+      [
+        0.09652694039363016,
+        -0.05319045826970621
+      ],
+      [
+        -0.05361499038656348,
+        -0.09470640080166959
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "69383ae250d0705ca9911630d0fb31102c34c63247dc4147e254d4a9bd73d173",
+      "dq": "53446d8b1d40c9a15c29c2370b6517ea7bafe2a2c278ec781146d9a08dce8638",
+      "err": "2a47e738f0540ad557da04c23e657d663168ffada85bce2adc51356f2f05a666"
+    }
+  },
+  {
+    "koi": 284,
+    "dataset": "r0108701002001001018_0002_wfi10_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108701002001001018_0002_wfi10_f146_cal.asdf",
+    "etag": "\"346b0e0b6e06dbcb5946fe1c488bc7cb\"",
+    "version": "5.XJUuibJ_qOtLzQYmFWqAcmSwMOISGp",
+    "header_sha256": "f760b5cee114338b053b806b46860260135ef8023cd9c8db417d18ae279cd627",
+    "utc": "2026-10-09T15:23:12.257",
+    "xy_origin": [
+      3831,
+      1661
+    ],
+    "nominal": [
+      71.78946279630463,
+      71.63664165285923
+    ],
+    "jac": [
+      [
+        0.09629434771547328,
+        -0.05272003029246959
+      ],
+      [
+        -0.053703665182069926,
+        -0.09429651414905038
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "f894c2ca5aae34859134e65e628dc111026a673ea7d4102ed604ca0994b08de5",
+      "dq": "6d4dd0aaee3cecd2a4dc1824fe8cb22ad477392bca63428febea55efea7e4207",
+      "err": "8e1396953ec263188b534d8566a44c36c8cc773c12b841185a222b5d8fcde7bb"
+    }
+  },
+  {
+    "koi": 1359,
+    "dataset": "r0108701012001001021_0001_wfi04_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108701012001001021_0001_wfi04_f146_cal.asdf",
+    "etag": "\"481426ff959bf345c48fc7df118b8a77\"",
+    "version": "t1u0VF8cjwaYSPaJcW6WZ9pfZ_OTJkqi",
+    "header_sha256": "4df6e3b6dcdd5c591c51f2553a420cf43000c43330d45ffe07f90684520aded1",
+    "utc": "2026-10-10T00:50:00.979",
+    "xy_origin": [
+      1084,
+      3356
+    ],
+    "nominal": [
+      71.60225572482545,
+      72.09398577618776
+    ],
+    "jac": [
+      [
+        0.0961359691736865,
+        -0.051873154050070064
+      ],
+      [
+        -0.053733914162990004,
+        -0.09570887984864385
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "a55230fd3ef70e23b2a5ce30df204a4d69a9da66a2065929ba58313072bc571f",
+      "dq": "54236be78b3dde99e8bd32d0256e3c8c2054a1b5d76be5cf2ce21c9f2d0c7108",
+      "err": "19fb163412cdff304f0778bcde2991b6274171c5520e73699ec26ffd3ca9fd8a"
+    }
+  },
+  {
+    "koi": 1359,
+    "dataset": "r0108701012001001021_0002_wfi04_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108701012001001021_0002_wfi04_f146_cal.asdf",
+    "etag": "\"7ef916ac7de8b39534cba9d86dc085f1\"",
+    "version": "vRIawFaa4Iy6O9ba50gkV7ds4D2lgdhK",
+    "header_sha256": "e30409c1815bd595ae2ea87c51d1684320a45d2d0e1b2c0f5cdc011d82d8c0e4",
+    "utc": "2026-10-10T00:52:07.596",
+    "xy_origin": [
+      2615,
+      1798
+    ],
+    "nominal": [
+      72.29208914136734,
+      72.29166228573877
+    ],
+    "jac": [
+      [
+        0.0955805985032903,
+        -0.051326549575171986
+      ],
+      [
+        -0.053741268536100506,
+        -0.09527420762083239
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "fb5f64f9c33b025979c97d31eb4ecb6e9ba67363c010fb69a515c3a2e31d8672",
+      "dq": "686c760c91bd92bab29c82abd28549f73cee9752db6c17769f5fb1159880181d",
+      "err": "3f9da455f5e0fe4e7aa8c36e626af4730a5b97a8c95ce76c6e3ccbc0b209dbfa"
+    }
+  },
+  {
+    "koi": 1359,
+    "dataset": "r0108702033001001022_0001_wfi13_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702033001001022_0001_wfi13_f146_cal.asdf",
+    "etag": "\"9cffb78eab825b8b442e66beb7f260e5\"",
+    "version": "x4snhNx6qOIUIwO4XGJ_kpLOuqQOjHDL",
+    "header_sha256": "f65937ee91beae93dd1d839bc10429f404f77c8ab1128a199f9dcc115191b302",
+    "utc": "2026-11-03T15:33:38.664",
+    "xy_origin": [
+      3598,
+      908
+    ],
+    "nominal": [
+      71.98887376663379,
+      71.73350964274323
+    ],
+    "jac": [
+      [
+        0.1087217902508155,
+        -0.017299449293250252
+      ],
+      [
+        -0.016109449109080742,
+        -0.10657444235278035
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "cfc2b6d09ea9ec625186d8e2b5dde715d6c90b8b7c84ce6609c1786dbaf0f3e0",
+      "dq": "af14c05b34fe0c33fdfc86727fd95578b55f7cc3202e4234effd6408a5400f1a",
+      "err": "8086b6396745c8283e9f278c1f2548dc03539d99774315709cbe2f3886706d7a"
+    }
+  },
+  {
+    "koi": 1359,
+    "dataset": "r0108702033001001022_0002_wfi10_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702033001001022_0002_wfi10_f146_cal.asdf",
+    "etag": "\"8f3032f040c7d211c159d4cf62390048\"",
+    "version": "2S7tcBI_UMUqPqAYJytK_h8R1GIuRWzL",
+    "header_sha256": "755d9271f367f2b7ec657ba408d5e35e0588543f51eac1a121cd79d7ef0f2db6",
+    "utc": "2026-11-03T15:35:10.000",
+    "xy_origin": [
+      680,
+      242
+    ],
+    "nominal": [
+      71.66560501717504,
+      72.3684114729549
+    ],
+    "jac": [
+      [
+        0.10868309975901251,
+        -0.01682828983565885
+      ],
+      [
+        -0.016073641899083668,
+        -0.1059928913150543
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "fcab30d19e6e02aa840989d710e3cf04ebb26af3e42f6d54c9e4dd8667aaf667",
+      "dq": "281e9f81a84233d45ac35e840610e6fa8745bb5f3ceb128871572ddfd810a75b",
+      "err": "d426e853b6a5531d14137d6d98706a7910b47ca96e5c75e2e3d2ff2d70bb832c"
+    }
+  },
+  {
+    "koi": 298,
+    "dataset": "r0108702039001001005_0001_wfi10_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702039001001005_0001_wfi10_f146_cal.asdf",
+    "etag": "\"fbe4189bc7a3727f4904348973cc9088\"",
+    "version": "c3cD9X5Rq3URJ8fXX02CZaN81m1wIzbC",
+    "header_sha256": "fa3ac479beaea0adf1ad76aee90b7a4455bc4d58d07de6a4ad39490f34d65b27",
+    "utc": "2026-11-03T19:45:22.556",
+    "xy_origin": [
+      3589,
+      3158
+    ],
+    "nominal": [
+      71.63691720975976,
+      71.902573288437
+    ],
+    "jac": [
+      [
+        0.10858378428749285,
+        -0.02012249330253577
+      ],
+      [
+        -0.02027647878719563,
+        -0.10674092040972027
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "303b0620a5e65ed9798c1237f713d2a608ce4723ff741379274bff249410d513",
+      "dq": "80bd33e6d52988611b0e877cafe8d5ae977c6d3730015de28bfa7abe1437d18b",
+      "err": "41c09d003d9507051a73e0c57bc88f9e91c9eedc47d948a65c3ad79b88c7bd37"
+    }
+  },
+  {
+    "koi": 298,
+    "dataset": "r0108702039001001005_0002_wfi01_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702039001001005_0002_wfi01_f146_cal.asdf",
+    "etag": "\"d49e6ebb2feffab91b7f211185ae9433\"",
+    "version": "Ll73fb2rLhWtAOFebANL59R0_cxrSi8q",
+    "header_sha256": "b6c1c989f4ce24c9bcab2afffe9a765dc023d0993082e38c4dc9c60cdda90d0b",
+    "utc": "2026-11-03T19:47:06.382",
+    "xy_origin": [
+      672,
+      1609
+    ],
+    "nominal": [
+      72.08072700012804,
+      72.05682955685552
+    ],
+    "jac": [
+      [
+        0.1082815920670533,
+        -0.02001369872267061
+      ],
+      [
+        -0.02067048924345727,
+        -0.10613202080378414
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "7f4e084a6cdb52c0da7faddd2b384b9562ca200cad9f7db917d60b674538df79",
+      "dq": "ee1c8ebed5d515f2f8f68c9a7beefc8dc5d79cba85efa2dc3cb758158f1242bf",
+      "err": "fbbef5dc5e75b6af830086d52110e270776648d647fcbfc2d0b3ecdd2359f736"
+    }
+  },
+  {
+    "koi": 2093,
+    "dataset": "r0108701012001001012_0001_wfi02_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108701012001001012_0001_wfi02_f146_cal.asdf",
+    "etag": "\"ac187d0ea8ab6f3451648621e04c3fe4\"",
+    "version": "ShhrGV9NiaqCUrvWZ4VDKYFE5ZsSRT2j",
+    "header_sha256": "a54f345f5d1fbf42ea974b36a094a6e1463fca9ef628555c030383e5f604096d",
+    "utc": "2026-10-09T23:55:03.090",
+    "xy_origin": [
+      3342,
+      1022
+    ],
+    "nominal": [
+      72.31761404366262,
+      71.73328861277446
+    ],
+    "jac": [
+      [
+        0.0941537265625368,
+        -0.052035092112913614
+      ],
+      [
+        -0.05518241027004933,
+        -0.0914669546375535
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "dcf604b0d9b70b9ce860caf8b7f0e78f140c0d798414f94a2aa724c681efa315",
+      "dq": "f8d09157b699da0ca55841735386a7dda64e583baad043016f3c189ab28ab399",
+      "err": "729fb1f9dc910a2bcc2317495b8dd92991012bc53f9cef3a8550b4214b10df47"
+    }
+  },
+  {
+    "koi": 2093,
+    "dataset": "r0108701012001001012_0002_wfi06_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108701012001001012_0002_wfi06_f146_cal.asdf",
+    "etag": "\"527749412d901946928e9e7d09b6dcce\"",
+    "version": "aHcIU74xqjn44vYszzh9.QZPwrtPEsGy",
+    "header_sha256": "aabad1b0b7df0c81516ca1eba1858a31e92fe620e01275a1e636d5163bc98afb",
+    "utc": "2026-10-09T23:56:57.841",
+    "xy_origin": [
+      387,
+      3019
+    ],
+    "nominal": [
+      72.08863217794988,
+      71.75833153458916
+    ],
+    "jac": [
+      [
+        0.0934548160891283,
+        -0.05143321891264414
+      ],
+      [
+        -0.05537927970920009,
+        -0.09066708103659948
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "205d02e29d813e0bc3ec1da0cdf2e57195306f8a85c73459f198ac71e6187fdf",
+      "dq": "d10c0828e25023a2c0cad4dc5778e53ce38fbaa82419d73aee0cbbd98fa0f406",
+      "err": "0627b3f99b574f7cb399817e601c7aa53100e0c2eecfac10ea7606b54307cb69"
+    }
+  },
+  {
+    "koi": 2093,
+    "dataset": "r0108702033001001009_0001_wfi14_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702033001001009_0001_wfi14_f146_cal.asdf",
+    "etag": "\"7d391018dea7b371b741ea99221aef2f\"",
+    "version": "WA9J7_VfaLthv0XpKOnvomaeauhp4.Po",
+    "header_sha256": "59db12efbd2b7f1a268333ba35892d3115329987f59c4aad9b0e2c6c488a7a0c",
+    "utc": "2026-11-03T14:54:09.929",
+    "xy_origin": [
+      1097,
+      2259
+    ],
+    "nominal": [
+      71.7252285153013,
+      71.94852624024452
+    ],
+    "jac": [
+      [
+        0.10749199433598224,
+        -0.019672420921441565
+      ],
+      [
+        -0.01752688150133963,
+        -0.10433625056407436
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "ec48252ae52c410f97d7739e8351c367ec274d4d8250a60c561c1e08e1dde5e9",
+      "dq": "5864fcb88d13be3be005d853884063b41ae1c80469e5e6439ba6301d1491a9d5",
+      "err": "d315bac08958ef84e1e084eb802fae9c45a514063fae71d369c5b7d0a1f8470e"
+    }
+  },
+  {
+    "koi": 2093,
+    "dataset": "r0108702033001001009_0002_wfi14_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702033001001009_0002_wfi14_f146_cal.asdf",
+    "etag": "\"fada8c72bc2897534f8b532affca83fa\"",
+    "version": "G5QN2SjoBGM1yWw4l7.s_9ez_ax3TSK4",
+    "header_sha256": "af666067ed686aa2e74a71e032d6af4aee0f3cacb1af77aa7b6ad7ccd8e63cd5",
+    "utc": "2026-11-03T14:55:31.899",
+    "xy_origin": [
+      2617,
+      695
+    ],
+    "nominal": [
+      71.59621750579026,
+      72.47956694193317
+    ],
+    "jac": [
+      [
+        0.10745887651776515,
+        -0.019367517812895165
+      ],
+      [
+        -0.01769275470451248,
+        -0.10364453866031909
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "8866983f04dc569df3de168ac68e7407f5530a9522de93b8225ff9c1ca107040",
+      "dq": "2976e00e0e3312f179109ceae492f72eeaacdd5a19279509860892a74a7cfdd9",
+      "err": "1344b3c5cd4fceecf4ccb42bf4e2433dd483383ba4a1f1d7da51b0dda41425ee"
+    }
+  },
+  {
+    "koi": 1781,
+    "dataset": "r0108702030001001004_0001_wfi13_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702030001001004_0001_wfi13_f146_cal.asdf",
+    "etag": "\"a0c389568043af1c778819c6f6d3b9d2\"",
+    "version": "QGoq1Rd8u8UEn2rg1mE0UoEt5R4oAf5N",
+    "header_sha256": "cb7902ea814185f8e1cf1c4a952c95e2623880930d8048f668a6a179d4772906",
+    "utc": "2026-11-03T12:05:51.771",
+    "xy_origin": [
+      3681,
+      2283
+    ],
+    "nominal": [
+      71.94641982896064,
+      72.18684178542708
+    ],
+    "jac": [
+      [
+        0.10811459793441863,
+        -0.02187215021320525
+      ],
+      [
+        -0.020864204444137613,
+        -0.10630318572282249
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "fc22906110d963b6343c8c1599467a8a6afee3b8183371d852a68cc5cb161b51",
+      "dq": "7d53e7cd8c58b7bed9edfa3d4bb8e82bada64d3554c80379c01118b27d11dc81",
+      "err": "3d6479eb741a45061c7a5e1e41fbd3afe6da480310bebdd213c211765a92c7b6"
+    }
+  },
+  {
+    "koi": 1781,
+    "dataset": "r0108702030001001004_0002_wfi10_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702030001001004_0002_wfi10_f146_cal.asdf",
+    "etag": "\"f75a1df185ebb352ea23b200be859b68\"",
+    "version": "ZcydGa2WgccizkoGKkx.CthJEb2m28j4",
+    "header_sha256": "4a32520f7664e5e3714c482dd95eaff81d61b7e2803d61e490ca4978ce645a79",
+    "utc": "2026-11-03T12:07:10.931",
+    "xy_origin": [
+      758,
+      1625
+    ],
+    "nominal": [
+      71.82767382879001,
+      72.48833968116651
+    ],
+    "jac": [
+      [
+        0.10809825839368985,
+        -0.021410990440759312
+      ],
+      [
+        -0.02081324383880201,
+        -0.10581435787742066
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "8d1676a4ac5373b383a72b030a9b7ae4791d03637e6ce29f6f42bfd1aba1a0b8",
+      "dq": "e8f4c2aba8819cf4885c2874de208ddbef4088f2aca34e1c4a5cfc9436590325",
+      "err": "3820e11fe01c029f5df265811b3cbe7d3210c4917c9b36fab0efab6d32d3ab06"
+    }
+  },
+  {
+    "koi": 1050,
+    "dataset": "r0108702035001001016_0002_wfi18_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702035001001016_0002_wfi18_f146_cal.asdf",
+    "etag": "\"3b8d05eb2b5443e4c7fedac24b0d5d74\"",
+    "version": "tlPPfqKd_YCla45BnYFqlbmI4CBBQBQk",
+    "header_sha256": "9ddd3189b88296b0c4a8b794a89c7b8e769b8216c23e58ab0258739b803ff126",
+    "utc": "2026-11-03T17:47:42.075",
+    "xy_origin": [
+      102,
+      709
+    ],
+    "nominal": [
+      71.73162857864577,
+      71.9091285663992
+    ],
+    "jac": [
+      [
+        0.10561873075354514,
+        -0.019451511117213584
+      ],
+      [
+        -0.01462555386240183,
+        -0.10184679559870347
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "2cebb791271866cf04b72fd9992472e580857d6057aaee2ca81fd59f6a3e5d08",
+      "dq": "4d65c453d0e3227bd75ee2833290185e65209f402c1a21a531809ca0187dd13e",
+      "err": "6c50c3415ff100594c4de50c326841bf41ce218e797d5231c8a30d879ab1093b"
+    }
+  },
+  {
+    "koi": 1050,
+    "dataset": "r0108702035001001023_0001_wfi09_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702035001001023_0001_wfi09_f146_cal.asdf",
+    "etag": "\"c9e51bbc1e29c1fd5e8f94763b871cf4\"",
+    "version": "C3fE3FbBAc1vC.54wHnE_V9pI6P6S2KQ",
+    "header_sha256": "a3ca7e2f4c46940fec3499b27f007e61e8f38a5a065aff4e6e35ea0406c91307",
+    "utc": "2026-11-03T18:07:40.686",
+    "xy_origin": [
+      2190,
+      2359
+    ],
+    "nominal": [
+      71.70729339286936,
+      72.12851575332888
+    ],
+    "jac": [
+      [
+        0.10576476290927363,
+        -0.014606791764794007
+      ],
+      [
+        -0.01935375420885066,
+        -0.10370000870807417
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "61ab132ec6c5a0a3418ffe483463d1f8e165c5f9c460f6989e9bee7188fee765",
+      "dq": "5931dbf02bec1ccfc8012dd9b42239070b34f8b9696d1be775038e9f06739c90",
+      "err": "aab062d64865419c31155da48c01a2f3bf0375cfd39bf42cb0bb3a293ce2b13a"
+    }
+  },
+  {
+    "koi": 1050,
+    "dataset": "r0108702035001001023_0002_wfi09_f146",
+    "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1087/L2/r0108702035001001023_0002_wfi09_f146_cal.asdf",
+    "etag": "\"3fe19eee9adfffb28164fded30e18fb4\"",
+    "version": "dMEbHZpgkK_HivNlKc5sN6sTd8Dn8wBt",
+    "header_sha256": "acacbf0fb74cd9527bb47705a4b9e1a1f9239c17741a01456306fc38e41e4ffa",
+    "utc": "2026-11-03T18:08:59.923",
+    "xy_origin": [
+      3787,
+      714
+    ],
+    "nominal": [
+      72.08486578917109,
+      71.80123391457369
+    ],
+    "jac": [
+      [
+        0.1048819056741298,
+        -0.013998621077340026
+      ],
+      [
+        -0.019679156710594725,
+        -0.10272223680942716
+      ]
+    ],
+    "shape": [
+      145,
+      145
+    ],
+    "sha256": {
+      "data": "dddd3ca30ab735e740ef472fbe28704f7277210dbf3290295c0fc268cdd6d626",
+      "dq": "7ab02bc4180d1ed6e4953328edaa86ea1d8fd81042daa73579612ac6399a4a83",
+      "err": "be9c8e5e751cc9a63f4e8db38e76647dd5fc3ffa299e8204e259dac596d03983"
+    }
+  }
+]
