@@ -1,0 +1,46 @@
+{
+  "ogle": "https://www.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/rrlyr/",
+  "hashes": {
+    "ident.dat": "8f748548eef2c7d15de4bbb16e038543ccaa09755504109270f01b9551a25c74",
+    "RRab.dat": "aad1d10102604453b8b0de16b5cc27bafa077e1b23a640efaf86da2a215c9279",
+    "RRc.dat": "8d54e7710da4248daaf6f83ea1eb67fab386e4c19d83d8cd71502ed67d1364a3",
+    "remarks.txt": "bd72821da8793e4e93cb69df50efc8a48e7112b49bf6a35fd67bf3ec4da3db13"
+  },
+  "parent": {
+    "RRab": 29151,
+    "RRc": 10198
+  },
+  "programs": {
+    "1018": {
+      "files": 15570,
+      "level4_by_date": {
+        "2026-11-17": 3906,
+        "2026-11-29": 342,
+        "2026-11-30": 11322
+      },
+      "sha256": "918e0eef93707c48157cea931fcba1d8cee387aabce5d1e323e5dc40d0c4d019"
+    },
+    "1041": {
+      "files": 72,
+      "level4_by_date": {
+        "2026-10-18": 72
+      },
+      "sha256": "596b4991e38055bfde46e4494ddd8fc6fc7069a3994f2018b152fbfbef4feb19"
+    },
+    "1008": {
+      "files": 360,
+      "level4_by_date": {
+        "2026-10-24": 360
+      },
+      "sha256": "8715c9be22943007d87e757eff5e57c148056b3785f63f60d18aefcf1dacac58"
+    },
+    "1006": {
+      "files": 1674,
+      "level4_by_date": {
+        "2026-11-09": 882,
+        "2026-11-10": 792
+      },
+      "sha256": "d6846cc30bd0a5a79d0b789060aa264277cb73a405b015df3761d30e67e78b52"
+    }
+  }
+}
