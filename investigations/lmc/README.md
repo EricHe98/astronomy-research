@@ -21,6 +21,34 @@ The [2016 OGLE catalog](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AcA/66/421) 
 
 The Roman measurement independently connects both eclipses to the updated location. The difference between the catalog depths cannot be attributed to this neighbor alone. The catalogs also differ in photometry, time coverage and brightness conventions. We have no evidence that the two peaks are gravitationally bound or that each contains only one system.
 
+## Prior work and new measurements
+
+[OGLE's original release](https://arxiv.org/abs/1612.06394) and [updated survey](https://arxiv.org/abs/2503.15596) report the same variable at different coordinates. We measured where the light disappears, then compared the two peaks separately and together.
+
+| Quantity | 2016 OGLE | Updated OGLE | New Roman F146 result |
+|---|---:|---:|---|
+| Site | Near B | Near A | Both deficits within 0.006″ of A in the two nominal reductions |
+| Primary depth | 0.620 mag (43.5%) | 0.638 mag (44.4%) | 25.23% at A, 10.08% in the sum |
+| Secondary depth | 0.074 mag (6.6%) | 0.422 mag (32.2%) | 25.17% at A, 9.73% in the sum |
+| Catalog V − I | −0.074 mag | −0.590 mag | OGLE out-of-eclipse remeasurement −0.508 mag. F146 alone cannot measure this colour. |
+
+The depth conversion is 100 × (1 − 10^(−0.4 × depth in mag)). The Roman values are [window medians in the follow-up](extra.json). The filters, definitions of depth and fractions of blended light differ. The comparison shows why a fixed correction would be unsafe.
+
+## Physical parameters
+
+| Quantity | Value | Basis |
+|---|---:|---|
+| Binary period | 0.9717279 d | Adopted [updated catalog](catalog.json) |
+| Primary reference epoch | HJD 2,460,000.1305 | Same ephemeris |
+| Older position relative to updated one | −0.156″ east, −0.600″ north | Offset from catalog coordinates |
+| Measured separation A to B | 0.618″ | Sky projection only |
+| B/A flux ratio outside eclipse | 0.72, 1.07, 1.62 | [F062, F087, F146](multiband.json) on 9 November |
+| Fractional loss hidden by blending | 60.0% primary, 61.3% secondary | One minus summed depth divided by A depth, 2.1-pixel apertures |
+
+## Methods
+
+We used 26 exploratory frames to locate A and B. After aligning images on neighbouring stars, we subtracted median eclipse images from the baseline and searched within equal 0.26″ radii of both positions. We measured paired fluxes at three radii and excluded flagged aperture pixels. We treated the initial 75 frames and the 48-frame follow-up separately, because they cover the same eclipse pair. We estimated depth uncertainty by resampling three-frame blocks and tested localization by injecting missing light at each peak. [Full method and replay](REPRODUCE.md).
+
 ## Locating the missing light
 
 The [initial search](PLAN.md) for systems with two distinct eclipse periods lacked the required Roman coverage. Among 1,399 catalog binaries inside the selected detector footprints, 27 met the [alternative two-epoch criteria](JOURNAL.md). We selected 31706 because of the crowded field, unusually blue catalog color, a detector change and an adjacent binary that could serve as a control. This is a targeted case study. It gives no estimate of how often catalog positions change.
