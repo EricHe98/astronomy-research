@@ -105,9 +105,21 @@ def download_webb(item):
         session.close()
 
 
+class MastImage(RomanImage):
+    """The AWS mirror lacked the 1091 and 1095 files on the retrieval date."""
+    def read(self,start,n):
+        self.url = MAST.replace("JWST","ROMAN")+self.url.rsplit("/",1)[-1]
+        tag = self.etag
+        result = super().read(start,n)
+        if tag is not None and self.etag!=tag:
+            raise IOError("Roman version changed")
+        return result
+
+
 def download_roman(item):
     name,band = item["dataset"],item["band"]
-    image = RomanImage(name,int(name[1:6]))
+    reader = RomanImage if int(name[1:6])==1049 else MastImage
+    image = reader(name,int(name[1:6]))
     try:
         wcs = image.meta["wcs"]
         side = 191

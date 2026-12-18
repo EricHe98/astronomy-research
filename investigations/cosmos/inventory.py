@@ -18,7 +18,7 @@ COLS = ["program","detector","optical_element","exposure_start_time","exposure_t
 
 
 def save(path,data):
-    path.write_text(json.dumps(data,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    path.write_text(json.dumps(data,indent=2,allow_nan=False)+"\n",encoding="utf-8",newline="\n")
 
 
 def digest(data):
