@@ -129,7 +129,7 @@ def independent(obs, basis, t, r, v, rho):
     return np.array(values)
 
 
-def fit(df, obs, spacing=0.10):
+def fit(df, obs, spacing=0.025, wide_gap=False):
     t = days(df.mjd.to_numpy())
     basis, data = basis_and_offsets(df)
     errors = df[["ra_err_arcsec", "dec_err_arcsec"]].to_numpy()
@@ -161,6 +161,10 @@ def fit(df, obs, spacing=0.10):
              "outside": (a > 0) & (a*(1-ecc) > 30.1) & (a < 100),
              "moderate": (a > 0) & (a <= 27) & (ecc < 0.5) & (R < 29.9),
              "near8": (a > 0) & (R >= 7) & (R <= 9)}
+    if wide_gap:
+        # Separate, exploratory stress test. Preserve the original example file.
+        masks = {"inner_Q27": (a > 0) & (a*(1+ecc) < 27) & (a*(1-ecc) > 5.2),
+                 "outer_q33": (a > 0) & (a*(1-ecc) > 33) & (a < 100)}
     solutions = {}
     for key, mask in masks.items():
         if not mask.any():
@@ -186,7 +190,8 @@ def fit(df, obs, spacing=0.10):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--spacing", type=float, default=0.10)
+    parser.add_argument("--spacing", type=float, default=0.025)
+    parser.add_argument("--wide-gap", action="store_true")
     args = parser.parse_args()
     astrometry, ephem = download()
     obs, times = observer()
@@ -198,12 +203,13 @@ def main():
     result = dict(input_version=VERSION, grid_spacing_au=args.spacing,
                   observer_difference_km=diff.tolist(), tracks={})
     for name, frame in astrometry.groupby("designation"):
-        record = fit(frame, obs, args.spacing)
+        record = fit(frame, obs, args.spacing, args.wide_gap)
         result["tracks"][name] = record
         summary = {k: (round(s["chi2"], 2), round(s["a_au"], 2), round(s["r_au"], 2), s["accepted"])
-                   for k, s in record["solutions"].items() if k in ("bound", "inner_a", "inner_r")}
+                   for k, s in record["solutions"].items() if args.wide_gap or k in ("bound", "inner_a", "inner_r")}
         print(name, round(record["chi2_limit"], 2), summary, flush=True)
-    (OUT / "orbit_compatibility.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    name = "wide_gap.json" if args.wide_gap else "orbit_compatibility.json"
+    (OUT / name).write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":
