@@ -19,6 +19,45 @@ Our proposed arrangement puts the 18-day planet with the **shorter** of the two 
 
 There was a hint in the archive. NASA’s 2016 [positional probability reports](https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html) slightly preferred the target for b and d (52.7% and 53.8%) and the nearby high-resolution entry for c (54.3%). These are the relative probabilities in that model, close to a coin toss. Our contribution is a direct **comparison of the positions of the missing light** in separate time intervals, with the orientation fixed by independent imaging. We found no prior firm assignment in the records checked. We do not claim priority for the binary, the planets, the dynamical split or the tentative ordering.
 
+## Prior work and new measurements
+
+The [DR25 difference-image catalogue](evidence/dr25_comparison.json) already puts b and d west of c. It also places **both south of c**, the opposite of our ordering in declination. The east–west result had a quantitative precedent. The main addition here is that it recurs in two sets of quarters and can be compared directly with a resolved binary axis.
+
+All positions below are (east, north) in arcseconds relative to the out-of-transit image. DR25 used the [out-of-transit reference columns](https://exoplanetarchive.ipac.caltech.edu/docs/API_kepcandidate_columns.html) for this comparison. The new values come from the [early](evidence/results_early.json) and [late](evidence/results_late.json) image fits.
+
+| Signal | DR25 (east ± error, north ± error) | New Q1–8 | New Q9–17 |
+|---|---|---|---|
+| b | (−0.22 ± 0.25, +0.20 ± 0.36) | (−0.276, +0.275) | (−0.490, +0.148) |
+| c | (+0.27 ± 0.24, +0.77 ± 0.24) | (+0.514, −0.176) | (+0.653, −0.269) |
+| d | (−0.46 ± 0.34, +0.05 ± 0.18) | (−0.403, −0.055) | (−0.552, −0.192) |
+| e | (−0.42 ± 0.54, −0.18 ± 0.86) | Outside selection | Outside selection |
+
+Subtracting positions gives the relative locations of the transit signals. The last two columns project those vectors onto the line from A to B. A negative value points toward A.
+
+| First minus second | DR25 (east, north) ″ | New Q1–8 (east, north) ″ | New Q9–17 (east, north) ″ | DR25 along ″ | New combined along ″ |
+|---|---|---|---|---:|---:|
+| b − c | (−0.49, −0.57) | (−0.790, +0.452) | (−1.143, +0.417) | −0.414 ± 0.348 | −1.017 ± 0.129 |
+| d − c | (−0.73, −0.72) | (−0.917, +0.121) | (−1.205, +0.077) | −0.633 ± 0.415 | −1.090 ± 0.129 |
+| d − b | (−0.24, −0.15) | (−0.127, −0.331) | (−0.062, −0.341) | −0.219 ± 0.422 | −0.049 ± 0.125 |
+
+DR25 projection errors assume independent axes and signals for illustration. The archive gives no cross-signal covariance here. Both analyses use the same Kepler observations. Combining them as independent evidence would overstate the case. The [new estimates](evidence/gates.json) include an error floor. The discrepancy perpendicular to the pair is particularly important for d − c, where the DR25 projection is −0.806″ and ours is −0.037″.
+
+The [offline DR25 comparison](compare_dr25.py) rebuilds these differences and their projections from the catalogue and both sets of image fits.
+
+## Physical parameters
+
+| Quantity | Value | Basis |
+|---|---:|---|
+| Binary displacement B − A at 2011 | (+0.860, −0.110)″ | [Propagated Gaia DR3](evidence/geometry_check.json) |
+| Angular separation and direction | 0.867″ at 97.3° east of north | Derived from that vector |
+| Resolved imaging comparison | 0.876″ at 97.2° | [Furlan et al.](https://doi.org/10.26093/cds/vizier.51530071) |
+| Difference between the two short periods | 0.23674 d, about 5.68 h | DR25 periods for c and b |
+| Period ratio d/b | 2.915 | Assumes the proposed common host when interpreted dynamically |
+
+## Methods
+
+We used the catalogued periods to identify transits, excluded other signals' windows and estimated the undimmed image from observations on both sides of each transit. We corrected for pointing drift and fitted the Kepler pixel response to the missing light. We differenced the resulting positions in sky coordinates and projected them onto the [2011 binary vector](evidence/geometry_check.json) and its perpendicular. The two halves contributed inverse-variance weights from their resampling scatter. We then added a 0.05″ floor in quadrature. The [selection and validation plan](TRANSIT_TEST.md) required both halves to distinguish the proposed arrangement from the alternative, with multiple telescope orientations in each. The full [reduction guide](REPRODUCE.md) includes control windows, injections and a second estimator.
+
 ## Reading the evidence
 
 When a planet passes in front of a star, subtracting the dimmer image from the usual one leaves an image of the light that disappeared. Averaging many such events lets us locate the dip more precisely than the width of one Kepler pixel. Comparing two planets in the same images cancels much of the uncertainty about the absolute sky position.
