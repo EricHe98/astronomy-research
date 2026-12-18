@@ -69,7 +69,15 @@ def main():
     details=pd.DataFrame(dict(KIC=a.index,group=a.group.to_numpy(),change=delta,year_sd=r.std(axis=0),season_sd=w.std(axis=0),
          statistical=random,control_floor=scatter,cadence_floor=cadence,model_shift=model,
          low=delta-1.96*scale-model,high=delta+1.96*scale+model))
+    # Post-test expansion for real scan/quality disagreements. Preserve the original range.
+    extra_methods=["tight","relaxed","concurrent","early","late","forward","reverse"]
+    full=alternatives[variants+extra_methods].sub(a.change,axis=0).abs().max(axis=1).to_numpy()
+    details["expanded_shift"]=full
+    details["expanded_low"]=delta-1.96*scale-full
+    details["expanded_high"]=delta+1.96*scale+full
     save(details,"uncertainties")
+    print(details.query("group=='unequal'")[["KIC","expanded_low","expanded_high"]].round(4).to_string(index=False))
+    print("plot extrema",details.expanded_low.min(),details.expanded_high.max())
     extra=np.sqrt(np.maximum(0,base**2-random**2))*rng.standard_normal(r.shape)
     sims=delta+r-w+extra
     all_draws={}

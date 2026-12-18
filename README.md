@@ -1,5 +1,9 @@
 # M13G’s infrared signal repeats on a second Roman detector
 
+**On this branch** · [Probable colour effect in 14 close pairs of stars](investigations/kepler-eclipses/REPORT.md) · [Evidence figure](investigations/kepler-eclipses/eclipses.png) · [Reproduction](investigations/kepler-eclipses/REPRODUCE.md)
+
+The [updated M13G analysis](https://github.com/EricHe98/roman-m13g/pull/1) uses 719 of 722 October exposures after the 90-exposure pilot described below.
+
 The black-widow pulsar **PSR J1641+3627G** in the globular cluster M13 has a companion that orbits it every 2.89 hours. When the companion turns its pulsar-facing side toward us, the system brightens in the infrared. We see that pattern in two sets of Nancy Grace Roman Space Telescope observations taken 33 days apart.
 
 [Read the findings](FINDINGS.md) · [Reproduce the measurement](REPRODUCE.md) · [Browse the code](scripts/) · [Data sources and credits](CREDITS.md)

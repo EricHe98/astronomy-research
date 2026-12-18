@@ -34,7 +34,7 @@ def table():
     p=p.merge(x,on="KIC",how="left")
     p=p.rename(columns={"T2/T1":"prior_ratio","A":"kepler_A"})
     s=read("infrared")
-    p=p.merge(s[(s.band=="w1")&(s.kind=="neo")][["KIC","median_mag"]],on="KIC")
+    p=p.merge(s[(s.band=="w1")&(s.kind=="neo")][["KIC","median_mag"]],on="KIC").copy()
     p["hours"]=24*p.per
     p["pc"]=np.where((p.Plx>5*p.e_Plx)&(p.RUWE<1.4),1000/p.Plx,np.nan)
     p["e_pc"]=p.pc*p.e_Plx/p.Plx

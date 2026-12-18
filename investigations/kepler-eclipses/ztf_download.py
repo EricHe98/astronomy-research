@@ -63,7 +63,8 @@ def main():
     save(t,"ztf_download")
     if (HERE/"objects.csv").exists():
         a=read("objects").merge(t,on=["KIC","oid"],how="outer",indicator=True)
-        print(a._merge.value_counts(),(a.n!=a.nobs).sum())
+        assert (a._merge=="both").sum()==len(read("objects"))
+        print("Matched reference IDs",sum(a._merge=="both"),"Use released.py for public epoch counts")
     print(t.groupby("band")[["n","clear"]].sum())
 
 
