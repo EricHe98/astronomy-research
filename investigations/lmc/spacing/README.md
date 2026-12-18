@@ -12,6 +12,37 @@ One orbit takes just 23 hours and 19 minutes. At such short periods, repeated ti
 
 If the orbit is slightly elliptical and its long axis turns, the stars pass each other at changing points along the orbit. That rotation is called **apsidal motion**. Measuring it can help constrain how mass is distributed inside the stars. [Previous work in the LMC](https://arxiv.org/abs/2008.08362) demonstrates the method. A [recent review of binaries with periods under one day](https://arxiv.org/abs/2609.26036) also shows how easily light curves can mislead us about eccentricity. The useful finding here is a specific, resolved system for those tests.
 
+## Prior work and new measurements
+
+The [2016 and updated OGLE records](../catalog.json) supply the orbital clock and eclipse depths. Neither record tabulates a sequence of secondary-eclipse timings. The zero below is a physical reference for symmetric eclipses in a circular orbit. It is not an OGLE measurement.
+
+| Quantity | Earlier value or prediction | New measurement |
+|---|---|---|
+| Period | 0.9717379 d in 2016, 0.9717279 d in the update | Adopted the updated value for all groups |
+| Primary / secondary depth | 0.620 / 0.074 mag in 2016, 0.638 / 0.422 mag in the update | 24.8% / 21.7% median loss in the 1.5-pixel [Roman F146 windows](roman.json), a different band and blend |
+| Primary-to-secondary interval | 699.64 min for a circular orbit | About 676.9 min in 2014–20 and 731.5 min in 2023–24 |
+| November 2026 timing | [Optical-only prediction](PREDICTION.md) of roughly −0.002 / +0.020 cycles for the two centres | −0.00197 / +0.01935 cycles from 136 reserved frames |
+| Secondary delay | [Best zero-mean optical sinusoid](clock.json) predicted +27.95 min | Roman measured +29.83 min, with a resampling range of +25.9 to +36.7 min |
+
+## Physical parameters
+
+| Parameter | Value | How to interpret it |
+|---|---:|---|
+| Reference primary epoch | HJD 2,460,000.1305 | Updated OGLE reference |
+| Orbital period | 23.3215 h | Adopted, not fitted here |
+| Largest grouped optical displacement | +0.022741 cycles | OGLE I, 2023–24 |
+| Projected eccentricity, *e* cos *ω* | +0.03572 in 2023–24, +0.03348 in 2026 | First-order estimate if the minima mark conjunction |
+| Eccentricity scale from the fitted oscillation | 0.0383 | Assumes pure apsidal motion and the 0.02436-cycle sinusoidal amplitude |
+| Candidate rotation timescale | 17.6 or 19.2 years | Sensitive to allowing a free offset, less than one cycle covered |
+
+**How strong is the eccentricity constraint?** In a nearly edge-on orbit with symmetric eclipses, [equation 33 of Winn](https://arxiv.org/pdf/1001.2010#page=7) gives *e* cos *ω* ≈ π*D*/2. Since the magnitude of a cosine cannot exceed one, the largest observed absolute projection gives a nominal floor **e ≳ 0.036**. The [2023–24 fit](profiles.json) gives 0.03572 before rounding, with a central 95% resampling range of 0.0320–0.0395 for the projection. The best-fitting apsidal model has **e > 0.036** at its central value. The observations alone do not establish that strict inequality at 95% confidence. A shift in surface brightness could move a minimum away from conjunction and invalidate the inference entirely.
+
+Run [eccentricity.py](eccentricity.py) to convert the saved timings, bootstrap percentiles and model amplitudes to these conditional scales. The 95% range belongs to the chosen season. It does not account for selecting the largest offset.
+
+## Methods
+
+We folded each survey at the updated period and fitted the two eclipse centres separately. The optical analysis used [local profiles](profiles.py) within 0.13 cycles of each expected centre, with free depth, width and shape. We subtracted the primary shift from the secondary shift and converted to minutes by multiplying by 1,399.29. We resampled entire OGLE nights 800 times and used blocks of three usable Roman exposures to preserve short-range correlations. We fitted alternative clocks to the optical data, then checked their predictions with the reserved Roman exposures. The [reduction instructions](REPRODUCE.md) cover the mask, profile and alias tests.
+
 ## What the observations say
 
 The [earlier Roman localization](../README.md) showed that both dips occur at the same light peak, 0.62″ from a bright contaminating neighbor. The [updated OGLE catalog](https://www.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/) gives a period of 0.9717279 days. Half of that is 699.64 minutes. We fitted the two dips separately and subtracted half a cycle from the primary-to-secondary interval. We call that signed difference, expressed in orbital cycles, **D**.
