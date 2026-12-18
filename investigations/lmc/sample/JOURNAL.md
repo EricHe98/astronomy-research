@@ -19,3 +19,16 @@ Two objects fail the original 250-measurement optical support screen. In 12944 t
 Cross-date positions refer to the strongest baseline peak in each common search circle. A jump of at least 0.175″, half the distance used in the wrong-star test, is recorded as a possible identity switch. Report the positional scatter both with and without these jumps and require at least five matched windows for a positional estimate. That additional minimum is a caution chosen after the WFI01 diagnostic. It is not a scientific threshold. For detector deletion, retest the sample-size rule as well as the 5% rule. Use 2,000 draws of entire control fields, seed 10181218. The two detector dates are never combined to increase the number of independent fields.
 
 Next, finish acquisition and checksum verification of the disjoint controls. Reproduce the false-deficit and positional screens before any decision about the science sample. No new target extraction has been authorized by the results so far.
+
+### Replaying the two previously studied binaries
+
+The [replay](pilot_replay.json) used only the 26 early and 123 later images already examined in the common pilot field. They are a selected subset of the 795 pointings, so this checks the new measurement on known sky structure. It does not estimate recovery or validate a new event. All 149 registered. The brightest baseline peak in **both** circles falls in the 50–150 band under this implementation. The rough 39 and 25 values in the design note do not describe these brightest peaks. Keep the original bin edges.
+
+| System | Primary / reference samples | Area usable | Outcome |
+|---|---:|---:|---|
+| 31706 early | 4 / 11 | 91.1% | One peak at 29% of maximum has 3 qualifying primary samples, needs 4 |
+| 31706 later | 25 / 48 | 86.8% | One peak at 26% has 17 qualifying primary samples, needs 18 |
+| 12694 early | 5 / 10 | 93.3% | Largest deficit is 28.6% of the brightest peak, 0.837″ from it and 0.023″ from a resolved alternative |
+| 12694 later | 12 / 66 | 82.2% | Fails the minimum area of 85% |
+
+Neither binary yields a two-date identification. In 31706 the two strongest peaks themselves pass the coverage check. A fainter peak can still veto the search because the missing light could occur there. The one measurable 12694 date has no qualifying replication. No adjustment to these rules was made. The ratio in the table is a smoothed image statistic, not an intrinsic eclipse depth.
