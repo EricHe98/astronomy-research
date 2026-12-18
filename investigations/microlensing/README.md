@@ -1,8 +1,10 @@
-# Which star brightened in MOA-2011-BLG-274?
+# Inconclusive — Three stars remain near the site of a brief brightening
 
-**18 December 2026 · Inconclusive source identification**
+**Maintainer’s brief · Inconclusive · Research record · 18 December 2026**
 
-Roman and Hubble both see three stars close to the reported position of this 2011 microlensing event. One of them, labeled A below, has roughly the expected brightness and color. We cannot securely identify it as the star that brightened. That uncertainty prevents a reliable search for a star bound to the object that caused the magnification.
+Three stars near the old alert position appear in both Roman and Hubble images. Star A looks plausible, but a second star just outside our search circle passes the same colour and brightness checks. We cannot say which star brightened in 2011.
+
+**Why this stops the planet search.** An alert can point to a bright neighbour when the star that flared is much fainter. Saturation also weakens the colour test. A specialist would ask to see where the extra light appeared during the event. Subtracting a quiet image from an image taken during the brightening could locate it. Until then, looking for a companion around one chosen star could give a misleading answer.
 
 ![Four registered cutouts of the same field showing three persistent peaks. A bright April feature marked with an arrow does not repeat in May.](evidence/moa274_field.png)
 
@@ -38,7 +40,17 @@ The colour and brightness comparisons use different filters and a [reference red
 
 ## Methods
 
+[Alard & Lupton](https://arxiv.org/abs/astro-ph/9712287) describe how difference imaging isolates variable light in a crowded field. The missing input here is the brightening itself. The later images test the surrounding field only.
+
 We tested five predicted locations on 35 guided Roman images. After the primary reference-star alignment failed, we used saturation masks for an exploratory registration. We matched recurring peaks to Gaia-aligned Hubble images, checked their colours and brightnesses at two apertures and three field radii, and compared April and May observations. To estimate the scale of ground-based position errors we separately matched MOA and OGLE events on the same chip. The [reproduction guide](REPRODUCE.md) retains the failed alignment and the alternate extraction. The ambiguous identification stopped the host-sensitivity analysis.
+
+## Error budget and review status
+
+The three nearest Hubble matches are within 11 milliarcseconds of the Roman peaks. The scatter between two ground-based alert systems is about 270–280 milliarcseconds per axis. That larger uncertainty, possible blending and saturated comparison stars dominate the identification. No calibrated source probability or companion limit is available.
+
+A host search for *The Astronomical Journal* would first require event-time difference positions, calibrated unsaturated references and a recovery curve versus separation and brightness for each event. A sample of short alerts would be useful only where those inputs exist.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## What held up across instruments
 
