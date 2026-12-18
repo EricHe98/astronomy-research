@@ -14,6 +14,40 @@ Fast shocks in Orion trace a [protostellar explosion](https://arxiv.org/abs/1701
 
 [Bally et al. (2015)](https://arxiv.org/pdf/1502.04711#page=25) already measured motions in these regions using Gemini images from 2007 and 2013. The contribution here is a new four-year comparison using different telescopes, with measurements of how much each answer depends on the chosen patch of sky. These are **motions of brightness patterns**. We cannot identify the same parcel of gas in all four epochs. The measurements alone therefore cannot establish deceleration, a new explosion date or a collision.
 
+## Prior work and new measurements
+
+[Bally et al., Tables 1–2](https://arxiv.org/pdf/1502.04711#page=25) reported Gemini displacements and position angles. We extrapolated them at constant angular velocity for the shorter Webb–Roman interval. **The prediction column is our projection of the published measurements.** The last column compares the first fitting window with that projection. Coordinates are (east, north), in arcseconds. Angles run east from north.
+
+| Feature | Gemini 2007–13 shift / angle | Predicted 2022–26 (″) | Measured 2022–26 (″) | Vector difference (″) |
+|---|---:|---|---|---:|
+| H₂ 1 | 0.88″ / 346° | (−0.147, +0.590) | No reliable match | — |
+| HH 207, iron 1 | 0.68″ / 345° | (−0.122, +0.454) | (−0.110, +0.409) and (−0.131, +0.390) | Failed correlation test |
+| Iron 2 | 0.81″ / 345° | (−0.145, +0.541) | (−0.147, +0.422) | 0.119, ambiguous |
+| Iron 3 | 0.79″ / 354° | (−0.057, +0.543) | (−0.138, +0.473) | 0.107 |
+| Iron 7 | 0.61″ / 355° | (−0.037, +0.420) | (−0.052, +0.334) | 0.088 |
+| Iron 9 | 0.56″ / 350° | (−0.067, +0.381) | (−0.095, +0.156) | 0.227 |
+| Iron 10 | 0.41″ / 354° | (−0.030, +0.282) | (−0.167, +0.184) | 0.169 |
+| Iron 13 | 0.27″ / 354° | (−0.020, +0.186) | (−0.073, +0.203) | 0.056 |
+| Iron 16 | 0.71″ / 326° | (−0.274, +0.407) | (−0.186, +0.206) | 0.219 |
+
+The vector difference is the length of measured minus predicted motion, calculated before rounding. The two HH 207 fits are WFI18 and WFI16 respectively. For H₂ 1 they give (+0.588, −0.819)″ and (+0.172, −0.219)″, both poor matches to the prediction. Region 9 has a large shortfall even though its two detector fits agree to 0.014″. A feature can move outward and still disagree with the old rate. Varying emission, different filters and uncertain identification prevent an inference of slowing gas. The selection itself used proximity to the old prediction, so this comparison is conditional. [Pair predictions](prior.json) · [Region predictions](regions_WFI16.json) · [Measured vectors](result.json)
+
+The [offline vector check](compare_vectors.py) recomputes the extrapolations and residuals from the archived region tables.
+
+## Physical parameters
+
+| Quantity | Value | Interpretation |
+|---|---:|---|
+| Gemini baseline | 2,125 days | MJD 54,165 to 56,290 |
+| Webb to Roman baseline | 4.02 years | October 2022 to October 2026 |
+| Predicted H₂ 1 / HH 207 rates | 151 / 117 mas per year | Gemini displacements divided by elapsed time |
+| Predicted separation of the pair | 4.997″ → 4.860″ | Closing by 0.138″ under constant motion |
+| Six window-stable pattern speeds | 45–122 mas per year | Sky plane, initial windows |
+
+## Methods
+
+For a published shift *s* and position angle *θ*, we used *s* × (sin *θ*, cos *θ*) × 4.02 / (2,125 / 365.25) for the comparison regions. The [primary pair calculation](prior.py) uses the precise adopted timestamps. We registered the images on stars, blurred the Webb templates and fitted shifts on unmasked Roman pixels while varying the background and fitting radius. We used WFI18 to select the seven comparison regions, then applied the [frozen tests](VALIDATION.md) on WFI16. We checked the effect of centering each window on the earlier peak and repeated the full selection audit in [the reproduction guide](REPRODUCE.md). The comparison uses one Webb image per filter for both Roman detectors.
+
 ## A new comparison of seven regions
 
 The first two numerical columns give the fitted motion east and north, averaged across two Roman detectors. The next two give the component directed away from the proposed origin at 05h35m14.35s, −05°22′28.5″. The first fit centered the window near the extrapolation of the historical motion. The second centered it on the 2022 peak with no assumed movement. Both searches allowed shifts in every direction.
