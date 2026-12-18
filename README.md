@@ -1,34 +1,43 @@
-# M13G’s infrared signal repeats on a second Roman detector
+# Probable — The pulsar companion’s infrared rhythm repeats a month later
 
-The black-widow pulsar **PSR J1641+3627G** in the globular cluster M13 has a companion that orbits it every 2.89 hours. When the companion turns its pulsar-facing side toward us, the system brightens in the infrared. We see that pattern in two sets of Nancy Grace Roman Space Telescope observations taken 33 days apart.
+**Probable recurrence.** In the star cluster M13, a small companion circles a pulsar every 2 hours and 54 minutes. A patch of infrared light near the predicted position brightens once during each trip around. Roman saw the same rhythm again 33 days later on a different detector.
 
-[Read the findings](FINDINGS.md) · [Reproduce the measurement](REPRODUCE.md) · [Browse the code](scripts/) · [Data sources and credits](CREDITS.md)
+[Maintainer’s brief and specialist report](FINDINGS.md) · [Reproduction guide](REPRODUCE.md) · [Code](scripts/) · [Data credits](CREDITS.md)
 
-![Roman F146 light curves folded on the radio orbit and maps of the varying light in October and November](evidence/m13_two_epoch_orbit.png)
+![Roman light curves and maps on common scales, comparing one peak with two equal peaks and a flexible waveform](evidence/m13_full_comparison.png)
 
-The left panels show brightness changes over one orbit. The right panels locate the varying light relative to the radio position and nearby Hubble stars. Detector orientation changes between visits.
+## Prior work and new measurements
 
-## What the short exposures reveal
+| Question | Earlier result | Current result |
+|---|---|---|
+| How bright is the October variation? | [Stefano Ivan Stinga](https://doi.org/10.5281/zenodo.25110624) found 0.059 ± 0.005 µJy in an aperture, 0.08–0.09 µJy estimated total | Roughly 0.062 µJy with a ±0.017 sensitivity allowance on our stellar-profile scale |
+| Does it repeat in November? | Eight long stacks were inconclusive | About 0.059 µJy with a ±0.018 allowance in 721 short exposures |
+| Does the October sample matter? | Pilot used 90 of 722 WFI02 exposures | 719 pass quality checks. The 629 outside the pilot give essentially the same rhythm |
 
-[Stefano Ivan Stinga](https://doi.org/10.5281/zenodo.25110624) reported the October signal and found the November stacks inconclusive. We used the [radio orbit measured by Yin et al.](https://arxiv.org/abs/2508.05998) to test the individual November exposures. Combining those exposures into eight visit averages retains only **34%** of the expected response to a sinusoid at this period. The short exposures preserve the variation within each visit.
+## Physical parameters
 
-| Roman WFI F146 | Exposures fitted | Semi-amplitude (µJy) | Phase of sinusoidal maximum |
-| --- | ---: | ---: | ---: |
-| [2 October 2026 · WFI02](evidence/m13_G_10_lightcurve.csv) | 90 | 0.0657 ± 0.0077 | 0.7255 ± 0.0175 |
-| [4–5 November 2026 · WFI14](evidence/m13_G_11_lightcurve.csv) | 721 | 0.0591 ± 0.0026 | 0.7134 ± 0.0048 |
+| Quantity | Value |
+|---|---|
+| [Radio orbital period](https://arxiv.org/abs/2508.05998) | 2.89257 hours |
+| Minimum companion mass | About 9 Jupiter masses for a 1.35-solar-mass pulsar |
+| Approximate orbital separation | 790,000 km under those assumptions |
 
-The phase difference was **−0.012 ± 0.018 cycles**. The November signal lies 17 milliarcseconds from the predicted radio position. This agreement across two detectors supports the association with M13G. The shape and timing favor heating of the companion. The data leave its temperature, true mass and mass-loss rate undetermined.
+## Methods
 
-Uncertainties here describe statistical scatter. The measured flux scale depends on the five-pixel point-spread function normalization, injection recovery and preliminary commissioning calibration. The time of peak brightness depends on the waveform model. [Uncertainties, controls and limitations](FINDINGS.md#physical-interpretation-and-limits)
+We registered stars in individual 66-second exposures and fitted the changing light at the radio position. We compared one and two brightness peaks per orbit, removed whole observing blocks in turn and included systematic sensitivity in the [error budget](FINDINGS.md#error-budget-and-strongest-objection).
+
+The full October fit replaces the pilot as the best-sampled estimate. The original pilot remains available to reproduce the November prediction. Crowding is the main threat to identification. The waveform is the main threat to timing precision. Adding a second wave changes the inferred shift from about three minutes earlier to seven minutes later. **A physical timing shift remains unresolved.**
 
 ## Check the numbers offline
 
-With Python 3.12, run this command from the repository root. It requires no package installation or data downloads.
+With the [pinned packages](requirements.lock) installed, run
 
 ```sh
 python scripts/reproduce_m13g.py
+python scripts/m13_october.py
+python scripts/m13_error_budget.py
 ```
 
-The script verifies the original method files, refits both corrected light curves, compares the target with the control tables and checks the November exposure selection. After installing the [pinned environment](REPRODUCE.md#2-rebuild-the-main-result-from-roman-exposures), add `--pixels` to rebuild the result from the detector images in a separate folder. The [test definition](evidence/M13_NOVEMBER_TEST.md), [selection ledger](evidence/m13_nov_selection.csv) and [decision checks](evidence/m13_nov_decision.json) show what qualified as a repeat detection.
+The first command needs only standard Python and verifies the original pilot and independent November test. The others recheck the full October fit and regenerate the comparison figure. The [archive instructions](REPRODUCE.md) cover a fresh pixel-level run.
 
-**Status · 18 December 2026.** This is a public code and data release. OpenAI Codex designed and executed the analysis and drafted the findings under human direction. The test was fixed locally before measuring the November target. This analysis has had no peer review or external validation. The original October detection belongs to Stinga.
+**Research record · 18 December 2026.** OpenAI Codex performed this reanalysis under human direction. Stinga first reported the October signal. No independent group has validated this reanalysis. [Reporting policy](RESEARCH_STANDARD.md).

@@ -2,6 +2,28 @@
 
 Run commands from the root of this repository. The quick check reads only the distributed files. The automated pixel-level run downloads several gigabytes and writes to a new directory under `scratch/`. The manual commands write to the current checkout. Use a fresh working tree for a manual run because extra cached images can change the sample.
 
+## Full October and systematic error audit
+
+The original 90-frame pilot remains frozen. The expanded 719-frame comparison has its own output names. From the repository root with the locked environment, the offline commands are
+
+```sh
+python scripts/m13_october.py
+python scripts/m13_error_budget.py
+```
+
+The first command checks all six method hashes, reconstructs the pilot stride and compares the complete and complementary exposure lists. It refits the raw differential flux and the nuisance columns retained in the two compact October tables. The second recomputes the block and model sensitivity, comparing the one-peak, two-peak and combined fits. It regenerates [the figure](evidence/m13_full_comparison.png). The November basis and signed map allow this step to run without image downloads.
+
+To start from archive pixels, first complete the original `--pixels` run described below, then run
+
+```sh
+python scripts/m13_october.py --fetch
+python scripts/m13_error_budget.py --export-november scratch/m13g-run
+```
+
+The October script caches 97-pixel stamps in the ignored `scratch/m13g-october/data/cache/stamps/` directory. Use `--cached` instead of `--fetch` to repeat both image reductions without network access. The November argument names the earlier run directory. Input rows must match the original ledgers. The [audit table](evidence/m13_october_selection.csv) records the pilot, quality decisions and SHA-256 of the concatenated data, error, DQ and DQ2 plane bytes, in that order. Two boundary rows have only coordinates. For every available stamp the code checks the archive version, ETag, header digest, timing and individual plane hashes. The released tables keep input rows, signed fluxes, exposure lengths and trend columns. Use normal Python with assertions enabled.
+
+Expected results are 719 and 629 fitted frames, with semi-amplitudes of 0.06211 and 0.06160 µJy. The nominal full-sample phase is 0.72977. The [sensitivity estimates](evidence/m13_error_budget.json) are broader than the formal fit errors. Original commands below continue to reproduce the 90-frame pilot.
+
 ## 1. Check the released light curves offline
 
 ```sh
