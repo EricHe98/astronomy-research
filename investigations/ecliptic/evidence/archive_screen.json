@@ -1,0 +1,136 @@
+{
+  "queried_utc": "2026-12-18",
+  "scope": "Fixed ICRS field only. Counts are archive rows, not independent exposures.",
+  "center_deg": [
+    303.44231,
+    -19.83743
+  ],
+  "roman_wfi": {
+    "radius_deg": 0.2,
+    "limit": 12000,
+    "columns": [
+      "program",
+      "visit_id",
+      "detector",
+      "optical_element",
+      "exposure_start_time",
+      "exposure_type",
+      "productLevel",
+      "exposure_time"
+    ],
+    "rows": 1097,
+    "groups": [
+      {
+        "program": "1039",
+        "exposure_type": "WFI_FLAT",
+        "optical_element": "DARK",
+        "productLevel": "1, 2",
+        "rows": 48,
+        "start_times_missing": 0,
+        "first_start": "2026-10-01T06:50:49.0020000",
+        "last_start": "2026-10-01T07:02:12.4630000"
+      },
+      {
+        "program": "1039",
+        "exposure_type": "WFI_IM_DARK",
+        "optical_element": "DARK",
+        "productLevel": "1",
+        "rows": 8,
+        "start_times_missing": 0,
+        "first_start": "2026-10-01T06:47:14.3960000",
+        "last_start": "2026-10-01T06:47:14.3960000"
+      },
+      {
+        "program": "1083",
+        "exposure_type": "--",
+        "optical_element": "F106",
+        "productLevel": "3, 4",
+        "rows": 27,
+        "start_times_missing": 0,
+        "first_start": "2026-09-30T20:12:56.1160000",
+        "last_start": "2026-09-30T20:12:56.1160000"
+      },
+      {
+        "program": "1083",
+        "exposure_type": "--",
+        "optical_element": "F146",
+        "productLevel": "3, 4",
+        "rows": 27,
+        "start_times_missing": 0,
+        "first_start": "2026-09-30T16:20:28.4910000",
+        "last_start": "2026-09-30T16:20:28.4910000"
+      },
+      {
+        "program": "1083",
+        "exposure_type": "--",
+        "optical_element": "F158",
+        "productLevel": "3, 4",
+        "rows": 27,
+        "start_times_missing": 0,
+        "first_start": "2026-10-01T02:03:53.3280000",
+        "last_start": "2026-10-01T02:03:53.3280000"
+      },
+      {
+        "program": "1083",
+        "exposure_type": "WFI_IMAGE",
+        "optical_element": "F106",
+        "productLevel": "1, 2, 4",
+        "rows": 384,
+        "start_times_missing": 0,
+        "first_start": "2026-09-30T20:12:56.1160000",
+        "last_start": "2026-10-01T00:15:34.9490000"
+      },
+      {
+        "program": "1083",
+        "exposure_type": "WFI_IMAGE",
+        "optical_element": "F146",
+        "productLevel": "1, 2, 4",
+        "rows": 192,
+        "start_times_missing": 0,
+        "first_start": "2026-09-30T16:20:28.4910000",
+        "last_start": "2026-09-30T18:19:13.0260000"
+      },
+      {
+        "program": "1083",
+        "exposure_type": "WFI_IMAGE",
+        "optical_element": "F158",
+        "productLevel": "1, 2, 4",
+        "rows": 384,
+        "start_times_missing": 0,
+        "first_start": "2026-10-01T02:03:53.3280000",
+        "last_start": "2026-10-01T06:06:32.1610000"
+      }
+    ]
+  },
+  "mast_observations": {
+    "radius_deg": 0.15,
+    "rows": 775,
+    "groups": [
+      {
+        "collection": "GALEX",
+        "instrument": "GALEX",
+        "rows": 4
+      },
+      {
+        "collection": "HLSP",
+        "instrument": "Photometer",
+        "rows": 52
+      },
+      {
+        "collection": "PS1",
+        "instrument": "GPC1",
+        "rows": 20
+      },
+      {
+        "collection": "ROMAN",
+        "instrument": "WFI",
+        "rows": 698
+      },
+      {
+        "collection": "TESS",
+        "instrument": "Photometer",
+        "rows": 1
+      }
+    ]
+  }
+}

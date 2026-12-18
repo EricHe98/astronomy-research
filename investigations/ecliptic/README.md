@@ -2,6 +2,8 @@
 
 **Maintainer’s brief · Inconclusive · Research record · 18 December 2026**
 
+**Suggestive follow-up** · [NMSR08 in the final infrared filter as it approaches the detector edge](NMSR08.md)
+
 In three of eight cases, one night of positions can be fitted by a path that always stays inside Neptune’s approximate distance from the Sun and by one that always stays outside it. The outer examples fit better in all three. Two of the eight tracks fail our checks even when we let the distance vary freely.
 
 **What would persuade an orbit specialist?** First, recover the candidates on another night when the predicted paths have separated. The catalogue is preliminary. Second, account for which orbit shapes occur in nature. A highly stretched orbit can pass a mathematical test while being unlikely in the real population. Recovery teams should keep alternative search areas open until those questions are settled.

@@ -53,3 +53,32 @@ python investigations/ecliptic/inventory.py --detector 1 --known
 ```
 
 The bright query is a field inventory. It cannot establish that an object is new. Earlier [short-arc admissible-region methods](https://dev.pan-starrs.ifa.hawaii.edu/project/MOPS/papers/Milani.2003.I-OrbitDeterminationWithVeryShortArcs.pdf) motivate testing a range of gravitationally allowed trajectories. The contribution here is their application to these particular reported positions and the associated Roman detector geometry.
+
+## Measure NMSR08 in three filters
+
+Run `python investigations/ecliptic/check_edge.py` for an offline recalculation of the fixed scores. In the [sample table](evidence/nmsr08_samples_uJy.csv), each row gives the filter, exposure and orbit example. The `dy_0` column contains the fitted target amplitude. The other 92 columns give equally processed trajectories offset along the edge by the indicated number of pixels. The robust scatter is 1.4826 times the median absolute deviation of the path means.
+
+For a full replay use the environment above and the released orbit states. The following commands acquire all 120 WFI09 cutouts, including the later background images, and write new evidence in the investigation folder. Use a clean checkout if you want to compare files afterward.
+
+```sh
+python investigations/ecliptic/target_frames.py --band f146 --pixels
+python investigations/ecliptic/target_frames.py --band f106 --pixels
+python investigations/ecliptic/target_frames.py --band f158 --pixels
+python investigations/ecliptic/measure_edge.py --band f146
+python investigations/ecliptic/measure_edge.py --band f106
+python investigations/ecliptic/measure_edge.py --band f158
+python investigations/ecliptic/export_edge.py
+python investigations/ecliptic/edge_diagnostics.py
+python investigations/ecliptic/field_registration.py --refresh-wcs
+python investigations/ecliptic/check_edge.py
+```
+
+The archive steps use HTTP ranges and may transfer over a gigabyte. Cached arrays are stored under `data/cache/ecliptic/edge/`. Image versions and header hashes come from the WFI09 ledger. The measurement checks the cached science and quality array digests. Compare the resulting per-band position tables with the originals to check the released digests. Masked pixels can trigger all-NaN warnings. The primary score uses a fitted Gaussian with a constant local background. The later diagnostic sums a two-pixel-radius aperture and subtracts a local annulus using a stricter mask and a separate reference. The [report](NMSR08.md) explains what these scores can establish.
+
+Run `python investigations/ecliptic/archive_screen.py` to refresh the [fixed-field inventory](evidence/archive_screen.json). MAST holdings can change. The two interfaces have different search radii and product groupings. Counts include multiple detectors in the same exposure.
+
+### Relative registration
+
+The field test uses median images of the science frames with all nonzero quality flags masked. It starts with F146 local peaks above 20 robust scatter units, omits the target trail and fits a circular Gaussian and flat sky. Of 29 compact references, 24 pass the same profile quality cuts in every band. The detector position of each reference is projected to a common sky anchor with F146 frame 13. The median of its predicted locations across each band's headers estimates the effect of pointing and filter changes. Subtract the predicted displacement from the measured one, then take the median over sources. The spatial check fits each offset as a plane in detector coordinates and evaluates it at the mean predicted F158 position. Source scatter is not the uncertainty of the moving object.
+
+Omit `--refresh-wcs` to reuse the [saved coordinate transforms](evidence/nmsr08_field_mapping.json) with cached cutouts. The offline check recalculates the median field displacement, scatter and target drift from the stored individual fits and verifies the exposure lists.
