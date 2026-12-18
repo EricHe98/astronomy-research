@@ -15,9 +15,9 @@ PROJECT=["ra_psf","dec_psf","psf_flux","psf_flux_err","psf_flags"]
 RAW=RR/"october"
 
 
-def manifest():
+def manifest(programs=("1041","1008")):
     return [dict(program=p,name=r["fileSetName"],utc=r["exposure_start_time"],detector=r["detector"])
-            for p in ["1041","1008"] for r in json.loads(target(p).read_text())
+            for p in programs for r in json.loads(target(p).read_text())
             if r["optical_element"]=="F146" and "4" in r["productLevel"]]
 
 
@@ -49,10 +49,11 @@ def load(r):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--workers",type=int,default=4)
+    p.add_argument("--reserve",action="store_true")
     args=p.parse_args()
     RAW.mkdir(exist_ok=True,parents=True)
-    rows=sorted(manifest(),key=lambda r:r["name"])
-    assert len(rows)==len({r["name"] for r in rows})==432
+    rows=sorted(manifest(["1006"]) if args.reserve else manifest(),key=lambda r:r["name"])
+    assert len(rows)==len({r["name"] for r in rows})==(1674 if args.reserve else 432)
     assert shutil.disk_usage(RAW).free>4*1024**3
     s3=fs.S3FileSystem(anonymous=True,region="us-east-1",connect_timeout=15,request_timeout=60)
     ledger=[]
@@ -61,7 +62,7 @@ if __name__=="__main__":
             ledger.append(item)
             if i%40==0:
                 print(i+1,"of",len(rows),flush=True)
-    f=HERE/"october_catalogues.json"
+    f=HERE/("reserve_catalogues.json" if args.reserve else "october_catalogues.json")
     if f.exists():
         assert json.loads(f.read_text())==ledger
     else:

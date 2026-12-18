@@ -1,5 +1,4 @@
 """Match both October dates independently of the November variability search."""
-from collections import Counter
 import json
 
 from astropy.time import Time
@@ -27,9 +26,9 @@ def read(r):
     return sky,cKDTree(sky),t.psf_flux.to_numpy(float)[seen],t.psf_flux_err.to_numpy(float)[seen],valid.to_numpy()[seen]
 
 
-def locate(points,data):
+def locate(points,data,radius=RADIUS):
     sky,tree,f,e,good=data
-    d,i=tree.query(points,k=2,distance_upper_bound=RADIUS/ARC)
+    d,i=tree.query(points,k=2,distance_upper_bound=radius/ARC)
     j=i[:,0]
     near=j<len(f)
     single=near&(i[:,1]==len(f))
@@ -39,7 +38,7 @@ def locate(points,data):
     return j,d[:,0]*ARC,used,near,single,unique
 
 
-def controls(parent,stars,rows):
+def controls(parent,stars,rows,comparison='1008'):
     opt=pd.DataFrame(catalogue())
     variables=pd.read_parquet(RR/"variables.parquet",columns=["ra","dec"])
     catalog=cKDTree(np.vstack([unit(opt.ra,opt.dec),unit(variables.ra,variables.dec)]))
@@ -47,7 +46,7 @@ def controls(parent,stars,rows):
     for r in rows:
         if r["program"]!="1041":
             continue
-        current=np.flatnonzero((parent.n_1041>0)&(parent.n_1008>0)&~parent.ogle.isin(pool))
+        current=np.flatnonzero((parent.n_1041>0)&(parent['n_'+comparison]>0)&~parent.ogle.isin(pool))
         if not len(current):
             break
         sky,tree,f,e,good=read(r)
