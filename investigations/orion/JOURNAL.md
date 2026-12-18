@@ -1,0 +1,13 @@
+# Orion outflow journal
+
+## 18 December 2026 · Coverage and selection
+
+The [ranked program](https://github.com/EricHe98/roman-m13g/blob/codex/roman-microlensing/ALTERNATIVES.md) is now at Orion. The M13G and ecliptic measurements have open PRs, the microlensing host identification remains ambiguous, and the Kepler and LMC results are under review in [the public repository](https://github.com/EricHe98/roman-m13g/pulls). The latest timing result needs new epochs to distinguish its explanations.
+
+[The Orion study](PLAN.md) tests a published relative-motion prediction with a new baseline. Relevant prior measurements include [Bally et al. 2015](https://arxiv.org/abs/1502.04711), [Near-IR spectral imaging](https://arxiv.org/abs/1604.04651) and [ALMA imaging of OMC1](https://arxiv.org/abs/1701.01906). Searches for HH 207, HVCC, JWST proper motion and Roman fingers found the earlier motion and projected convergence prediction. We have not found a later measurement of that same differential motion. Recheck at interpretation.
+
+Run `python investigations/orion/inventory.py` in the public checkout with the root dependency lock. Of 4,320 MAST program 1083 detector records, 2,160 are associated with the 40 [dataset C](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/image-mosaics-datasets) visits. At 05h35m12.58s, −05°20′52.6″ every Roman band has one exposure on WFI18 and another on WFI16. The estimated distances to the closest detector edge are 130″ and 50″. [Inventory](inventory.json) records both sets. Public JWST program 1256 covers the field in 2022. The 2026 program 7782 observations returned by the metadata query are under exclusive access. Do not use them while restricted.
+
+**The discovery sample uses** October 2022 JWST F212N and F162M plus Roman F213 and F158 on WFI18 only. WFI16 is reserved for independent detector sampling. F146, F106 and F062 remain unopened until the evidence warrants an explicit additional test. The two Roman detectors provide nearly simultaneous observations and share wavelength-dependent biases. No images have yet been examined. Use stars near both shocks to estimate relative registration. A line at the same sky position need not have the same contrast in a broad filter.
+
+The next independent opportunity, if the Orion observations lack usable counterparts, is a two-epoch transient and moving-object screen in the Roman COSMOS mosaics. Check cadence, releases, lensing and prior detections before ranking it against the ecliptic and microlensing follow-ups.
