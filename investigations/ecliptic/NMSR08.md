@@ -1,14 +1,14 @@
-# A third infrared signal along NMSR08’s path at the edge of Roman’s detector
+# Suggestive — A faint moving source may still be visible at the detector edge
 
-**18 December 2026 · Follow-up to a previously reported moving object**
+**Maintainer’s brief · Suggestive · Research record · 18 December 2026**
 
-The faint moving source called NMSR08 seemed to disappear in the last of three infrared filters. There is a simple observational complication. By the time Roman switched to that filter, the source was predicted to be only about 12 pixels from the edge of detector WFI09 and moving out of view.
+A dot previously seen in two infrared filters may still be visible in a third as it leaves the camera. Following the predicted motion brings out a faint signal in both six-image halves. If it belongs to the same object, it lengthens the observed track from 6.59 to 9.72 hours.
 
-**The first 12 exposures show a positive signal along the predicted path.** It appears in both halves of that sequence and weakens when we hold the position fixed or reverse the path. The measurement falls about **3 hours and 8 minutes after the last position in the earlier table**. If associated with NMSR08, it extends the time span traced by its light from 6.59 to 9.72 hours.
+**Why stay cautious?** A stationary blemish near the detector edge is the biggest concern. Following the moving path beats holding still by only 2.24 times the scatter seen in nearby comparisons. Next, two plausible paths differ by barely a pixel. A specialist would want a new observation away from that edge before using this as another position or measuring the object’s colour.
 
 ![Two six-exposure detector images and a stack aligned with the predicted motion of NMSR08](evidence/nmsr08_f158_motion.png)
 
-The first two panels show the same small patch of the detector, with the left edge at column zero. The circles mark where the moving source was expected in each half. Red means more light than in a later reference image. The third panel follows the predicted motion across all twelve exposures. The brightest region is slightly left of center. Individual images are noisy, so the quantitative checks below matter more than the visual impression.
+At the filter change NMSR08 was predicted to be about 12 pixels from the edge of WFI09. The first two panels show the same small patch of the detector, with the left edge at column zero. The circles mark where the moving source was expected in each half. Red means more light than in a later reference image. The third panel follows the predicted motion across all twelve exposures. The brightest region is slightly left of center. Individual images are noisy, so the quantitative checks below matter more than the visual impression.
 
 ## What was known
 
@@ -41,7 +41,17 @@ The extension is conditional on association. It does not turn the F158 stack int
 
 ## Methods
 
+We adapted the principle of [digital tracking](https://arxiv.org/abs/1508.01599) to two paths fixed from earlier filters. We measured brightness along each path, without searching the new frames for the best trajectory.
+
 We projected both orbit examples onto each WFI09 frame and required both centres to clear the detector edge by five pixels. After quality masking and subtraction of frame and temporal medians, we fitted a Gaussian with width 1.2 pixels and constant background in an 11 × 11 pixel window. The [planned comparison](EDGE_TEST.md) repeated this measurement in two six-frame halves and along parallel control tracks. A second extraction used the last 16 images as a stationary reference, then compared the actual, fixed and reversed tracks using apertures. All checks reuse this one night.
+
+## Error budget and review status
+
+The measured 0.048 µJy excess has a local scatter of 0.0063 µJy on one fit scale. No parallel comparison matched the main score in 92 trials. The finest rank available is 1/93, with overlapping noise sources. The trajectory choice changes the score from 7.59 to 5.02. Neither the track error nor persistent edge structure is covered by the local scatter.
+
+A recovery note for *Research Notes of the AAS* would need independent astrometry and an edge-calibrated flux scale. A larger test should start with every predicted edge crossing, including known objects and blank tracks. This one selected crossing gives no recovery fraction.
+
+This review applies the later reporting standard retrospectively. No pre-observation science or story score is claimed.
 
 ## What the detector recorded
 
