@@ -19,7 +19,7 @@ def prepare(x):
         good&=np.isfinite(d[band+"_flux"])&(d[band+"_flux"]>0)&np.isfinite(d[band+"_flux_error"])&(d[band+"_flux_error"]>0)
     dt=(d.rp_obs_time-d.bp_obs_time)*86400
     d["dt"]=dt
-    good&=np.isfinite(dt)&(abs(dt)<120)
+    good&=np.isfinite(dt)&(abs(dt)<120)&np.isfinite(d.g_obs_time)
     flags=d.xp_ccd_info_flags.map(bits)
     proc=d.phot_ccd_proc_flags.map(bits)
     d["sat"]=flags.apply(lambda v:any(b&1 for b in v))
@@ -37,6 +37,8 @@ def prepare(x):
     d["t"]=np.nan
     mid=(d.bp_obs_time+d.rp_obs_time)/2
     d.loc[good,"t"]=Time(2455197.5+mid[good].values,format="jd",scale="tcb").tdb.jd
+    for band in ("g","bp","rp"):
+        d.loc[good,band+"_tdb"]=Time(2455197.5+d.loc[good,band+"_obs_time"].values,format="jd",scale="tcb").tdb.jd
     return d.sort_values("t").reset_index(drop=True)
 
 

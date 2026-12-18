@@ -32,9 +32,12 @@ def coeff(p,y,n):
 
 
 def pair(p,flux,n=4):
-    b,cond=coeff(p,flux,n)
-    both=b[0]+basis(QUAD,n)@b[1:]
-    a,c=[measures(y) for y in both.T]
+    # Rows are common FoV transits. Each column has its own CCD time.
+    if np.ndim(p)==1:
+        p=np.column_stack([p,p])
+    fits=[coeff(phase,y,n) for phase,y in zip(p.T,flux.T)]
+    cond=max(c for b,c in fits)
+    a,c=[measures(b[0]+basis(QUAD,n)@b[1:]) for b,_ in fits]
     return dict(bp=a["A"],rp=c["A"],contrast=a["A"]-c["A"],b1=a["d1"],b2=a["d2"],r1=c["d1"],
                 r2=c["d2"],cond=cond)
 
@@ -59,9 +62,11 @@ def score(d,a):
     ref=np.median(t)
     origin_time=ref-centered((ref-epoch)/a.per)/f
     phase=((t-origin_time)*f)%1
+    gp=((d.g_tdb.to_numpy()-origin_time)*f)%1
+    colour=((d[["bp_tdb","rp_tdb"]].to_numpy()-origin_time)*f)%1
     g=d.g_flux.to_numpy()
-    b,cond=coeff(phase,g,4)
-    offset,gap=timing(phase,b[1:])
+    b,cond=coeff(gp,g,4)
+    offset,gap=timing(gp,b[1:])
     p=(phase-offset)%1
     result.update(offset=offset,gap=gap,anchor=origin_time+offset/f)
     group=blocks(d)
@@ -73,6 +78,8 @@ def score(d,a):
         result[name]=int(sum(j))
         result[name+"_clusters"]=len(np.unique(group[j]))
         enough&=result[name]>=3 and result[name+"_clusters"]>=2
+    result["midpoint"]=pair(p,y)["contrast"]
+    p=colour-offset
     main=pair(p,y)
     result.update(main)
     reasons=[]
@@ -95,9 +102,9 @@ def score(d,a):
     if result["gate"]=="pass":
         for h in np.unique(group):
             k=group!=h
-            gb,_=coeff(phase[k],g[k],4)
-            change=timing(phase[k],gb[1:])[0]
-            m=pair(phase[k]-change,y[k])
+            gb,_=coeff(gp[k],g[k],4)
+            change=timing(gp[k],gb[1:])[0]
+            m=pair(colour[k]-change,y[k])
             leave.append(dict(KIC=a.KIC,block=h,date=t[~k].mean(),dropped=int(sum(~k)),offset=change,**m))
         loo=pd.DataFrame(leave)
         result["jk"]=np.std(loo.contrast.to_numpy())*np.sqrt(len(loo)-1)

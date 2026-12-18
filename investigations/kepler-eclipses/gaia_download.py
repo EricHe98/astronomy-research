@@ -43,8 +43,11 @@ def data():
     table=read("gaia_inventory").sort_values("KIC")
     out=[]
     parts=[]
-    for start in range(0,len(table),32):
-        t=table.iloc[start:start+32]
+    # Small batches avoid long DataLink read timeouts. Split the last seven 3 + 4.
+    assert len(table)==91
+    edges=[*range(0,85,4),87,91]
+    for start,stop in zip(edges,edges[1:]):
+        t=table.iloc[start:stop]
         d,name,digest=one(t)
         parts.append(d)
         for a in t.itertuples():
@@ -56,4 +59,4 @@ def data():
 if __name__=="__main__":
     v=data()
     print(v.source_id.nunique(),len(v),v.columns.to_list())
-    print(v[["bp_obs_time","rp_obs_time","transit_acq_flags","phot_ccd_proc_flags","xp_ccd_info_flags"]].head(3).to_string(index=False))
+    print("Batches",read("gaia_files").batch.nunique())
