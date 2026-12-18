@@ -18,6 +18,34 @@ Repeating one filter removes that ambiguity for the new comparison. In particula
 
 There are important limits. The measured light includes some of the extended ring. The 0.46 prediction is for a point source and depends on the mass model. The comparison cannot isolate the nucleus, prove microlensing, measure dark matter substructure or rule out a change between visits. An intrinsic fluctuation seen with different light travel times is also possible. The lens and the original anomaly were already known. A [search by name and coordinates](PLAN.md) found no earlier account of this particular three-epoch test.
 
+## Prior work and new measurements
+
+The earlier values come from [Anguita et al., Tables 5 and 9](https://arxiv.org/pdf/0907.4145). All ratios below divide the light at C by the light at B. The comparison separates a model prediction, measurements at different wavelengths and repeated observations in the same filter.
+
+| Comparison | Earlier value | New measurement |
+|---|---|---|
+| Optical C/B | Hubble F606W, 2008, 0.79 ± 0.05 | Roman F062, Oct–Nov 2026, 0.923 ± 0.125 and Dec, 0.894 ± 0.075 |
+| Red optical and near-infrared C/B | Hubble F814W, 2004, 1.06 ± 0.04 | Webb F115W, 2023 / 2025 / 2026, 1.139 ± 0.047 / 1.096 ± 0.033 / 1.191 ± 0.042 |
+| Infrared C/B at one wavelength | Webb F200W, 2025, 0.947 ± 0.027 in this reduction | Reserved F200W, 2026, 0.953 ± 0.026 |
+| Point-source model | C/B = 0.46 | December Roman F158 local excess ratio 0.841 ± 0.151. The three-error contrast test failed. |
+
+The first two rows compare different passbands and extraction methods. Only the repeated observations through a single filter test changes at fixed wavelength.
+
+## Physical parameters
+
+| Quantity | Value | Basis |
+|---|---:|---|
+| Foreground redshift | 0.551 ± 0.001 | [Spectroscopy](https://arxiv.org/abs/0907.4145) |
+| Background redshift | 3.14 ± 0.05 | Tentative identification in the same study |
+| Foreground effective radius | 0.45 ± 0.01″ | Hubble F814W fit, Table 3 |
+| B and C relative to lens, east / north | (+0.617, +0.382)″ and (−0.067, +0.727)″ | Hubble astrometry, Table 6 |
+| B–C separation | 0.766″ | Length of their difference vector |
+| F115W baseline | 1,142 days | Observer frame, three dates |
+
+## Methods
+
+The [archive selection](inventory.json) yielded six Webb mosaics and 30 Roman frames. Ten F062 and twelve F158 exposures enter the Roman comparisons. Eight frames in other bands supply context. We centred the sky coordinates on the foreground nucleus. Webb photometry subtracts a local plane estimated in a 0.126–0.180″ annulus. The Roman fit estimates four compact components and a smooth foreground simultaneously. We compared ratios within each filter, using the [predefined tests](VALIDATION.md), alternative backgrounds, artificial sources and control positions. The [complete outputs](all.json) separate the primary test from the two-epoch F200W comparison.
+
 ## What the data say
 
 The primary measurements use Webb F115W at a wavelength near 1.15 μm. The first and last exposures are separated by 1,142 calendar days. Errors in this table are propagated statistical estimates, with a correction for noise measured away from the galaxy. All fluxes are local excesses within a 0.09 arcsec radius.
