@@ -1,7 +1,7 @@
 # Ranked alternatives · 18 December 2026
 
-1. **Active.** [LMC RR Lyrae](investigations/lmc/snapshots/SELECTION.md). Does an old optical clock improve a single infrared distance estimate? Test on unseen detectors and two new dates, including stars outside the variable-selected reduction.
-2. **Next screen.** Search the other repeated commissioning pointings for defined populations with independent dates. Check predicted sensitivity and recent public work before choosing a target. Prioritize measuring selection losses or setting a calibrated limit over collecting single anomalies.
+1. **Active.** [Kepler host feasibility](investigations/window-screen/README.md). Validate the six reported neighbours before using them. Establish how many other systems are eligible, and check whether earlier transit work already settles the question before selecting any images.
+2. **Next.** Screen the twelve F146 visits near NGC 6811 for a defined population with independent optical clocks and measured calibration. [LMC RR Lyrae](https://github.com/EricHe98/roman-m13g/pull/9) need a fresh field with full cycles. The screened bulge windows fall short.
 3. **LMC eclipses.** [Calibration failed](investigations/lmc/sample/README.md). Require new matched controls and independently labelled eclipses. Keep all 25 prospective targets reserved.
 4. **Orion and the moving objects.** Reopen when independent unsaturated same-band data for the limiting knots, or an independent arc for the eight reported tracks, become available. Check the March 2027 Orion release first.
 5. **M13.** Revisit E if bright-neighbour controls can bound false modulation well below 0.06 µJy. Revisit G with new colours, timing or an independent epoch.
