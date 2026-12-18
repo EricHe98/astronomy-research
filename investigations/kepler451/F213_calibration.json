@@ -1,0 +1,15 @@
+{
+  "5": {
+    "n": 17,
+    "median_visit_scatter": 0.007054404856983981,
+    "p90_abs_amplitude": 0.010491130662250853,
+    "passed": true
+  },
+  "10": {
+    "n": 17,
+    "median_visit_scatter": 0.006966961049104721,
+    "p90_abs_amplitude": 0.01732217716942068,
+    "passed": true
+  },
+  "pass": true
+}

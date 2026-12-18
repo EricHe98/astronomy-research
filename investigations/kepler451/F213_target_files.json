@@ -1,0 +1,974 @@
+[
+ {
+  "file": "r0104301001001008001_0001_wfi07_f213",
+  "block": 1,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104301001001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"8e015ef4e0c95df00cccc1b4e1295d88\"",
+  "version": "2ILtM3MN7qXT4M9N3mQ0dxKK9XC8CcxJ",
+  "header_sha": "8c81824635d45ef0654c12847e649aecf737ff28e0a8fa111e3a4ad7578108b0",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2988
+  ],
+  "y0": [
+   1786
+  ],
+  "x": [
+   25.881826002221715
+  ],
+  "y": [
+   25.673998320764667
+  ],
+  "transferred": 1445457,
+  "data_sha": "dcb2934a75abc64e9d201555583546185392d2d8ad4caac6a4ada6c07b17877d",
+  "dq_sha": "f168cabdcf25b999240a31aa50e989d33b79b8def2d6732229dda02450b5fd7c"
+ },
+ {
+  "file": "r0104301001001008001_0002_wfi07_f213",
+  "block": 1,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104301001001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"dbef14cf53c0b8d0803a5ab66875e379\"",
+  "version": "GIFApIzUuuhWhp_PK51ouw0k_HbPzexD",
+  "header_sha": "4333946a07917a0b74e04aa6f59fba04d4a4faed87d6aba64a42e11c6a8f5417",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1786
+  ],
+  "x": [
+   25.743803251988084
+  ],
+  "y": [
+   25.733576549975623
+  ],
+  "transferred": 1433044,
+  "data_sha": "c487a1d6d6a45ad79a4ec6b43078a4c5137fba4f23ed1771f8c762024e4284eb",
+  "dq_sha": "57a3667e3d973daac07a6ef61134bd3c0e4714f621d7d6505718b547d7f07d7c"
+ },
+ {
+  "file": "r0104301001001008001_0003_wfi07_f213",
+  "block": 1,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104301001001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"b084f7c9f8ff35bafc023fb749a39040\"",
+  "version": "_GKnzHokpM9zJX8zTK9lSLyLt3WH8pry",
+  "header_sha": "64e647f7bded5002b509abfe35244963d1ae969760f35e22caaf3f110321bb4a",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1785
+  ],
+  "x": [
+   25.807190179205463
+  ],
+  "y": [
+   26.465614413183403
+  ],
+  "transferred": 1426219,
+  "data_sha": "e6870786317ceedb4e09a638aec6d63b113009f04584f7e67d1e8d4c23428fd0",
+  "dq_sha": "79fbde965c677a4816ee3064efee83caaf46ba5427c0d6a34bdb91f9929b958a"
+ },
+ {
+  "file": "r0104301001001008001_0004_wfi07_f213",
+  "block": 1,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104301001001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"b798c852e35befc92c30b3f554363aee\"",
+  "version": "YRwYLrhjxdI7U8sWlFXcBL2hGMDnkeu0",
+  "header_sha": "569299fe76c409b163907523fb67157d775b25dce33a8ba0674968cc94ca5cb8",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1785
+  ],
+  "x": [
+   25.807870322743838
+  ],
+  "y": [
+   26.361979339965046
+  ],
+  "transferred": 1439593,
+  "data_sha": "f70f0313b32311efe92fc9e9e9d4dff77d1251faf6e7dd0d47d52f4d23171e83",
+  "dq_sha": "e9a3df9a6841d2b5940ef0f41cf736e32eb82f386121acf4e6d3641f74e809c9"
+ },
+ {
+  "file": "r0104302002001008001_0001_wfi07_f213",
+  "block": 2,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104302002001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"2589ef7890a896556e099edb77f1a0e4\"",
+  "version": "hOTC8aeJPvSo3MHcRNqmeT63r8tsuxQ9",
+  "header_sha": "5936165faffca3cedc5638d7e8853a7ce5dcb1c1ac6af575c996e6fe06c878f7",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1789
+  ],
+  "x": [
+   26.442618007634337
+  ],
+  "y": [
+   26.34043136684886
+  ],
+  "transferred": 1448357,
+  "data_sha": "7e7046b4e2a661b1276da4f21be2c1bac0edb14d2e039f85d3341482196e2934",
+  "dq_sha": "387f32c655c735106dc3595f12491929a4f04b7fd16bbd720d4b20655f7f5126"
+ },
+ {
+  "file": "r0104302002001008001_0002_wfi07_f213",
+  "block": 2,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104302002001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"03ba1fa166f59e793389a200145c3233\"",
+  "version": "E6N7iBO.RzhpTNSIMjLn1zOtvawJuyMo",
+  "header_sha": "4e6ac827111d09f03fb88da5d8e11d3f399d6d7463bdd11886f5db1c43739dc5",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2992
+  ],
+  "y0": [
+   1789
+  ],
+  "x": [
+   25.977405102702505
+  ],
+  "y": [
+   26.35499221157056
+  ],
+  "transferred": 1435058,
+  "data_sha": "a450dfd751040a1835c2600fe1ab58baf02e6adc561d225c2a936b6e6efbdf26",
+  "dq_sha": "f424bd389a8b8f3dcc770b96bb48a6539854f0d21991a5780cf865da27770a3a"
+ },
+ {
+  "file": "r0104302002001008001_0003_wfi07_f213",
+  "block": 2,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104302002001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"beaa37d87eb4f7c35cd5533d94343981\"",
+  "version": "F6O6tV1OIBbGbWqHsgeAEAeUYkK4mb.d",
+  "header_sha": "98ef2bed0814268e56ea2ceab337db4c79473fa72802d2504ca623a66aede540",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2992
+  ],
+  "y0": [
+   1789
+  ],
+  "x": [
+   25.82025628839392
+  ],
+  "y": [
+   26.084933991140133
+  ],
+  "transferred": 1433231,
+  "data_sha": "d84c69dedf724e8d3f78708e5f97f84cbd25b14f2159377d98e6eaabd9dd60fb",
+  "dq_sha": "4b52169c65e6f184e5edbe36d912298fac7273445fe7725b8e77f99db745dd89"
+ },
+ {
+  "file": "r0104302002001008001_0004_wfi07_f213",
+  "block": 2,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104302002001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"70988e6112e50822b8b18a32f21242e5\"",
+  "version": "AqNZMgy6KdQcg6wx5Rbz3wxinhwUu0bg",
+  "header_sha": "ce81000365120131f97a980bd4326589e430df4dc3552f0a65a051ff4bdf676e",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2992
+  ],
+  "y0": [
+   1789
+  ],
+  "x": [
+   26.327812847471705
+  ],
+  "y": [
+   26.422711246076688
+  ],
+  "transferred": 1435979,
+  "data_sha": "1e520cf1ceb7ea80797fcf2d2fbb79274af70e9abb878997ea8ce4cf2256f344",
+  "dq_sha": "0c736588a4bf88071e766a410e60f3493401f1fe9d64601371c1da227889ee01"
+ },
+ {
+  "file": "r0104303001001008001_0001_wfi07_f213",
+  "block": 3,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303001001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"a6c3799a9b6bc9ca81455c57f31d9ccd\"",
+  "version": "Mu5FH33ZBxvG4RHgtMUdazaAHeH9mlLV",
+  "header_sha": "dc2adefef2c1509e94a0b8cea69aec2c5316e27fd9fd46ce306b4fc01e3e1493",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1948
+  ],
+  "x": [
+   25.5096341651456
+  ],
+  "y": [
+   25.859028111518228
+  ],
+  "transferred": 4590382,
+  "data_sha": "a6725e770e9b37bcd9285453041355d363ad0e67f5894041c95cd6b5b15c32f0",
+  "dq_sha": "a35dc413930027923cce56d3768b1245f9e73c763fc11c1c1ff4c25073db984e"
+ },
+ {
+  "file": "r0104303001001008001_0002_wfi07_f213",
+  "block": 3,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303001001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"dde0ea50a5ec951eddd5cfdb6cbe27d5\"",
+  "version": "Qv9vhciUCPDL0bzBQGAoOCyShwNYroog",
+  "header_sha": "5dab6ec9386123f1b419d63ed778f7d84a1f1fd37f404080d37461b0082a51fb",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.36993589807753
+  ],
+  "y": [
+   25.70144997441139
+  ],
+  "transferred": 1246054,
+  "data_sha": "60d48e38a4aaf2380586ece8bae6e44f4043b8c2c6a952ce5cf0df04ede5438c",
+  "dq_sha": "b7bdedee405d490d13057f944371e7c17c52e071be4e932e6d39de17bad5cb1f"
+ },
+ {
+  "file": "r0104303001001008001_0003_wfi07_f213",
+  "block": 3,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303001001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"51be916cc5954aba4d9e8c2fdc66b60b\"",
+  "version": "QqdE_7uMI6HRuMmfGLI1hSWuy0PjHEYW",
+  "header_sha": "f87495e7e7cc009a7b581ff3bb9b05998197fc63c60f352a617e49c8c3615c8a",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   26.10280071471516
+  ],
+  "y": [
+   26.0781045858746
+  ],
+  "transferred": 1246580,
+  "data_sha": "6835d48cae5e054b789105ca05bfbeeb4bedf7659b77dfdbbf65d7d8a326a65e",
+  "dq_sha": "21ae55d5e59bd38114a7eb90172bce09747fb5d13331a320b7f9e4800787b24b"
+ },
+ {
+  "file": "r0104303001001008001_0004_wfi07_f213",
+  "block": 3,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303001001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"71f04a1d9e2b361b62fb0674a3f691f0\"",
+  "version": "ovjlKddaFgrmWnaFwWVhD2JRSyNie0NF",
+  "header_sha": "36268d3e72d66bc31534d2f43fac336dccc3fec1448582fe0240661978c6b7ab",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   25.68732576780394
+  ],
+  "y": [
+   26.169859020134936
+  ],
+  "transferred": 1246781,
+  "data_sha": "6e79c75aa53cb14600b5c234fce33ae1d212913175ee636636fb787b70bf2066",
+  "dq_sha": "227ba6418d1778311b2fdbff0d68ebc5eef09b0764e0353caac183dffb473443"
+ },
+ {
+  "file": "r0104303002001008001_0001_wfi07_f213",
+  "block": 4,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303002001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"662c4d54340119fd137c87aa26efa125\"",
+  "version": "tORVwA5bsZbqxcJwJ.HEWeBIhgBqVcXO",
+  "header_sha": "ee834ffa2d8b1c082b3da9b2e8b49cbba71bcd1469ba89bda362b190abebd403",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1948
+  ],
+  "x": [
+   25.50402658686835
+  ],
+  "y": [
+   25.858849272528232
+  ],
+  "transferred": 1247251,
+  "data_sha": "e8d27e226bf33a0d4d0edee1f2a9f994e9e097b5314da38dc7112f1473b4f055",
+  "dq_sha": "7bd21319c0a719faea9d1e45706ce298a939a021bb47e8eeb64321e3f7d1de6b"
+ },
+ {
+  "file": "r0104303002001008001_0002_wfi07_f213",
+  "block": 4,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303002001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"b198a3ac9f00409ecffb433cab84eff5\"",
+  "version": "5.tvPizhb8KqvVM_XW5PdLZ3MmPug4pi",
+  "header_sha": "c0f61154601512682f2b025f24272f5bcbad5add5711340dc1585ec7414ef076",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.379992136221517
+  ],
+  "y": [
+   25.656590728787478
+  ],
+  "transferred": 1246890,
+  "data_sha": "88c513e194059d17643904cee65a20d4290ea22f2e7daadf925bb19c3c722b21",
+  "dq_sha": "255e6f1b4c326104cae08c752f957793b427d912bbc729274af918908f900d50"
+ },
+ {
+  "file": "r0104303002001008001_0003_wfi07_f213",
+  "block": 4,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303002001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"b4e32a5e0449809a329d13244fb220b1\"",
+  "version": "OmKaDt9FmkzF4VciQut_V4V5iBQemYOe",
+  "header_sha": "ff89227bc7d15dc8d3f579fc22c64590a16263eaa873b307a7cb451c8ab5722c",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   26.128267963971666
+  ],
+  "y": [
+   26.112435323846512
+  ],
+  "transferred": 1246345,
+  "data_sha": "53c5bace49606944fccac94410ba9ccd881013643b3280ca2959048d90bd5c62",
+  "dq_sha": "e2c4a88985d963fb6922315e974a5041af64d8e80c7196d695950b40fd21da82"
+ },
+ {
+  "file": "r0104303002001008001_0004_wfi07_f213",
+  "block": 4,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303002001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"c86523fdf933f66aea93f4042e5b0748\"",
+  "version": "7PIDVvguaBj.a39huX5WprB3gSjOdPcS",
+  "header_sha": "8f925daaccf4d8b65d188d7f1ac59ddad1190098d569bdb28a4d97dca4f5ced1",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   25.713209294939134
+  ],
+  "y": [
+   26.13336360693347
+  ],
+  "transferred": 1247306,
+  "data_sha": "32a51aab65713f7af88e87d9f53aa92d33c0d73492c0347945b0c08b86fb2ddb",
+  "dq_sha": "41bbefbf28a7ff8736ee4e776472742839d20a7ec2f42b97fc4f7303d3c7f021"
+ },
+ {
+  "file": "r0104303003001008001_0001_wfi07_f213",
+  "block": 5,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303003001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"d13d04dde2ed6ae73dd68c7394f077b4\"",
+  "version": "3kOVZ896Vygspz9taLq9Vfyvyl5KKea6",
+  "header_sha": "3f1c6a4b054039f7b88d6b54e00d77ac150cffea0dd13a8d71190f9460f90165",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1948
+  ],
+  "x": [
+   25.553546859645394
+  ],
+  "y": [
+   25.92723427966166
+  ],
+  "transferred": 1246560,
+  "data_sha": "c50cf43dcf555cb6b8260ae33598c33f350086101f320490d5c46f268402f586",
+  "dq_sha": "7bed23bc2569e9ab29859a3c890355c4991942d113bc554152342fb72bd2dbd0"
+ },
+ {
+  "file": "r0104303003001008001_0002_wfi07_f213",
+  "block": 5,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303003001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"fa97d62d122a7513084788cebfb8dee4\"",
+  "version": "cBXZkomHa9uZpY8sutAAuDk1ul8pYwNu",
+  "header_sha": "e265de040fabc5dd7da63d3ef2c2d7a0f3e1392c6cf6da7030eae61e01d9af16",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.39766186121733
+  ],
+  "y": [
+   25.72378739648161
+  ],
+  "transferred": 1247096,
+  "data_sha": "2df809c63bec86910c607586072d546bc2c7b4ad2a5f10a286d1414ce4fda6b1",
+  "dq_sha": "f5e6bfc8242d95f397a0da6f7ff595bc86598f7a045f1c64b588734d621dfbe3"
+ },
+ {
+  "file": "r0104303003001008001_0003_wfi07_f213",
+  "block": 5,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303003001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"7202925dff7b4985081a6dfec6754ffa\"",
+  "version": "b7PuRGHcQCcPbf87iI7kLJK4Q0QtG_o.",
+  "header_sha": "c2fa8ac61190a411573438103d348506c0a9aaf023e40be84ae8e15c4eb4cec5",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   26.11442592109688
+  ],
+  "y": [
+   26.1723220798699
+  ],
+  "transferred": 1246134,
+  "data_sha": "86a1c893fb886d57513935c9f0e345f3f260ba379c2692c45c9a41f1f5d444fa",
+  "dq_sha": "f46d2f05c288d07c36aff1c33a07fcb521aa2ebea28b9e9049ef5d38b01f54ce"
+ },
+ {
+  "file": "r0104303003001008001_0004_wfi07_f213",
+  "block": 5,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303003001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"31ecd73647671eb4a0af097c16d68f2b\"",
+  "version": "YkUJbRMW31PJ7HlTqg1ZSha.hKc5Iloi",
+  "header_sha": "c868f05851b6c6e18c0dbd12f58c7d8ab66b7e1562e964bdc57a212341026aff",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   25.66925978022573
+  ],
+  "y": [
+   26.19483565624114
+  ],
+  "transferred": 1246442,
+  "data_sha": "cf3dcbe6bbd83685851a5d4c5e6880ad7f268f8787d91d0857e82d7d88f47bbb",
+  "dq_sha": "fca7ddac8bc5eda69d5a286ebc1181ac44022a28e644a1797116c00a108f4a3c"
+ },
+ {
+  "file": "r0104303004001008001_0001_wfi07_f213",
+  "block": 6,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303004001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"b4a18edacc501e28fe0a86438b3085a7\"",
+  "version": "1KvS6hyPZ4Xca3Eq_0Lz30RcTDNy3YuI",
+  "header_sha": "346e7f609590e042edf9cd0b468bda6a8d0f9d685adad31d2176b7698dfa9bc4",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1948
+  ],
+  "x": [
+   25.55538288495154
+  ],
+  "y": [
+   25.90884852782574
+  ],
+  "transferred": 1246378,
+  "data_sha": "3ccc7f0b6449bdb890d8152d503684bd3a00cc998f53e7cd6a5acc8dccd45e86",
+  "dq_sha": "b65336dbd2bd23749bf7455b25359b07ddd7ae40c67b6e305c05e340f91e90fb"
+ },
+ {
+  "file": "r0104303004001008001_0002_wfi07_f213",
+  "block": 6,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303004001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"99640ab138dfc5ee01a4fb4685e397ed\"",
+  "version": "l0VhZ70pWAJajlN3eE.MytchpP.Uvcmg",
+  "header_sha": "d9227432a5baff1ee27b30c66a2cd2f768cc4a7b465b61213418b31f7e4fdfb7",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.38152030592937
+  ],
+  "y": [
+   25.68649934946211
+  ],
+  "transferred": 1246243,
+  "data_sha": "3c4f87b96627aa833317457c3ca01d60f0fb57ac1d83549c7ec54ff4ad5c04ce",
+  "dq_sha": "304fdc39fd6cd67de50a5503ecd1372e93131a4ab46aab2ac5165373400748be"
+ },
+ {
+  "file": "r0104303004001008001_0003_wfi07_f213",
+  "block": 6,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303004001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"458e571e61f8a17156585d63313021a6\"",
+  "version": "52xU1_DTOTDWCbJi7zAomsJdFJwvjKQL",
+  "header_sha": "69d44d07d58a16e940a4179b5d0ca4416be2537b25dbaa4cb05a6ba812cd674c",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2989
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   26.194565003898788
+  ],
+  "y": [
+   26.127603668001484
+  ],
+  "transferred": 1246360,
+  "data_sha": "bc5227202fcfa01e5909f49204ef46d8d51f348411341517be18c2eed4c96c38",
+  "dq_sha": "83ce79146018074bb212b9e50e1ec3690ba6aa5c78ef0bbe3901c7a420266f69"
+ },
+ {
+  "file": "r0104303004001008001_0004_wfi07_f213",
+  "block": 6,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303004001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"4fdc2b7889ab83bd8cf91c25e7d7f664\"",
+  "version": "RiidHV1kVGkpMk4_aADpgGmsYBxhQ3OR",
+  "header_sha": "ff6057489953829b188c286fbb70187885ce1dbf05fb72bc2c94baeba231f156",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2990
+  ],
+  "y0": [
+   1947
+  ],
+  "x": [
+   25.71253629175726
+  ],
+  "y": [
+   26.16096550440875
+  ],
+  "transferred": 1246284,
+  "data_sha": "bc4a21e356b39a6462aa5215323eb90a644a81f71e2558fbde40f2008399e3ef",
+  "dq_sha": "a4d36970dde9960e7ad565f6ecc7ba3210fbdbb817f5dbbfefaf8d5cd803f176"
+ },
+ {
+  "file": "r0104303005001008001_0001_wfi07_f213",
+  "block": 7,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303005001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"0dc41719baf57496375124907bf3fbcd\"",
+  "version": "pmvlOcBgFmJ8spUso5JQkBv4WsrSx2be",
+  "header_sha": "09347255a92784616233206394a41004ee4d8934f92f145b1783458f116979a5",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2996
+  ],
+  "y0": [
+   1953
+  ],
+  "x": [
+   25.869663511005456
+  ],
+  "y": [
+   25.7906061933636
+  ],
+  "transferred": 1247150,
+  "data_sha": "ec3de4b00f898cbe1e6b4be87f731c8f210019eee642269bfffc26ffc105c880",
+  "dq_sha": "6e1e78ede845d733d64c3b6ed66d3248100ccb2ad0fee53c5627d9191f92a3f8"
+ },
+ {
+  "file": "r0104303005001008001_0002_wfi07_f213",
+  "block": 7,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303005001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"55523130d6b2e9ba1448494c0da9d145\"",
+  "version": "nKfBvm8vx2U_oQJ0RXTTLvKlA3nfv_iF",
+  "header_sha": "d7bccbe82cea4e971b940e077bbacda638cec7541e9e7022d2b9f70b1cdc33db",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2996
+  ],
+  "y0": [
+   1954
+  ],
+  "x": [
+   25.65998340852093
+  ],
+  "y": [
+   25.564278219437256
+  ],
+  "transferred": 1246862,
+  "data_sha": "f5a8cd02bdbc1a07cd517158dbb3aabeef9ca4cf6a59994f3f7631c4c1abf14e",
+  "dq_sha": "6fc2f0c037cfb8e284fcfe6fe626933ba23d3228a0df1c095f2768f1f1907e79"
+ },
+ {
+  "file": "r0104303005001008001_0003_wfi07_f213",
+  "block": 7,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303005001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"f3201ec7104ced5270fd22cd96a1cd34\"",
+  "version": "hg4BYCngj5SFfbCmPFYWJKyn20eSEzNy",
+  "header_sha": "af9e90993148673f88c50c91074e44895f4f5da3f72eee94441769d6145762b3",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2995
+  ],
+  "y0": [
+   1952
+  ],
+  "x": [
+   26.459742850694965
+  ],
+  "y": [
+   26.008954451307773
+  ],
+  "transferred": 1246613,
+  "data_sha": "aae4c5d9737815f008815730499dd1ed06bad86ab6e5627ac1d9272b21af77fb",
+  "dq_sha": "bafe285f265e8a7438d5b65ab3e5d37f971835fb51449d0f8f4ab8bf7ffe455f"
+ },
+ {
+  "file": "r0104303005001008001_0004_wfi07_f213",
+  "block": 7,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303005001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"911b1147d3930e61ecad3393f55c0bac\"",
+  "version": "dRedThvnQlkkdTivqwMeZaXzC_V3m5ZT",
+  "header_sha": "9231238afc61c79faadf8a4d81193515b3a5ad747426711575fb2e2f5a993928",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2996
+  ],
+  "y0": [
+   1952
+  ],
+  "x": [
+   26.023126693886297
+  ],
+  "y": [
+   26.058913554184983
+  ],
+  "transferred": 1247075,
+  "data_sha": "e3b6439d76b20cb8fc292e1aacee6e5e982ba4e3abe58048bd9c8c0022bfb2ab",
+  "dq_sha": "4077c4087a2d335701e96ea9d8eb640edf327c0825c2860c93e6da097aa06964"
+ },
+ {
+  "file": "r0104303006001008001_0001_wfi07_f213",
+  "block": 8,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303006001008001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"faa341a5a58f561f5ae2b97d423460f6\"",
+  "version": "ztzqWY_l0vsL7M1gUs75IkoJEHJWbhYU",
+  "header_sha": "f25b1664ba499b43eaa10bfcdebd5ce3fcb83f9c7546324641a295ebb7b79a62",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2987
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   25.694858315706824
+  ],
+  "y": [
+   25.51952708984868
+  ],
+  "transferred": 1248004,
+  "data_sha": "6ada23db105181b4b9323bbdbe1d510ebdb799bd15249dd4b2f629cddf92c467",
+  "dq_sha": "8a00642d356145834c8dc93321c5369a3c70a7af470f62acbb4aebd7bf9adf9c"
+ },
+ {
+  "file": "r0104303006001008001_0002_wfi07_f213",
+  "block": 8,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303006001008001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"d7dc4057c3512c58de5bb00c5bf15eef\"",
+  "version": "e_fjlK1bT7aFsl.2vcyiOk20hFGQxXPu",
+  "header_sha": "221601ccc007ab56878347f30b8fa54fa1de67523e0062c7d375a7f249d31575",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2987
+  ],
+  "y0": [
+   1948
+  ],
+  "x": [
+   25.884683828586276
+  ],
+  "y": [
+   25.78799845982485
+  ],
+  "transferred": 1246674,
+  "data_sha": "b180e4c2ed963ffcc889a7d07b6c09958d3a58478993f7c3aa8b08e34e0532d6",
+  "dq_sha": "a3029968f77c49ea2f056ba44d52ae5acb61b56c137bf9e9672538bb3f0f148f"
+ },
+ {
+  "file": "r0104303006001008001_0003_wfi07_f213",
+  "block": 8,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303006001008001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"058751aac6ea6b2ca8144bdb7f09c2f2\"",
+  "version": "RmZ_dAihAs51OxWhnuqMvouh9uKTUbow",
+  "header_sha": "f62e74c8226a6baef072f98cbea280938f9586e4b6c662910d714d40a9903063",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2987
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.27405904664056
+  ],
+  "y": [
+   25.635227570399366
+  ],
+  "transferred": 1246646,
+  "data_sha": "40fda9ccecc3dfdb521ac9caa0f6e2bc4e68ec5fdf3cbc44eff0451acf3f78bd",
+  "dq_sha": "273fb49071a9f7a543915dd1d2fe52e8f6a7ada1e2f7f9e1e978b795ad43378f"
+ },
+ {
+  "file": "r0104303006001008001_0004_wfi07_f213",
+  "block": 8,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104303006001008001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"6202a2737911cd3881218d46e20b14fc\"",
+  "version": "Z61wa4q_N2tdBMemAWNa2yYIG6s0e.uN",
+  "header_sha": "ce7c2323bb8163583924394daeb8cd6f52b0819cf8fe445858be613c1100a9a4",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2987
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.090762136183912
+  ],
+  "y": [
+   26.37040141979128
+  ],
+  "transferred": 1247361,
+  "data_sha": "fbfc3922679c528aa78c8e963af2b0c8df395ca10157244a4f96c724cd450e7f",
+  "dq_sha": "a3a1bfef60f3a1244219a239e592879f9e8e99aea950d12d8da9bd9cb49d01f4"
+ },
+ {
+  "file": "r0104304001001009001_0001_wfi07_f213",
+  "block": 9,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104304001001009001_0001_wfi07_f213_cal.asdf",
+  "etag": "\"422b9e15803bbc7339b07e52955d78ec\"",
+  "version": "sZ5309ERUGukD.QmOi0XGhwfWkAfnmMB",
+  "header_sha": "79c88025490a4c707bc00ce1b98a4d9d5f331525efe94ef34ce02f5cc2579f2d",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2987
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   25.74375868639072
+  ],
+  "y": [
+   25.559850668894114
+  ],
+  "transferred": 1247482,
+  "data_sha": "420efc3feccf5a184f3c5d192d88d87cd5d176b583619cfb647cd0d3042e6b68",
+  "dq_sha": "6e25d05ba227c4ad47f8b7cd2cae863a4a715bce13c61fa88c1a9a3207d31023"
+ },
+ {
+  "file": "r0104304001001009001_0002_wfi07_f213",
+  "block": 9,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104304001001009001_0002_wfi07_f213_cal.asdf",
+  "etag": "\"ee515e606dd12749d1e3843fceb51992\"",
+  "version": "UvVczdmiCl4tlSJ_hEX4ELpHiAY5UujQ",
+  "header_sha": "3a6c83f671d8b002904edee797d7301577c6fe5a0d1297b857b0065bd401faed",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2986
+  ],
+  "y0": [
+   1948
+  ],
+  "x": [
+   26.004506654651323
+  ],
+  "y": [
+   26.36936770589091
+  ],
+  "transferred": 1247792,
+  "data_sha": "67869972ec8e8e0ba59e1d15e50b50abb5c7c8c60389ed85d3213f950d5d9cd8",
+  "dq_sha": "0884914af18a51c019cfc0e25f399476a554058e5243542b1b93812db239a7d6"
+ },
+ {
+  "file": "r0104304001001009001_0003_wfi07_f213",
+  "block": 9,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104304001001009001_0003_wfi07_f213_cal.asdf",
+  "etag": "\"2513b983e25326d42d0aaccf3b048786\"",
+  "version": "lKtSmSj1zu7pxYomP9p9dqa6Etd2gset",
+  "header_sha": "02af61f970c0f3c145267428ff6bdfb0d338aa62c0b1c086b5ac0c759365ba8d",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2986
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.47044158396784
+  ],
+  "y": [
+   26.091261365972514
+  ],
+  "transferred": 1246559,
+  "data_sha": "c02730e98dfec427d829803ca56f9bd6f634227d9ec41f4ff0c4256a27259264",
+  "dq_sha": "1393486c9df70c5af2a688b19ebdd1b231429c85d83a65fd921a6433aafaf20c"
+ },
+ {
+  "file": "r0104304001001009001_0004_wfi07_f213",
+  "block": 9,
+  "tag": "target",
+  "url": "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1043/L2/r0104304001001009001_0004_wfi07_f213_cal.asdf",
+  "etag": "\"20545519c66b72219c56f50a37b954fb\"",
+  "version": "21GUlzRT3m0VvFyssFgs.FwoxrNMeoMA",
+  "header_sha": "91ab4a2998c831e9b39b7a646e1efcbe01da5edfa1848f5501c7def2be768618",
+  "stars": [
+   "2080063931448749824"
+  ],
+  "x0": [
+   2987
+  ],
+  "y0": [
+   1949
+  ],
+  "x": [
+   26.284679248164593
+  ],
+  "y": [
+   26.312926659746836
+  ],
+  "transferred": 1247206,
+  "data_sha": "e3280d79c41e21b312bdd5876347185bee72f01e78d326ee21ff7521a6f3aa77",
+  "dq_sha": "f5cca51bff86164f7f0002376c434193dae009fa20d1a23ac3aa8d28b955e67b"
+ }
+]
