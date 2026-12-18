@@ -1,0 +1,19 @@
+# What can one Roman night tell us about an object's orbit?
+
+## 18 December 2026 · Prediction before orbit fitting
+
+The Roman commissioning program [1083, dataset K](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets) observed the same ecliptic field through three filters. The original aim is to recover an independent arc for a previously unlinked moving object. Before predicting archival positions, test which distances the one-night data actually distinguish. This affects both the size of a search region and the risk of linking unrelated detections.
+
+Searches for Roman 1083, asteroid, moving objects, 2026 ecliptic, NMSR, distance and precovery found earlier [tracklets](https://skydex.org/roman-1083-12-unlisted-movers), [faint stacks](https://skydex.org/roman-1083-22-faint-kbo-candidates-pixel-stack) and [thirteen candidate tracks](https://skydex.org/roman-1083-13-ultrafaint-tnos). Recovery of those tracks would be a control. David Jiménez Alba's [posted astrometry and classification](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/tree/c43dc3a92f723a60b6e118a5328cca742ecb4a58) compare an inner branch near 8 au to an outer branch. Eight candidates are classified as Tier A. The report itself notes that a unique orbit cannot be measured.
+
+### Primary question
+
+For each of the eight Tier A objects (NMSR01–08), can at least one gravitationally bound orbit **with semimajor axis below 30 au** reproduce the reported positions within their quoted errors? Test present heliocentric distance below 30 au separately. A bound orbit at a distance below 30 au can have a much larger semimajor axis. This distinction matters for dynamically classifying a source. The remaining five tracks are exploratory controls. Test all eight regardless of fit outcome.
+
+Use the original time-tagged sky positions and per-axis errors, the 120 public WFI01 exposure headers for the observer’s barycentric state, and an independent ephemeris comparison. Start with a grid of observer distance and line-of-sight velocity, fit two tangent-plane positions and two angular rates, and propagate bound orbits under solar gravity with light time. Keep the actual recorded times. Do not assume circular, coplanar or prograde motion. Evaluate explicit state vectors by a second propagation method. Require both calculations to agree within 1 milliarcsecond on the sky.
+
+For a conservative constructive example, require a bound fit with semimajor axis at most 29.9 au, total weighted squared residual below the 95th percentile for 2N−4 degrees of freedom at fixed distance and range rate, and no individual coordinate farther than 3 quoted standard errors. Also report the best fit found without that semimajor-axis restriction and its residual difference. This is a compatibility screen assuming independent Gaussian positional errors. It is not a posterior probability of any orbit class. A failed grid search cannot prove exclusion. Repeat with alternative time averaging and calibration errors. Any claim about an actual physical object requires validating the moving light and excluding confounding sources. No discovery of a new object follows from re-fitting existing positions.
+
+### Detector search and subsequent evidence
+
+The first public WFI01 inventory covers 24 F146, 48 F106 and 48 F158 images between 16:22 UTC on September 30 and 06:09 UTC on October 1. Only headers have been used locally so far. Prior candidate catalogs already use all three filters. For a new search, train on the first two bands, commit tracks and acceptance tests before looking at F158 target pixels, then test the reserved predictions. Use known movers, artificial tracks and time scrambles. Distinguish catalog checks for bright controls from a comprehensive novelty search. An independent earlier or later arc remains the priority.
