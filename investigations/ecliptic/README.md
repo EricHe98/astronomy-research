@@ -18,6 +18,37 @@ The left panel gives the range of distances over each example orbit. The dots sh
 
 The distinction matters for recovery. Two orbits that agree over a few hours can predict different search areas months later. It also matters when counting how many faint bodies belong to a distant population. A useful follow-up would measure the position on a second night, after the projected paths have separated.
 
+## Prior work and new measurements
+
+The [published Tier A rows](https://github.com/Belzedar94/roman-day1-13-ultrafaint-tnos/blob/c43dc3a92f723a60b6e118a5328cca742ecb4a58/data/ROMAN_ALL18_NOVEL_CATALOG.csv) compare two branches. The original inner distances cluster near 8 au. The table pairs those numbers with the [new grid search](evidence/orbit_compatibility.json). The final two columns describe the same example for each row, selected by restricting the semimajor axis *a*. A failed example remains in the table.
+
+| Candidate | Prior inner / outer distance (au) | Prior inner / outer χ² | New χ² near 8 au | New distance from Sun (au), *a* ≤ 29.9 | New χ², *a* ≤ 29.9 |
+|---|---:|---:|---:|---:|---:|
+| NMSR01 | 8.2 / 42.7 | 75.01 / 13.74 | 67.01 | 15.93 | 27.18 |
+| NMSR02 | 8.4 / 43.6 | 61.14 / 3.74 | 52.90 | 16.28 | 14.36 |
+| NMSR03 | 8.2 / 39.3 | 73.25 / 20.16 | 65.40 | 15.91 | 28.75 |
+| NMSR04 | 8.9 / 30.1 | 57.46 / 7.77 | 50.91 | 18.61 | 14.27 |
+| NMSR05 | 7.8 / 46.1 | 55.69 / 13.51 | 37.53 | 15.04 | 16.65 |
+| NMSR06 | 8.1 / 44.1 | 50.80 / 9.19 | 42.91 | 15.71 | 10.14 |
+| NMSR07 | 8.7 / 35.2 | 26.05 / 0.97 | 22.53 | 59.36 | 0.63 |
+| NMSR08 | 7.7 / 45.3 | 14.81 / 2.51 | 11.16 | 15.01 | 5.78 |
+
+The new near-8 column keeps the heliocentric distance in 7–9 au. None of those eight fits passes. The four passing alternatives appear when we widen the allowed states. Thus the new result is consistent with the earlier objection to the particular near-8 branch. The earlier and later optimizations differ, so a difference *between* columns from the two analyses is not a likelihood ratio.
+
+## Physical parameters
+
+For the stricter inside/outside pairs below, each row gives **two possible orbits**. Values are inner / outer, in that order. Distance is measured from the Sun at the model epoch, *a* describes the orbit's size and *e* describes how elongated it is.
+
+| Candidate | Distance (au) | Semimajor axis *a* (au) | Eccentricity *e* |
+|---|---:|---:|---:|
+| NMSR06 | 13.59 / 30.15 | 21.68 / 67.79 | 0.379 / 0.556 |
+| NMSR07 | 15.13 / 75.36 | 22.42 / 53.56 | 0.330 / 0.436 |
+| NMSR08 | 13.02 / 50.12 | 21.33 / 40.13 | 0.395 / 0.250 |
+
+## Methods
+
+We kept all eight previously selected Tier A tracks and treated the other five as exploratory. At each trial range and line-of-sight speed, we fitted two sky coordinates and their rates using the reported uncertainties, Roman's motion and light travel time. We retained gravitationally bound examples and propagated them under solar gravity. We checked a second numerical propagation, alternative exposure averaging and a different spacecraft ephemeris. The following table gives the [predefined test](PLAN.md) for each track. The [reproduction guide](REPRODUCE.md) describes the grid and input hashes.
+
 ## What fits the eight tracks
 
 The [primary test](PLAN.md) asks whether an orbit with semimajor axis at most 29.9 au fits. The semimajor axis is half the long diameter of the ellipse. It describes the size of the orbit, whereas the distance at which we happen to see the object can be quite different.
