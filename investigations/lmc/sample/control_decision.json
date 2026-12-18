@@ -1,0 +1,1364 @@
+{
+  "registered": 480,
+  "counts": {
+    "early": {
+      "outside_brightness": 102,
+      "masked": 111,
+      "ok": 152,
+      "normalization": 13,
+      "empty": 3
+    },
+    "late": {
+      "outside_brightness": 104,
+      "ok": 181,
+      "masked": 78,
+      "normalization": 15,
+      "empty": 3
+    }
+  },
+  "astrometry": [
+    {
+      "field": "01-01",
+      "early_p95": 0.02853751511664253,
+      "late_p95": 0.024103145053772125,
+      "nmatched": 8,
+      "nswitch": 0,
+      "matched_p95": 0.01295992617784851,
+      "all_p95": 0.01295992617784851,
+      "floor": 0.05,
+      "pass": true
+    },
+    {
+      "field": "02-02",
+      "early_p95": 0.025370081285737027,
+      "late_p95": 0.02508137708075302,
+      "nmatched": 15,
+      "nswitch": 0,
+      "matched_p95": 0.009001041750960956,
+      "all_p95": 0.009001041750960956,
+      "floor": 0.05,
+      "pass": true
+    },
+    {
+      "field": "03-12",
+      "early_p95": 0.05427020896359347,
+      "late_p95": 0.053629979080294356,
+      "nmatched": 9,
+      "nswitch": 0,
+      "matched_p95": 0.005722757230199292,
+      "all_p95": 0.005722757230199292,
+      "floor": 0.05427020896359347,
+      "pass": true
+    },
+    {
+      "field": "04-04",
+      "early_p95": 0.0443077481831451,
+      "late_p95": 0.046617778014488506,
+      "nmatched": 3,
+      "nswitch": 0,
+      "matched_p95": 0.0032302666154488207,
+      "all_p95": 0.0032302666154488207,
+      "floor": 0.05,
+      "pass": false
+    },
+    {
+      "field": "10-10",
+      "early_p95": 0.09143771433324417,
+      "late_p95": 0.09438396371707071,
+      "nmatched": 5,
+      "nswitch": 0,
+      "matched_p95": 0.006477159408320909,
+      "all_p95": 0.006477159408320909,
+      "floor": 0.09438396371707071,
+      "pass": true
+    },
+    {
+      "field": "12-12",
+      "early_p95": 0.04993989060197315,
+      "late_p95": 0.04941760102730099,
+      "nmatched": 5,
+      "nswitch": 1,
+      "matched_p95": 0.0037897599886198238,
+      "all_p95": 0.9574898746489326,
+      "floor": 0.05,
+      "pass": true
+    },
+    {
+      "field": "14-13",
+      "early_p95": 0.08880383969282889,
+      "late_p95": 0.08730247614971816,
+      "nmatched": 3,
+      "nswitch": 0,
+      "matched_p95": 0.00945298027290179,
+      "all_p95": 0.00945298027290179,
+      "floor": 0.08880383969282889,
+      "pass": false
+    },
+    {
+      "field": "14-14",
+      "early_p95": 0.138801670579965,
+      "late_p95": 0.13530243495007777,
+      "nmatched": 8,
+      "nswitch": 1,
+      "matched_p95": 0.04849269150594143,
+      "all_p95": 0.9601896227409017,
+      "floor": 0.138801670579965,
+      "pass": false
+    },
+    {
+      "field": "15-15",
+      "early_p95": 0.037844273396050225,
+      "late_p95": 0.03844175437089995,
+      "nmatched": 5,
+      "nswitch": 0,
+      "matched_p95": 0.006172909953174569,
+      "all_p95": 0.006172909953174569,
+      "floor": 0.05,
+      "pass": true
+    },
+    {
+      "field": "15-18",
+      "early_p95": 0.13544807347980126,
+      "late_p95": 0.13415506596943763,
+      "nmatched": 8,
+      "nswitch": 0,
+      "matched_p95": 0.0039147023450062865,
+      "all_p95": 0.0039147023450062865,
+      "floor": 0.13544807347980126,
+      "pass": false
+    },
+    {
+      "field": "16-16",
+      "early_p95": 0.07233297636504354,
+      "late_p95": 0.07543733813530079,
+      "nmatched": 13,
+      "nswitch": 0,
+      "matched_p95": 0.014445443357322816,
+      "all_p95": 0.014445443357322816,
+      "floor": 0.07543733813530079,
+      "pass": true
+    },
+    {
+      "field": "17-16",
+      "early_p95": 0.042422314000521905,
+      "late_p95": 0.040506815678245586,
+      "nmatched": 11,
+      "nswitch": 0,
+      "matched_p95": 0.055851974862644815,
+      "all_p95": 0.055851974862644815,
+      "floor": 0.055851974862644815,
+      "pass": true
+    },
+    {
+      "field": "17-17",
+      "early_p95": 0.11865062325636404,
+      "late_p95": 0.1187619806555755,
+      "nmatched": 5,
+      "nswitch": 0,
+      "matched_p95": 0.003116676655053087,
+      "all_p95": 0.003116676655053087,
+      "floor": 0.1187619806555755,
+      "pass": false
+    },
+    {
+      "field": "18-17",
+      "early_p95": 0.055867324270783,
+      "late_p95": 0.057660899966562984,
+      "nmatched": 4,
+      "nswitch": 0,
+      "matched_p95": 0.005012541297557289,
+      "all_p95": 0.005012541297557289,
+      "floor": 0.057660899966562984,
+      "pass": false
+    },
+    {
+      "field": "18-18",
+      "early_p95": 0.08843102404936104,
+      "late_p95": 0.09533112849824281,
+      "nmatched": 9,
+      "nswitch": 0,
+      "matched_p95": 0.0039205027453707115,
+      "all_p95": 0.0039205027453707115,
+      "floor": 0.09533112849824281,
+      "pass": true
+    }
+  ],
+  "bins": {
+    "faint_single": {
+      "early": {
+        "n": 15,
+        "fields": 11,
+        "detectors": 9,
+        "abs_p95": 0.054702544212341275,
+        "loss_p95": 0.04719542823731894,
+        "gain_p95": 0.03769405148923396,
+        "n_ge05": 1,
+        "block_p95": [
+          0.03350829891860485,
+          0.07908552885055542
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 15,
+            "fields": 11,
+            "p95": 0.054702544212341275,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "01",
+            "n": 14,
+            "fields": 10,
+            "p95": 0.056444185972213734,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "02",
+            "n": 14,
+            "fields": 10,
+            "p95": 0.050354018248617634,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "03",
+            "n": 13,
+            "fields": 10,
+            "p95": 0.05818582773208613,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "04",
+            "n": 14,
+            "fields": 10,
+            "p95": 0.056444185972213734,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "10",
+            "n": 13,
+            "fields": 10,
+            "p95": 0.05818582773208613,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "14",
+            "n": 14,
+            "fields": 10,
+            "p95": 0.056444185972213734,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "15",
+            "n": 13,
+            "fields": 9,
+            "p95": 0.05818582773208613,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "16",
+            "n": 13,
+            "fields": 10,
+            "p95": 0.0386310003697872,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 12,
+            "fields": 9,
+            "p95": 0.059927469491958596,
+            "enough": false,
+            "below": false
+          }
+        ],
+        "passed": false
+      },
+      "late": {
+        "n": 18,
+        "fields": 11,
+        "detectors": 9,
+        "abs_p95": 0.05255134310573336,
+        "loss_p95": 0.04384242575615639,
+        "gain_p95": 0.028837394807487694,
+        "n_ge05": 1,
+        "block_p95": [
+          0.021255608648061752,
+          0.07423147559165955
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 18,
+            "fields": 11,
+            "p95": 0.05255134310573336,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "01",
+            "n": 17,
+            "fields": 10,
+            "p95": 0.053826645016670206,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "02",
+            "n": 17,
+            "fields": 10,
+            "p95": 0.04052880927920341,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "04",
+            "n": 17,
+            "fields": 10,
+            "p95": 0.053826645016670206,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "12",
+            "n": 14,
+            "fields": 9,
+            "p95": 0.05099279042333363,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "13",
+            "n": 17,
+            "fields": 10,
+            "p95": 0.053826645016670206,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "14",
+            "n": 16,
+            "fields": 10,
+            "p95": 0.05510194692760706,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "15",
+            "n": 16,
+            "fields": 10,
+            "p95": 0.05510194692760706,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "16",
+            "n": 13,
+            "fields": 9,
+            "p95": 0.05892785266041752,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "17",
+            "n": 17,
+            "fields": 10,
+            "p95": 0.053826645016670206,
+            "enough": false,
+            "below": false
+          }
+        ],
+        "passed": false
+      },
+      "pass": false
+    },
+    "faint_pair": {
+      "early": {
+        "n": 45,
+        "fields": 15,
+        "detectors": 11,
+        "abs_p95": 0.053153458237648006,
+        "loss_p95": 0.053153458237648006,
+        "gain_p95": 0.030613065138459204,
+        "n_ge05": 4,
+        "block_p95": [
+          0.03151311602909118,
+          0.16281527826562506
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 45,
+            "fields": 15,
+            "p95": 0.053153458237648006,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "01",
+            "n": 43,
+            "fields": 14,
+            "p95": 0.053274673968553544,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "02",
+            "n": 42,
+            "fields": 14,
+            "p95": 0.05333528183400631,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "03",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.053395889699459076,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "04",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.05218373239040375,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "10",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.053395889699459076,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "12",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.053395889699459076,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "14",
+            "n": 40,
+            "fields": 13,
+            "p95": 0.054665801301598475,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "15",
+            "n": 38,
+            "fields": 13,
+            "p95": 0.05617529079318043,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "16",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.05218373239040375,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "17",
+            "n": 39,
+            "fields": 13,
+            "p95": 0.055935712903738055,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "18",
+            "n": 43,
+            "fields": 13,
+            "p95": 0.053274673968553544,
+            "enough": true,
+            "below": false
+          }
+        ],
+        "passed": false
+      },
+      "late": {
+        "n": 44,
+        "fields": 15,
+        "detectors": 11,
+        "abs_p95": 0.05631110463291409,
+        "loss_p95": 0.04024101234972478,
+        "gain_p95": 0.03537544356659056,
+        "n_ge05": 3,
+        "block_p95": [
+          0.022239165380597115,
+          0.09333403557538981
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 44,
+            "fields": 15,
+            "p95": 0.05631110463291409,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "01",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.041187748312950134,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 40,
+            "fields": 14,
+            "p95": 0.05917553137987851,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "04",
+            "n": 41,
+            "fields": 14,
+            "p95": 0.058979932218790054,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "10",
+            "n": 38,
+            "fields": 14,
+            "p95": 0.05956672970205545,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "12",
+            "n": 36,
+            "fields": 13,
+            "p95": 0.045635794289410114,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "13",
+            "n": 43,
+            "fields": 14,
+            "p95": 0.05720071382820604,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "14",
+            "n": 42,
+            "fields": 14,
+            "p95": 0.05809032302349798,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "15",
+            "n": 43,
+            "fields": 14,
+            "p95": 0.05720071382820604,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "16",
+            "n": 35,
+            "fields": 13,
+            "p95": 0.04652540348470206,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 41,
+            "fields": 13,
+            "p95": 0.058979932218790054,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "18",
+            "n": 40,
+            "fields": 13,
+            "p95": 0.05917553137987851,
+            "enough": true,
+            "below": false
+          }
+        ],
+        "passed": false
+      },
+      "pass": false
+    },
+    "middle_single": {
+      "early": {
+        "n": 23,
+        "fields": 11,
+        "detectors": 9,
+        "abs_p95": 0.06006162613630294,
+        "loss_p95": 0.02402913440018892,
+        "gain_p95": 0.05632091946899889,
+        "n_ge05": 3,
+        "block_p95": [
+          0.024097418412566185,
+          0.12483078986406326
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 23,
+            "fields": 11,
+            "p95": 0.06006162613630294,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "01",
+            "n": 20,
+            "fields": 10,
+            "p95": 0.06355782803148036,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "02",
+            "n": 21,
+            "fields": 10,
+            "p95": 0.06033293530344963,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "03",
+            "n": 22,
+            "fields": 10,
+            "p95": 0.06019728071987629,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "04",
+            "n": 22,
+            "fields": 10,
+            "p95": 0.06019728071987629,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "12",
+            "n": 22,
+            "fields": 10,
+            "p95": 0.05697038155049085,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "15",
+            "n": 22,
+            "fields": 10,
+            "p95": 0.06019728071987629,
+            "enough": true,
+            "below": false
+          },
+          {
+            "omit": "16",
+            "n": 19,
+            "fields": 10,
+            "p95": 0.05789115279912948,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "17",
+            "n": 18,
+            "fields": 9,
+            "p95": 0.07000761348754159,
+            "enough": false,
+            "below": false
+          },
+          {
+            "omit": "18",
+            "n": 18,
+            "fields": 9,
+            "p95": 0.07000761348754159,
+            "enough": false,
+            "below": false
+          }
+        ],
+        "passed": false
+      },
+      "late": {
+        "n": 31,
+        "fields": 14,
+        "detectors": 10,
+        "abs_p95": 0.02222858089953661,
+        "loss_p95": 0.018473215401172638,
+        "gain_p95": 0.02061735186725855,
+        "n_ge05": 0,
+        "block_p95": [
+          0.018976629737298936,
+          0.02979227341711521
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 31,
+            "fields": 14,
+            "p95": 0.02222858089953661,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "01",
+            "n": 28,
+            "fields": 13,
+            "p95": 0.022885295469313855,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 26,
+            "fields": 13,
+            "p95": 0.023183997720479965,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "04",
+            "n": 29,
+            "fields": 13,
+            "p95": 0.022666390612721434,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "10",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.022447485756129013,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "12",
+            "n": 28,
+            "fields": 12,
+            "p95": 0.019844781886786223,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.022447485756129013,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "15",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.022447485756129013,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 27,
+            "fields": 12,
+            "p95": 0.023104200325906273,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 29,
+            "fields": 12,
+            "p95": 0.022666390612721434,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 22,
+            "fields": 12,
+            "p95": 0.020011710841208695,
+            "enough": true,
+            "below": true
+          }
+        ],
+        "passed": true
+      },
+      "pass": false
+    },
+    "middle_pair": {
+      "early": {
+        "n": 32,
+        "fields": 14,
+        "detectors": 11,
+        "abs_p95": 0.033767070062458514,
+        "loss_p95": 0.029824145231395958,
+        "gain_p95": 0.03019277891144156,
+        "n_ge05": 1,
+        "block_p95": [
+          0.027687816880643368,
+          0.06033293530344963
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 32,
+            "fields": 14,
+            "p95": 0.033767070062458514,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "01",
+            "n": 31,
+            "fields": 13,
+            "p95": 0.03376849927008152,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.033769928477704526,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "03",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.03242718866094946,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "04",
+            "n": 31,
+            "fields": 13,
+            "p95": 0.03376849927008152,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "10",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.033769928477704526,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "12",
+            "n": 30,
+            "fields": 13,
+            "p95": 0.02999618081375956,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 28,
+            "fields": 12,
+            "p95": 0.03377278689295053,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "15",
+            "n": 24,
+            "fields": 12,
+            "p95": 0.03377850372344256,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 31,
+            "fields": 13,
+            "p95": 0.03376849927008152,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 28,
+            "fields": 12,
+            "p95": 0.03377278689295053,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 27,
+            "fields": 13,
+            "p95": 0.03377421610057354,
+            "enough": true,
+            "below": true
+          }
+        ],
+        "passed": true
+      },
+      "late": {
+        "n": 50,
+        "fields": 13,
+        "detectors": 10,
+        "abs_p95": 0.025141926202923055,
+        "loss_p95": 0.018010792974382635,
+        "gain_p95": 0.022647445276379574,
+        "n_ge05": 1,
+        "block_p95": [
+          0.019362347200512886,
+          0.05681988857686517
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 50,
+            "fields": 13,
+            "p95": 0.025141926202923055,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "01",
+            "n": 45,
+            "fields": 12,
+            "p95": 0.025471151992678638,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 47,
+            "fields": 12,
+            "p95": 0.025339461676776403,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "10",
+            "n": 47,
+            "fields": 12,
+            "p95": 0.025339461676776403,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "12",
+            "n": 38,
+            "fields": 11,
+            "p95": 0.024172037374228204,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "13",
+            "n": 47,
+            "fields": 12,
+            "p95": 0.025339461676776403,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 45,
+            "fields": 12,
+            "p95": 0.025471151992678638,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "15",
+            "n": 43,
+            "fields": 12,
+            "p95": 0.020383808389306066,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 46,
+            "fields": 11,
+            "p95": 0.025405306834727526,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 49,
+            "fields": 12,
+            "p95": 0.025207771360874168,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 43,
+            "fields": 11,
+            "p95": 0.025602842308580873,
+            "enough": true,
+            "below": true
+          }
+        ],
+        "passed": true
+      },
+      "pass": true
+    },
+    "bright_single": {
+      "early": {
+        "n": 28,
+        "fields": 11,
+        "detectors": 10,
+        "abs_p95": 0.028119139466434715,
+        "loss_p95": 0.023647293820977203,
+        "gain_p95": 0.028119139466434715,
+        "n_ge05": 0,
+        "block_p95": [
+          0.0186616251245141,
+          0.02849176526069641
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 28,
+            "fields": 11,
+            "p95": 0.028119139466434715,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "01",
+            "n": 26,
+            "fields": 10,
+            "p95": 0.028225603979080915,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 23,
+            "fields": 10,
+            "p95": 0.02838530074805021,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "03",
+            "n": 27,
+            "fields": 10,
+            "p95": 0.028172371722757817,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "04",
+            "n": 25,
+            "fields": 10,
+            "p95": 0.02827883623540401,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "10",
+            "n": 27,
+            "fields": 10,
+            "p95": 0.028172371722757817,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 24,
+            "fields": 10,
+            "p95": 0.025875279214233146,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "15",
+            "n": 25,
+            "fields": 10,
+            "p95": 0.02827883623540401,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 25,
+            "fields": 10,
+            "p95": 0.02795940414071082,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 24,
+            "fields": 9,
+            "p95": 0.028332068491727112,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 26,
+            "fields": 10,
+            "p95": 0.028225603979080915,
+            "enough": true,
+            "below": true
+          }
+        ],
+        "passed": true
+      },
+      "late": {
+        "n": 25,
+        "fields": 10,
+        "detectors": 8,
+        "abs_p95": 0.020970429480075818,
+        "loss_p95": 0.020970429480075818,
+        "gain_p95": 0.010326030850410457,
+        "n_ge05": 0,
+        "block_p95": [
+          0.010906022042036057,
+          0.022273648530244827
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 25,
+            "fields": 10,
+            "p95": 0.020970429480075818,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "01",
+            "n": 23,
+            "fields": 9,
+            "p95": 0.021622039005160323,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 21,
+            "fields": 9,
+            "p95": 0.022273648530244827,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "10",
+            "n": 24,
+            "fields": 9,
+            "p95": 0.02129623424261807,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "12",
+            "n": 24,
+            "fields": 9,
+            "p95": 0.02129623424261807,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 21,
+            "fields": 9,
+            "p95": 0.022273648530244827,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 20,
+            "fields": 8,
+            "p95": 0.012478532642126085,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 21,
+            "fields": 8,
+            "p95": 0.022273648530244827,
+            "enough": true,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 21,
+            "fields": 9,
+            "p95": 0.022273648530244827,
+            "enough": true,
+            "below": true
+          }
+        ],
+        "passed": true
+      },
+      "pass": true
+    },
+    "bright_pair": {
+      "early": {
+        "n": 9,
+        "fields": 5,
+        "detectors": 5,
+        "abs_p95": 0.025412756949663162,
+        "loss_p95": 0.018358241766691208,
+        "gain_p95": 0.025412756949663162,
+        "n_ge05": 0,
+        "block_p95": [
+          0.02007060460746288,
+          0.025412756949663162
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 9,
+            "fields": 5,
+            "p95": 0.025412756949663162,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 7,
+            "fields": 4,
+            "p95": 0.025412756949663162,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 7,
+            "fields": 4,
+            "p95": 0.025412756949663162,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 8,
+            "fields": 4,
+            "p95": 0.025412756949663162,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 6,
+            "fields": 4,
+            "p95": 0.022564437240362167,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "18",
+            "n": 8,
+            "fields": 4,
+            "p95": 0.025412756949663162,
+            "enough": false,
+            "below": true
+          }
+        ],
+        "passed": false
+      },
+      "late": {
+        "n": 13,
+        "fields": 6,
+        "detectors": 5,
+        "abs_p95": 0.01664559282362461,
+        "loss_p95": 0.01664559282362461,
+        "gain_p95": 0.015735279768705368,
+        "n_ge05": 0,
+        "block_p95": [
+          0.013931594997411593,
+          0.01691792532801628
+        ],
+        "tests": [
+          {
+            "omit": null,
+            "n": 13,
+            "fields": 6,
+            "p95": 0.01664559282362461,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "02",
+            "n": 11,
+            "fields": 5,
+            "p95": 0.016690981574356556,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "12",
+            "n": 12,
+            "fields": 5,
+            "p95": 0.016668287198990585,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "14",
+            "n": 10,
+            "fields": 5,
+            "p95": 0.016713675949722527,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "16",
+            "n": 7,
+            "fields": 4,
+            "p95": 0.0159808992408216,
+            "enough": false,
+            "below": true
+          },
+          {
+            "omit": "17",
+            "n": 12,
+            "fields": 5,
+            "p95": 0.01646403782069683,
+            "enough": false,
+            "below": true
+          }
+        ],
+        "passed": false
+      },
+      "pass": false
+    }
+  },
+  "comparable": 113,
+  "switches": 2,
+  "loss_displaced": 15,
+  "loss_repeat": 0,
+  "gain_displaced": 9,
+  "gain_repeat": 0
+}

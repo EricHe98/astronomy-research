@@ -87,7 +87,20 @@ def run(names,stars,blur=BLUR):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--check",action="store_true")
+    p.add_argument("--fetch",action="store_true",help="Restore only the 149 previously measured pilot stamps")
     args=p.parse_args()
+    if args.fetch:
+        from concurrent.futures import ThreadPoolExecutor
+        from frames import STORE,frame
+        STORE.mkdir(exist_ok=True,parents=True)
+        manifest=[r for k in ["early","late","extra"]
+                  for r in json.loads((OLD/("frames_"+k+".json")).read_text())]
+        assert len({r["dataset"] for r in manifest})==len(manifest)==149
+        with ThreadPoolExecutor(4) as pool:
+            tasks=[(r["index"],r["dataset"]) for r in manifest]
+            for expect,actual in zip(manifest,pool.map(frame,tasks),strict=True):
+                for key in ["index","dataset","version","header_sha256","sha256"]:
+                    assert expect[key]==actual[key],(key,expect["dataset"])
     stars=references()
     result=[r for names in [["early"],["late","extra"]] for r in run(names,stars)]
     if args.check:

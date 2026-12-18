@@ -91,7 +91,8 @@ def fields_and_rows(inputs):
                 frames.append(dict(field=field,date=date,index=frame["index"],role=frame["role"],
                     stars=len(refs),east=scalar(fit["shift"][0]) if fit else "",
                     north=scalar(fit["shift"][1]) if fit else "",p95=scalar(quant(refs)),
-                    masked=scalar(fit["missing"]) if fit else ""))
+                    masked=scalar(fit["missing"]) if fit else "",
+                    reference_radii=json.dumps(refs,separators=(",",":"))))
             stats[date+"_p95"]=quant(ties)
             for entry in data["entries"]:
                 row=flat(field,date,entry)
