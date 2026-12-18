@@ -29,6 +29,20 @@ Clearances are conservatively truncated to hundredths. Compare heliocentric cata
 
 ![Initial Roman detector mosaic and the eight catalogue positions. Orange marks both original fit failures.](field.png)
 
+### Same-night catalogue check
+
+The [complete comparison](overlap.csv) includes all 13 Jiménez Alba entries to distinguish the eight primary candidates from the rest. Compare each with the 23 Mathur tracks, including the flagged one. Linearly interpolate right ascension and declination between bracketing group times, require at least two epochs in common and use the nearest median angular separation below 1″. No extrapolation. The five primary matches have median separations of 0.028–0.095″. For the other three the nearest median separation is over 135″. That is absence from a particular list, not evidence against their existence. Across all 13 there are seven unflagged matches, one positional match to a disputed entry (NMSR13) and five unmatched cases.
+
+| Primary match | Jiménez Alba F146 (AB) | Mathur F146 (AB) | Difference (mag) |
+|---|---:|---:|---:|
+| NMSR01 / R1083S-17 | 28.31 | 27.22 | 1.09 |
+| NMSR02 / R1083S-23 | 27.81 | 27.04 | 0.77 |
+| NMSR05 / R1083S-10 | 28.11 | 27.25 | 0.86 |
+| NMSR06 / R1083S-01 | 27.92 | 26.84 | 1.08 |
+| NMSR07 / R1083S-14 | 27.96 | 27.12 | 0.84 |
+
+[Mathur's report and code](https://doi.org/10.5281/zenodo.25105944) already describe this discrepancy. The flux ratio implied by the two scales is 10^(0.4 Δm), roughly 2.0–2.7. Mathur calibrated against injections and checked 18 brighter catalogue objects, reporting a difference of −0.07 ± 0.13 mag for those. The faint-end check rests on injections. We do not adjudicate the absolute magnitude here. Use the spread when forecasting required depth. NMSR05 is particularly instructive. Its location recurs in the same photons while our fit to the first catalogue still fails.
+
 ## Physical parameters
 
 | Quantity | Reported range or adopted value | Interpretation |
@@ -57,6 +71,7 @@ python investigations/ecliptic/recovery/verify.py
 python investigations/ecliptic/recovery/plot.py
 python investigations/ecliptic/recovery/footprints.py --fetch --check
 python investigations/ecliptic/recovery/field.py
+python investigations/ecliptic/recovery/overlap.py --fetch --check
 ```
 
-The first command needs only the standard library and checks all [daily bounds](daily_caps.csv) against the [per-row footprint limits](archive_edges.csv) and the [saved results](coverage.json). The plot uses these same compact files. The third command checks archive metadata, the pinned catalogue and all orbit fits. It uses the ignored cache under `data/cache/ecliptic/`. The final command renders the original footprint diagram from that cache. Live catalogues can change. Preserve the current snapshot when comparing a new query. The [original calculation](../REPRODUCE.md) describes the Roman ephemeris and positions. [Archive credits](../../../CREDITS.md).
+The first command needs only the standard library and checks all [daily bounds](daily_caps.csv) against the [per-row footprint limits](archive_edges.csv) and the [saved results](coverage.json). The plot uses these same compact files. The third command checks archive metadata, the pinned catalogue and all orbit fits. It uses the ignored cache under `data/cache/ecliptic/`. The fourth command renders the original footprint diagram from that cache. The final command compares the two published sets of measurements and verifies hashes before matching. Live catalogues can change. Preserve the current snapshot when comparing a new query. The [original calculation](../REPRODUCE.md) describes the Roman ephemeris and positions. [Archive credits](../../../CREDITS.md).

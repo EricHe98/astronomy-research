@@ -9,3 +9,5 @@ The LMC experiment ended before new target measurements. Focus is now the [indep
 ## 18 December 2026 · Epoch screen closed
 
 [Archive geometry](investigations/ecliptic/recovery/README.md) recovered the 2,160 original WFI records. None of 1,829 other archive rows intersected the daily search regions. The original two failed orbit fits remain failed. Keep the eight candidates on hold for new astrometry or deeper footprint coverage. The same-night overlap raised a separate calibration question. Establish prior work on the flux difference before choosing a new experiment.
+
+[Catalogue check](investigations/ecliptic/recovery/overlap.csv) reproduced all seven unflagged matches, one flagged case and five nonmatches among the 13 published entries. Mathur had already identified the brightness discrepancy. Without independent calibration it is not a new discovery. The next active question is whether Orion has new same-filter data for the outflow and the limiting knots. Check archive coverage and identity before any further pixel work.
