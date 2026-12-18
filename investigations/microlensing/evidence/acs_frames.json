@@ -1,0 +1,70 @@
+[
+  {
+    "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/jfhl0n010_drc.fits",
+    "sha256": "fa47e88c1dd3fca4663cb6ccea87e8558e2b73a7c1786d7f93880395e855018f",
+    "bytes": 290433600,
+    "filter": [
+      "CLEAR1L",
+      "F814W"
+    ],
+    "start": "2025-04-02T12:24:46.291",
+    "exptime": 390.0,
+    "product": "jfhl0n010_drc.fits",
+    "extensions": [
+      "PRIMARY",
+      "SCI",
+      "WHT",
+      "CTX",
+      "HDRTAB"
+    ],
+    "data_checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "hdu_checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "unit": "ELECTRONS/S"
+  },
+  {
+    "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/jfhl0n020_drc.fits",
+    "sha256": "27223f6e693d8be574fee1ab0dd1efe08f5257244e9e4a084f80b55aba5167ee",
+    "bytes": 214444800,
+    "filter": [
+      "F606W",
+      "CLEAR2L"
+    ],
+    "start": "2025-04-02T12:48:45.266",
+    "exptime": 340.0,
+    "product": "jfhl0n020_drc.fits",
+    "extensions": [
+      "PRIMARY",
+      "SCI",
+      "WHT",
+      "CTX",
+      "HDRTAB"
+    ],
+    "data_checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "hdu_checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "unit": "ELECTRONS/S"
+  }
+]
