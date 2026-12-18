@@ -1,0 +1,288 @@
+{
+  "ra": 149.84069999999997,
+  "dec": 2.110647222222222,
+  "images": [
+    {
+      "dataset": "jw01727-o084_t030_nircam_clear-f115w_i2d.fits",
+      "band": "F115W",
+      "start": "2023-04-09T02:45:04.7540000",
+      "detector": "NIRCAM",
+      "group": "webb1"
+    },
+    {
+      "dataset": "jw01727-o084_t030_nircam_clear-f150w_i2d.fits",
+      "band": "F150W",
+      "start": "2023-04-09T02:45:04.7540000",
+      "detector": "NIRCAM",
+      "group": "webb1"
+    },
+    {
+      "dataset": "jw05893-o001_t001_nircam_clear-f115w_i2d.fits",
+      "band": "F115W",
+      "start": "2025-04-26T05:16:34.3040000",
+      "detector": "NIRCAM",
+      "group": "webb1"
+    },
+    {
+      "dataset": "jw05893-o001_t001_nircam_clear-f200w_i2d.fits",
+      "band": "F200W",
+      "start": "2025-04-26T05:16:34.3040000",
+      "detector": "NIRCAM",
+      "group": "webb1"
+    },
+    {
+      "dataset": "jw05893-o026_t025_nircam_clear-f115w_i2d.fits",
+      "band": "F115W",
+      "start": "2026-05-25T15:19:40.6330000",
+      "detector": "NIRCAM",
+      "group": "webb2"
+    },
+    {
+      "dataset": "jw05893-o026_t025_nircam_clear-f200w_i2d.fits",
+      "band": "F200W",
+      "start": "2026-05-25T15:19:40.6330000",
+      "detector": "NIRCAM",
+      "group": "webb2"
+    },
+    {
+      "dataset": "r0104901001001001001_0002_wfi06_f062",
+      "band": "F062",
+      "start": "2026-10-24T10:42:23.1070000",
+      "edge_arcsec": 55.596,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104901001001001001_0003_wfi06_f062",
+      "band": "F062",
+      "start": "2026-10-24T10:44:16.7020000",
+      "edge_arcsec": 162.426,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104901001001002002_0002_wfi06_f158",
+      "band": "F158",
+      "start": "2026-10-24T11:06:27.6570000",
+      "edge_arcsec": 55.657,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104901001001002002_0003_wfi06_f158",
+      "band": "F158",
+      "start": "2026-10-24T11:08:15.0080000",
+      "edge_arcsec": 162.364,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104902002001001001_0002_wfi06_f062",
+      "band": "F062",
+      "start": "2026-11-12T00:56:31.2730000",
+      "edge_arcsec": 82.732,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104902002001001001_0003_wfi06_f062",
+      "band": "F062",
+      "start": "2026-11-12T00:58:24.8680000",
+      "edge_arcsec": 120.876,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104902002001001001_0004_wfi03_f062",
+      "band": "F062",
+      "start": "2026-11-12T01:00:15.3410000",
+      "edge_arcsec": 40.054,
+      "detector": "WFI03",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104902002001002002_0002_wfi06_f158",
+      "band": "F158",
+      "start": "2026-11-12T01:55:24.3490000",
+      "edge_arcsec": 82.777,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104902002001002002_0003_wfi06_f158",
+      "band": "F158",
+      "start": "2026-11-12T01:57:11.7000000",
+      "edge_arcsec": 120.718,
+      "detector": "WFI06",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0104902002001002002_0004_wfi03_f158",
+      "band": "F158",
+      "start": "2026-11-12T01:59:02.1730000",
+      "edge_arcsec": 40.213,
+      "detector": "WFI03",
+      "group": "roman1"
+    },
+    {
+      "dataset": "r0109501001001001001_0001_wfi06_f106",
+      "band": "F106",
+      "start": "2026-12-07T15:01:39.1830000",
+      "edge_arcsec": 142.866,
+      "detector": "WFI06",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109501001001002002_0001_wfi06_f158",
+      "band": "F158",
+      "start": "2026-12-07T15:26:21.0150000",
+      "edge_arcsec": 142.863,
+      "detector": "WFI06",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109501002001001001_0001_wfi03_f106",
+      "band": "F106",
+      "start": "2026-12-07T15:39:43.9020000",
+      "edge_arcsec": 86.131,
+      "detector": "WFI03",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109501002001002002_0001_wfi03_f158",
+      "band": "F158",
+      "start": "2026-12-07T16:04:25.8130000",
+      "edge_arcsec": 86.131,
+      "detector": "WFI03",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001001001_0001_wfi03_f062",
+      "band": "F062",
+      "start": "2026-12-08T02:46:13.1270000",
+      "edge_arcsec": 13.902,
+      "detector": "WFI03",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001001001_0002_wfi06_f062",
+      "band": "F062",
+      "start": "2026-12-08T02:47:54.7790000",
+      "edge_arcsec": 14.667,
+      "detector": "WFI06",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001001001_0003_wfi06_f062",
+      "band": "F062",
+      "start": "2026-12-08T02:49:39.3970000",
+      "edge_arcsec": 15.315,
+      "detector": "WFI06",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001001001_0004_wfi03_f062",
+      "band": "F062",
+      "start": "2026-12-08T02:51:21.0480000",
+      "edge_arcsec": 145.62,
+      "detector": "WFI03",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001002002_0001_wfi03_f158",
+      "band": "F158",
+      "start": "2026-12-08T03:08:36.1210000",
+      "edge_arcsec": 13.933,
+      "detector": "WFI03",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001002002_0002_wfi06_f158",
+      "band": "F158",
+      "start": "2026-12-08T03:10:17.9280000",
+      "edge_arcsec": 14.532,
+      "detector": "WFI06",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001002002_0003_wfi06_f158",
+      "band": "F158",
+      "start": "2026-12-08T03:11:59.5020000",
+      "edge_arcsec": 15.18,
+      "detector": "WFI06",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0104903003001002002_0004_wfi03_f158",
+      "band": "F158",
+      "start": "2026-12-08T03:13:44.5880000",
+      "edge_arcsec": 145.755,
+      "detector": "WFI03",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101004001001001_0001_wfi15_f213",
+      "band": "F213",
+      "start": "2026-12-15T05:20:01.4190000",
+      "edge_arcsec": 32.54,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101004001002004_0001_wfi15_f062",
+      "band": "F062",
+      "start": "2026-12-15T06:17:43.6350000",
+      "edge_arcsec": 32.54,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101004001003001_0001_wfi15_f106",
+      "band": "F106",
+      "start": "2026-12-15T06:25:47.6670000",
+      "edge_arcsec": 32.539,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101004001004004_0001_wfi15_f129",
+      "band": "F129",
+      "start": "2026-12-15T07:23:04.7500000",
+      "edge_arcsec": 32.54,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101008001001001_0001_wfi15_f158",
+      "band": "F158",
+      "start": "2026-12-15T08:37:22.8420000",
+      "edge_arcsec": 32.539,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101008001002004_0001_wfi15_f184",
+      "band": "F184",
+      "start": "2026-12-15T09:34:42.5020000",
+      "edge_arcsec": 32.54,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101008001003001_0001_wfi15_f146",
+      "band": "F146",
+      "start": "2026-12-15T09:42:46.4550000",
+      "edge_arcsec": 32.539,
+      "detector": "WFI15",
+      "group": "roman2"
+    },
+    {
+      "dataset": "r0109101008001004004_0001_wfi15_f087",
+      "band": "F087",
+      "start": "2026-12-15T10:39:57.3720000",
+      "edge_arcsec": 32.539,
+      "detector": "WFI15",
+      "group": "roman2"
+    }
+  ]
+}
