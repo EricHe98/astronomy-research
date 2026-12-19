@@ -16,13 +16,15 @@ def payload(ids):
                 DATA_STRUCTURE="DATAMODEL_GAIA",FORMAT="csv",VALID_DATA="false")
 
 
-def one(part,folder=GDIR):
+def one(part,folder=GDIR,product="EPOCH_PHOTOMETRY"):
     ids=part.dr4.astype(str).to_list()
     file=folder/(ids[0]+"-"+ids[-1]+".csv")
     if not file.exists():
         for j in range(3):
             try:
-                r=requests.post(DATA,data=payload(ids),timeout=(20,540))
+                params=payload(ids)
+                params["RETRIEVAL_TYPE"]=product
+                r=requests.post(DATA,data=params,timeout=(20,540))
                 r.raise_for_status()
                 if not r.content.startswith(b"solution_id,source_id,transit_id,"):
                     raise ValueError("unexpected DataLink format")
@@ -36,7 +38,9 @@ def one(part,folder=GDIR):
                 time.sleep(6*(j+1))
     raw=file.read_bytes()
     d=pd.read_csv(io.BytesIO(raw),dtype={"source_id":str,"transit_id":str,"solution_id":str})
-    assert set(d.source_id)==set(ids)
+    assert set(d.source_id).issubset(ids)
+    if product=="EPOCH_PHOTOMETRY":
+        assert set(d.source_id)==set(ids)
     digest=sha256(b"\n".join(sorted(raw.splitlines()))).hexdigest()
     return d.sort_values(["source_id","transit_id"]),file.name,digest
 
