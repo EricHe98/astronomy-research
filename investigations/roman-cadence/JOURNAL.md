@@ -36,4 +36,10 @@ At `1df0c40` we froze a [cross-detector check](DISAGREEMENTS.md) after finding t
 
 The positive control 01300 fails in the long F146 series. It also has inconsistent prior period ratios. Test the rounding intervals for all twelve SuperMACHO matches. For 08371 the OGLE primary is outside the SuperMACHO half-rounding interval by about 0.02 s. Report the mismatch and use the historical interval without changing it. None of these historical comparisons replaces the original period test.
 
+### Survey checks still in progress
+
+The seventh published double in the long footprint, 08275, failed only the sample-size part of the original test. Its 387 interior measurements span 21.21 h. The separate [edge comparison](EDGE.md) admits the remaining 261 and gives a secondary semiamplitude of 0.0437 ± 0.0048 mag instead of 0.0434 ± 0.0050 mag. Do not count that recovery among the six full-margin controls. Of those six, 01372 passed, 01300 showed no comparable second amplitude and 08074 lost 486 of 648 measurements to flags. The result on the full group is open.
+
+After extending the code to 08358, the clean replay exposed a missing argument declaration in the challenge script. Fixed it, then repeated all 47 commands and matched all 68 worked-example outputs. The [two comparison families and sideband checks](CONTROLS.md) still need all detectors. They use different sets of stars. Report the size and limits of each.
+
 **Next executable step.** Finish both image series for 08358 and run the two sky models and displaced-source tests under both masks. Collect each of the two catalogue ledgers after all 18 detectors are present. Run the 15-object family test, the whole-field comparison, the earlier epochs, the assignment audit and the sensitivity summary. Retain the missing objects and rejected tests. Compare the six known full-window cases with all 195 nominal singles before drawing any population conclusion.

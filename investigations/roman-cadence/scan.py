@@ -7,11 +7,12 @@ def frequencies(a):
     return a.f0, a.expected if a.kind=="multimode" else a.freq
 
 
-def process(a,block):
+def process(a,block,z=None):
     f,g=frequencies(a)
     sca=getattr(a,block+"_det")
-    with np.load(path(a.id,block)) as data:
-        z=dict(data)
+    if z is None:
+        with np.load(path(a.id,block)) as data:
+            z=dict(data)
     row=dict(id=a.id,visit=block,sca=sca,kind=a.kind,old=a.prior_multiple,
              optical_gate=a.passes,window=getattr(a,block),anchor=int(z["anchor"]),
              choices=int(z["choices"]),f=f,g=g)

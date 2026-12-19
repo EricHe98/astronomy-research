@@ -78,6 +78,7 @@ python "$d/transfer.py"
 python "$d/census.py"
 python "$d/matching.py"
 python "$d/sensitivity.py"
+python "$d/edges.py"
 python "$d/older_field.py"
 python "$d/supermacho.py"
 python "$d/images.py" late --target OGLE-LMC-DSCT-08358
