@@ -37,7 +37,7 @@ def blocks(t,y,days,seed,draws=2000):
     return n,lo,hi
 
 
-def predict(a,t):
+def predict(a,t,waveform=curve):
     values=[]
     if len(t)<2:
         return values
@@ -45,7 +45,7 @@ def predict(a,t):
         freq=a.frequency+k*a.frequency_error
         p=(t-a.reference_time)*freq
         phase=(p[None,:]+np.arange(128)[:,None]/128)%1.
-        y=curve(a,phase)
+        y=waveform(a,phase)
         spread=np.ptp(np.quantile(y,[.1,.9],axis=1),axis=0)
         low,med,high=np.quantile(spread,[.05,.5,.95])
         values.append(dict(delta=k,p05=low,p50=med,p95=high,
@@ -61,8 +61,11 @@ def flagged(s):
 
 
 def load_epochs():
+    return prepare_epochs(data())
+
+
+def prepare_epochs(d):
     c=correction()
-    d=data()
     assert d.transit_id.str.fullmatch("[0-9]+").all()
     d=d.drop_duplicates()
     assert not d.duplicated(["dr4","transit_id"]).any()
@@ -82,7 +85,7 @@ def load_epochs():
     return d.sort_values(["dr4","g_obs_time","transit_id"])
 
 
-def assess(a,x,method):
+def assess(a,x,method,waveform=curve):
     old=x[x.old & x[method]]
     z=x[x.new & x[method]]
     num=int((x.new & x.numeric).sum())
@@ -95,7 +98,7 @@ def assess(a,x,method):
              flagged_majority=z.flag_count.ge(5).sum(),missing_flags=z.flag_count.isna().sum(),
              formal=z.formal.median(),error=z.sigma.median(),med_G=z.g_mag.median(),
              observed=width(y),model=a.width)
-    expected=predict(a,t)
+    expected=predict(a,t,waveform)
     for r in expected:
         r.update(source_id=a.source_id,method=method)
     floor=min((r["p05"] for r in expected),default=np.nan)

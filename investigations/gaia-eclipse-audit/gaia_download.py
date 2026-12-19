@@ -16,9 +16,9 @@ def payload(ids):
                 DATA_STRUCTURE="DATAMODEL_GAIA",FORMAT="csv",VALID_DATA="false")
 
 
-def one(part):
+def one(part,folder=GDIR):
     ids=part.dr4.astype(str).to_list()
-    file=GDIR/(ids[0]+"-"+ids[-1]+".csv")
+    file=folder/(ids[0]+"-"+ids[-1]+".csv")
     if not file.exists():
         for j in range(3):
             try:
