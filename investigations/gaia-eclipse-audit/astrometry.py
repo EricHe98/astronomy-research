@@ -10,9 +10,9 @@ def angles(value):
     if not len(af):
         return np.nan
     assert np.all(abs(af)<=360)
-    z=np.mean(np.exp(2j*np.deg2rad(af)))
+    z=np.mean(np.exp(1j*np.deg2rad(af)))
     assert abs(z)>.99
-    return np.rad2deg(np.angle(z))/2%180
+    return np.rad2deg(np.angle(z))%360
 
 
 def data():

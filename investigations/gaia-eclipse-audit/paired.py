@@ -4,8 +4,8 @@ from optical import width,curve,load_epochs,CUT,OLD_END
 from dr3_download import data3
 
 
-def original():
-    d=data3().drop_duplicates()
+def original(frame=None):
+    d=(data3() if frame is None else frame).drop_duplicates()
     assert d.transit_id.str.fullmatch("[0-9]+").all()
     assert not d.duplicated(["source_id","transit_id"]).any()
     for key in ["rejected_by_photometry","variability_flag_g_reject"]:

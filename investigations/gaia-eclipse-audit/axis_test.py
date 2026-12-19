@@ -58,6 +58,9 @@ def metric(a,d,which):
                    rotated=corr(projected(a.theta+45,psi),y),
                    minus=corr(projected(a.theta-10,psi),y),
                    plus=corr(projected(a.theta+10,psi),y),orbit=corr(m,y))
+        # Reversing Gaia's motion along the same axis should preserve the sign.
+        for label,sel in [("forward",psi<180),("reverse",psi>=180)]:
+            out[label]=corr(p[sel],y[sel]) if sel.sum()>=8 else np.nan
         for k in HALFYEARS:
             keep=np.floor((t-CUT)/180)!=k
             if not earlier:
@@ -117,7 +120,8 @@ def evaluate(x,points):
                          ("inside",z[z.rho<=.3]),("outside",z[z.rho>.3])]:
             row=dict(group=label,subset=subset,roster=len(g),located=g.located.sum(),
                      repeated=g.confirmed.sum(),n=len(h),detectors=h.late_det.nunique())
-            for key in ["r","delta","rotated","minus","plus","orbit",*[f"omit{k}" for k in HALFYEARS]]:
+            for key in ["r","delta","rotated","minus","plus","orbit","forward","reverse",
+                        *[f"omit{k}" for k in HALFYEARS]]:
                 a=h[np.isfinite(h[key])]
                 row[key]=a[key].median()
                 row["n_"+key]=len(a)

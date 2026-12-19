@@ -81,7 +81,7 @@ def medians(values,weight):
     return out
 
 
-def resample(g,p,days,n=N):
+def resample(g,p,days,n=N,group_names=GROUPS):
     # Resample the same time intervals for ALL sources, then whole sky detectors.
     # For a given object require at least two distinct sampled observing blocks
     # with leverage. The roster is frozen before the resampling.
@@ -102,29 +102,37 @@ def resample(g,p,days,n=N):
     x=(sel.model-sel.groupby("source_id").model.transform("mean")).to_numpy()
     y=sel.change.to_numpy()
     freqs=grid(np.ones(len(sel)))
-    def slopes(weights):
+    def slopes(weights,values=y):
         count=weights@freqs
         ready=((weights>0).astype(int)@(freqs>0).astype(int))>=2
         with np.errstate(divide="ignore",invalid="ignore"):
             xm=weights@grid(x)
-            top=weights@grid(x*y)-xm*(weights@grid(y))/count
+            top=weights@grid(x*values)-xm*(weights@grid(values))/count
             bottom=weights@grid(x*x)-xm*xm/count
             return np.where(ready & (bottom>1.e-12),top/bottom,np.nan)
     exact=slopes(np.ones((1,b)))[0]
     np.testing.assert_allclose(exact,g.coefficient_change.to_numpy(),atol=1e-9)
     v=slopes(w)
+    baseline=slopes(w,sel.g_transit_mag.to_numpy())
+    with np.errstate(divide="ignore",invalid="ignore"):
+        ratio=1+v/baseline
+    # Preserve the original roster for the ratio. Discard only undefined quotients.
+    ratio[:,g.coefficient3.to_numpy()<=0]=np.nan
     leave=slopes(1-np.eye(b))
     out=[]
     omissions=[]
-    for name in GROUPS:
+    for name in group_names:
         mask=g[name].to_numpy()
         det=g.late_det.to_numpy()[mask]
         sample=v[:,mask]
         time_only=np.nanmedian(sample,axis=1)
         both=medians(sample,sky[:,det-1])
+        retained=medians(ratio[:,mask],sky[:,det-1])
+        dr3=medians(baseline[:,mask],sky[:,det-1])
+        dr4=medians(baseline[:,mask]+sample,sky[:,det-1])
         row=dict(group=name,days=days,blocks=b,n=int(mask.sum()),draws=n,
                  valid=int(np.isfinite(both).sum()),min_stars=int(np.isfinite(sample).sum(axis=1).min()))
-        for label,t in [("time",time_only),("crossed",both)]:
+        for label,t in [("time",time_only),("crossed",both),("ratio",retained),("dr3",dr3),("dr4",dr4)]:
             row[label+"_lo"],row[label+"_hi"]=np.nanquantile(t,[.025,.975])
         out.append(row)
         for k,code in enumerate(ids):
@@ -134,9 +142,9 @@ def resample(g,p,days,n=N):
     return out,omissions
 
 
-def effects(q):
+def effects(q,group_names=GROUPS):
     rows=[]
-    for name in GROUPS:
+    for name in group_names:
         g=q[q[name]]
         splits={"all":np.ones(len(g),bool),"same_id":g.dr4.eq(g.source_id),
                 "changed_id":g.dr4.ne(g.source_id),"no_G_warning":g.unreliable_g_photometry.eq(False),
