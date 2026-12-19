@@ -1,0 +1,2 @@
+file,source,query,rows,sha256
+gaia_dr3_models.csv,https://gea.esac.esa.int/tap-server/tap/sync,SELECT e.* FROM gaiadr3.vari_eclipsing_binary AS e JOIN gaiadr3.gaia_source AS s ON e.source_id=s.source_id WHERE s.ra BETWEEN 79.30 AND 81.26 AND s.dec BETWEEN -70.05 AND -69.06,2033,e6d3a80bd547e4f979e3c7de5b35ad6532b0a41e6a6e1e7692ddcf034fcfe86a
