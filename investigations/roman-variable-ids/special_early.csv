@@ -1,0 +1,11 @@
+ogle,visit,det,phase,centre,P,I,optical_depth,status,n_frames,available_before,available_centre,available_after,candidates,position,sep,drop,raw,threshold,field_mad,field_sd,n_controls,control_hits,reverse_controls,hit,bright_hit,near_03,any_hit,reverse_hit,cut2,cut5,sd_hit,event_row,event_sep,event_drop,event_hit
+OGLE-LMC-ECL-13341,early,5,primary,2461362.5848855,1.3802165,19.48,0.533,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-13341,early,5,half,2461361.89477725,1.3802165,19.48,0.533,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-13655,early,10,primary,2461363.0918991,2.3751267,19.123,0.219,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-13655,early,10,half,2461361.90433575,2.3751267,19.123,0.219,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-31931,early,2,primary,2461362.272573,1.153033,19.298,0.2,below cut,125,24,24,23,1,18476,0.191341264156545,0.00299623324203557,0.000974875677504428,0.03,0.00455418644535856,0.00560884248736482,87,1,0,False,False,False,False,False,False,False,False,87425,0.0532919229079429,,False
+OGLE-LMC-ECL-31931,early,2,half,2461362.8490895,1.153033,19.298,0.2,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-48436,early,4,primary,2461362.0314313,0.9012983,19.762,0.3,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-48436,early,4,half,2461362.48208045,0.9012983,19.762,0.3,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-48481,early,1,primary,2461362.125884,0.7091902,18.821,0.153,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,
+OGLE-LMC-ECL-48481,early,1,half,2461362.4804791,0.7091902,18.821,0.153,window outside visit,,,,,,,,,,,,,,,,,,,,,,,,,,,

@@ -1,0 +1,4 @@
+file,url,bytes,sha256
+ecl_ecl.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/ecl.dat,4230728,2ee792b1d280d7b6d2e348849f929141495f0509347bb92cefda19b66ec4f5e6
+III_OGLE-LMC-ECL-12946.dat,https://ogle.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/ecl/phot/I/OGLE-LMC-ECL-12946.dat,11448,d768dbd21be98ee7f608501333dd2703c15a8f82e74a9e72e6b50fb2782c6d41
+I-OGLE-LMC-ECL-12946.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/phot/I/OGLE-LMC-ECL-12946.dat,2727,13870ca182a68edc71d4323046ae694f6c7d63463833c47535e05171c0f55f0a

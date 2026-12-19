@@ -1,0 +1,12 @@
+file,url,bytes,sha256
+ecl_ecl.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/ecl.dat,4230728,2ee792b1d280d7b6d2e348849f929141495f0509347bb92cefda19b66ec4f5e6
+ecl_ell.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/ell.dat,449920,ff903f16f1f23f268a076d18ec4fa0cd5c9205bd448fb3ff0bb6b57eafaf12b4
+ecl_ident.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/ident.dat,6297565,128a21f9875337ccb0fd1d0522736dd04390ae641f42a982bca78d7ee3871269
+excluded.csv,https://raw.githubusercontent.com/EricHe98/roman-m13g/458a491c95858be02c61bec340d77265f5eb5787/investigations/lmc/sample/sample.csv,3511,c35c375d76e696c4a81af9d2e2f7623ecc9951ee626a0f8e4e43437acfdab93b
+sorted footprint columns,MAST roman_wfi 1018 WFI_IMAGE,3067272,c1edd57cab8231dea2b1c9be384e38a7256f531617a9bfb267c606232811f609
+r0101802001001001001_0001_wfi11_f146.yaml,https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/r0101802001001001001_0001_wfi11_f146_cal.asdf,66789,8fc4976ec6b0795292ec2339eae804b3b2f4a0cbd590898bc53e716e6715bc57
+r0101802001001002108_0001_wfi11_f146.yaml,https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/r0101802001001002108_0001_wfi11_f146_cal.asdf,66802,c54a4cca18ada59a8ab43ea4c689e19194439fb03c76d2abfcd7b584121a447b
+r0101802001001003216_0001_wfi11_f146.yaml,https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/r0101802001001003216_0001_wfi11_f146_cal.asdf,66809,8b991b2f3037140aa2649ad5ab432a8065bab52083a12ef7558d8fb5cda7ebcd
+r0101801003001001001_0001_wfi11_f146.yaml,https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/r0101801003001001001_0001_wfi11_f146_cal.asdf,68003,18db31ceab7e83e2b677307d773e731cccf5698634a09c532bbd2197761667fb
+r0101801003001001108_0001_wfi11_f146.yaml,https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/r0101801003001001108_0001_wfi11_f146_cal.asdf,66784,14dccff9f6d4ddf063a1a86ad912fa0a5425d70b0d7ee12a67e618ab4264b8ca
+r0101801003001001216_0001_wfi11_f146.yaml,https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/r0101801003001001216_0001_wfi11_f146_cal.asdf,68004,a68e0f4a8a0eabf2d2cacb8e0b6efaead90450d2d87c4a16fbac6e9bb3b12410
