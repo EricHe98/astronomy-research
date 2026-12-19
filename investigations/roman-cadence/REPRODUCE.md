@@ -72,6 +72,7 @@ python "$d/sky.py" early --allow-jump
 python "$d/challenge.py" early --allow-jump
 python "$d/mask_audit.py" early
 python "$d/phase.py"
+python "$d/short_visit.py"
 python "$d/transfer.py"
 python "$d/census.py"
 ```
