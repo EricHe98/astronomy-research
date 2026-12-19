@@ -88,10 +88,13 @@ python "$d/flux_controls.py"
 python "$d/brightness_figure.py"
 python "$d/counterpart_trials.py"
 python "$d/counterpart_phase.py"
+python "$d/counterpart_figure.py"
 python "$d/counterpart_images.py" late
 python "$d/counterpart_images.py" early
 python "$d/counterpart_maps.py" late
 python "$d/counterpart_maps.py" early
+python "$d/cross_identifications.py"
+python "$d/counterpart_fields.py"
 python "$d/edges.py"
 python "$d/older_field.py"
 python "$d/older_field.py" --extra

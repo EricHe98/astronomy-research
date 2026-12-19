@@ -289,6 +289,157 @@ def check_missed():
     assert (D/"missed.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
+def check_primary():
+    p=read("positions")
+    g=read("guide")
+    ids(g,p.loc[p.repeat,"id"])
+    assert p.both_dates.sum()==157 and len(g)==117 and g.lost_repeat.sum()==23
+    assert g.loc[g.lost_repeat,"any_consistent"].sum()==22
+    assert g.changed_detector.sum()==38 and (g.lost_repeat&g.changed_detector).sum()==6
+    assert (g.both&g.lost_repeat).sum()==21 and g.both.sum()==109
+    assert set(g.loc[g.lost_repeat&~g.both,"id"].str[-5:])=={"08162","08776"}
+    x=read("primary_checks")
+    f=x[x.role.eq("optical")]
+    ids(f,g.id)
+    assert (f.retained>0).all() and f.retained.max()<=1.000001
+    z=x[x.role.ne("initial")]
+    assert (z.both==((z.weak_score>=6)&(z.scale<.05)&(z.max_drift<.10))).all()
+    np.testing.assert_allclose(z.weak_score,z.weakest/z.error)
+    np.testing.assert_allclose(z.retained,z.cycle_leverage/z.all_leverage)
+    np.testing.assert_allclose(z.max_drift,np.maximum(abs(z.all_change),abs(z.cycle_change)))
+    np.testing.assert_allclose(z.scale,np.sqrt(z.early_scale**2+z.period_scale**2+
+                               (z.error/(2*np.pi*z.weakest))**2+1.e-6))
+    for tag in ("cycle","all"):
+        np.testing.assert_allclose(z[tag+"_change"],(z[tag+"_phase"]+z.gap*z.f-z.early_phase+.5)%1-.5,atol=1.e-7)
+    t=read("primary_totals")
+    h=z.merge(g[["id","lost_repeat","changed_detector","comparison"]],on="id",validate="many_to_one")
+    for a in t.itertuples():
+        q=h[h.role.eq(a.clock)]
+        if a.sample=="lost":
+            q=q[q.lost_repeat]
+        elif a.sample=="new_chip":
+            q=q[q.changed_detector]
+        elif a.sample=="reserved_lost":
+            q=q[q.lost_repeat&q.comparison.eq("reserved_detectors")]
+        assert (len(q),q.id.nunique())==(a.n,a.stars)
+        assert [int(q[k].eq(True).sum()) for k in ("amplitude_pass","phase_pass","both")]==[a.amplitude,a.phase,a.both]
+    m=read("mispaired")
+    assert m.repeat.sum()==18 and m.resolved.sum()==181 and not (m.repeat&m.resolved).any()
+    assert z[z.role.eq("other")].both.eq(True).sum()==1
+    ast=read("astrometry")
+    ids(ast,p.loc[p.late.eq(648),"id"])
+    assert ast.repeat.sum()==117
+    for a in read("astrometry_counts").fillna({"omit":""}).itertuples():
+        q=ast[ast.repeat]
+        if a.sample.startswith("stress"):
+            q=q[q.both.eq(True)]
+        if a.sample.endswith("_reserved"):
+            q=q[q.comparison.eq("reserved_detectors")]
+        if a.sample.endswith("_changed"):
+            q=q[q.changed_detector]
+        if a.omit:
+            q=q[q[a.omit+"_det"]!=a.detector]
+        same=q[a.rule].eq(q.late_best_row)
+        base=q["first"].eq(q.late_best_row)
+        assert len(q)==a.n and a.agree==same.sum() and a.empty==q[a.rule].isna().sum()
+        assert a.recovered==(same&~base).sum() and a.lost==(base&~same).sum()
+        assert a.agree+a.other+a.empty==a.n
+    b=read("brightness")
+    ids(b,g.id)
+    d=b[b.status!="same"]
+    assert len(d)==12 and d.both.sum()==10 and (d.measurable&d.both).sum()==8
+    for v in DATES:
+        a=d.dropna(subset=[v+"_delta"])
+        np.testing.assert_allclose(a[v+"_delta"],a[v+"_near_AB"]-a[v+"_pulse_AB"],atol=1.e-9)
+        np.testing.assert_allclose(a[v+"_factor"],10**(a[v+"_delta"]/5))
+        assert (a[v+"_scale"]>=a.floor-1.e-8).all()
+    hits=d[d.both&d.late_delta.abs().gt(.34)]
+    assert set(hits.id.str[-5:])=={"08383","08670","08888"} and hits.measurable.all()
+    assert (hits.early_delta<-.9).all() and (hits.late_delta<-.9).all()
+    for name in ["catalogue-clocks","primary-positions","brightness"]:
+        assert (D/(name+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def check_controls():
+    q=read("flux_controls")
+    assert len(q)==234 and not q.duplicated(["id","visit"]).any()
+    hashes(q.sha256)
+    assert (q.overlap<=q.total).all() and (q.eligible<=q.comparisons).all()
+    np.testing.assert_allclose(q.revised,q.amplitude/q.error)
+    threshold=np.where(q.visit.eq("late"),6,4)
+    gate=(q.revised>=threshold)&(q.revised>q.maximum)&(q.revised>q.old_max)&(q.eligible>0)
+    gate&=q.runner.isna()|(q.revised>=2*q.runner)
+    assert (gate==q.passes).all()
+    x=read("reviewed_positions")
+    ids(x,read("guide").id)
+    assert (x.robust==(x.both&x.late_passes&x.early_passes&(x.updated_scale<.05))).all()
+    for v in DATES:
+        rows=q[q.visit==v].set_index("id").loc[x.id]
+        np.testing.assert_allclose(rows.revised,x[v+"_revised"])
+        np.testing.assert_array_equal(rows.passes,x[v+"_passes"])
+
+
+def check_names():
+    four={"08525","08589","08670","08888"}
+    a=read("counterpart_pairs")
+    assert len(a)==206 and a.blank.sum()==20 and a.named.sum()==186
+    assert (a.known.isna()==a.blank).all()
+    np.testing.assert_allclose(a.frac,abs(a.roman_h/a.ogle_h-1),atol=1.e-8)
+    u=a[a.blank&a.frac.le(.01)]
+    assert len(u)==4 and set(u.id.str[-5:])==four and u.frac.max()<.00065
+    assert u.sep.between(.5,.8).all() and u.source.is_unique
+    ids(read("counterpart_neighbours"),u.id)
+    z=read("counterpart_trials")
+    assert len(z)==532
+    for kind,n,maximum,events in [("original",1,4,4),("displaced",256,2,44),("rotated",275,3,115)]:
+        r=z[z.trial.eq(kind)]
+        assert len(r)==n and r.blank_two_1pct.max()==maximum and r.blank_two_1pct.sum()==events
+        assert (r.blank_two_tight<=r.blank_two_1pct).all()
+        assert (r.blank_one_1pct<=r.blank_two_1pct).all()
+    dis=read("counterpart_displaced")
+    rot=read("counterpart_rotations")
+    assert (dis.blank&dis.frac.le(.01)).sum()==44 and rot.blank.sum()==115
+    assert (rot.id!=rot.donor).all() and rot.frac.max()<=.01
+    x=read("counterpart_phases")
+    ids(x,read("guide").id)
+    assert x.named.sum()==105 and x.proposal.sum()==4 and not (x.proposal&x.named).any()
+    assert (x.named&x.within).sum()==92 and x[x.proposal].within.all()
+    np.testing.assert_allclose(x.adopted,np.maximum(x.empirical,x.scale))
+    np.testing.assert_allclose(x.residual,(x.observed-x.predicted-x.centre+.5)%1-.5,atol=1.e-8)
+    assert np.isclose(x.empirical.iloc[0],.110,atol=.001)
+
+
+def check_maps():
+    h=read("cross_identifications")
+    ids(h,read("counterpart_neighbours").id)
+    masks=[]
+    for v,n in DATES.items():
+        t=read("counterpart_maps_"+v)
+        r=read("counterpart_displaced_"+v)
+        omissions=read("counterpart_omissions_"+v)
+        keys=["id","model","jump"]
+        assert len(t)==len(r)==16 and not t.duplicated(keys).any()
+        np.testing.assert_array_equal(t.sort_values(keys).control,r.sort_values(keys).passed)
+        assert (t.passed==(t.control&t.location)).all()
+        assert (t.location==((t.to_anchor<.10)&(t.to_anchor+2*t.error<.15)&(t.rival_ratio<.75))).all()
+        assert t.n.eq(n).all() and t.error.min()>=.02
+        for name in h.id:
+            im=read("images_"+name[-5:]+"_"+v)
+            assert im.name.nunique()==len(im)==n and im.hjd.is_monotonic_increasing
+            assert im.step.tolist()==list(range(n))
+            hashes(im.sha256)
+            hashes(im.header)
+        for suffix,jump in [("strict",False),("jump",True)]:
+            assert len(omissions[omissions.jump.eq(jump)])>0
+            m=v+"_"+suffix+"_passed"
+            np.testing.assert_array_equal(t[t.jump.eq(jump)].groupby("id").passed.all().loc[h.id],h[m])
+            masks.append(m)
+    assert (h.images==h[masks].all(axis=1)).all()
+    assert (h.complete==(h.images&h.robust&h.astrometric_match&~h.either_contradiction)).all()
+    for name in ["counterpart-maps","counterpart-jump"]:
+        assert (D/(name+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def links():
     for doc in D.glob("*.md"):
         for url in re.findall(r"\]\(([^)\s]+)\)",doc.read_text(encoding="utf8")):
@@ -309,6 +460,10 @@ if __name__=="__main__":
         check_assignments()
         check_supplements()
         check_missed()
+        check_primary()
+        check_controls()
+        check_names()
+        check_maps()
         links()
     print("Verified ground sample and 864 WFI11 exposures"+("" if args.case else
           ", plus all 18 detectors, family ranks, assignment checks and local report links"))
