@@ -33,7 +33,7 @@ def positions():
         x["release"]=rel
         z.append(x)
     ids=",".join(z[0].source_id)
-    y=table("dr4-flags","SELECT s.source_id,s.phot_g_n_obs,s.phot_bp_n_obs,s.phot_rp_n_obs,s.parallax,s.parallax_error,f.has_epoch_photometry FROM gaiadr4.gaia_source AS s JOIN gaiadr4.all_source_flags AS f ON s.source_id=f.source_id WHERE s.source_id IN ("+ids+")")
+    y=table("dr4-flags-all","SELECT s.source_id,s.phot_g_n_obs,s.phot_bp_n_obs,s.phot_rp_n_obs,s.parallax,s.parallax_error,f.has_epoch_photometry FROM gaiadr4.gaia_source AS s LEFT OUTER JOIN gaiadr4.all_source_flags AS f ON s.source_id=f.source_id WHERE s.source_id IN ("+ids+")")
     z[0]=z[0].merge(y,on="source_id",how="left")
     d=pd.concat(z,ignore_index=True).sort_values(["id","release","dist"])
     save(d,"gaia_near")
