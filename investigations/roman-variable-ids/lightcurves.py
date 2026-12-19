@@ -3,7 +3,7 @@ import argparse
 import time
 import warnings
 from astropy.time import Time
-from acquire import targets, frames, dest
+from acquire import targets, full_targets, frames, dest, supplement_needed
 from forecast import unit, ARC, cKDTree
 from inputs import CACHE, np, pd, get, read, save, FILES
 
@@ -147,14 +147,8 @@ def extract(visit,det,v,z,known):
 
 def run(visit,ready,redo):
     LOCAL.mkdir(exist_ok=True,parents=True)
-    q = targets(visit)
-    if visit=="late":
-        view = read("forecasts")
-        extra = view[(view.visit==visit)&(view.ogle=="OGLE-LMC-ECL-13272")]
-        assert len(extra)==1 and not extra.reserved.any() and not extra.ogle.isin(q.ogle).any()
-        d = np.linalg.norm(unit(q.ra,q.dec)-unit(extra.ra.item(),extra.dec.item()),axis=1)*ARC
-        assert d.min()<23
-        q = pd.concat([q,extra],ignore_index=True)
+    original = set(targets(visit).ogle)
+    q = full_targets(visit)
     x = frames(visit)
     known = listed()
     begin = time.monotonic()
@@ -163,7 +157,8 @@ def run(visit,ready,redo):
         v = x[x.det.eq(det)].sort_values("step")
         checkpoint = LOCAL/(visit+"-"+str(det)+".csv")
         if redo or not checkpoint.exists() or not all(path(visit,n).exists() for n in z.ogle):
-            if not all(dest(k).exists() for k in v.fileSetName):
+            updated = not set(z.ogle).issubset(original)
+            if any(supplement_needed(k,updated) for k in v.fileSetName):
                 if ready:
                     continue
                 raise RuntimeError(f"Need complete L4 coverage for {visit} WFI{det:02d}")
