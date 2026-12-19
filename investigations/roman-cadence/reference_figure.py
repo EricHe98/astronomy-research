@@ -63,7 +63,7 @@ def diagram(ax,points):
     ax.plot(close.east,close.north,"o",ms=9,mec=RED,mfc="white",mew=2)
     ax.plot(p.east,p.north,"o",ms=12,mec=TEAL,mfc="white",mew=2.1)
     ax.plot(q.east,q.north,"x",ms=8,mec=INK,mew=1.7)
-    for note,v,textpos,col in [("Closest clean star\non the short visit",close,(-.17,.375),RED),
+    for note,v,textpos,col in [("Closest clean star\non the short visit",close,(.16,.42),RED),
         ("Pulse on\nboth visits",p,(.475,-.425),TEAL)]:
         ax.annotate(note,(v.east,v.north),xytext=textpos,ha="left",va="center",color=col,
                     fontsize=9.7,weight="bold",arrowprops=dict(arrowstyle="-",color=col,shrinkB=7))
@@ -93,7 +93,7 @@ def bars(ax,points):
     ax.spines[:].set_visible(False)
     ax.tick_params(axis="y",length=0)
     ax.set_title("How strong are the two pulses?",loc="left",size=12,color=INK,weight="bold",pad=11)
-    ax.text(.015,.735,"●  Main pulse      ◇  Second pulse",size=9.3,color=INK,transform=ax.transAxes)
+    ax.text(.39,.82,"●  Main pulse      ◇  Second pulse",size=9.3,color=INK,transform=ax.transAxes)
 
 
 def figure():
