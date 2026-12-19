@@ -251,7 +251,7 @@ def check_supplements():
     u=z[z.cao.eq(True)&z.model.eq("reported")].iloc[0]
     assert not u.nominal and u.amplitude>.04 and u.improvement>0
     assert len(read("fung_terms")) and len(read("fung_predictions"))
-    for fig in ["field-screen","other-detector"]:
+    for fig in ["field-screen","other-detector","period-alternatives","reference"]:
         assert (D/(fig+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 

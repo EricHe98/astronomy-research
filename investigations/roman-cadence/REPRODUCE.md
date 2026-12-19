@@ -117,6 +117,8 @@ python "$d/fung_transfer.py"
 python "$d/census.py"
 python "$d/sensitivity.py"
 python "$d/field_figure.py"
+python "$d/reference_figure.py"
+python "$d/fung_figure.py"
 python "$d/check.py"
 ```
 
