@@ -83,6 +83,8 @@ python "$d/position_stats.py"
 python "$d/primary_checks.py"
 python "$d/primary_figure.py"
 python "$d/astrometry.py"
+python "$d/brightness.py"
+python "$d/flux_controls.py"
 python "$d/edges.py"
 python "$d/older_field.py"
 python "$d/older_field.py" --extra
