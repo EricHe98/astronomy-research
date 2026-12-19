@@ -4,6 +4,8 @@ The black-widow pulsar **PSR J1641+3627G** in the globular cluster M13 has a com
 
 [Read the findings](FINDINGS.md) · [Reproduce the measurement](REPRODUCE.md) · [Browse the code](scripts/) · [Data sources and credits](CREDITS.md)
 
+**Separate field study** · [Probable processing effect in Gaia’s eclipse predictions](investigations/gaia-eclipse-audit/README.md). The same spacecraft visits give weaker predicted patterns in two samples. The [report](investigations/gaia-eclipse-audit/REPORT.md) explains why the Roman check remains inconclusive.
+
 ![Roman F146 light curves folded on the radio orbit and maps of the varying light in October and November](evidence/m13_two_epoch_orbit.png)
 
 The left panels show brightness changes over one orbit. The right panels locate the varying light relative to the radio position and nearby Hubble stars. Detector orientation changes between visits.
