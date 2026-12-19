@@ -1,0 +1,2 @@
+file,source,query,rows,sha256,member
+renorm.zip,https://anonftp.cosmos.esa.int/pub/GAIA_PUBLIC_DATA/Gaia_DR4/gaia-dr4-coefficients-for-photometric-error-renormalization.zip,,36,5f77c4e58643d855f63cd8d1894b8c5bfc169fa9c2eafd85fc6308885cb1fd3f,dr4-coefficients-for-photometric-error-renormalization/AdditionalErrorsGfov.csv
