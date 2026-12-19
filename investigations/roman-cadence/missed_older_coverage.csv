@@ -1,0 +1,3 @@
+id,old,kind,f,g,method,has_id,returned,found,valmin_ra,valmax_ra,valmin_decl,valmax_decl
+OGLE-LMC-DSCT-08740,LMC_SC6_555623,singlemode,10.9473377224,14.2279185233,dia2,True,8,True,05:21:23.66,05:21:24.62,-69:35:10.4,-69:35:05.4
+OGLE-LMC-DSCT-08740,LMC_SC6_555623,singlemode,10.9473377224,14.2279185233,psf2,True,6,False,05:21:23.66,05:21:24.62,-69:35:10.4,-69:35:05.4

@@ -1,0 +1,13 @@
+# Additional older observations and adverse controls
+
+18 December 2026, after [the V test](visible.csv) and before the new OGLE-III photometry and the first completed Roman detector. Eight of ten published doubles passed in V. Only one of 266 labelled singles did, 01317. This star missed the original optical threshold (4.20 versus 5) and the 648-frame field entirely. It cannot be promoted into the primary sample. The V result is post-selection. Its secondary changes the case for checking earlier epochs. Of the nominal singles that passed in I, none also passed the V test. Nine stars including 08375 have no V file. The V score of the second-ranked I case, 08620, was only 0.23.
+
+## Earlier measurements
+
+Test the OGLE-III I data for **every** positional match, retaining the 01386 fallback as a shared-data check. Test the earlier V measurements where available. Use the frozen frequencies and fixed-passband method from [the additional plan](FOLLOWUP.md). For the earlier survey, compare dates with the corresponding fourth-phase I and V records and restrict to non-overlapping dates. Keep the original coverage, sign, vector error, daily comparisons and four-error diagnostic thresholds. No revisiting the 01317 frequency or testing a new alias in place of the locked value. Inspect all failures. The existing strong example, 08375, lacks an OGLE-III delta Scuti match. Reaching the same score again in a different ground survey phase cannot resolve a blend.
+
+## Instrument and image checks
+
+WFI11 headers for the 69 additional long-visit exposures show no antenna moves, truncation or engineering warnings. As for the listed 579, the data-problem field reads a question mark. Pointing jitter varies substantially in both groups. Besides the 579-only comparison, check the brightest optical case after modelling major and minor jitter and their orientation, and after dropping high-jitter observations. Report the shift in the two complex coefficients as well as the amplitude. Strong instability would undermine the catalogue result even if a simple time-block error were small.
+
+Make a test that can send the second peak to the wrong star. Use a real, different PSF in the image of 08375, the nearby bright star south of the target. Add variability on the **observed light of this other star** at an independent period with a non-sinusoidal waveform. Fit this artificial frequency in place of the proposed secondary, with the original primary retained. The spatial pipeline must identify two separate locations when there really are two. This is a sensitivity test at this separation and brightness, never independent evidence or a limit for unresolved pairs. Retain a negative outcome.

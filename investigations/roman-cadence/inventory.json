@@ -1,0 +1,18 @@
+{
+  "cut_utc": "2026-12-18T17:36:15.2370000",
+  "wfi01": 15235,
+  "programs": 50,
+  "wfi01_l4": 14883,
+  "wfi01_hash": "7f9f35088ee2420bd254988e2bf14e41fb39642fee1a139ee22ac0c6d221758f",
+  "program1018": 15570,
+  "program1018_hash": "918e0eef93707c48157cea931fcba1d8cee387aabce5d1e323e5dc40d0c4d019",
+  "catalog": {
+    "ident.dat": "edc19f8101497f694332d8accd2b2fd16a60d980aedbd48da7cdab36fae8e150",
+    "dsct.dat": "a1f9637ffef1efede4e8aec62299a78391400e0a3c5cfa7708c351f5af9ebcdb",
+    "remarks.txt": "e0810d04e9b55a4d2c1feb9256aa86efdbae01e51a35919332dd298fcf04d30c"
+  },
+  "full_counts": {
+    "singlemode": 14617,
+    "multimode": 639
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "commit": "3fcfac3ff962f14dd1d8af9ab2b4ad5aa80e1b9c",
+  "files": {
+    "dsct_dateA_confirmed": {
+      "n": 4473,
+      "sha256": "0d861f940c0e1b8672ad8e1ac1e8918cebcaba0b1da835a0f7e8ae35e96271d2"
+    },
+    "dsct_dateA_not_confirmed": {
+      "n": 3659,
+      "sha256": "a62c8c09eed7f9499a9579810b930a3f6c6b53d26402cacb1571b3865660069c"
+    },
+    "dsct_dateA_not_measurable": {
+      "n": 3056,
+      "sha256": "aab42b5bf0d8411ef68a9a55874edfd505c44574133c4a8bbc6519b18852092f"
+    },
+    "ew": {
+      "n": 1800,
+      "sha256": "50f2727580fd2a716c4e917ee2fe7a5d6c0a394ef0248d7acb3893266ab1fe6e"
+    },
+    "ea": {
+      "n": 804,
+      "sha256": "fcd81d3e857ee8c07deb4f5d11759095349843190ed558ba03059268db412d8d"
+    },
+    "rot_ell": {
+      "n": 1375,
+      "sha256": "00f8c36216fcb5ff77ccd1f9ac74e77f3f3daff043fb64a7ef33c74c91568933"
+    },
+    "rrl": {
+      "n": 178,
+      "sha256": "4f6d9c550647e9c2b4af547f21e5ef5ba30cbb277b10d6af5287cd807c599c23"
+    },
+    "uncl": {
+      "n": 2123,
+      "sha256": "a66e62eee1f050008f837a32cf2f87af4b781524ff26e69a6173c4d721e0035c"
+    }
+  }
+}

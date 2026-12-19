@@ -1,0 +1,92 @@
+# Two rhythms in a crowded field · Inconclusive whether one star produces both
+
+## Maintainer’s brief
+
+A star in the direction of the Large Magellanic Cloud brightens about every **2 hours 44 minutes**. Take out that pulse and another rhythm remains, about **2 hours 6 minutes** long. The evidence for a shared source is **inconclusive**. Leave this sightline out of a list of secure double pulsators.
+
+**Why take the second rhythm seriously?** OGLE found the variable. [Cao and colleagues](CREDIT.md) already flagged more than one period in Roman data. We measured a specific pair in optical data from 2010–2020, then looked for exactly those two rhythms in older observations and in space. Both recur in data going back to 1997. A telescope on Earth can mistake a rhythm for one that runs one cycle per day faster because it misses daylight hours. In a nearly day-long sequence from space, the strongest of four such alternatives explains only about a twentieth as much extra variation.
+
+**What could be wrong?** First, two unresolved stars can do this. A star about nine times as bright lies close by. On the shorter Roman visit the strongest patch changing every 2.11 hours can land beside that neighbour. Light shifting across the detector could do that too. Second, the short visit is too brief to tell some rhythms apart. Third, a pattern that might physically link the two pulses nearly matches the telescope’s pointing cycle. A specialist could accept the timing evidence and still reject a claim about what happens inside one star.
+
+**Why it matters.** Astronomers use how fast a star pulses to estimate its true brightness. For this pair, choosing the shorter rhythm as the fundamental would lower an inferred distance by about 15% if the longer one were actually the fundamental. We have no evidence anyone made that mistake here. The useful result is a pair of periods to test and a reason to keep this object out of a calibration sample. A sharper movie spanning several 9¼-hour beats, with a different pointing pattern, could show which star varies at each period.
+
+![After removing the main pulse, three datasets show the weaker rhythm. The second row shows the Roman field and the two patches of changing light.](two-clocks.png)
+
+Read across the top. Points at the same stage of the shorter cycle are averaged. Each panel allows its own time of maximum light. The alternative curve shows the best daily rival at those same times. The maps below use the full long visit. **What those maps hide is the central issue** in the two figures below.
+
+## Specialist report
+
+**Assessment · Inconclusive common origin.** The optical leader is OGLE-LMC-DSCT-08375 at 05h19m34.96s, −69°36′06.5″ (J2000). This is a worked example from a search of 266 nominal singles. We selected it on the optical data. Its checks on older epochs are targeted follow-up. No priority claim is made for discovering the variable, detecting multiplicity or assigning pulsation modes.
+
+### Prior work and comparison
+
+| Source | Previously reported | This audit |
+|---|---|---|
+| [OGLE-IV catalogue](https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/dsct/) and [Soszyński et al.](https://arxiv.org/abs/2309.15147) | Single, 0.11366643 ± 0.00000012 d, I = 20.003, amplitude 0.261 mag | Adopted that primary. In 826 I measurements the best additional period in the search band is 0.08778834 d. The secondary has a sinusoidal semiamplitude of 0.075 ± 0.008 mag. No V series for this object. |
+| [OGLE-II photometry](https://ogledb.astrouw.edu.pl/~ogle/photdb/overview.html), LMC_SC7 565584 | Earlier photometric counterpart, no second period used as input | Both locked frequencies recovered in 459 difference-image measurements. Secondary 0.080 ± 0.012 mag. A nearby light curve also carries the primary. |
+| [Cao et al., RLMCV 11-022050](https://github.com/macrogrants/skydex/blob/3fcfac3ff962f14dd1d8af9ab2b4ad5aa80e1b9c/findings/code/roman-lmc-short-period-variable-candidates/periodic_dsct_dateA_confirmed.csv#L1122), unreviewed | F146 AB 20.70, 2.71868 ± 0.00625 h, flags `bm`, including an additional period. One numeric period in the row | The ground prediction of 2.7280 and 2.1069 h fits the 648 long-visit fluxes. We cannot identify their secondary from the row. Their measurements share our Roman photons. |
+| [vishnu597, R1018_WFI11_021124](https://huggingface.co/datasets/vishnu597/roman-wfi-lmc-timeseries-variables/tree/4cb0683ff2838b86e0657e09fce8caef86cb4100), unreviewed | F146 AB 20.702, peak 2.72250 h, 647 long and 216 short measurements | 648 and 216 here. The catalogue supplies a primary comparison only. |
+| [AE Ursae Majoris](https://arxiv.org/pdf/2309.07989#page=2) | 11.6257 and 15.0314 cycles/day, ratio 0.7734, many combination terms | Ratio 0.77233 here. A comparable network of robust combinations is missing. |
+
+The catalogue aliases LMC503.12.9173 and LMC103.4.78371, searches by position, and limits of the initial literature search are in [the image plan](POSITION.md). [The later table search](CREDIT.md) supersedes its preliminary novelty assessment. The Roman flag was found after the optical search and before examining our Roman frequency fits.
+
+### Methods and evidence
+
+1. **Select on the ground.** Following [generalized least squares periodograms](https://arxiv.org/abs/0901.2573) and [the treatment of aliases](https://arxiv.org/abs/1703.09824), fit seasonal zero points and primary sine and cosine terms where well sampled, plus global second and third harmonics. Bound the inverse-variance weights and downweight outliers. Search both orientations for a shorter-to-longer ratio of 0.755–0.785. Refine the six strongest local peaks per orientation and retain one winner. Search two neighbouring bands identically. [Optical rules](OPTICAL.md) and [all results](optical.csv). The 10.64 projected-error score for 08375 falls to 8.86 using the full coefficient vector. Neither is a trial-corrected significance.
+2. **Freeze the frequencies.** Use 8.79767228 and 11.39103420 cycles/day. On the ground the strongest daily rival kept 88.6% of the improvement over a primary-only fit. The two annual rivals kept 22.9% and 37.0%. A separate fit using only early seasons **failed** to predict the later phase. Its frequency changed by 0.000116 cycles/day and the later signed score was −0.70. Thus the later tests refit phases and do not count cycles across decades. [Rivals](aliases.csv) and [season predictions](season_confirmation.csv).
+3. **Change epoch.** In the 1997–2000 OGLE-II data fit both frequencies at once with independent phases and seasonal offsets. Test all five returned objects and four daily rivals per frequency. In 565584 the strongest rivals keep 73.5% and 70.7% of the respective gains. In 388908 the primary is 0.0118 mag and the secondary fails its three-error test. The old images can mix light. The alternate point-spread-function extraction uses the same exposures. [All fits](historical.csv) and [all alternatives](historical_aliases.csv).
+4. **Change telescope and wavelength.** On WFI11 in program 1018 match the one clean catalogue source within 0.35″ and track it to 0.08″ after local registration. Calibrate against a separate set of nearby stars. Fit relative magnitudes with an offset, trend, three primary harmonics and one secondary sine and cosine pair. Refit each ±1 and ±2 sidereal cycles/day rival with the same weights. The gain is the decrease in weighted residual sum of squares. Test each visit separately. [Extraction rules](ROMAN.md) and [all exposure times](visits.csv).
+5. **Locate the changing light.** Register 49 × 49 calibrated cutouts in sky coordinates. Fit the frequencies in linear intensity at each position with pointing and subpixel terms, then repeat including five components measured in the outer field. Locate each smoothed amplitude maximum independently within 1.6″. Inspect competing peaks, signed residuals and complete block deletions. Require peaks within 0.10″ of the same star, separation plus twice its error under 0.15″, and no comparable rival or model-dependent identification. [Frozen rules](POSITION.md) and [the strongest objection](ADVERSARIAL.md).
+
+The [plotted folds](folds.csv) use one common primary waveform per optical survey for visual comparison and heliocentric times for Roman. As a result the OGLE-IV daily rival retains about 89% in the plot. Error bars take the larger of the scatter of the mean and the relevant block estimates, with a 0.004 mag Roman floor. The folded curves reuse their fitted phases.
+
+### Error budget and independent checks
+
+| Dataset | Primary semiamplitude (mag) | Secondary semiamplitude (mag) | What limits the secondary |
+|---|---:|---:|---|
+| OGLE-IV, 826 points, 11 seasons | Fixed primary frequency, season-dependent amplitude | 0.0746 ± 0.0084 | Regression 0.0070, projected delete-season 0.0066, vector 0.0084. Search and alias uncertainty remain separate. |
+| OGLE-II, 459 points, 5 season groups | 0.1070 ± 0.0150 | 0.0803 ± 0.0122 | Regression 0.0122, vector delete-season 0.0093. Neighbours share light. |
+| Roman, 29–30 Nov 2026, 648/648 in 21.21 h | 0.0602 ± 0.0062 | 0.0316 ± 0.0063 | Regression 0.0013, local comparison 0.0006, half-hour 0.0063, two-hour 0.0042, 108-step group 0.0048. |
+| Roman, 17 Nov 2026, 216/216 in 6.88 h | 0.0608 ± 0.0281 | 0.0271 ± 0.0217 | Regression 0.0027, local comparison 0.0021, half-hour 0.0180, two-hour 0.0217. Just four two-hour groups. |
+
+Errors are sensitivity scales for the fitted source, including correlated scatter. Use the largest relevant scale, including the 0.004 mag floor in F146. A blend can bias the attribution by the entire amplitude. That discrete uncertainty cannot be folded into a small symmetric error. The two Roman visits differ in photons, pointing and date. Both use WFI11, the same filter, much of the same calibration and the same sky.
+
+**Long visit.** The secondary scores 5.05. The strongest daily alternative retains 4.94% of the gain. None of the 228 local comparison stars scores that high (maximum 1.06). The smallest add-one rank is 1/229. That is the resolution of this local comparison, with no allowance for searching the field or for the target’s unusually strong primary. A new observation would be more informative than duplicating control draws. The [long-visit sensitivity checks](stability_late.csv) give 0.0311–0.0316 mag when restricting to the 579 scans on the STScI list, selecting lower jitter, fitting pointing terms or giving the 108 repeated positions separate offsets. We include the 69 additional distinct archive exposures. They barely change the amplitude.
+
+**Short visit.** A daily rival is 4.7% better by gain. [Predicting these data from the long visit](TRANSFER.md), fitting only a new offset and trend, lowers rms from 4.58% of median flux to 4.02% with the pair and 3.68% with harmonics and combinations. The decreases in mean squared error are just 2.14 and 2.45 times their largest block scales. The simple model’s secondary phase difference is −0.005 ± 0.141 cycle. The high-order model fitted to this short sequence alone is unstable. [Forecast](prediction_summary.csv), [phase](phase_change.csv) and [weight sensitivity](stability_early.csv).
+
+![Two ways of treating flagged pixels. The panel with two hours omitted shows the weaker peak move. The planted off-source signal tests whether the method can recognise a blend.](neighbour.png)
+
+**Why the location test failed.** In all long images together the peaks are 0.0025″ apart. Remove hours 12–14 and the pointing-only fit jumps to a peak 0.83″ away. Adding the field components prevents the jump. The 0.75″ block scatter describes a switch between two locations. Quoting just the full-fit separation would be misleading. With the original mask an artificial variation planted at the bright neighbour misses its true centre by 0.21″ on the long date and 0.31–0.32″ on the short date, outside our 0.10″ tolerance. [Original fits](locations_late.csv), [deletions](position_omissions_late.csv), [long](challenge_late.csv) and [short](challenge_early.csv) challenges.
+
+**What changes with the mask?** In 525 of 648 long images the closest native pixel at the bright star has only a jump flag. Rounding the coordinates gave 524 in an earlier check. After requiring four clean interpolation pixels, only 34 long and one short measurement survive there. [STScI distinguishes a jump from an unusable pixel](MASK.md). Allowing jump-only pixels restores 648 and 214 measurements and recovers the artificial source to 0.005–0.006″ and 0.030–0.046″. This is a diagnostic on the same data. The long position stabilizes, but both short models now put the strongest secondary patch **about 0.78″ from the primary**, by the bright neighbour. Its own catalogue flux gives just 0.0010 ± 0.0040 mag at that frequency. Adjacent positive and negative changes could be image motion. We cannot attribute the secondary to the neighbour either. [Long](mask_audit_late.csv) and [short](mask_audit_early.csv) omissions, [short locations](locations_early_jump.csv) and [both](challenge_late_jump.csv) [challenges](challenge_early_jump.csv).
+
+![The prediction from the long visit against all 216 short-visit measurements, including the deep outlier. The weak signal peaks in different places on the two dates.](short-visit.png)
+
+At step 7 one point is 42% below median. Its central pixel has a jump and low quantum efficiency, the only such case in [864 central pixels](target_core.csv). We retained it. Omitting it after inspection gives rms 3.42%, 2.82% and 2.18% in the same order. [All sensitivity results](prediction_sensitivity.csv). This single point cannot establish an eclipse.
+
+**Do the two pulses interact?** In linear flux the sum at 20.1887 cycles/day appears at 4.18 ± 0.79% in OGLE-IV and 1.86 ± 0.37% in the initial long fit. It fails in OGLE-II. A repeated 36-scan pattern is near 20.34 cycles/day. Removing the 108-step pattern retains at least 97% of ideal sensitivity to either parent but only 21% to their sum. The long result becomes about 1.85 ± 1.36%. The difference term fails in the optical. A residual near 29.025 cycles/day prompted a check at exactly twice the primary plus the secondary, 28.9864 cycles/day. No convincing independent confirmation followed. See [pointing conflict](POINTING.md), [cadence](cadence_late.csv), [ground](cross_terms_ground.csv), [long](cross_terms_late.csv) and [short](cross_terms_early.csv) terms. These checks supply no secure physical link.
+
+### Physical parameters and interpretation
+
+| Quantity | Value | Interpretation and assumption |
+|---|---:|---|
+| Longer and shorter periods | 2.72799 h and 2.10692 h | Local scales of 0.013 and 0.0095 s around the chosen optical peaks. These include waveform changes and season omissions. They exclude switching aliases, blending and secular drift. [Fits](periods.csv) |
+| Period ratio and beat time | 0.772333 ± 0.000002, 9.25 h | Conservative sum of the two conditional fractional errors for the ratio. The relative phase makes 2.29 turns on the long visit and 0.74 on the short. |
+| Apparent brightness | I = 20.003, F146 AB ≈ 20.70 | Distinct passbands and zero points. No V light curve, secure temperature or individual mass. |
+| Reddening and I after extinction correction | E(V−I) = 0.064, I₀ ≈ 19.91 | [Red-clump map](https://ogle.astrouw.edu.pl/cgi-ogle/get_ms_ext.py?radec=05%3A19%3A34.96+-69%3A36%3A06.5&coord=rd) over 3.4′. With Aᵢ/E(V−I) = 1.5, Aᵢ = 0.096. Using 1.1–1.7 and the local spread of −0.082 to +0.081, bounded at zero extinction, gives I₀ = 19.76–20.00. This is a sensitivity range. |
+| Conditional distance and absolute I | 49.59 kpc, about 162,000 light-years, Mᵢ ≈ +1.43 | Adopt [the LMC distance modulus](https://arxiv.org/pdf/1903.08096#page=3) of 18.477 ± 0.004 statistical ± 0.026 systematic mag. Membership, depth and dilution are unmeasured. |
+| Mean density if the longer pulse is radial fundamental | 0.077–0.084 of the Sun’s | (Q/P)² using [Q = 0.0315–0.033 d](https://academic.oup.com/mnras/article/516/2/2080/6652514). Model illustration only. |
+| Scale of an unresolved blend | 0.10″ spans about 4,960 AU at that distance | Even an apparent coincidence at our tolerance leaves room for two stars. |
+
+The two nearest [Gaia entries](gaia_near.csv) are 0.128″ and 0.133″ from the OGLE position. The catalogue reports 184 and 41 G measurements. Their epoch flags are missing in the join and their parallaxes are uninformative. A third at 0.227″ has 63 G measurements. These rows do not give a unique counterpart.
+
+**How ordinary is the ratio?** In the [catalogue comparison](peers.csv), 470 of 639 published multiples have their first two periods in the selected ratio band. The 54 within 0.03 dex of this longer period have median I = 19.93 and middle 68% from 19.77 to 20.10. Scaled by 0.1 dex in period and 0.005 in ratio, the nearest example is OGLE-LMC-DSCT-03414, with periods 0.116268 and 0.089855 d, ratio 0.772823 and I = 20.007. This is a close match among known multiples, with no inference about incidence in all stars.
+
+**Consequence for distances.** [Table 2 of Soszyński et al.](https://arxiv.org/pdf/2309.15147#page=16) gives dereddened I as 16.778 − 3.203 log₁₀ P for the fundamental and 16.290 − 3.353 log₁₀ P for the first overtone, with P in days. Those assignments predict 19.803 and 19.833. Both are plausible. Labelling the short one as fundamental instead predicts 20.162, a shift of 0.359 mag. At fixed observed brightness the distance would be multiplied by 10^(−0.359/5) ≈ 0.85. [Calculation](context.json). This illustrates why mode labels matter. It does not revise an LMC distance.
+
+### Decision and what could settle it
+
+**Inconclusive.** Retain the line of sight and the two frequencies for follow-up. Exclude it from a secure calibration list. A second instrument with finer resolution, several beat cycles, different pointing cadence and demonstrable recovery of deliberately displaced sources would address the strongest objection. Independent colour information and clean combination terms would then bear on radial-mode assignment. A specialist data note for *Research Notes of the AAS* could document the cross-epoch test if the source ambiguity is resolved. For now this is a research record. [Reproduction instructions](REPRODUCE.md).
+
+An automated research assistant selected and ran the tests, drafted the interpretation and checked the saved evidence. No independent expert review has taken place.

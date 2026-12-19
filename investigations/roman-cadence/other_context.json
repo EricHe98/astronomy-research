@@ -1,0 +1,48 @@
+{
+  "I": 20.813,
+  "red_clump": {
+    "E_VI": 0.093,
+    "minus": 0.071,
+    "plus": 0.076,
+    "RC": 0.981,
+    "RC0": 0.888,
+    "peak": 0.094,
+    "SFD": 1.503,
+    "box_arcmin": 3.4,
+    "grid_arcmin": 0.85
+  },
+  "A_I": 0.1395,
+  "I0": 20.673499999999997,
+  "M_I_assuming_LMC": 2.196499999999997,
+  "I0_dust_sensitivity": [
+    20.5257,
+    20.7888
+  ],
+  "predict_I0_fundamental": 20.53453747859128,
+  "predict_I0_overtone": 20.577224576205047,
+  "mislabel_short_as_f": 20.873431052068227,
+  "mislabel_long_as_o": 20.22246024530645,
+  "mag_offset": 0.33889357347694826,
+  "distance_if_short_used_over_correct": 0.855502504539791,
+  "correct_distance_over_short_used": 1.1689036498355314,
+  "longer_h": 1.61210304,
+  "shorter_h": 1.263536370497648,
+  "beat_h": 5.8437911660679305,
+  "ratio": 0.7837813955723625,
+  "conditional_ratio_scale": 2.2262106983807955e-06,
+  "shorter_error_s": 0.006544863360883971,
+  "longer_error_s": 0.008133783730361057,
+  "closest_metric": "OGLE-LMC-DSCT-05818",
+  "n_band": 470,
+  "n_close": 14,
+  "peer_I": [
+    19.57948,
+    20.372500000000002,
+    20.84656
+  ],
+  "density_solar_if_radial": [
+    0.21991659220011037,
+    0.2413597066323207
+  ],
+  "separation_AU_per_0p1_arcsec_at_49p59_kpc": 4959.0
+}

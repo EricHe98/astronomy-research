@@ -1,0 +1,13 @@
+group,sample,n,long_position,two_positions,repeat,changed_long,changed_repeat,changed_match_flux,changed_outside,changed_missing_weak,changed_secondary
+all,all,276,163,117,117,32,23,11,9,23,2
+all,both_dates,157,128,117,117,23,23,11,9,23,2
+all,different_detectors,51,38,38,38,6,6,2,4,6,0
+development,all,46,43,26,26,8,5,2,3,5,0
+development,both_dates,33,30,26,26,5,5,2,3,5,0
+development,different_detectors,8,8,8,8,2,2,0,2,2,0
+reserved_detectors,all,156,120,91,91,24,18,9,6,18,2
+reserved_detectors,both_dates,124,98,91,91,18,18,9,6,18,2
+reserved_detectors,different_detectors,43,30,30,30,4,4,2,2,4,0
+short_only,all,74,0,0,0,0,0,0,0,0,0
+short_only,both_dates,0,0,0,0,0,0,0,0,0,0
+short_only,different_detectors,0,0,0,0,0,0,0,0,0,0

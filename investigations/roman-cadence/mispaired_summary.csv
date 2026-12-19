@@ -1,0 +1,10 @@
+sample,separation,assignments,stars,repeated,repeat_stars,also_original,same_position,max_primary_cycles,max_nearest_cycles
+all,all,310,155,18,17,18,18,0.268165356806,0.268165356806
+all,resolved,181,131,0,0,0,0,,
+all,overlap,129,105,18,17,18,18,0.268165356806,0.268165356806
+new_chip,all,102,51,3,3,3,3,0.173006288332,0.173006288332
+new_chip,resolved,74,47,0,0,0,0,,
+new_chip,overlap,28,24,3,3,3,3,0.173006288332,0.173006288332
+original_loss,all,46,23,6,5,6,6,0.24851336905,0.24851336905
+original_loss,resolved,22,18,0,0,0,0,,
+original_loss,overlap,24,19,6,5,6,6,0.24851336905,0.24851336905
