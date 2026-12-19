@@ -105,6 +105,10 @@ def peak(a):
     # Subpixel vertex in two orthogonal directions, with no catalogue prior.
     u=a[i,j]
     def delta(a,b):
+        # If the three-point stencil crosses a masked pixel, retain the
+        # winning grid coordinate. Do not move the peak to a cleaner star.
+        if not np.isfinite(a+b):
+            return 0.
         return np.clip(.5*(a-b)/min(a+b-2*u,-1.e-12),-.5,.5)
     east=E[i,j]-PIX*delta(a[i,j-1],a[i,j+1])
     north=N[i,j]+PIX*delta(a[i-1,j],a[i+1,j])
