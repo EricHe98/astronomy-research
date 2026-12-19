@@ -68,12 +68,12 @@ def examples():
     allpairs=pairs(s)
     t=read("target_models")
     chosen=[("4658165604849792384","Median candidate"),
-            ("4657979787352941312","Largest increase"),
+            ("4657979787352941312","Largest rise in field"),
             ("4658176187589367680","Known binary")]
     f=plt.figure(figsize=(11.4,9.35))
     grid=f.add_gridspec(3,3,left=.052,right=.963,top=.79,bottom=.16,
                         width_ratios=[1,2.05,2.05],hspace=.44,wspace=.22)
-    header(f,"What changes when Gaia measures the same visits again?",
+    header(f,"What changes when Gaia’s team reprocesses the same visits?",
            "Each row follows one star. Both plots use exactly the same visits and the same predicted orbit.")
     for i,(k,label) in enumerate(chosen):
         x=allpairs[allpairs.source_id==k]
@@ -168,7 +168,7 @@ def directions():
         ax.set_ylim(limit,-limit)
     f.text(.055,.073,"Vertical scale   G magnitude relative to the median. Higher points are brighter. Bars show single-visit errors.",
            fontweight="bold",fontsize=9.5)
-    f.text(.055,.042,"All panels share the same scale. An actual eclipse can coexist with this effect. Roman F146, north up and east left.",
+    f.text(.055,.042,"The rank correlation r uses magnitude, so a positive value means fainter light at right. Roman F146, north up and east left.",
            color=GREY,fontsize=9.2)
     finish(f,"directions")
 
