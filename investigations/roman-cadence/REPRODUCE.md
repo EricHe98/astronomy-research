@@ -1,0 +1,68 @@
+# Reproducing the two-frequency audit
+
+Use a fresh checkout and run from its root with Python 3.12. The tested interpreter was 3.12.14 on Windows. Set `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `OMP_NUM_THREADS` to 1 before launching Python. The [version list](requirements.txt) pins the analysis libraries used here. Network retrieval is anonymous. Avoid running the full archive stage on a metered connection. It reads tens of GB and may take hours. The scripts cache the remote files or selected columns under the repository’s ignored `data/cache/roman-cadence` folder. Keep that directory out of version control. No email, API key or mail submission is needed.
+
+## Scope and input versions
+
+The [selection](SELECTION.md), [ground implementation](OPTICAL.md), [validation](VALIDATION.md), [Roman rules](ROMAN.md), [spatial tests](POSITION.md) and later [colour](FOLLOWUP.md), [earlier epochs](OLDER.md) and [post-screen](RESIDUALS.md) records give the chronology. The [attribution audit](CREDIT.md) records a prior multiperiodic flag. Dates and the old reports matter when deciding what is new.
+
+- [MAST Roman](https://archive.stsci.edu/missions-and-data/roman) metadata are cut at the UTC instant in [inventory.json](inventory.json). The exposure and footprint digests cover the sorted filename, polygon, level list and start time with newlines. The live archive may revise metadata in place. The [STScI observing list](https://roman-docs.stsci.edu/files/278176941/278176948/1/1796739031571/visits_M.csv) has SHA256 `9cc6f4b139569d02e466cfaa6900e08e130fa6ecbda2ae22f3300f78fa84f1b7`. Compare [every header](visits.csv) including the extra 69 times. The official list dates to the original release. We do not know why it is shorter.
+- [OGLE-IV](https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/dsct/) supplies the published catalogue, light curves and cross-identifiers. Check the [bundle](optical_bundle.sha256) and [member hashes](optical_files.csv). The [OGLE-III](https://ogle.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/dsct/) photometry bundle has SHA256 `efc5c29c9db126e2853d0f4db39389fca768e8f702de9b30633d6a31f686d174`. The [earlier check](third_phase.csv) contains hashes of the individual series. The [OGLE-II database](https://ogledb.astrouw.edu.pl/~ogle/photdb/overview.html) generates archives dynamically. Verify member hashes in [historical.csv](historical.csv). The code reads the returned data without extracting user-supplied paths.
+- Check the [older catalogue digests](prior_hashes.json), [Roman comparison file hashes](previous_files.json) and Gaia query text in [neighbours.py](neighbours.py). A live VizieR response can include date or server-dependent comments. Compare the parsed associations as well as raw hashes. The [Skowron et al. map](https://ogle.astrouw.edu.pl/cgi-ogle/get_ms_ext.py) returns red-clump reddening statistics for the optical coordinate.
+- Roman catalogue names follow `s3://stpubdata/roman/public/1018/L4/{fileSetName}_cat.parquet`. The catalogue digest concatenates the six full columns named in [catalogues.py](catalogues.py) in order as little-endian 64-bit floats before spatial filtering. Retain rows once in the union of 40 arcsec patches, with original row identifiers. The image reader requests HTTP byte ranges from the corresponding L2 calibrated ASDF file. Hash separately the YAML header through its terminator and the contiguous arrays of science intensity, data quality and uncertainty for each 49 × 49 cutout. The image metadata record the version ID, ETag, centre, origin and local sky transformation.
+
+## Commands
+
+In a POSIX shell the variable below is a path from the repository root. In PowerShell set `$d = "investigations/roman-cadence"` instead. Avoid concurrent writers for any given detector and date.
+
+```sh
+d=investigations/roman-cadence
+python -m pip install -r "$d/requirements.txt"
+python "$d/windows.py"
+python "$d/prior.py"
+python "$d/archive.py"
+python "$d/ground.py"
+python "$d/season_check.py"
+python "$d/neighbours.py"
+python "$d/historical.py"
+python "$d/visible.py"
+python "$d/third.py"
+python "$d/previous.py"
+python "$d/other.py"
+python "$d/physical.py" ground
+python "$d/shapes.py" ground
+python "$d/context.py"
+python "$d/visit_audit.py"
+python "$d/test_audit.py"
+```
+
+For a smaller replay use `--sca 11` on each of the three detector commands in a visit. This covers the worked example but omits most of the targets. Skip the two collection commands and family script in that case. The full census uses all detectors. A fresh download can resume from completed catalogue files. The alignment writes cached time series, zero points, rejection codes and reference rows for each source. The scan stores per-source and per-comparison fits next to them. Collection refuses to pass if a detector ledger is absent.
+
+```sh
+python "$d/catalogues.py" late
+python "$d/align.py" late
+python "$d/scan.py" late
+python "$d/scan.py" late --collect
+python "$d/family.py"
+python "$d/images.py" late
+python "$d/stability.py" late
+python "$d/physical.py" late
+python "$d/shapes.py" late
+python "$d/sky.py" late
+python "$d/challenge.py" late
+python "$d/evidence.py"
+
+python "$d/catalogues.py" early
+python "$d/align.py" early
+python "$d/scan.py" early
+python "$d/scan.py" early --collect
+python "$d/images.py" early
+python "$d/stability.py" early
+python "$d/physical.py" early
+python "$d/shapes.py" early
+python "$d/sky.py" early
+python "$d/challenge.py" early
+python "$d/phase.py"
+```
+
+The small software tests check alias rejection, visit IDs, the match and rejection ledger, cycle removal and map orientation. They are not tests on independent stars. Compare the regenerated tables against a clean checkout. Give special attention to any changes in the coverage, source chosen, status, scores near a threshold or location of the peak. Hardware and floating-point libraries can affect the last digits. Do not treat a raw input revision as numerical roundoff.
