@@ -14,6 +14,7 @@ STEPS = {
     "photometry": ["acquire both", "lightcurves early --redo", "lightcurves late --redo",
                    "score early", "score late", "evaluate", "replay", "examples",
                    "order early", "order late"],
+    "review": ["ranking", "watch_figure", "check_direct"],
 }
 
 

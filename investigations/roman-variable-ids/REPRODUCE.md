@@ -9,6 +9,7 @@ The catalogue audit needs only NumPy, pandas and Astropy plus the committed tabl
 ```sh
 python -m pip install numpy==2.5.5 pandas==3.1.2 astropy==8.0.3
 python investigations/roman-variable-ids/audit.py
+python investigations/roman-variable-ids/check_direct.py
 ```
 
 ## Rebuild from public sources
@@ -20,6 +21,7 @@ python -m pip install -r investigations/roman-variable-ids/requirements.txt
 python investigations/roman-variable-ids/run.py --stage catalogue optical --verify
 python investigations/roman-variable-ids/run.py --stage images --verify
 python investigations/roman-variable-ids/run.py --stage photometry --verify
+python investigations/roman-variable-ids/run.py --stage review --verify
 ```
 
 The catalogue and optical stages are enough to rebuild the published-event comparisons and the two displaced-eclipse fits. The image stage fetches 355 calibrated cutouts by byte ranges, about 2.38 GB transferred in this run. The direct photometry stage reads six columns of each of 15,552 public source catalogues. Allow many hours and tens of GB of network traffic for a cold rebuild. Carry unfinished downloads forward in the cache. An incomplete archive request is a failure and must be retried. Use `--workers 3` to reduce concurrent transfers. No worker is needed between replays.
@@ -37,7 +39,13 @@ The catalogue and optical stages are enough to rebuild the published-event compa
 | Eclipse geometry | [secondary.py](secondary.py) | [Extra inputs](extra_sources.csv), [optical fits before time comparison](optical_centres.csv), [all 60 comparisons](secondary_test.csv) |
 | Evidence plots | [figures.py](figures.py) and [geometry_figure.py](geometry_figure.py) | [Fractions and intervals](watch_rates.csv), [binned optical points and season ranges](optical_bins.csv) |
 | Image positions | [stamps.py](stamps.py), [shared range reader](../../scripts/roman_cutout.py), [spatial.py](spatial.py), [fields.py](fields.py) | [Exposure, image origin, header and cutout hashes](image_inventory.csv), [every mask and smoothing choice](locations.csv) |
-| Four-hour flux tests | [acquire.py](acquire.py), [lightcurves.py](lightcurves.py), [score.py](score.py), [evaluate.py](evaluate.py), [replay.py](replay.py), [examples.py](examples.py) | Exact thresholds in [the validation plan](VALIDATION.md) and [the two-schedule extension](REPLAY.md) |
+| Archive coverage | [acquire.py](acquire.py) and [lightcurves.py](lightcurves.py) | All [early](sources_early.csv) and [late](sources_late.csv) files, with membership of the [STScI list](visit_list.csv) |
+| Four-hour flux | [score.py](score.py) and [evaluate.py](evaluate.py) implement the [direct rules](VALIDATION.md) | [Early](direct_early.csv) and [late](direct_late.csv) watches, [primary comparison](direct_primaries.csv), [field controls](field_controls.csv), [optical splits](optical_splits.csv), [sensitivity and omitted detectors](direct_tests.csv), [combined decision](replication.json) |
+| Both timetables | [replay.py](replay.py) and [comparison design](REPLAY.md) | Older [early](older_direct_early.csv) and [late](older_direct_late.csv) watches, [paired parents](paired_watches.csv), [every comparison](replay.csv), [combined decision](replay.json) |
+| Nearby components | [score.py](score.py) and [examples.py](examples.py) | Updated [early](neighbours_early.csv) and [late](neighbours_late.csv), older [early](older_neighbours_early.csv) and [late](older_neighbours_late.csv). Each includes the band medians, comparison scatter, rejected frames and all rows out to 2″ |
+| Diagnostic objects | [examples.py](examples.py) | [Early](special_early.csv) and [late](special_late.csv) statuses, [early](component_tests_early.csv) and [late](component_tests_late.csv) tests, [early](neighbourhoods_early.csv) and [late](neighbourhoods_late.csv) positions, [early](examples_early.csv) and [late](examples_late.csv) series |
+| Control allocation | [order.py](order.py) and [design](ORDER.md) | [Early](swap_tests_early.csv) and [late](swap_tests_late.csv) comparisons. Updated [early](swap_direct_early.csv) and [late](swap_direct_late.csv) and older [early](swap_older_direct_early.csv) and [late](swap_older_direct_late.csv) measurements side by side with their initial decisions |
+| Interpretation | [ranking.py](ranking.py), [watch_figure.py](watch_figure.py) | [Matched rankings](ranking.csv), [cumulative returns at every budget](rank_trace.csv), [example measurements](example_12356.csv) and [main figure](four_hours.png) |
 
 ## What the identifiers and hashes mean
 
