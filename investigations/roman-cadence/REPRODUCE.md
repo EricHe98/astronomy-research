@@ -72,6 +72,8 @@ python "$d/sky.py" early --allow-jump
 python "$d/challenge.py" early --allow-jump
 python "$d/mask_audit.py" early
 python "$d/phase.py"
+python "$d/transfer.py"
+python "$d/census.py"
 ```
 
 The small software tests check alias rejection, visit IDs, the match and rejection ledger, cycle removal and map orientation. They are not tests on independent stars. Compare the regenerated tables against a clean checkout. Give special attention to any changes in the coverage, source chosen, status, scores near a threshold or location of the peak. Hardware and floating-point libraries can affect the last digits. Do not treat a raw input revision as numerical roundoff.
