@@ -26,6 +26,10 @@ Use a unique DR4 source within 0.5″ of the OGLE position, show alternatives to
 
 For Roman, compare control outcomes with the central I waveform width as a sensitivity alternative to a peak depth. Keep the original choice (G width where available, otherwise published I depth) in the gate. A missing waveform or uncertain association cannot count as a successful positive.
 
+## Optical outcome · 19 December 2026
+
+[All 19,616 DR4 transit rows](gaia_files.csv) were acquired in 74 batches for 293 matches. Only 16/51 in the primary set pass optical measurability, one has a shortfall, and just 8/53 positive controls qualify. The [fainter positive check](short_check.csv) adds four measurable out of 34, including no measurable positive at G >19. **The composite cannot pass.** Finish the infrared and paired checks without moving the thresholds. See the [directional prediction](DIRECTION.md) for a secondary test of the leading systematic committed before looking at the pair axes or scan directions.
+
 ## Acquisition checkpoint · 19 December 2026
 
 The 64 unreserved OGLE light curves are available in OGLE-IV. All have at least six observations per phase bin. Forty-one have an unambiguous G counterpart with epoch data, of which three already occur in the main sample. Of 34 preselected infrared controls, 24 have G series. In the original G positive set the median colour BP−RP is −0.05 mag versus +0.89 mag for the 51 candidates. The median DR3 fraction of image fits with multiple peaks is 0% versus 5%. This mismatch prevents treating the controls as an unbiased estimate of reliability in the 51.
