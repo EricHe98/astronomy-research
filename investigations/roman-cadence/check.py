@@ -488,6 +488,75 @@ def check_forecast():
     assert (D/"additional-forecast.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
+def check_radius():
+    p=read("radius_inputs")
+    assert p.anchor.sum()==188 and p.id.is_unique
+    r=read("radius_bounds")
+    assert len(r)==80 and r.worst.max()<=.5
+    assert set(r.id)==set(p[~p.anchor].id)
+    assert (r.lower<=r.upper).all() and (r.outside==(r.lower>.5)).all()
+    assert set(r.omitted)==set(range(19))
+    assert (r.groupby("id").outside.all().sum()==2)
+    assert (r.groupby("id").outside.any().sum()==2)
+    assert r.nodes.min()>0
+    for chip,x in r.groupby("omitted"):
+        q=p[p.anchor&p.det.ne(chip)]
+        assert x.anchors.eq(len(q)).all()
+        for a in x.drop_duplicates("step").itertuples():
+            assert a.dra_min<a.example_x<a.dra_max and a.ddec_min<a.example_y<a.ddec_max
+            b=q.ra-a.example_x/(3600*np.cos(np.deg2rad(-69.5)))
+            dec=q.dec-a.example_y/3600
+            h=np.sin(np.deg2rad(dec-q.roman_dec)/2)**2+np.cos(np.deg2rad(dec))*np.cos(
+                np.deg2rad(q.roman_dec))*np.sin(np.deg2rad(b-q.roman_ra)/2)**2
+            np.testing.assert_allclose(7200*np.rad2deg(np.arcsin(np.sqrt(h))).max(),a.worst,atol=5.e-6)
+
+
+def check_red():
+    flux=read("intensity")
+    ids(flux,read("guide").id)
+    assert flux.control.sum()==52 and flux.proposal.sum()==4
+    for tag in ("I","late","early"):
+        np.testing.assert_allclose(flux[tag+"_change"]/flux[tag+"_base"],flux[tag+"_fraction"])
+    np.testing.assert_allclose(flux.relative*flux.mean_ratio,flux.variable)
+    assert (flux.late_error+1.e-10>=abs(flux.early_fraction-flux.late_fraction)).all()
+    frames=read("red_frames")
+    assert frames.fileSetName.is_unique and frames.eligible.sum()==244
+    times=read("red_times")
+    assert set(times.name)==set(frames[frames.eligible].fileSetName) and times.name.is_unique
+    hashes(times.header)
+    inventory=read("red_catalogues")
+    hashes(inventory.sha256)
+    assert set(times.name)==set(inventory.name) and inventory.name.is_unique
+    s=read("red_scores")
+    assert not s.duplicated(["id","row"]).any()
+    np.testing.assert_array_equal(s[["used","outside","unmatched","duplicate","flag","photometry","zero_point"]].sum(axis=1),
+                                  s.id.map(times.groupby("id").size()))
+    z=read("red_results")
+    ids(z,flux[flux.proposal].id)
+    hashes(z.codes_sha256)
+    observations=read("red_series")
+    omitted=read("red_omissions")
+    for a in z.itertuples():
+        d=observations[observations.id.eq(a.id)]
+        pulse=d[d.role=="pulse"].set_index("name").relative_mag
+        assert len(pulse)==a.n and pulse.index.is_unique
+        rival=d[d.rival].set_index("name").relative_mag
+        delta=(pulse-rival).dropna()
+        assert len(delta)==a.common
+        np.testing.assert_allclose(np.median(10**(.4*delta)),a.ratio,atol=1.e-7)
+        np.testing.assert_allclose(a.amplitude/(1+a.ratio),a.blend)
+        u=s[s.id.eq(a.id)&s.similar]
+        assert len(u[u.role=="control"])==a.controls
+        np.testing.assert_allclose(u[u.role!="pulse"].amplitude.max(),a.maximum)
+        if a.stable:
+            assert omitted[omitted.id.eq(a.id)&omitted.role.eq("pulse")].fit.all()
+        for pct in (20,40):
+            err=np.linalg.norm([a.scale,a.ground_err,a.amplitude*pct/100])
+            np.testing.assert_allclose(err,getattr(a,"scale"+str(pct)))
+            assert bool(getattr(a,"suggestive"+str(pct)))==bool(a.stable and a.unique and a.difference>2*err)
+    assert (D/"dilution.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def links():
     for doc in D.glob("*.md"):
         for url in re.findall(r"\]\(([^)\s]+)\)",doc.read_text(encoding="utf8")):
@@ -513,6 +582,8 @@ if __name__=="__main__":
         check_names()
         check_maps()
         check_forecast()
+        check_radius()
+        check_red()
         links()
     print("Verified ground sample and 864 WFI11 exposures"+("" if args.case else
           ", plus all 18 detectors, family ranks, assignment checks and local report links"))

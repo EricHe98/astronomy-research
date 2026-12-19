@@ -38,6 +38,8 @@ def zone(s,block):
 
 def dest(a):
     folder=LOCAL if str(getattr(a,"program","1018"))=="1018" else C/"additional_patches"
+    if a.fileSetName.endswith("_f087"):
+        folder=C/"red_patches"
     return folder/(a.fileSetName+".npz")
 
 

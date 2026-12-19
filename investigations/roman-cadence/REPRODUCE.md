@@ -89,11 +89,16 @@ python "$d/brightness_figure.py"
 python "$d/counterpart_trials.py"
 python "$d/counterpart_phase.py"
 python "$d/counterpart_figure.py"
+python "$d/radius.py"
+python "$d/intensity.py"
 python "$d/additional_windows.py"
 python "$d/additional_clock.py"
 python "$d/additional_catalogues.py"
 python "$d/additional_forecast.py"
 python "$d/additional_figure.py"
+python "$d/red_catalogues.py"
+python "$d/red_amplitudes.py"
+python "$d/red_figure.py"
 python "$d/counterpart_images.py" late
 python "$d/counterpart_images.py" early
 python "$d/counterpart_maps.py" late
