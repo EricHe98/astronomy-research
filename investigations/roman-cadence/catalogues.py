@@ -37,11 +37,12 @@ def zone(s,block):
 
 
 def dest(a):
-    return LOCAL/(a.fileSetName+".npz")
+    folder=LOCAL if str(getattr(a,"program","1018"))=="1018" else C/"additional_patches"
+    return folder/(a.fileSetName+".npz")
 
 
 def label(a):
-    return f"stpubdata/roman/public/1018/L4/{a.fileSetName}_cat.parquet"
+    return f"stpubdata/roman/public/{a.program}/L4/{a.fileSetName}_cat.parquet"
 
 
 def acquire(a,sky,s3):
