@@ -6,10 +6,17 @@ from windows import *
 SEED=120317
 
 
-def run():
+def run(wide=False):
     objects=population()
-    q=objects[(objects.kind=="singlemode")&objects.passes&(objects.late==648)].copy()
-    assert len(q)==15
+    q=objects[(objects.kind=="singlemode")&(objects.late==648)].copy()
+    assert len(q)==195
+    prefix="wide_" if wide else ""
+    if wide:
+        fits=read("stars_late")
+        q=q[q.id.isin(fits.loc[fits.second_score.notna(),"id"])]
+    else:
+        q=q[q.passes]
+        assert len(q)==15
     pools=[]
     targets=[]
     control_rows=[]
@@ -50,18 +57,30 @@ def run():
     if full:
         n=min(map(len,draws))
         maximum=np.stack([d[:n] for d in draws]).max(axis=0)
-        save(pd.DataFrame(dict(index=np.arange(n),maximum=maximum)),"family_maxima")
+        save(pd.DataFrame(dict(index=np.arange(n),maximum=maximum)),prefix+"family_maxima")
         for r in targets:
             r["sets"]=n
             if np.isfinite(r["score"]):
                 r["sets_above"]=sum(maximum>=r["score"])
                 r["rank_max"]=(r["sets_above"]+1)/(n+1)
     p=pd.DataFrame(targets).sort_values("id")
-    save(p,"family")
-    save(pd.DataFrame(control_rows),"family_controls")
-    print(p.round(4).to_string(index=False))
+    save(p,prefix+"family")
+    ref=pd.DataFrame(control_rows)
+    if wide:
+        counts=[]
+        for key,f in ref.groupby("id"):
+            payload=f.to_csv(index=False,float_format="%.12g",lineterminator="\n").encode()
+            counts.append(dict(id=key,n=len(f),sha256=sha256(payload).hexdigest(),
+                               max_score=f.second_score.max(),n_pass=f.screen.sum()))
+        save(pd.DataFrame(counts),"wide_control_hashes")
+        ref.to_csv(C/"wide_controls.csv",index=False,float_format="%.12g",lineterminator="\n")
+        print(p.nlargest(8,"score").round(4).to_string(index=False))
+    else:
+        save(ref,"family_controls")
+        print(p.round(4).to_string(index=False))
     print("unique stars",len(unique),"before",len(pup),"family complete",full)
 
 
 if __name__=="__main__":
     run()
+    run(True)

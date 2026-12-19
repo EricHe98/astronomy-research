@@ -45,6 +45,7 @@ python "$d/align.py" late
 python "$d/scan.py" late
 python "$d/scan.py" late --collect
 python "$d/family.py"
+python "$d/sidebands.py"
 python "$d/images.py" late
 python "$d/stability.py" late
 python "$d/physical.py" late
