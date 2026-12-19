@@ -50,7 +50,7 @@ def figure():
     mag.set_xticks(np.arange(0,lim,10))
     alias.set_xlim(-3.05,3.05)
     alias.axvline(0,color=GREY,linewidth=1)
-    alias.set_xticks([-3,-2,-1,0,1,2,3],["1/1000","1/100","1/10","1","10","100","1000"])
+    alias.set_xticks([-2,-1,0,1,2],["0.01","0.1","1","10","100"])
     for ax in (mag,alias):
         ax.set_axisbelow(True)
         ax.grid(axis="x",color=LIGHT,linewidth=.65)
@@ -96,7 +96,7 @@ def figure():
         loc="lower left",bbox_to_anchor=(.024,.060),ncol=3,frameon=False,fontsize=10,labelcolor=INK)
     fig.text(.035,.041,"Bars show the larger error scale, including the pointing check where measurable. Each dot is a fit to one star.",
              color=GREY,fontsize=9.5)
-    fig.text(.035,.021,"On the right, a ratio above one favours the tested period. This measures relative fit improvement, not significance.",
+    fig.text(.035,.021,"On the right, a ratio above one favours the tested period. It compares fit improvements and has no probability scale.",
              color=GREY,fontsize=9.5)
     fig.savefig(HERE/"field-screen.png",dpi=155)
     plt.close(fig)

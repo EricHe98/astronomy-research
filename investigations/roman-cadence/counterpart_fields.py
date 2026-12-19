@@ -15,8 +15,9 @@ def cube(a,v,jump):
 def draw(jump=False):
     cat=read("cross_identifications").set_index("id").loc[FOUR].reset_index()
     figures={(r.id,v):cube(r,v,jump) for r in cat.itertuples() for v in ["late","early"]}
-    flux=np.stack([q[0] for q in figures.values()])
-    pulse=np.stack([m for q in figures.values() for m in q[1:]])
+    both=list(figures.values())+[cube(r,v,not jump) for r in cat.itertuples() for v in ["late","early"]]
+    flux=np.stack([q[0] for q in both])
+    pulse=np.stack([m for q in both for m in q[1:]])
     level=np.nanpercentile(flux,99.9)
     top=np.nanmax(pulse)
     norms=[AsinhNorm(linear_width=level*.02,vmin=0,vmax=level),
