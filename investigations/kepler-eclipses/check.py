@@ -31,8 +31,80 @@ def arithmetic():
         close(temperature(ar,aw,6300),q,1.e-9)
 
 
+def gaia():
+    g=read("gaia_inventory").set_index("KIC")
+    assert len(read("gaia_matches"))==105
+    assert len(g)==g.source_id.nunique()==91 and g.has_epoch_photometry.all()
+    files=read("gaia_files").set_index("KIC")
+    assert files.batch.nunique()==23 and files.sha256.str.fullmatch("[0-9a-f]{64}").all()
+    assert files.dr4.equals(g.source_id)
+    counts=read("gaia_counts").set_index("KIC")
+    assert files.n.equals(counts.records)
+    assert (counts[["invalid","window","saturation","precision","metadata","use"]].sum(axis=1)==counts.records).all()
+    assert counts[["records","paired","use","strict"]].sum().to_list()==[8082,7448,7436,5370]
+    c=read("gaia_colours").set_index("KIC")
+    assert c.n.equals(counts.use) and c.dr4.equals(g.source_id)
+    assert set(c.index[c.gate=="clock"])=={4244929,8108785}
+    assert set(c.index[c.gate=="depth"])=={9030509,9151972,10861842}
+    gate=c.frequency.notna()&(c.n>=40)&(c.blocks>=10)&(c.cond<=6)&(c.b1+c.b2>.15)&(c.r1+c.r2>.15)
+    for col in ["one","two","up","down"]:
+        gate&=(c[col]>=3)&(c[col+"_clusters"]>=2)
+    assert gate.equals(c.gate.eq("pass"))
+    v=read("gaia_results").set_index("KIC")
+    assert set(v.index)==set(c.index[gate])
+    close(v.bp,(v.b1-v.b2)/(v.b1+v.b2),1.e-8)
+    close(v.rp,(v.r1-v.r2)/(v.r1+v.r2),1.e-8)
+    close(v.contrast,v.bp-v.rp,1.e-8)
+    q=read("gaia_predictions").query("model=='CK40' and shift==0").set_index("KIC")
+    assert set(q.index)==set(c[c.included].index)
+    close(v.pred,q.contrast.reindex(v.index),1.e-8)
+    assert not v.index.duplicated().any()
+    assert v.groupby("group").size().to_dict()==dict(unequal=19,similar=32,intermediate=35)
+    t=read("gaia_stress").set_index("test")
+    h=read("gaia_omissions")
+    assert len(h)==4623 and len(read("gaia_seasons"))==1021
+    assert (h.groupby("KIC").dropped.sum()==v.n).all()
+    assert (h.groupby("KIC").size()==v.blocks).all()
+    j=json.loads((HERE/"gaia_budget.json").read_text())
+    y=json.loads((HERE/"gaia_slow.json").read_text())
+    for tag,a in v.groupby("group"):
+        close(t.at["primary",tag],a.contrast.median())
+        close(t.at["primary",tag],j[tag]["median"])
+        assert t.at["primary",tag+"_positive"]==sum(a.contrast>0)
+        assert t.at["primary",tag+"_n"]==len(a)
+    close(t.excess,t.unequal-t.similar)
+    z=v[v.group=="unequal"]
+    assert ((z.lower<=0)&(z.upper>=0)).all()
+    assert (len(z),sum(z.included),sum(z.contrast>0),sum(z.residual<0))==(19,13,12,11)
+    close([z.contrast.median(),z[z.included].contrast.median(),z.pred.median(),z.residual.median()],
+          [.018749,.004608,.06522,-.06046])
+    assert j["unequal"]["median"]<.025
+    for name in ("unequal","excess"):
+        for budget in (j,y):
+            assert budget[name]["low"]<0<budget[name]["high"]
+    assert j["unequal_residual"]["approx"]["high"]>0
+    diag=read("gaia_diagnostics").set_index("KIC")
+    assert diag.index.equals(c.index) and not diag.loc[z.index,"swap"].any()
+    spikes=read("gaia_spikes").set_index("KIC")
+    assert spikes[["peaks","with_crowd","with_accumulation","removed"]].sum().to_list()==[38,20,32,670]
+    assert (spikes.peaks>0).sum()==26
+    assert spikes.at[10861842,"max_red"]>4 and spikes.at[10861842,"gate"]=="pass"
+    cf=read("gaia_crowd_files").set_index("KIC")
+    assert cf.dr4.equals(g.source_id) and cf.n.sum()==2105
+    assert cf.batch.nunique()==23 and cf.sha256.str.fullmatch("[0-9a-f]{64}").all()
+    neighbours=read("gaia_neighbours").set_index("KIC")
+    assert neighbours.n.equals(c.n)
+    assert neighbours[["retained","xp_on_good","flagged","above","unresolved"]].sum().to_list()==[6815,1936,1897,621,0]
+    peaks=read("gaia_peak_audit")
+    assert len(peaks)==38 and peaks.retained.sum()==28
+    assert (peaks[["bp","rp"]].max(axis=1)>1.5).all()
+    assert peaks[peaks.KIC==10861842].retained.sum()==2
+    assert (v[["b1","b2","r1","r2"]].min(axis=1)<0).sum()==2
+
+
 def main():
     arithmetic()
+    gaia()
     inv=json.loads((HERE/"inventory.json").read_text())
     assert (inv["rows"],inv["kics"],inv["files"],inv["time_blocks"])==(2876,2863,14130,21)
     h=read("coverage")
@@ -111,9 +183,9 @@ def main():
             if ref.startswith(("https://","#")):
                 continue
             assert (doc.parent/ref.split("#")[0]).exists(),(doc,ref)
-    for n in ("geometry","individual","eclipses"):
+    for n in ("geometry","individual","eclipses","gaia","gaia_limits","gaia_pairs"):
         assert (HERE/(n+".png")).read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
-    print("PASS · 783 prior models, 91 selected pairs, 417 DR24 IDs, 58 measured, all decision checks and report links")
+    print("PASS · 783 prior models, 91 selected pairs, 58 infrared fits, 86 Gaia fits, failed Gaia test and report links")
 
 
 if __name__=="__main__":

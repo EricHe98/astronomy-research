@@ -1,6 +1,6 @@
 # M13G’s infrared signal repeats on a second Roman detector
 
-**On this branch** · [Probable colour effect in 14 close pairs of stars](investigations/kepler-eclipses/REPORT.md) · [Evidence figure](investigations/kepler-eclipses/eclipses.png) · [Reproduction](investigations/kepler-eclipses/REPRODUCE.md)
+**On this branch** · [Probable colour effect in 14 close pairs of stars](investigations/kepler-eclipses/REPORT.md) · [Evidence figure](investigations/kepler-eclipses/eclipses.png) · [Reproduction](investigations/kepler-eclipses/REPRODUCE.md) · [Inconclusive simultaneous Gaia test](investigations/kepler-eclipses/GAIA.md)
 
 The [updated M13G analysis](https://github.com/EricHe98/roman-m13g/pull/1) uses 719 of 722 October exposures after the 90-exposure pilot described below.
 

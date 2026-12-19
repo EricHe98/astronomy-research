@@ -2,6 +2,8 @@
 
 ## Maintainer’s brief
 
+**Follow-up · [Gaia's blue and red comparison was inconclusive](GAIA.md).** The new test used the same 91 Kepler systems and a separate telescope. It measured both colours seconds apart. The predicted contrast did not clear the test. This limits what we can infer about temperatures and a steady progression with wavelength. The infrared measurements below are unchanged.
+
 Imagine two stars circling each other every eleven hours. You see a dip in their combined light when one blocks the other. Half an orbit later they swap places. In one pair, visible light dropped by **29% and 22%**. Seen in infrared light, the drops were **25% and 24%**. The orbit is the same. What changed is how different the two faces look.
 
 **The group result is probable.** Kepler had already picked out 20 pairs with particularly unequal eclipses in our selected sample. Fourteen gave reliable coverage in two other surveys. The gap narrowed in **all 14**. The six missing cases remain unknown. The change was much smaller in the 21 comparison pairs whose eclipses already looked alike. Five of the 14 expanded individual uncertainty ranges include no change.

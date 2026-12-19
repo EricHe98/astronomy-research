@@ -15,6 +15,7 @@ def test():
     x=prepare(data()).merge(xp[keys+cols],on=keys,how="outer",indicator=True,validate="one_to_one")
     r=read("gaia_colours").set_index("KIC")
     rows=[]
+    events=[]
     for a in sources().itertuples():
         w=x[x.source_id==str(a.source_id)]
         v=w[w.use.eq(True)].sort_values("t").copy()
@@ -26,6 +27,11 @@ def test():
             v[band+"_ratio"]=z.abs().sum(axis=1)/v[band+"_flux"].median()
         risk=v[["bp_ratio","rp_ratio"]].max(axis=1)
         keep=~missing&(risk<=.01)
+        rel=v[["bp_flux","rp_flux","g_flux"]]/v[["bp_flux","rp_flux","g_flux"]].median()
+        for i in v.index[rel[["bp_flux","rp_flux"]].max(axis=1)>1.5]:
+            events.append(dict(KIC=a.KIC,transit=str(v.at[i,"transit_id"]),bp=rel.at[i,"bp_flux"],
+                rp=rel.at[i,"rp_flux"],g=rel.at[i,"g_flux"],info=v.at[i,"crowding"],
+                matched=matched.at[i],estimated=risk.at[i] if matched.at[i] else np.nan,retained=keep.at[i]))
         s,j=score(v[keep],a)
         b=r.loc[a.KIC]
         rows.append(dict(KIC=a.KIC,group=a.group,primary=b.gate,base=b.contrast,
@@ -36,6 +42,10 @@ def test():
             contrast=s.get("contrast",np.nan),jackknife=s.get("jk",np.nan)))
     z=pd.DataFrame(rows)
     save(z,"gaia_neighbours")
+    h=pd.DataFrame(events)
+    save(h,"gaia_peak_audit")
+    print(h[["info","matched","retained"]].sum())
+    print(h[h.KIC.isin([7878402,10861842,11341950])].to_string(index=False))
     t=z[(z.primary=="pass")&(z.gate=="pass")]
     print(z[["n","retained","xp_on_good","only_xp","flagged","above","unresolved"]].sum())
     print(pd.crosstab(z.group,z.gate))

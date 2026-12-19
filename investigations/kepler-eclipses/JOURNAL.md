@@ -27,3 +27,11 @@ A second objection was treating an eclipse colour as a thermometer. We checked w
 ### Next checkpoint
 
 The [report](REPORT.md), [technical replay](REPRODUCE.md) and private short draft are prepared. No external contact. Before any new photometry, screen independent multicolour epochs or spectroscopy for the blue discrepancy. Compare the achievable precision with the 0.048 contrast residual. New Roman coverage of both minima in 9654476 and 9717924 would also justify reopening.
+
+### 18 December 2026 · Independent paired-colour follow-up
+
+Gaia DR4 had epochs for all 91. The [precommitment](GAIA_SELECTION.md) in `c8e5a9d` reserved the fluxes. We committed the paired estimator in `2260d39`, made the detector times explicit in `5966956`, then recorded [additional challenges](GAIA_CHALLENGES.md) and code through `c4d413f` before fitting. Coverage, flags and transfer format were known before measurement. Only the earlier ZTF and WISE fits trained the forecast. Gaia uses new photons, but the prediction, group assignments and sky positions are shared.
+
+The primary result failed. All six earlier missing unequal pairs supplied Gaia measurements. KIC 10861842 failed the summed-depth cut. Individual scans caused two physically impossible fitted minima even among nominal passes. The budget script initially stopped on a nullable clock flag. We repaired the boolean mask without changing the fits or thresholds. Source-accumulation flags were examined after seeing the spikes. This is an additional diagnosis. We retained every original pass and failure.
+
+[Full assessment](GAIA.md) · [All test variants](gaia_stress.csv) · [Contamination test](gaia_neighbours.csv). No separate discovery or temperature measurement. Close this question until more complete contemporaneous data or component spectra become available. Return to Roman cadence and archival clocks.

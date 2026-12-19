@@ -62,7 +62,7 @@ def evaluate():
         samples[group]=np.median(z[np.arange(N)[:,None],take],axis=1)
     samples["excess"]=samples["unequal"]-samples["similar"]
     variants={"primary":q.contrast,"three":q.three,"five":q.five,"earlier":q.minus,"later":q.plus,
-              "clean":q.contrast.where(q.clean),"precise_clock":q.contrast.where(~q.clock_risk),
+              "clean":q.contrast.where(q.clean),"precise_clock":q.contrast.where(q.clock_risk.eq(False)),
               "strict":q.strict.where(q.strict_gate=="pass"),"loose":q.loose.where(q.loose_gate=="pass"),
               "common":q.contrast.where(q.included),"previously_missing":q.contrast.where(~q.included),
               "condition":q.contrast.where(q.comparison),"stable_omission":q.contrast.where(q.worst_cond<8),
