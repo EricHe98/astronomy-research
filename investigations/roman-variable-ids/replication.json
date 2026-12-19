@@ -1,0 +1,14 @@
+{
+  "early": {
+    "direct": true,
+    "shape": true
+  },
+  "late": {
+    "direct": true,
+    "shape": true
+  },
+  "both": {
+    "direct": true,
+    "shape": true
+  }
+}
