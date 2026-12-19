@@ -30,9 +30,14 @@ def plan():
         columns={"ra_now":"ra","dec_now":"dec"})
     q=q[q.source_id.isin(FEATURES)].copy()
     q["reason"]=q.source_id.map(FEATURES)
+    control=read("positions").query("name=='OGLE-LMC-ECL-47782'").copy()
+    control["source_id"]=control.name
+    control["reason"]="known binary with weak long visit and strong earlier variability"
+    assert len(control)==1
+    q=pd.concat([q,control[q.columns]],ignore_index=True)
     m=manifest("late").query("step==324")[["det","key","mjd"]]
     q=q.merge(m,left_on="late_det",right_on="det",validate="many_to_one")
-    assert len(q)==len(FEATURES) and reserve().query(unit(q.ra,q.dec))[0].min()*ARC>8
+    assert len(q)==len(FEATURES)+1 and reserve().query(unit(q.ra,q.dec))[0].min()*ARC>8
     return q[["source_id","reason","ra","dec","det","key","mjd"]]
 
 

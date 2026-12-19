@@ -1,0 +1,3 @@
+band,total,tested,wrong,rate,lo,hi,sufficient,acceptable
+G,53,8,0,0,0,0,False,True
+F146,34,21,5,0.238095238095238,0.0625,0.4375,True,False

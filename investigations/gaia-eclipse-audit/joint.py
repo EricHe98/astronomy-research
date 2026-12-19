@@ -28,6 +28,7 @@ def visits(x,rule="nearest"):
               "gap_central covered measured upper measurable quiet large_early contradiction losses").split()
         x=x.join(q[cols].add_prefix(v+"_"),on="name",validate="one_to_one")
     assert x.late_available.all() and x.early_available.notna().all()
+    x=x.copy()
     x["infrared"]=x.late_quiet & ~x.early_contradiction
     return x
 

@@ -1,0 +1,17 @@
+# Direct dependencies and Roman ASDF readers used with CPython 3.12.14
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+astropy==8.0.3
+matplotlib==3.11.2
+requests==2.34.2
+astroquery==0.4.12
+pyarrow==26.0.1
+asdf==6.0.0
+asdf-astropy==0.12.0
+gwcs==1.0.4
+roman_datamodels==1.2.0
+rad==1.2.1
+lz4==4.4.5
+PyYAML==6.0.5
+Pillow==13.0.0
