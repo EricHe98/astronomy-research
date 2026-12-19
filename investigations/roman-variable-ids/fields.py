@@ -50,16 +50,54 @@ def locations():
                 ax.plot([.14*sign,.28*sign],[0,0],color=ink,lw=.9)
                 ax.plot([0,0],[.14*sign,.28*sign],color=ink,lw=.9)
             if j==0:
+                ax.plot([-.99,-.49],[-1.10,-1.10],c=NAVY,lw=5)
                 ax.plot([-.99,-.49],[-1.10,-1.10],c="white",lw=2)
                 ax.text(-.95,-.99,"0.5″",color="white",size=8)
             if i==0 and j<2:
                 cax = fig.add_axes([.924,.61-j*.295,.012,.195])
                 c = fig.colorbar(im,cax=cax)
+                c.set_ticks([0,2,10,round(top)] if j==0 else [-8,-3,-1,0,1,3,8])
+                c.ax.set_yticklabels([str(i) for i in ([0,2,10,round(top)] if j==0 else [-8,-3,-1,0,1,3,8])])
+                c.ax.minorticks_off()
                 c.ax.tick_params(labelsize=8)
                 cax.set_title("Field" if j==0 else "Residual",size=8.2,loc="center",pad=8)
     fig.text(.052,.064,"North is up, east is left. Each field spans 2.7″. All residuals use one colour scale. White space at a detector edge means missing sky.",color=SUB,size=9.4)
     fig.text(.052,.04,"F146 count rate in DN/s after local background removal. Strict pixel mask and 0.10″ smoothing shown. The right column tests changes between shoulders.",color=SUB,size=9.1)
     finish(fig,"where")
+
+
+def problem():
+    style()
+    v = read("locations")
+    v = v[(v.visit=="early")&v.ogle.str.endswith("31931")]
+    z = np.load(CACHE/"OGLE-LMC-ECL-31931-early-maps.npz")
+    maximum = np.nanmax([np.nanmax(abs(z[f"dip_{j}_{s}"][INNER])) for j in [0,1] for s in [10,15]])
+    norm = AsinhNorm(linear_width=maximum*.07,vmin=-maximum,vmax=maximum)
+    fig = plt.figure(figsize=(11.6,6.5))
+    header(fig,"Limiting case    /    31931    •    17 November","A second patch changes the answer",
+           "The central red spot persists. A stronger blue spot appears off centre when we admit pixels flagged for a jump.")
+    extent = (R+.5)*PITCH
+    for j in [0,1]:
+        t = v[(v.jumps==bool(j))&v.sigma.eq(.10)].iloc[0]
+        a = fig.add_axes([.09+.414*j,.217,.32,.50])
+        a.set_title(["Strict mask","Jump-only flags also allowed"][j],size=11.2)
+        im = a.imshow(z[f"dip_{j}_10"],cmap="RdBu_r",norm=norm,interpolation="nearest",
+                      origin="lower",extent=(-extent,extent,-extent,extent))
+        a.set_xlim(-1.30,1.30)
+        a.set_ylim(-1.30,1.30)
+        a.set_xticks([-1,0,1],["1″ E","0","1″ W"])
+        a.set_yticks([-1,0,1],["1″ S","0","1″ N"])
+        a.add_patch(Circle((0,0),.22,ec=NAVY,fill=False,lw=1.5))
+        a.add_patch(Circle((-t.peak_e,t.peak_n),.10,ec=GOLD,fill=False,lw=1.8))
+        a.text(.5,-.175,f"Strongest change   {t.peak:+.2f} DN/s   ·   {t.radius:.2f}″ from centre",
+               ha="center",transform=a.transAxes,weight="bold",size=10)
+    cax = fig.add_axes([.877,.23,.016,.47])
+    sc = fig.colorbar(im,cax=cax,ticks=[-6,-2,0,2,6],format="%g")
+    cax.set_title("DN/s",size=9)
+    fig.text(.064,.057,"Black circle marks the catalogue position. Gold marks the strongest change of either sign. White gaps are masked.",size=9.6,color=SUB)
+    fig.text(.064,.024,"Both panels use the same 71 images, 0.10″ smoothing and colour scale. Red means fading at the predicted time. Blue means brightening.",size=9,color=SUB)
+    finish(fig,"limiting")
+    z.close()
 
 
 def context():
@@ -80,6 +118,7 @@ def context():
         im = a.imshow(images[i],extent=(-width,width,-width,width),origin="lower",interpolation="nearest",
                       cmap="magma",norm=AsinhNorm(linear_width=.04*top,vmin=0,vmax=top))
         a.add_patch(Circle((0,0),.48,fill=False,edgecolor="white",lw=1))
+        a.plot([-1.75,-.75],[-1.75,-1.75],lw=5,c=NAVY)
         a.plot([-1.75,-.75],[-1.75,-1.75],lw=2,c="white")
         a.text(-1.75,-1.57,"1″",color="white",size=9)
     fig.text(.06,.095,"Circles mark the optical positions. Each image shows one frame near the middle of the long visit.",size=10,color=SUB)
@@ -90,3 +129,4 @@ def context():
 if __name__=="__main__":
     locations()
     context()
+    problem()
