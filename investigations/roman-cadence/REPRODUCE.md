@@ -92,6 +92,7 @@ python "$d/challenge.py" early --target OGLE-LMC-DSCT-08358
 python "$d/sky.py" early --target OGLE-LMC-DSCT-08358 --allow-jump
 python "$d/challenge.py" early --target OGLE-LMC-DSCT-08358 --allow-jump
 python "$d/other_case.py"
+python "$d/other_figure.py"
 python "$d/check.py"
 ```
 

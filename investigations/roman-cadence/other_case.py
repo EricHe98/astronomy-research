@@ -63,7 +63,7 @@ def prediction():
     for key,h in [("half",.5),("two",2)]:
         group=np.floor((t-t.min())*24/h)
         sets[key]=[pred(omit=group==a) for a in np.unique(group)]
-    for name in MODELS:
+    for name in q:
         # Forecast bands include training spread and response to refitting the test baseline.
         # The baseline intercept and slope are the only terms estimated on the test sequence.
         scales=[]
