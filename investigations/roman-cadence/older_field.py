@@ -33,11 +33,18 @@ def sample(initial):
     return p.sort_values("id")
 
 
-def run(initial):
+def run(initial,extra=False):
     locations=[]
     results=[]
     other=[]
-    for s in sample(initial).itertuples():
+    if extra:
+        t=read("targets").merge(read("optical")[["id","f0","freq"]],on="id",validate="one_to_one")
+        p=t[t.id.eq("OGLE-LMC-DSCT-08740")].copy()
+        p["legacy"]="LMC_SC6_555623"
+        p["g"]=p.freq
+    else:
+        p=sample(initial)
+    for s in p.itertuples():
         query=None if s.id==LEAD else box(s)
         data=dict(id=s.id,old=s.legacy,kind=s.type,f=s.f0,g=s.g)
         print(s.id,s.legacy,query,flush=True)
@@ -76,12 +83,15 @@ def run(initial):
     print(matched[["id","method","n","primary_amplitude","primary_scale","primary_clear",
                    "second_amplitude","second_scale","second_worst_alias","second_clear"]].round(4).to_string(index=False))
     if not initial:
-        save(pd.DataFrame(locations),"older_coverage")
-        save(r.sort_values(["id","method","star"]),"older_stars")
-        save(pd.DataFrame(other).sort_values(["id","method","star","component","alias"]),"older_alternatives")
+        prefix="missed_older_" if extra else "older_"
+        save(pd.DataFrame(locations),prefix+"coverage")
+        save(r.sort_values(["id","method","star"]),prefix+"stars")
+        save(pd.DataFrame(other).sort_values(["id","method","star","component","alias"]),prefix+"alternatives")
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--initial",action="store_true",help="Cache the six positives and two early examples")
-    run(parser.parse_args().initial)
+    parser.add_argument("--extra",action="store_true",help="Check the alternate 08740 match separately")
+    args=parser.parse_args()
+    run(args.initial,args.extra)

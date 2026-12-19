@@ -154,14 +154,15 @@ def analyse(block,allow_jump=False,target=LEAD,alternative="ground"):
     tagname=prefix+label_for(block,target)+("_jump" if allow_jump else "")
     rows,obs,cube=stack(block,allow_jump,target)
     with np.load(path(target,block)) as a:
-        j=np.flatnonzero(a["role"]=="target").item()
+        j=tested_index(a,target,block)
         t0=read("targets").set_index("id").loc[target]
         ref=np.array([(a["ra"][j]-t0.ra)*np.cos(np.deg2rad(t0.dec)),a["dec"][j]-t0.dec])*3600
         zp=np.nan_to_num(a["zp"])
         cube*=10**(.4*zp[:,None,None])
     optical=read("optical").set_index("id").loc[target]
     t=(rows.hjd-rows.hjd.iloc[0]).to_numpy()
-    g={"ground":optical.freq,"ratio":optical.f0/.7801,"inverse":optical.f0*.7801}[alternative]
+    fixed=optical.expected if optical.kind=="multimode" else optical.freq
+    g={"ground":fixed,"ratio":optical.f0/.7801,"inverse":optical.f0*.7801}[alternative]
     terms=design(t,optical.f0,g)
     positions=[]
     drops=[]
@@ -220,7 +221,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("block",choices=["early","late"])
     p.add_argument("--allow-jump",action="store_true")
-    p.add_argument("--target",choices=[LEAD,SECOND,THIRD],default=LEAD)
+    p.add_argument("--target",choices=TESTED,default=LEAD)
     p.add_argument("--alternative",choices=["ground","ratio","inverse"],default="ground")
     args=p.parse_args()
     analyse(args.block,args.allow_jump,args.target,args.alternative)

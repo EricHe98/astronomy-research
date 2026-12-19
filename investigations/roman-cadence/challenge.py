@@ -6,11 +6,11 @@ CHALLENGE=14.743
 
 
 def run(block,allow_jump=False,source=LEAD):
-    frequency={LEAD:CHALLENGE,SECOND:10.523,THIRD:8.719}[source]
+    frequency=17.987 if source in MISSED else {LEAD:CHALLENGE,SECOND:10.523,THIRD:8.719}[source]
     tagname=label_for(block,source)+("_jump" if allow_jump else "")
     rows,obs,cube=stack(block,allow_jump,source)
     with np.load(path(source,block)) as z:
-        idx=np.flatnonzero(z["role"]=="target").item()
+        idx=tested_index(z,source,block)
         t0=read("targets").set_index("id").loc[source]
         pos=np.column_stack([(z["ra"]-t0.ra)*np.cos(np.deg2rad(t0.dec)),z["dec"]-t0.dec])*3600
         dist=np.linalg.norm(pos-pos[idx],axis=1)
@@ -57,6 +57,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("block",choices=["early","late"])
     parser.add_argument("--allow-jump",action="store_true")
-    parser.add_argument("--target",choices=[LEAD,SECOND,THIRD],default=LEAD)
+    parser.add_argument("--target",choices=TESTED,default=LEAD)
     args=parser.parse_args()
     run(args.block,args.allow_jump,args.target)

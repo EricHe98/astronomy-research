@@ -13,7 +13,7 @@ def weak(x,w):
     return np.linalg.svd(residual,compute_uv=False)[-1]/np.sqrt(w.sum()/2)
 
 
-def sensitivity(a):
+def sensitivity(a,alternate=False):
     out=dict(id=a.id,status=a.status)
     if a.status!="fit":
         return out
@@ -22,7 +22,7 @@ def sensitivity(a):
     if not np.isfinite(a.second_err):
         return dict(out,status="few_controls")
     with np.load(path(a.id,"late")) as z:
-        j=np.flatnonzero(z["role"]=="target").item()
+        j=np.flatnonzero(z["row"]==a.row if alternate else z["role"]=="target").item()
         yy,ee=z["mag"][:,j],z["err"][:,j]
         step=np.flatnonzero(np.isfinite(yy+ee))
         y,e,t=yy[step],ee[step],z["time"][step]

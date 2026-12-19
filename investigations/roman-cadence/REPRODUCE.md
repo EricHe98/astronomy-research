@@ -81,6 +81,7 @@ python "$d/reference.py"
 python "$d/identity.py"
 python "$d/edges.py"
 python "$d/older_field.py"
+python "$d/older_field.py" --extra
 python "$d/supermacho.py"
 python "$d/images.py" late --target OGLE-LMC-DSCT-08358
 python "$d/images.py" early --target OGLE-LMC-DSCT-08358
@@ -114,6 +115,27 @@ python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative ratio --allo
 python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative inverse --allow-jump
 python "$d/challenge.py" early --target OGLE-LMC-DSCT-08808 --allow-jump
 python "$d/fung_transfer.py"
+python "$d/images.py" late --target OGLE-LMC-DSCT-08156
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08156
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08156
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08156 --allow-jump
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08156 --allow-jump
+python "$d/images.py" early --target OGLE-LMC-DSCT-08156
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08156
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08156
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08156 --allow-jump
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08156 --allow-jump
+python "$d/images.py" late --target OGLE-LMC-DSCT-08740
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08740
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08740
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08740 --allow-jump
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08740 --allow-jump
+python "$d/images.py" early --target OGLE-LMC-DSCT-08740
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08740
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08740
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08740 --allow-jump
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08740 --allow-jump
+python "$d/missed.py"
 python "$d/census.py"
 python "$d/sensitivity.py"
 python "$d/field_figure.py"

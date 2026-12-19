@@ -255,6 +255,40 @@ def check_supplements():
         assert (D/(fig+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
+def check_missed():
+    names={"OGLE-LMC-DSCT-08156","OGLE-LMC-DSCT-08740"}
+    p=read("positions")
+    assert set(p.loc[p.lost_repeat&p.late_secondary_gate.eq(True),"id"])==names
+    assert set(read("neighbours_late").query("screen").id)==names
+    ids(read("missed_errors"),names)
+    details=read("missed_locations")
+    assert len(details)==16 and not details.duplicated(["id","visit","jump","model"]).any()
+    for key in names:
+        a=p[p.id==key].iloc[0]
+        assert a.late_nominal=="no_clean_match"
+        for date,n in DATES.items():
+            tag=key[-5:]+"_"+date
+            im=read("images_"+tag)
+            assert len(im)==n and im.name.is_unique and im.hjd.is_monotonic_increasing
+            assert im.step.tolist()==list(range(n))
+            hashes(im.header)
+            hashes(im.sha256)
+            target=read("neighbours_"+date)
+            match=target[target.id.eq(key)&target.row.eq(a[date+"_best_row"])]
+            assert len(match)==1
+            np.testing.assert_allclose(match.primary_score.item(),a[date+"_score"])
+            for mask in ("","_jump"):
+                z=read("locations_"+tag+mask)
+                assert len(z)==4 and z.n.eq(n).all()
+                d=details[details.id.eq(key)&details.visit.eq(date)&details.jump.eq(bool(mask))]
+                assert len(d)==2 and d.both.all()==z.screen.all()
+                assert d.control.all()==read("challenge_"+tag+mask).passed.all()
+    old=read("missed_older_stars")
+    good=old[old.matched&old.method.eq("dia2")].iloc[0]
+    assert good.n==452 and good.primary_clear and not good.second_clear
+    assert (D/"missed.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def links():
     for doc in D.glob("*.md"):
         for url in re.findall(r"\]\(([^)\s]+)\)",doc.read_text(encoding="utf8")):
@@ -274,6 +308,7 @@ if __name__=="__main__":
         check_field(p)
         check_assignments()
         check_supplements()
+        check_missed()
         links()
     print("Verified ground sample and 864 WFI11 exposures"+("" if args.case else
           ", plus all 18 detectors, family ranks, assignment checks and local report links"))

@@ -13,6 +13,16 @@ LEAD="OGLE-LMC-DSCT-08375"
 PATCH=C/"images-08375"
 SECOND="OGLE-LMC-DSCT-08358"
 THIRD="OGLE-LMC-DSCT-08808"
+MISSED=("OGLE-LMC-DSCT-08156","OGLE-LMC-DSCT-08740")
+TESTED=[LEAD,SECOND,THIRD,*MISSED]
+
+
+def tested_index(z,star,block):
+    if star in MISSED:
+        row=read("positions").set_index("id").loc[star]
+        assert row.lost_repeat and row.late_secondary_gate
+        return np.flatnonzero(z["row"]==row[block+"_best_row"]).item()
+    return np.flatnonzero(z["role"]=="target").item()
 
 
 def cutout_dir(target):
@@ -92,6 +102,6 @@ if __name__=="__main__":
     p.add_argument("block",choices=["early","late"])
     p.add_argument("--workers",type=int,default=4)
     p.add_argument("--limit",type=int)
-    p.add_argument("--target",choices=[LEAD,SECOND,THIRD],default=LEAD)
+    p.add_argument("--target",choices=TESTED,default=LEAD)
     args=p.parse_args()
     run(args.block,args.workers,args.limit,args.target)
