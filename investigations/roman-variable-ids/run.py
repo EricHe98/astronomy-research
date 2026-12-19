@@ -12,7 +12,8 @@ STEPS = {
     "optical": ["optical_files", "ground", "secondary", "geometry_figure", "audit"],
     "images": ["stamps", "spatial", "fields"],
     "photometry": ["acquire both", "lightcurves early --redo", "lightcurves late --redo",
-                   "score early", "score late", "evaluate", "replay", "examples"],
+                   "score early", "score late", "evaluate", "replay", "examples",
+                   "order early", "order late"],
 }
 
 

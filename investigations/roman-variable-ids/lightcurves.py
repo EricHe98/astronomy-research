@@ -54,7 +54,7 @@ class Field:
             self.n,self.digest = int(a["n"]),str(a["digest"])
 
 
-def references(star,ref,n):
+def references(star,ref,n,control_first=False):
     sky = unit(star.ra,star.dec)
     d = np.linalg.norm(ref.sky-sky,axis=1)*ARC
     # All rows within two arcseconds, including those flagged in the reference.
@@ -65,13 +65,16 @@ def references(star,ref,n):
     dist,_ = ref.tree.query(ref.sky[outer],k=2)
     good = outer[dist[:,1]*ARC>.45]
     cal = good[np.argsort(ref.err[good]/ref.flux[good])[:80]]
-    other = outer[~np.isin(outer,cal)]
+    other = outer if control_first else outer[~np.isin(outer,cal)]
     f0 = ref.flux[target] if target!=-1 else np.nan
     if not np.isfinite(f0) or f0<=0:
         f0 = np.median(ref.flux[outer]) if len(outer) else 1
     diff = abs(np.log(ref.flux[other]/f0))
     keep = np.argsort(diff)
     controls = other[keep[diff[keep]<=np.log(2)][:100]]
+    if control_first:
+        remaining = good[~np.isin(good,controls)]
+        cal = remaining[np.argsort(ref.err[remaining]/ref.flux[remaining])[:80]]
     ix = np.r_[inner,controls,cal]
     role = np.repeat(["near","control","cal"],[len(inner),len(controls),len(cal)]).astype("<U8")
     role[ix==target] = "target"
@@ -124,10 +127,10 @@ def path(visit,name):
     return LOCAL/(visit+"-"+name+".npz")
 
 
-def extract(visit,det,v,z,known):
+def extract(visit,det,v,z,known,control_first=False,folder=LOCAL):
     refkey = v.fileSetName.iloc[len(v)//2]
     ref = Field(refkey)
-    fields = {s.ogle:references(s,ref,len(v)) for s in z.itertuples()}
+    fields = {s.ogle:references(s,ref,len(v),control_first) for s in z.itertuples()}
     mid,pos = exposure_times(v,visit)
     rows = []
     for j,a in enumerate(v.itertuples()):
@@ -141,8 +144,9 @@ def extract(visit,det,v,z,known):
         k = fields[s.ogle]
         hjd = mid+2400000.5+(pos@unit(s.ra,s.dec))/86400
         assert max(abs(hjd[0]-s.start),abs(hjd[-1]-s.end))*86400<.2
-        np.savez(path(visit,s.ogle),**k,hjd=hjd,listed=detail.listed.to_numpy(),refkey=refkey)
-    detail.to_csv(LOCAL/(visit+"-"+str(det)+".csv"),index=False,lineterminator="\n")
+        np.savez(folder/(visit+"-"+s.ogle+".npz"),**k,hjd=hjd,
+                 listed=detail.listed.to_numpy(),refkey=refkey)
+    detail.to_csv(folder/(visit+"-"+str(det)+".csv"),index=False,lineterminator="\n")
 
 
 def run(visit,ready,redo):
