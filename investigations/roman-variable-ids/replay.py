@@ -16,6 +16,8 @@ def calculate(visit):
         for a in cases.itertuples():
             z = load_series(visit,a.ogle)
             v,near = summarize(a,z)
+            listed = summarize(a,z,True)[0] if visit=="late" else v
+            v.update(listed_hit=listed["hit"],listed_status=listed["status"],listed_frames=listed["n_frames"])
             previous.append(v)
             neighbours.extend(near)
     old = pd.DataFrame(previous)
