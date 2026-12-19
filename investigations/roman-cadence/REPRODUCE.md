@@ -78,6 +78,7 @@ python "$d/short_visit.py"
 python "$d/transfer.py"
 python "$d/matching.py"
 python "$d/reference.py"
+python "$d/identity.py"
 python "$d/edges.py"
 python "$d/older_field.py"
 python "$d/supermacho.py"
@@ -120,6 +121,8 @@ python "$d/check.py"
 ```
 
 The [reference experiment](REFERENCE.md) takes all 201 complete long windows and repeats the initial nearest clean match on each frame. [One row per star](reference_stars.csv) contains a 648-character record in frame order and the digest of its rows in the generated cache file `reference_rows.csv`. The letters are U for no distinct long position, M for missing, A for ambiguous, R for outside the optical matching radius, F for failing quality, C for a closer acceptable competitor and S for selected. The alternative choices are diagnostics. The original fits and positive recovery counts never change.
+
+The [primary-position controls](IDENTITY.md) rerun the entire neighbourhood with two other pairs of periods. [Their ledger](mispaired.csv) records the original ID, donor, all rankings and one digest per visit. The per-star results including comparison sources are generated under `mispaired/` in the cache, with filenames containing the final five digits, shift and visit. Compare [all earlier positional matches](position_prior.csv) even when periods disagree. The [six Gaia cones](gaia_eligibility.csv) are for assessing feasibility. They do not supply time fits.
 
 For the two other image cases use [the locked periods](DISAGREEMENTS.md) and the [frequency combinations](COMBINATIONS.md). Each uses its target-specific mid-times for image fits and detailed forecasts. The population forecast uses the WFI11 time series as a common clock. It is differential over 12 days and does not attempt to carry an absolute optical phase across decades. The pointing regressors from the WFI11 headers describe the shared pointing pattern. Repeated-position offsets provide a separate check on detector-dependent errors. Use the [original quality rule](POSITION.md) before interpreting the [jump sensitivity check](MASK.md).
 

@@ -164,6 +164,97 @@ def check_field(p):
     assert read("position_counts").query("group=='all' and sample=='all'").changed_repeat.item()==y.lost_repeat.sum()
 
 
+def check_assignments():
+    q=read("positions")
+    v=read("reference_stars")
+    ids(v,q.loc[q.late==648,"id"])
+    assert len(v)==201
+    assert v.trace.str.fullmatch("[UMARFCS]{648}").all()
+    assert (v["first"]==v.trace.str[0]).all()
+    for k,label in zip("UMARFCS",["no_landmark","missing","ambiguous","radius","quality","closer","selected"]):
+        assert (v.trace.str.count(k)==v[label]).all()
+    assert (v[["empty","one","multiple"]].sum(axis=1)==648).all()
+    h=read("reference_frames")
+    assert h.groupby("sample").size().eq(648).all()
+    assert h[h["sample"]=="full"].n.eq(201).all()
+    for key,idx in [("distinct",v.late_clear),("repeat",v.repeat),
+                    ("reserved",v.repeat&v.comparison.eq("reserved_detectors")),
+                    ("changed",v.repeat&v.changed_detector)]:
+        got=h[h["sample"]==key].sort_values("step")
+        assert got.n.eq(idx.sum()).all()
+        signals=np.array([list(t) for t in v.loc[idx,"trace"]])=="S"
+        np.testing.assert_array_equal(signals.sum(axis=0),got.picked)
+    row=v[v.id.str.endswith("08156")].iloc[0]
+    assert row["first"]=="F" and row.lost_repeat
+    m=read("mispaired")
+    assert len(m)==310 and (m.id!=m.donor).all() and m.groupby("id").size().eq(2).all()
+    assert (m.repeat==(m.late_clear&m.early_clear&m.offset.le(.10))).all()
+    assert (m.resolved==(m.late_nearest>1)).all()
+    for shift,x in m.groupby("shift"):
+        assert shift in (51,103)
+        np.testing.assert_array_equal(np.roll(x.id,-shift),x.donor)
+    for date in DATES:
+        hashes(m[date+"_sha256"])
+    a=read("position_prior")
+    b=read("position_credit")
+    ids(b,q.id)
+    assert (a.consistent==(a.repeat&a.late.le(.10)&a.early.le(.10)&a.period_difference.le(.01))).all()
+    assert set(b.loc[b.any_consistent,"id"])==set(a.loc[a.consistent,"id"])
+    gaia=read("gaia_eligibility")
+    assert gaia.id.nunique()==6 and not gaia[gaia.id.str.endswith("08358")].found.any()
+
+
+def check_supplements():
+    p=read("ledger")
+    assert p.no_prior.sum()==160 and p.fung_second.sum()==2
+    assert p.loc[p.positive,"late_screen"].eq(True).sum()==3
+    assert set(p.loc[p.positive&p.late_screen.eq(True),"id"].str[-5:])=={"01372","01403","08830"}
+    side=read("sidebands")
+    assert len(side)==390 and side.groupby("id").size().eq(2).all()
+    assert set(side.id)==set(p.loc[p.long_single,"id"])
+    wide=read("wide_family")
+    ids(wide,p.loc[p.long_single&p.late_second_score.notna(),"id"])
+    assert wide.controls.sum()==read("wide_control_hashes").n.sum()
+    assert len(read("supermacho_ground"))==12
+    selected=p.positive|(p.long_single&p.late_screen.eq(True))
+    hits=read("older_coverage")
+    assert set(hits.id)==set(p.loc[selected,"id"])
+    assert hits.groupby("id").size().eq(2).all()
+    for suffix in ("08358","08808"):
+        row=p[p.id.str.endswith(suffix)].iloc[0]
+        assert row.late_screen and not row.family_member
+        for visit,n in DATES.items():
+            tag=suffix+"_"+visit
+            im=read("images_"+tag)
+            assert im.name.nunique()==len(im)==n and im.hjd.is_monotonic_increasing
+            hashes(im.sha256)
+            hashes(im.header)
+            assert im.step.to_list()==list(range(n))
+            for mask in ("","_jump"):
+                loc=read("locations_"+tag+mask)
+                test=read("challenge_"+tag+mask)
+                field=("original" if visit=="late" else "short")+"_spatial"+mask
+                assert (row[field]=="passed")==bool(loc.screen.all() and test.passed.all())
+                for label in (["","ratio_","inverse_"] if suffix=="08808" else [""]):
+                    z=read("locations_"+label+tag+mask)
+                    assert len(z)==4 and z.n.eq(n).all()
+                    gates=(z.to_anchor<.10)&(z.separation+2*z.error<.15)&(z.rival_ratio<.75)
+                    assert (gates==z.screen).all()
+    perf=read("other_performance").set_index("model")
+    assert perf.n.eq(167).all() and perf.loc["screen","rms"]<perf.loc["primary","rms"]
+    assert len(read("other_predictions"))==167
+    fixed=read("fung_fixed")
+    assert fixed.id.nunique()==2
+    assert fixed.query("role=='target'").groupby(["id","visit"]).proposal.nunique().eq(3).all()
+    pri=read("fung_comparisons")
+    z=pri[pri.id.str.endswith("08847")&pri.visit.eq("late")&pri.alias.eq(0)&pri["style"].eq("ordinary")]
+    u=z[z.cao.eq(True)&z.model.eq("reported")].iloc[0]
+    assert not u.nominal and u.amplitude>.04 and u.improvement>0
+    assert len(read("fung_terms")) and len(read("fung_predictions"))
+    for fig in ["field-screen","other-detector"]:
+        assert (D/(fig+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def links():
     for doc in D.glob("*.md"):
         for url in re.findall(r"\]\(([^)\s]+)\)",doc.read_text(encoding="utf8")):
@@ -181,6 +272,8 @@ if __name__=="__main__":
     check_case()
     if not args.case:
         check_field(p)
+        check_assignments()
+        check_supplements()
         links()
     print("Verified ground sample and 864 WFI11 exposures"+("" if args.case else
           ", plus all 18 detectors, family ranks, assignment checks and local report links"))
