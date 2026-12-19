@@ -11,14 +11,15 @@ CACHE=C/"headers"
 LOCAL=threading.local()
 
 
-def fetch(key):
-    path=CACHE/(key+".yaml")
+def fetch(key,program=1018):
+    root=CACHE if int(program)==1018 else C/"additional_headers"
+    path=root/(key+".yaml")
     if not path.exists():
         if not hasattr(LOCAL,"session"):
             LOCAL.session=requests.Session()
             LOCAL.session.mount("https://",HTTPAdapter(max_retries=Retry(
                 total=5,backoff_factor=1,status_forcelist=[429,500,502,503,504])))
-        url=f"https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1018/L2/{key}_cal.asdf"
+        url=f"https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/{program}/L2/{key}_cal.asdf"
         buf=b""
         while b"\n...\n" not in buf:
             start=len(buf)
