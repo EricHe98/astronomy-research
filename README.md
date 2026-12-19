@@ -4,6 +4,8 @@ The black-widow pulsar **PSR J1641+3627G** in the globular cluster M13 has a com
 
 [Read the findings](FINDINGS.md) · [Reproduce the measurement](REPRODUCE.md) · [Browse the code](scripts/) · [Data sources and credits](CREDITS.md)
 
+**LMC follow-up** · [Probable match between a Roman candidate and a star with 11 seasons of ground observations](investigations/roman-cadence/README.md). The [review table](investigations/roman-cadence/cross_identifications.csv) distinguishes one probable, two suggestive and one inconclusive link. The original second-pulse census is inconclusive.
+
 ![Roman F146 light curves folded on the radio orbit and maps of the varying light in October and November](evidence/m13_two_epoch_orbit.png)
 
 The left panels show brightness changes over one orbit. The right panels locate the varying light relative to the radio position and nearby Hubble stars. Detector orientation changes between visits.
