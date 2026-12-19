@@ -1,6 +1,14 @@
 """Denominators and thresholds, without promoting a positional failure or prior report."""
 from windows import *
-from images import LEAD
+from images import LEAD,SECOND,THIRD,label_for
+
+
+def location(visit,key,jump=False):
+    tag=label_for(visit,key)+("_jump" if jump else "")
+    pos=read("locations_"+tag)
+    challenge=read("challenge_"+tag)
+    assert len(pos)==4 and len(challenge)==2
+    return "passed" if pos.screen.all() and challenge.passed.all() else "failed"
 
 
 def ledger():
@@ -18,6 +26,8 @@ def ledger():
     q["long_single"]=(q.late==648)&(q.type=="singlemode")
     q["frozen"]=q.long_single&~q.I_prior_multiple.eq(True)
     q["unflagged"]=q.frozen&~q.previous_second
+    q["fung_second"]=q.id.isin([THIRD,"OGLE-LMC-DSCT-08872"])
+    q["no_prior"]=q.unflagged&~q.fung_second
     q["positive"]=(q.late==648)&q.type.eq("multimode")
     q["V_check"]=q.id.isin(read("visible").query("diagnostic").id)
     for visit in ["late","early"]:
@@ -40,11 +50,15 @@ def ledger():
         [~q.interior,q.late.eq(0),q.late_status.eq("no_clean_match"),q.I_status.eq("coverage"),
          ~q.recorded_fit,~q.coverage,~q.primary_seen,q.late_comparisons.lt(20),
          q.late_second_score.lt(4),q.late_max_daily.ge(1),
-         q.positive,~q.I_passes.eq(True),q.previous_second|q.I_prior_multiple.eq(True)],
+         q.positive,~q.I_passes.eq(True),q.previous_second|q.fung_second|q.I_prior_multiple.eq(True)],
         ["edge_or_outside","early_only","no_clean_match","no_ground_frequency","unreliable_fit",
          "short_window","primary_too_weak","few_comparisons","below_amplitude","daily_alternative",
          "positive_recovered","no_I_screen","previous_report"],default="review")
-    q["original_spatial"]=np.where(q.id==LEAD,"failed","untested")
+    for v,field in [("late","original_spatial"),("early","short_spatial")]:
+        for jump in (False,True):
+            results={k:location(v,k,jump) for k in (LEAD,SECOND,THIRD)}
+            q[field+("_jump" if jump else "")]=q.id.map(results).fillna("untested")
+    assert q.no_prior.sum()==160
     assert len(q)==283 and q.interior.sum()==276
     assert q.positive.sum()==6 and q.family_member.sum()==15
     assert [q[k].sum() for k in ["long_single","frozen","unflagged"]]==[195,189,161]
@@ -61,7 +75,8 @@ def run():
     for name,sel in [("all",q.interior),("singles",q.interior&q.type.eq("singlemode")),
                      ("multiples",q.interior&q.type.eq("multimode")),("full_positive",q.positive),
                      ("full_single",q.long_single),("frozen",q.frozen),("no_earlier_flag",q.unflagged),
-                     ("Roman_m",q.long_single&q.previous_second),("forwarded",q.family_member)]:
+                     ("no_flag_including_Fung",q.no_prior),("Roman_m",q.long_single&q.previous_second),
+                     ("forwarded",q.family_member)]:
         z=q[sel]
         r=z[z.usable]
         rows.append(dict(sample=name,n=len(z),long_any=(z.late>0).sum(),long_full=(z.late==648).sum(),

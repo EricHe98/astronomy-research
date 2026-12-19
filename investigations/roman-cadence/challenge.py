@@ -6,7 +6,7 @@ CHALLENGE=14.743
 
 
 def run(block,allow_jump=False,source=LEAD):
-    frequency=10.523 if source==SECOND else CHALLENGE
+    frequency={LEAD:CHALLENGE,SECOND:10.523,THIRD:8.719}[source]
     tagname=label_for(block,source)+("_jump" if allow_jump else "")
     rows,obs,cube=stack(block,allow_jump,source)
     with np.load(path(source,block)) as z:
@@ -57,6 +57,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("block",choices=["early","late"])
     parser.add_argument("--allow-jump",action="store_true")
-    parser.add_argument("--target",choices=[LEAD,SECOND],default=LEAD)
+    parser.add_argument("--target",choices=[LEAD,SECOND,THIRD],default=LEAD)
     args=parser.parse_args()
     run(args.block,args.allow_jump,args.target)

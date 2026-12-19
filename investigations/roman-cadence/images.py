@@ -12,6 +12,7 @@ from roman_cutout import RomanImage
 LEAD="OGLE-LMC-DSCT-08375"
 PATCH=C/"images-08375"
 SECOND="OGLE-LMC-DSCT-08358"
+THIRD="OGLE-LMC-DSCT-08808"
 
 
 def cutout_dir(target):
@@ -91,6 +92,6 @@ if __name__=="__main__":
     p.add_argument("block",choices=["early","late"])
     p.add_argument("--workers",type=int,default=4)
     p.add_argument("--limit",type=int)
-    p.add_argument("--target",choices=[LEAD,SECOND],default=LEAD)
+    p.add_argument("--target",choices=[LEAD,SECOND,THIRD],default=LEAD)
     args=p.parse_args()
     run(args.block,args.workers,args.limit,args.target)

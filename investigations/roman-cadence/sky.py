@@ -147,8 +147,11 @@ def jk(p):
     return np.sqrt((len(p)-1)*np.var(p,axis=0).sum(axis=-1))
 
 
-def analyse(block,allow_jump=False,target=LEAD):
-    tagname=label_for(block,target)+("_jump" if allow_jump else "")
+def analyse(block,allow_jump=False,target=LEAD,alternative="ground"):
+    if target!=THIRD and alternative!="ground":
+        raise ValueError("The ratio alternatives are only defined for 08808")
+    prefix="" if alternative=="ground" else alternative+"_"
+    tagname=prefix+label_for(block,target)+("_jump" if allow_jump else "")
     rows,obs,cube=stack(block,allow_jump,target)
     with np.load(path(target,block)) as a:
         j=np.flatnonzero(a["role"]=="target").item()
@@ -158,7 +161,8 @@ def analyse(block,allow_jump=False,target=LEAD):
         cube*=10**(.4*zp[:,None,None])
     optical=read("optical").set_index("id").loc[target]
     t=(rows.hjd-rows.hjd.iloc[0]).to_numpy()
-    terms=design(t,optical.f0,optical.freq)
+    g={"ground":optical.freq,"ratio":optical.f0/.7801,"inverse":optical.f0*.7801}[alternative]
+    terms=design(t,optical.f0,g)
     positions=[]
     drops=[]
     details=[]
@@ -216,6 +220,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("block",choices=["early","late"])
     p.add_argument("--allow-jump",action="store_true")
-    p.add_argument("--target",choices=[LEAD,SECOND],default=LEAD)
+    p.add_argument("--target",choices=[LEAD,SECOND,THIRD],default=LEAD)
+    p.add_argument("--alternative",choices=["ground","ratio","inverse"],default="ground")
     args=p.parse_args()
-    analyse(args.block,args.allow_jump,args.target)
+    analyse(args.block,args.allow_jump,args.target,args.alternative)

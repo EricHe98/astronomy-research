@@ -3,8 +3,10 @@ from shapes import *
 from clockfit import pair
 
 
-def cadence(name,source=LEAD):
+def cadence(name,source=LEAD,frequencies=None):
     t,_,_,(f,g)=extract(name,source)
+    if frequencies is not None:
+        f,g=frequencies
     t=t-t.mean()
     with np.load(path(source,name)) as z:
         k=np.flatnonzero(z["role"]=="target").item()

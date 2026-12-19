@@ -8,8 +8,8 @@ import argparse
 
 
 def extract(name,source=LEAD):
-    from images import label_for,SECOND
-    assert source in (LEAD,SECOND)
+    from images import label_for,SECOND,THIRD
+    assert source in (LEAD,SECOND,THIRD)
     a=read("optical").set_index("id").loc[source]
     if name=="OGLE-IV":
         t,y,e=series(source)
@@ -21,7 +21,8 @@ def extract(name,source=LEAD):
         else:
             from older_field import box
             key=next(read("targets").query("id==@source").itertuples())
-            t,y,e=next(v for label,_,v in get("dia2",box(key)) if label=="LMC_SC7_379278")
+            legacy={SECOND:"LMC_SC7_379278",THIRD:"LMC_SC6_558229"}[source]
+            t,y,e=next(v for label,_,v in get("dia2",box(key)) if label==legacy)
         t=t-2450000
     else:
         from align import path

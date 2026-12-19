@@ -12,8 +12,10 @@ STRUCTURE={"sines":["f","g"],"screen":["f","2f","3f","g"],
            "coupled":["f","2f","3f","g","2g","3g","sum","difference"]}
 
 
-def model(name,mode,policy,source=LEAD):
+def model(name,mode,policy,source=LEAD,frequencies=None):
     t,y,e,fg=extract(name,source)
+    if frequencies is not None:
+        fg=frequencies
     t=t-t.mean() if not name.startswith("OGLE") else t
     f,g=fg
     freq={"f":f,"g":g,"2f":2*f,"2g":2*g,"3f":3*f,"3g":3*g,"sum":f+g,"difference":g-f}

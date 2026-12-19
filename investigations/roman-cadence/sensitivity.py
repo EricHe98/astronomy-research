@@ -65,7 +65,7 @@ def run():
     ledger=read("ledger").query("interior").copy()
     tab=ledger[["id","type","I","V","p","e","p2","e2","amp","amp2","I_freq","I_passes","late",
                 "late_n","late_status","late_primary_score","late_second","late_second_err","late_screen",
-                "cut_mmag","usable","long_single","positive","frozen","unflagged","outcome"]].copy()
+                "cut_mmag","usable","long_single","positive","frozen","unflagged","no_prior","outcome"]].copy()
     for name in ["early","late"]:
         v=read("stars_"+name)[["id","flux","g"]].copy()
         v[name+"_AB"]=31.4-2.5*np.log10(v.flux)
@@ -87,7 +87,7 @@ def run():
     assert (tab.loc[ok,"adjusted_mmag"]>=tab.loc[ok,"cut_mmag"]-1.e-7).all()
     save(tab,"parameters")
     out=[]
-    for group in ["positive","long_single","frozen","unflagged"]:
+    for group in ["positive","long_single","frozen","unflagged","no_prior"]:
         for clear in [False,True]:
             z=tab[tab[group]]
             r=z[z.adjusted_mmag.notna()]
