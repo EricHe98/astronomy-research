@@ -81,7 +81,7 @@ def draw():
     fig=plt.figure(figsize=(13,9.8),dpi=165)
     gs=fig.add_gridspec(2,3,left=.075,right=.96,top=.814,bottom=.121,hspace=.45,wspace=.22,
                         height_ratios=[.88,1.08])
-    fig.text(.074,.954,"A second rhythm in a crowded star field",fontsize=23,weight="bold")
+    fig.text(.074,.954,"Two rhythms in the same star? The location is inconclusive",fontsize=21,weight="bold")
     fig.text(.075,.914,"The main 2.73-hour pulse is removed. Each point averages observations at the same part of a 2.11-hour cycle.",fontsize=11)
     fig.legend([Line2D([],[],marker="o",color=INK,ls="none",ms=5),Line2D([],[],color=BLUE,lw=2),
                 Line2D([],[],color=OCHRE,lw=1.8,ls="--")],
@@ -111,13 +111,14 @@ def draw():
     u=read("locations_late")
     a=u[u.model=="field"]
     origin=a.iloc[0]
-    images=[m["field_image"],m["field"][1],m["field"][3]]
+    images=[m["field_image"]]+[np.where(np.isfinite(m["field"][k]),m["field"][k+1],np.nan)
+                               for k in (0,2)]
     mx=max(np.nanmax(abs(v)) for v in images[1:])
     radius=float(m["N"].max())+.105/2
     for j,(v,title) in enumerate(zip(images,["Roman field","Light at 2.73 hours","Light at 2.11 hours"])):
         ax=fig.add_subplot(gs[1,j])
         opts=(dict(cmap="magma",norm=AsinhNorm(linear_width=1.8,vmin=0,vmax=np.nanmax(v))) if not j
-              else dict(cmap="RdBu_r",vmin=-mx,vmax=mx))
+              else dict(cmap=matplotlib.colormaps["RdBu_r"].with_extremes(bad="#8998a2"),vmin=-mx,vmax=mx))
         ax.imshow(v,origin="lower",interpolation="nearest",extent=(radius,-radius,-radius,radius),**opts)
         ax.set(xlim=(1.55,-1.55),ylim=(-1.55,1.55),xticks=[1,0,-1],yticks=[-1,0,1])
         ax.set_title(title,loc="left",fontsize=11,pad=8)
@@ -134,7 +135,7 @@ def draw():
             peak=a.iloc[j-1]
             ax.plot(peak.east,peak.north,"+",c="black",ms=8,mew=1.3)
     fig.text(.075,.059,"Centred separately in each survey. Error bars include season or time-block scatter. A point above zero means brighter than the main pulse predicts.",size=9.3)
-    fig.text(.075,.033,"The circle marks the same star in all three panels. The two signed maps use the same scale. Crosses mark the strongest changing light in each map.",size=9.3)
+    fig.text(.075,.033,"The circles mark the target. The two full-visit maps share a scale. Grey hides the neighbour’s core. One time-block omission moved the peak to its edge.",size=9.3)
     fig.savefig(HERE/"two-clocks.png")
     plt.close(fig)
 

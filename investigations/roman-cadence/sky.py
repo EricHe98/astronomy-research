@@ -13,7 +13,7 @@ RAD=np.hypot(E,N)
 FIELD=RAD<1.6
 
 
-def stack(block):
+def stack(block,allow_jump=False):
     rows=read("images_"+block)
     obs=read("visits")
     obs=obs[obs.date==block].sort_values("step")
@@ -24,7 +24,10 @@ def stack(block):
     for a in rows.itertuples():
         with np.load(PATCH/(a.name+".npz")) as z:
             raw=z["data"].astype(float)
-            bad=(z["dq"]!=0)|~np.isfinite(raw+z["err"])|(z["err"]<=0)
+            reject=z["dq"]!=0
+            if allow_jump:
+                reject&=z["dq"]!=4
+            bad=reject|~np.isfinite(raw+z["err"])|(z["err"]<=0)
         # Mask every output pixel whose bilinear stencil touches a rejected input.
         # Cubic interpolation uses a wider kernel, so first replace masked values.
         raw[bad]=np.nanmedian(raw[~bad])
@@ -141,8 +144,9 @@ def jk(p):
     return np.sqrt((len(p)-1)*np.var(p,axis=0).sum(axis=-1))
 
 
-def analyse(block):
-    rows,obs,cube=stack(block)
+def analyse(block,allow_jump=False):
+    tagname=block+("_jump" if allow_jump else "")
+    rows,obs,cube=stack(block,allow_jump)
     with np.load(path(LEAD,block)) as a:
         j=np.flatnonzero(a["role"]=="target").item()
         t0=read("targets").set_index("id").loc[LEAD]
@@ -163,6 +167,8 @@ def analyse(block):
         positions.append(points)
         frames[tag]=images
         frames[tag+"_coeff"]=q[0]
+        # Preserve every omission's unsmoothed coefficients for diagnostics in the cache.
+        frames[tag+"_drop"]=q[1:]
         offset=1
         diff=points[1]-points[0]
         common=dict(visit=block,model=tag,n=len(t),condition=np.linalg.cond(x),
@@ -195,9 +201,9 @@ def analyse(block):
         a["error"]=max(.02,a["relative_jk"],a["peak_jk"],spread)
         a["screen"]=(a["to_anchor"]<.10 and a["separation"]+2*a["error"]<.15 and a["rival_ratio"]<.75)
     z=pd.DataFrame(details)
-    save(z,"locations_"+block)
-    save(pd.DataFrame(drops),"position_omissions_"+block)
-    np.savez(C/("maps-"+block+".npz"),field_image=np.nanmedian(cube,axis=0),
+    save(z,"locations_"+tagname)
+    save(pd.DataFrame(drops),"position_omissions_"+tagname)
+    np.savez(C/("maps-"+tagname+".npz"),field_image=np.nanmedian(cube,axis=0),
              use=n,E=E,N=N,t=t,masked=rows.masked,**frames)
     print(z[["model","clock","east","north","to_anchor","separation","error","rival_ratio","screen"]].round(4).to_string(index=False))
     print("mask",rows.masked.describe().to_dict(),"all tests",z.screen.all())
@@ -206,4 +212,6 @@ def analyse(block):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("block",choices=["early","late"])
-    analyse(p.parse_args().block)
+    p.add_argument("--allow-jump",action="store_true")
+    args=p.parse_args()
+    analyse(args.block,args.allow_jump)

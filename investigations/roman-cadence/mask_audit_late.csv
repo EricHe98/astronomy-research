@@ -1,0 +1,5 @@
+visit,allow_jump,model,frames,grid_good,missed,omissions,displaced,worst_hours,worst_group,worst_separation,worst_east,worst_north
+late,False,pointing,648,34,10,54,1,2,6,0.831887710904,0.105,-0.85024940368
+late,False,field,648,34,10,54,0,0.5,25,0.00364772217725,-0.0998339441677,-0.0474055983468
+late,True,pointing,648,648,0,54,0,0.5,25,0.00315040525364,-0.0999880819931,-0.0477243024226
+late,True,field,648,648,0,54,0,0.5,25,0.00320227836641,-0.099713585168,-0.0477320711324

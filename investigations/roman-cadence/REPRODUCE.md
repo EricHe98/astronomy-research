@@ -31,6 +31,7 @@ python "$d/previous.py"
 python "$d/other.py"
 python "$d/physical.py" ground
 python "$d/shapes.py" ground
+python "$d/cross_terms.py" ground
 python "$d/context.py"
 python "$d/visit_audit.py"
 python "$d/test_audit.py"
@@ -48,8 +49,12 @@ python "$d/images.py" late
 python "$d/stability.py" late
 python "$d/physical.py" late
 python "$d/shapes.py" late
+python "$d/cross_terms.py" late
 python "$d/sky.py" late
 python "$d/challenge.py" late
+python "$d/sky.py" late --allow-jump
+python "$d/challenge.py" late --allow-jump
+python "$d/mask_audit.py" late
 python "$d/evidence.py"
 
 python "$d/catalogues.py" early
@@ -60,8 +65,12 @@ python "$d/images.py" early
 python "$d/stability.py" early
 python "$d/physical.py" early
 python "$d/shapes.py" early
+python "$d/cross_terms.py" early
 python "$d/sky.py" early
 python "$d/challenge.py" early
+python "$d/sky.py" early --allow-jump
+python "$d/challenge.py" early --allow-jump
+python "$d/mask_audit.py" early
 python "$d/phase.py"
 ```
 

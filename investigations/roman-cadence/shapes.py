@@ -16,6 +16,8 @@ def model(name,mode,policy):
     t=t-t.mean() if not name.startswith("OGLE") else t
     f,g=fg
     freq={"f":f,"g":g,"2f":2*f,"2g":2*g,"3f":3*f,"3g":3*g,"sum":f+g,"difference":g-f}
+    if mode=="third_order":
+        freq.update({"2f+g":2*f+g,"2g+f":2*g+f,"2f-g":2*f-g,"2g-f":2*g-f})
     if name.startswith("OGLE"):
         season=epochs(t)
         base=np.column_stack([season==i for i in np.unique(season)])
@@ -35,7 +37,7 @@ def model(name,mode,policy):
         if name=="late":
             groups["repeat"]=step//108
     flux=np.expm1(-.4*np.log(10)*y)
-    labels=STRUCTURE[mode]
+    labels=STRUCTURE["coupled"]+["2f+g","2g+f","2f-g","2g-f"] if mode=="third_order" else STRUCTURE[mode]
     x=np.column_stack([base]+[pair(t,freq[a]) for a in labels])
     w0=np.ones(len(e)) if policy=="equal" else np.clip(np.median(e)/e,.5,2.)**2
 

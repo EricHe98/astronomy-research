@@ -5,8 +5,9 @@ import argparse
 CHALLENGE=14.743
 
 
-def run(block):
-    rows,obs,cube=stack(block)
+def run(block,allow_jump=False):
+    tagname=block+("_jump" if allow_jump else "")
+    rows,obs,cube=stack(block,allow_jump)
     with np.load(path(LEAD,block)) as z:
         idx=np.flatnonzero(z["role"]=="target").item()
         t0=read("targets").set_index("id").loc[LEAD]
@@ -41,13 +42,15 @@ def run(block):
                     rival_east=rival[0],rival_north=rival[1],half_range=.05*scale,
                     first_east=p[0,0],first_north=p[0,1],test_east=p[1,0],test_north=p[1,1],
                     first_error=d0,second_error=d1,separation=diff,passed=d0<.10 and d1<.10 and diff>.45))
-        np.savez(C/f"challenge-{block}-{key}.npz",maps=images)
+        np.savez(C/f"challenge-{tagname}-{key}.npz",maps=images)
     p=pd.DataFrame(out)
-    save(p,"challenge_"+block)
+    save(p,"challenge_"+tagname)
     print(p.round(4).to_string(index=False))
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("block",choices=["early","late"])
-    run(parser.parse_args().block)
+    parser.add_argument("--allow-jump",action="store_true")
+    args=parser.parse_args()
+    run(args.block,args.allow_jump)
