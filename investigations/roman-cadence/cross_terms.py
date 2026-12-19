@@ -3,10 +3,10 @@ from shapes import *
 from clockfit import pair
 
 
-def cadence(name):
-    t,_,_,(f,g)=extract(name)
+def cadence(name,source=LEAD):
+    t,_,_,(f,g)=extract(name,source)
     t=t-t.mean()
-    with np.load(path(LEAD,name)) as z:
+    with np.load(path(source,name)) as z:
         k=np.flatnonzero(z["role"]=="target").item()
         step=np.flatnonzero(np.isfinite(z["mag"][:,k]))
     obs=read("visits")

@@ -1,6 +1,6 @@
 """Phase transfer is separate from amplitude recovery. No ground phase is imposed on Roman."""
 from shapes import model
-from physical import extract
+from physical import extract,LEAD
 from windows import *
 
 TAU=2*np.pi
@@ -14,13 +14,13 @@ def phasor(row):
     return complex(row.cosine,row.sine)
 
 
-def clocks():
+def clocks(source=LEAD,prefix=""):
     stats=[]
     for name in ["OGLE-II","OGLE-IV","early","late"]:
-        t,_,_,fg=extract(name)
+        t,_,_,fg=extract(name,source)
         for kind in ["screen","coupled"]:
             for scheme in (["formal","equal"] if name.startswith("OGLE") else ["formal","equal","jitter"]):
-                data,_=model(name,kind,scheme)
+                data,_=model(name,kind,scheme,source)
                 q=pd.DataFrame(data).set_index("component")
                 for key in ["f","g"]+(["sum","difference"] if kind=="coupled" else []):
                     a=q.loc[key]
@@ -43,7 +43,7 @@ def clocks():
                     stats.append(dict(survey=name,model=kind,weight=scheme,component=key,contrast=contrast,
                                       amplitude=signal,error=a.error,score=a.score,phase=wrap(phase),scale=scale))
     q=pd.DataFrame(stats)
-    save(q,"phases")
+    save(q,prefix+"phases")
     out=[]
     p=q[q.contrast=="Roman"]
     for key,r in p.groupby("component"):
@@ -54,7 +54,7 @@ def clocks():
                         amp_difference=a.amplitude_A-a.amplitude_B,
                         amp_scale=np.hypot(a.error_A,a.error_B)))
     z=pd.DataFrame(out)
-    save(z,"phase_change")
+    save(z,prefix+"phase_change")
     print(z.round(5).to_string(index=False))
     print(q[(q.contrast=="combination")&(q.weight=="formal")].round(5).to_string(index=False))
 

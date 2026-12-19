@@ -7,26 +7,26 @@ from images import LEAD
 MAP="https://ogle.astrouw.edu.pl/cgi-ogle/get_ms_ext.py"
 
 
-def reddening():
-    cache=C/"extinction-08375.html"
-    record=next(a.split() for a in loadfile("ident.dat").read_text().splitlines() if a.startswith(LEAD))
+def reddening(source=LEAD):
+    cache=C/("extinction-"+source[-5:]+".html")
+    record=next(a.split() for a in loadfile("ident.dat").read_text().splitlines() if a.startswith(source))
     if not cache.exists():
         r=requests.get(MAP,params=dict(radec=" ".join(record[2:4]),coord="rd"),timeout=65)
         r.raise_for_status()
         cache.write_bytes(r.content)
     pre=BeautifulSoup(cache.read_bytes(),"html.parser").find("pre").get_text()
-    segments=next(row for row in pre.splitlines() if re.match(r"^\s*5:19:34",row))
+    segments=next(row for row in pre.splitlines() if re.match(r"^\s*5:19:",row))
     e=segments.split()
-    assert len(e)==13 and abs(float(e[2])*15-79.8956667)<1.e-5
+    assert len(e)==13 and abs(float(e[2])*15-degrees(record[2],True))<1.e-5
     return dict(zip(["E_VI","minus","plus","RC","RC0","peak","SFD","box_arcmin","grid_arcmin"],
                     map(float,e[4:])))
 
 
-def compare():
+def compare(source=LEAD,prefix=""):
     t=ogle()
-    a=t[t.id==LEAD].iloc[0]
-    q=read("optical").set_index("id").loc[LEAD]
-    d=read("periods").set_index("mode").adopted_IV_error.groupby(level=0).first()
+    a=t[t.id==source].iloc[0]
+    q=read("optical").set_index("id").loc[source]
+    d=read(prefix+"periods").set_index("mode").adopted_IV_error.groupby(level=0).first()
     L,S=a.p,1/q.freq
     ratio=S/L
     # Sum error contributions to avoid assuming independent frequency errors.
@@ -39,9 +39,9 @@ def compare():
     # Descriptive metric, fixed scale 0.1 dex and 0.005 in ratio. Also list all peers.
     v["distance"]=np.hypot(v.log_distance/.1,(v.ratio-ratio)/.005)
     v=v.sort_values("distance")
-    save(v[["id","I","V","long","short","ratio","amp","amp2","log_distance","close","distance"]],"peers")
+    save(v[["id","I","V","long","short","ratio","amp","amp2","log_distance","close","distance"]],prefix+"peers")
     peers=v[v.close].I
-    dust=reddening()
+    dust=reddening(source)
     E=dust["E_VI"]
     i0=a.I-1.5*E
     f=lambda p:16.778-3.203*np.log10(p)
@@ -56,7 +56,7 @@ def compare():
             n_band=len(v),n_close=len(peers),peer_I=peers.quantile([.16,.5,.84]).to_list(),
             density_solar_if_radial=[(.0315/L)**2,(.033/L)**2],
             separation_AU_per_0p1_arcsec_at_49p59_kpc=49590*.1)
-    (HERE/"context.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf8",newline="\n")
+    (HERE/(prefix+"context.json")).write_text(json.dumps(result,indent=2)+"\n",encoding="utf8",newline="\n")
     print(json.dumps(result,indent=2))
 
 

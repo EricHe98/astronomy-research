@@ -2,7 +2,7 @@
 from scan import population,output,frequencies
 from align import *
 from clockfit import pair,solve,mad,SID
-from images import LEAD
+from images import LEAD,label_for
 
 
 def measurements(s,block):
@@ -11,11 +11,11 @@ def measurements(s,block):
     return z[(z.id==s.id)&(z.role=="target")].iloc[0]
 
 
-def curve(k,block):
+def curve(k,block,clock=LEAD):
     with np.load(path(k,block)) as z:
         j=np.flatnonzero(z["role"]=="target").item()
         y,e=z["mag"][:,j],z["err"][:,j]
-        t=read("images_"+block).hjd.to_numpy()-2461374.5
+        t=read("images_"+label_for(block,clock)).hjd.to_numpy()-2461374.5
         good=np.isfinite(y+e)
         return t[good],np.expm1(-.4*np.log(10)*y[good]),e[good],np.flatnonzero(good)
 
@@ -24,8 +24,10 @@ def basis(t,f,g,mode):
     freqs=[f,2*f,3*f]
     if mode!="primary":
         freqs.append(g)
+    if mode in ("harmonics","coupled"):
+        freqs.extend([2*g,3*g])
     if mode=="coupled":
-        freqs.extend([2*g,3*g,f+g,abs(g-f)])
+        freqs.extend([f+g,abs(g-f)])
     return np.column_stack([np.ones(len(t)),(t-t.mean())/np.ptp(t)]+[pair(t,h) for h in freqs])
 
 
@@ -40,13 +42,13 @@ def fit(x,y,e):
     return b[2:]
 
 
-def forecast(train,test,f,g,skip=None,omit=None):
+def forecast(train,test,f,g,skip=None,omit=None,modes=("primary","screen","coupled")):
     tt,yt,et,idx=train
     t,y,e,seq=test
     p=idx//108!=skip if skip is not None else np.ones(len(tt),bool)
     use=~omit if omit is not None else np.ones(len(t),bool)
     ans={}
-    for mode in ("primary","screen","coupled"):
+    for mode in modes:
         for k in ([0] if mode=="primary" else [0,-2,-1,1,2]):
             tag=mode+(f"{k:+d}" if k else "")
             a=basis(tt[p],f,g+k*SID,mode)

@@ -7,21 +7,28 @@ from scipy.optimize import least_squares
 import argparse
 
 
-def extract(name):
-    a=read("optical").set_index("id").loc[LEAD]
+def extract(name,source=LEAD):
+    from images import label_for,SECOND
+    assert source in (LEAD,SECOND)
+    a=read("optical").set_index("id").loc[source]
     if name=="OGLE-IV":
-        t,y,e=series(LEAD)
+        t,y,e=series(source)
         keep=(e>0)&(e<=a.err_limit)&np.isfinite(t+y+e)
         t,y,e=t[keep],y[keep],e[keep]
     elif name=="OGLE-II":
-        t,y,e=next(v for key,digest,v in get("dia2") if key==565584)
+        if source==LEAD:
+            t,y,e=next(v for key,digest,v in get("dia2") if key==565584)
+        else:
+            from older_field import box
+            key=next(read("targets").query("id==@source").itertuples())
+            t,y,e=next(v for label,_,v in get("dia2",box(key)) if label=="LMC_SC7_379278")
         t=t-2450000
     else:
         from align import path
-        with np.load(path(LEAD,name)) as z:
+        with np.load(path(source,name)) as z:
             i=np.flatnonzero(z["role"]=="target").item()
             y,e=z["mag"][:,i],z["err"][:,i]
-            t=read("images_"+name).hjd.to_numpy()-2450000
+            t=read("images_"+label_for(name,source)).hjd.to_numpy()-2450000
             keep=np.isfinite(y+e)
             t,y,e=t[keep],y[keep],e[keep]
     return t,y-np.median(y),e,np.array([a.f0,a.freq])
@@ -62,10 +69,10 @@ def local(t,y,e,fg,kind,terms):
     return fg+start/span,np.sqrt(np.diag(cov))/span,start
 
 
-def periods():
+def periods(source=LEAD,prefix=""):
     rows=[]
     for survey in ["OGLE-IV","OGLE-II"]:
-        t,y,e,fg=extract(survey)
+        t,y,e,fg=extract(survey,source)
         h=epochs(t)
         for terms in [(3,2),(2,1)]:
             best,fit,theta=local(t,y,e,fg,survey,terms)
@@ -86,7 +93,7 @@ def periods():
         d=head[head["mode"]==k]
         err=max(d.fit.max(),d.jackknife.max(),np.ptp(d.local),abs(d.local-d.target).max())
         p.loc[p["mode"]==k,"adopted_IV_error"]=err
-    save(p,"periods")
+    save(p,prefix+"periods")
     print(p[["survey","mode","harmonics","local","fit","jackknife","shift_cycles","adopted_IV_error"]].round(8).to_string(index=False))
 
 

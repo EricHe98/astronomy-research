@@ -8,11 +8,12 @@ import argparse
 
 STRUCTURE={"sines":["f","g"],"screen":["f","2f","3f","g"],
            "harmonics":["f","2f","3f","g","2g","3g"],
+           "pair2":["f","2f","g","2g","sum","difference"],
            "coupled":["f","2f","3f","g","2g","3g","sum","difference"]}
 
 
-def model(name,mode,policy):
-    t,y,e,fg=extract(name)
+def model(name,mode,policy,source=LEAD):
+    t,y,e,fg=extract(name,source)
     t=t-t.mean() if not name.startswith("OGLE") else t
     f,g=fg
     freq={"f":f,"g":g,"2f":2*f,"2g":2*g,"3f":3*f,"3g":3*g,"sum":f+g,"difference":g-f}
@@ -25,7 +26,7 @@ def model(name,mode,policy):
         step=None
         t=t-t.mean()
     else:
-        with np.load(path(LEAD,name)) as z:
+        with np.load(path(source,name)) as z:
             good=np.isfinite(z["mag"][:,z["role"]=="target"]).ravel()
         info=read("visits")
         info=info[info.date==name].sort_values("step").iloc[good]
@@ -109,7 +110,7 @@ def run(which):
     rows=[]
     surveys=["OGLE-IV","OGLE-II"] if which=="ground" else [which]
     for name in surveys:
-        for tag in STRUCTURE:
+        for tag in ("sines","screen","harmonics","coupled"):
             choices=["formal","equal"]
             if which!="ground":
                 choices+=["jitter"]

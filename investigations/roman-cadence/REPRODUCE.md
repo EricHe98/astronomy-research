@@ -37,7 +37,7 @@ python "$d/visit_audit.py"
 python "$d/test_audit.py"
 ```
 
-For a smaller replay use `--sca 11` on each of the three detector commands in a visit. This covers the worked example but omits most of the targets. Skip both `--collect` commands, `family.py`, `transfer.py`, `census.py`, `matching.py` and `sensitivity.py` in that case. Finish with `python "$d/check.py" --case` in place of the full check. `short_visit.py` generates the example forecast on its own. The full census uses all detectors. A fresh download can resume from completed catalogue files. The alignment writes cached time series, zero points, rejection codes and reference rows for each source. The scan stores per-source and per-comparison fits next to them. Collection refuses to pass if a detector ledger is absent.
+For a smaller replay use `--sca 11` on each of the three detector commands in a visit. This covers the worked example but omits most of the targets. Skip both `--collect` commands, `family.py`, `transfer.py`, `census.py`, `matching.py` and all later commands in that case. Finish with `python "$d/check.py" --case` in place of the full check. `short_visit.py` generates the example forecast on its own. The full census uses all detectors. A fresh download can resume from completed catalogue files. The alignment writes cached time series, zero points, rejection codes and reference rows for each source. The scan stores per-source and per-comparison fits next to them. Collection refuses to pass if a detector ledger is absent.
 
 ```sh
 python "$d/catalogues.py" late
@@ -77,6 +77,19 @@ python "$d/transfer.py"
 python "$d/census.py"
 python "$d/matching.py"
 python "$d/sensitivity.py"
+python "$d/older_field.py"
+python "$d/supermacho.py"
+python "$d/images.py" late --target OGLE-LMC-DSCT-08358
+python "$d/images.py" early --target OGLE-LMC-DSCT-08358
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08358
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08358
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08358 --allow-jump
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08358 --allow-jump
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08358
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08358
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08358 --allow-jump
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08358 --allow-jump
+python "$d/other_case.py"
 python "$d/check.py"
 ```
 

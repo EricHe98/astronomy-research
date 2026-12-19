@@ -57,5 +57,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("block",choices=["early","late"])
     parser.add_argument("--allow-jump",action="store_true")
+    parser.add_argument("--target",choices=[LEAD,SECOND],default=LEAD)
     args=parser.parse_args()
     run(args.block,args.allow_jump,args.target)
