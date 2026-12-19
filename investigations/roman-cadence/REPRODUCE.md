@@ -37,7 +37,7 @@ python "$d/visit_audit.py"
 python "$d/test_audit.py"
 ```
 
-For a smaller replay use `--sca 11` on each of the three detector commands in a visit. This covers the worked example but omits most of the targets. Skip the two collection commands and family script in that case. The full census uses all detectors. A fresh download can resume from completed catalogue files. The alignment writes cached time series, zero points, rejection codes and reference rows for each source. The scan stores per-source and per-comparison fits next to them. Collection refuses to pass if a detector ledger is absent.
+For a smaller replay use `--sca 11` on each of the three detector commands in a visit. This covers the worked example but omits most of the targets. Skip both `--collect` commands, `family.py`, `transfer.py`, `census.py`, `matching.py` and `sensitivity.py` in that case. Finish with `python "$d/check.py" --case` in place of the full check. `short_visit.py` generates the example forecast on its own. The full census uses all detectors. A fresh download can resume from completed catalogue files. The alignment writes cached time series, zero points, rejection codes and reference rows for each source. The scan stores per-source and per-comparison fits next to them. Collection refuses to pass if a detector ledger is absent.
 
 ```sh
 python "$d/catalogues.py" late
@@ -75,6 +75,11 @@ python "$d/phase.py"
 python "$d/short_visit.py"
 python "$d/transfer.py"
 python "$d/census.py"
+python "$d/matching.py"
+python "$d/sensitivity.py"
+python "$d/check.py"
 ```
 
 The small software tests check alias rejection, visit IDs, the match and rejection ledger, cycle removal and map orientation. They are not tests on independent stars. Compare the regenerated tables against a clean checkout. Give special attention to any changes in the coverage, source chosen, status, scores near a threshold or location of the peak. Hardware and floating-point libraries can affect the last digits. Do not treat a raw input revision as numerical roundoff.
+
+For a fast offline check from a fresh checkout, run `python investigations/roman-cadence/check.py` with NumPy and pandas installed. This reads only the compact evidence. It checks the detector and exposure counts, the target and comparison families, the original failures, the later [position audit](MATCHING.md), [sensitivity estimates](SENSITIVITY.md) and local report links. Run with assertions enabled. For the case alone use `--case`. The software tests in `test_audit.py` use the inventory cache and are separate from this offline check.

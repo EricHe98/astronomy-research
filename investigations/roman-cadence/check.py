@@ -144,6 +144,24 @@ def check_field(p):
     assert (y.lost_repeat==(y.lost_long&y.repeat)).all()
     assert not y.loc[y.lost_repeat,"late_original"].eq(True).any()
     assert not y.loc[y.repeat,"early_clear"].eq(False).any()
+    params=read("parameters")
+    ids(params,p.id)
+    z=params[params.adjusted_mmag.notna()]
+    assert z.usable.all() and z.status.eq("fit").all()
+    assert (z.adjusted_mmag>=z.cut_mmag-1.e-7).all()
+    np.testing.assert_allclose(z.adjusted_mmag,4000*z.conservative)
+    assert (z.retained>0).all() and z.retained.max()<=1.0000001
+    assert not z[z.survives.eq(True)].late_screen.eq(False).any()
+    for a in read("sensitivity").itertuples():
+        h=params[params[a.sample]]
+        assert len(h)==a.parent
+        h=h[h.adjusted_mmag.notna()]
+        if a.clear_required:
+            h=h[h.clear_original]
+        assert len(h)==a.sensitive
+        if len(h):
+            np.testing.assert_allclose(h.adjusted_mmag.median(),a.median)
+    assert read("position_counts").query("group=='all' and sample=='all'").changed_repeat.item()==y.lost_repeat.sum()
 
 
 def links():
