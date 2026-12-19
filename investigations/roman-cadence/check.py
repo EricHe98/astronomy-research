@@ -472,6 +472,21 @@ def check_forecast():
     assert (scores.n==scores.used).all()
     fits=read("additional_results")
     series=read("additional_series")
+    programmes=read("additional_programmes")
+    assert len(programmes)==20 and not programmes.duplicated(["id","program"]).any()
+    field=read("additional_field_scatter")
+    assert (field.dof>=0).all() and (field.dof.gt(0)==field.rms.notna()).all()
+    assert not field.duplicated(["id","program","row"]).any()
+    for x in programmes.itertuples():
+        past=field[field.id.eq(x.id)&field.program.eq(x.program)].rms.dropna()
+        assert x.controls==len(past)
+        if len(past):
+            np.testing.assert_allclose(x.control_median,past.median())
+    for a in fits.itertuples():
+        p=programmes[programmes.id==a.id]
+        assert p.used.sum()==a.n and p.available.sum()==times.id.eq(a.id).sum()
+        np.testing.assert_allclose([p["dot"].sum()/p.leverage.sum(),p.prediction.sum()/a.n,
+                                    p.null.sum()/a.n],[a.slope,a.forecast,a.null])
     ids(fits,times.id.unique())
     hashes(fits.codes_sha256)
     assert set(series.name).issubset(names)
