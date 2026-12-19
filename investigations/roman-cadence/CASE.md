@@ -88,3 +88,5 @@ The two nearest [Gaia entries](gaia_near.csv) are 0.128″ and 0.133″ from the
 ### Decision and what could settle it
 
 **Inconclusive.** Retain the line of sight and the two frequencies for follow-up. Exclude it from a secure calibration list. A second instrument with finer resolution, several beat cycles, different pointing cadence and demonstrable recovery of deliberately displaced sources would address the strongest objection. Independent colour information and clean combination terms would then bear on radial-mode assignment. A specialist data note for *Research Notes of the AAS* could document the cross-epoch test if the source ambiguity is resolved. For now this is a research record. [Reproduction instructions](REPRODUCE.md).
+
+An automated research assistant selected and ran the tests, drafted the interpretation and checked the saved evidence. No independent expert review has taken place.
