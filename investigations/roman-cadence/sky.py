@@ -67,9 +67,11 @@ def nuisance(rows,cube):
     return basic,np.column_stack([basic,u[:,:5]*np.sqrt(len(u))])
 
 
-def model(t,cube,x):
+def model(t,cube,x,*,pointing_groups=False):
     """Robust fits per pixel, with exactly the same omissions on every sky position."""
     bins=[np.floor(t*24/h).astype(int) for h in [.5,2.]]
+    if pointing_groups and len(t)>=3*108:
+        bins.append(np.arange(len(t))//108)
     use=[np.r_[0,np.flatnonzero(np.diff(b))+1] for b in bins]
     result=np.full((1+sum(map(len,use)),4,*X.shape),np.nan)
     kept=np.zeros(X.shape,int)
