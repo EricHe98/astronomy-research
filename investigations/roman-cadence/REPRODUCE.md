@@ -107,6 +107,7 @@ python "$d/counterpart_maps.py" early
 python "$d/counterpart_coverage.py"
 python "$d/cross_identifications.py"
 python "$d/counterpart_fields.py"
+python "$d/which_star.py"
 python "$d/edges.py"
 python "$d/older_field.py"
 python "$d/older_field.py" --extra

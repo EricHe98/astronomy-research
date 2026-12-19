@@ -449,7 +449,7 @@ def check_maps():
     for _,row in coverage.groupby(["id","visit","role"]):
         r=row.sort_values("jump")
         assert r.jump_only.nunique()==1 and r.maximum.is_monotonic_increasing
-    for name in ["counterpart-maps","counterpart-jump"]:
+    for name in ["counterpart-maps","counterpart-jump","which-star"]:
         assert (D/(name+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
