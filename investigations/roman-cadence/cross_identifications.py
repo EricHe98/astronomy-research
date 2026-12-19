@@ -38,7 +38,11 @@ def package():
     cols=[v+"_"+m+"_passed" for v in ("late","early") for m in ("strict","jump")]
     out["images"]=out[cols].all(axis=1)
     out["complete"]=out.images&out.robust&out.astrometric_match&~out.either_contradiction&~out.other_contradiction
-    out["assessment"]=np.select([out.complete,out.either_contradiction|out.other_contradiction],
+    sites=[v+"_"+m+"_location" for v in ("late","early") for m in ("strict","jump")]
+    out["stable_location"]=out[sites].all(axis=1)
+    # After seeing the short maps, distinguish a competing peak from a missing displacement test.
+    opposed=out.either_contradiction|out.other_contradiction|~out.stable_location
+    out["assessment"]=np.select([out.complete,opposed],
                                 ["probable","inconclusive"],default="suggestive")
     save(out,"cross_identifications")
     print(out[["id","source","robust","either_contradiction",*cols,"complete"]].to_string(index=False))

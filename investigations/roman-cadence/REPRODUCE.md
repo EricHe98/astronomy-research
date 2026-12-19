@@ -103,6 +103,7 @@ python "$d/counterpart_images.py" late
 python "$d/counterpart_images.py" early
 python "$d/counterpart_maps.py" late
 python "$d/counterpart_maps.py" early
+python "$d/counterpart_coverage.py"
 python "$d/cross_identifications.py"
 python "$d/counterpart_fields.py"
 python "$d/edges.py"

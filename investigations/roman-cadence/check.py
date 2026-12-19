@@ -440,6 +440,15 @@ def check_maps():
     np.testing.assert_array_equal(h.other_passed,other.passed)
     assert (h.complete==(h.images&h.robust&h.astrometric_match&~h.either_contradiction&~h.other_contradiction)).all()
     assert (h.complete==h.assessment.eq("probable")).all()
+    coverage=read("counterpart_coverage")
+    assert len(coverage)==32 and not coverage.duplicated(["id","role","visit","jump"]).any()
+    assert (coverage.zero+coverage.jump_only+coverage.other==coverage.n).all()
+    assert (coverage.sufficient<=coverage.cells).all()
+    assert ((coverage.sufficient>0)==(coverage.maximum>=.6*coverage.n)).all()
+    assert h.loc[~h.stable_location,"assessment"].eq("inconclusive").all()
+    for _,row in coverage.groupby(["id","visit","role"]):
+        r=row.sort_values("jump")
+        assert r.jump_only.nunique()==1 and r.maximum.is_monotonic_increasing
     for name in ["counterpart-maps","counterpart-jump"]:
         assert (D/(name+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
