@@ -1,0 +1,168 @@
+"""Fast offline consistency checks for the evidence package. No archive or cache access."""
+import argparse
+import json
+from pathlib import Path
+import re
+import numpy as np
+import pandas as pd
+
+D=Path(__file__).resolve().parent
+LEAD="OGLE-LMC-DSCT-08375"
+DATES={"late":648,"early":216}
+
+
+def read(stem):
+    return pd.read_csv(D/(stem+".csv"))
+
+
+def ids(frame,expected):
+    assert frame.id.is_unique and set(frame.id)==set(expected)
+
+
+def hashes(column):
+    assert column.str.fullmatch("[a-f0-9]{64}").all()
+
+
+def check_ground():
+    t=read("targets")
+    assert t.id.nunique()==len(t)==283
+    p=t[t.late+t.early>0]
+    assert len(p)==276 and (p.type=="singlemode").sum()==266
+    assert ((p.late==648)&(p.early==216)).sum()==155
+    assert ((p.late==648)&(p.early==216)&(p.early_det!=p.late_det)).sum()==51
+    for key in ["optical","visible","season_confirmation"]:
+        ids(read(key),p.id)
+    opt=read("optical")
+    m=opt[opt.kind=="multimode"]
+    assert len(m)==10 and m.inband.sum()==9 and m[m.inband].recovered.sum()==7
+    singles=opt[opt.kind=="singlemode"]
+    assert singles.passes.sum()==22 and singles.status.eq("coverage").sum()==2
+    assert singles.loc[singles.score.idxmax(),"id"]==LEAD
+    assert len(singles[singles.passes&singles.late.eq(648)])==15
+    tri=read("trials")
+    assert not tri.duplicated(["id","band"]).any()
+    assert set(tri.loc[tri.band=="target","id"])==set(opt.loc[opt.status!="coverage","id"])
+    assert read("third_phase").groupby("id").size().value_counts().to_dict()=={2:58}
+    assert read("visible").query("id==@LEAD").status.item()=="no_V"
+    assert read("previous_roman").query("id==@LEAD").previous_second.item()
+    return p
+
+
+def check_case():
+    a=read("optical").query("id==@LEAD").iloc[0]
+    assert a.used==a.records==826 and a.seasons==11
+    old=read("historical").query("star==565584 and method=='dia2'").iloc[0]
+    assert old.n==459 and old.second_worst_alias<1 and old.primary_worst_alias<1
+    v=read("visits")
+    assert v.start.nunique()==v.header.nunique()==v.name.nunique()==len(v)==864
+    assert v.groupby("date").listed.sum().to_dict()=={"early":216,"late":579}
+    for visit,n in DATES.items():
+        im=read("images_"+visit)
+        assert len(im)==n and im.hjd.is_monotonic_increasing
+        hashes(im.sha256)
+        hashes(im.header)
+        assert im.name.tolist()==v.loc[v.date==visit,"name"].tolist()
+        assert im.header.tolist()==v.loc[v.date==visit,"header"].tolist()
+        assert set(im.step)==set(range(n))
+        assert not read("challenge_"+visit).passed.any()
+        assert read("challenge_"+visit+"_jump").passed.all()
+        assert not read("locations_"+visit).screen.all()
+    x=read("locations_early_jump")
+    assert not x.screen.any() and x.separation.between(.77,.79).all()
+    assert read("locations_late_jump").screen.all()
+    assert (read("bright_core_late").dq==4).sum()==525
+    assert read("mask_audit_late").query("allow_jump==False").displaced.sum()==1
+    cores=read("target_core")
+    assert len(cores)==864 and not cores.duplicated(["visit","step"]).any()
+    assert cores.loc[cores.low_qe,["visit","step","dq"]].values.tolist()==[["early",7,8196]]
+    st=read("stability_late")
+    assert st.second.between(.031,.032).all()
+    assert st.loc[st.model=="listed","n"].item()==579
+    f=read("folds")
+    assert f.groupby("data").n.sum().to_dict()=={"OGLE-II":459,"OGLE-IV":826,"late":648}
+    assert len(f)==36 and (f.error>0).all()
+    c=json.loads((D/"context.json").read_text())
+    np.testing.assert_allclose([a.f0/a.freq,24/(a.freq-a.f0),1/a.f0*24,1/a.freq*24],
+        [c["ratio"],c["beat_h"],c["longer_h"],c["shorter_h"]])
+    np.testing.assert_allclose(10**(-c["mag_offset"]/5),.8475,atol=.0001)
+    assert c["n_band"]==len(read("peers"))==470
+    assert c["n_close"]==read("peers").close.sum()==54
+    for name in ["two-clocks","neighbour","short-visit"]:
+        assert (D/(name+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def check_field(p):
+    for stem in ["positions","transfers"]:
+        ids(read(stem),p.id)
+    led=read("ledger")
+    ids(led,read("targets").id)
+    assert [int(led[k].sum()) for k in ["long_single","frozen","unflagged","positive"]]==[195,189,161,6]
+    for visit,n in DATES.items():
+        files=read("catalogues_"+visit)
+        names=read("visits").query("date==@visit").name
+        want={a.replace("_wfi11_",f"_wfi{i:02}_") for a in names for i in range(1,19)}
+        assert len(files)==n*18 and set(files.name)==want
+        hashes(files.sha256)
+        assert files.retained.between(1,files.n).all()
+        fit=read("stars_"+visit)
+        ids(fit,p.loc[p[visit]>0,"id"])
+        assert fit.set_index("id").window.eq(p.set_index("id").loc[fit.id,visit]).all()
+        q=pd.concat([fit,read("neighbours_"+visit)],ignore_index=True)
+        missing=q.status.eq("no_clean_match")
+        assert q.loc[missing,"n"].eq(0).all()
+        used=q[~missing]
+        reasons=["used","outside","unmatched","duplicate","flag","photometry","zero_point"]
+        assert used[reasons].sum(axis=1).eq(n).all() and used.used.eq(used.n).all()
+        assert used.outside.add(used.window).eq(n).all()
+        keep=used[used.second_err.notna()]
+        se=keep[["second_half","second_two","second_reg","second_noise"]].max(axis=1).clip(lower=.004)
+        np.testing.assert_allclose(keep.second_err,se)
+        passed=(keep.n>=400)&(keep.hours>=16)&(keep.second_score>=4)&(keep.max_daily<1)
+        assert (passed==keep.screen).all()
+        a=fit.query("id==@LEAD").iloc[0]
+        assert a.n==n and bool(a.screen)==(visit=="late")
+        if visit=="late":
+            assert a.comparisons==228 and a.controls_stronger==0 and 5.04<a.second_score<5.06
+    fam=read("family")
+    ids(fam,led.loc[led.family_member,"id"])
+    assert len(fam)==15
+    ctrl=read("family_controls")
+    assert not ctrl.duplicated(["sca","row"]).any()
+    assert set(ctrl.id).issubset(fam.id)
+    assert fam.controls.sum()==len(ctrl)
+    if "sets" in fam:
+        peaks=read("family_maxima").maximum
+        assert len(peaks)==fam.controls.min() and fam.sets.eq(len(peaks)).all()
+        for a in fam.dropna(subset=["score"]).itertuples():
+            assert a.sets_above==(peaks>=a.score).sum()
+    assert led.loc[led.id==LEAD,"original_spatial"].item()=="failed"
+    x=read("transfers").query("id==@LEAD").iloc[0]
+    for k in ["rms_primary","rms_screen","rms_coupled","screen_err","coupled_err"]:
+        np.testing.assert_allclose(x[k],read("prediction_summary")[k].item())
+    y=read("positions")
+    assert y.loc[y.repeat,"offset"].le(.10).all()
+    assert (y.lost_repeat==(y.lost_long&y.repeat)).all()
+    assert not y.loc[y.lost_repeat,"late_original"].eq(True).any()
+    assert not y.loc[y.repeat,"early_clear"].eq(False).any()
+
+
+def links():
+    for doc in D.glob("*.md"):
+        for url in re.findall(r"\]\(([^)\s]+)\)",doc.read_text(encoding="utf8")):
+            if not url.startswith(("http://","https://","#")):
+                assert (D/url.split("#")[0]).is_file(),(doc.name,url)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--case",action="store_true",help="Only check ground and WFI11 evidence")
+    args=parser.parse_args()
+    if not __debug__:
+        raise RuntimeError("Run without -O so the checks execute")
+    p=check_ground()
+    check_case()
+    if not args.case:
+        check_field(p)
+        links()
+    print("Verified ground sample and 864 WFI11 exposures"+("" if args.case else
+          ", plus all 18 detectors, family ranks, assignment checks and local report links"))
