@@ -102,7 +102,7 @@ def lightcurves(s,visit):
     """Every reference source, in the original two-arcsecond neighbourhood."""
     with np.load(path(s.id,visit)) as z:
         dist=np.linalg.norm(z["sky"]-unit(*CAO[s.id]),axis=1)*ARC
-        inner=np.flatnonzero(z["role"]!="cal")
+        inner=np.flatnonzero(np.isin(z["role"],["target","near"]))
         pick=inner[np.argmin(dist[inner])]
         for i in inner:
             t=z["time"]

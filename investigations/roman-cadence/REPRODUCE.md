@@ -8,6 +8,7 @@ The [selection](SELECTION.md), [ground implementation](OPTICAL.md), [validation]
 
 - [MAST Roman](https://archive.stsci.edu/missions-and-data/roman) metadata are cut at the UTC instant in [inventory.json](inventory.json). The exposure and footprint digests cover the sorted filename, polygon, level list and start time with newlines. The live archive may revise metadata in place. The [STScI observing list](https://roman-docs.stsci.edu/files/278176941/278176948/1/1796739031571/visits_M.csv) has SHA256 `9cc6f4b139569d02e466cfaa6900e08e130fa6ecbda2ae22f3300f78fa84f1b7`. Compare [every header](visits.csv) including the extra 69 times. The official list dates to the original release. We do not know why it is shorter.
 - [OGLE-IV](https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/dsct/) supplies the published catalogue, light curves and cross-identifiers. Check the [bundle](optical_bundle.sha256) and [member hashes](optical_files.csv). The [OGLE-III](https://ogle.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/dsct/) photometry bundle has SHA256 `efc5c29c9db126e2853d0f4db39389fca768e8f702de9b30633d6a31f686d174`. The [earlier check](third_phase.csv) contains hashes of the individual series. The [OGLE-II database](https://ogledb.astrouw.edu.pl/~ogle/photdb/overview.html) generates archives dynamically. Verify member hashes in [historical.csv](historical.csv). The code reads the returned data without extracting user-supplied paths.
+- The three files in [Fung’s 18 December deposit](https://doi.org/10.5281/zenodo.25378230) are verified against [the recorded SHA256 digests](fung.py). Verify the quoted periods in the PDF itself. Its published ratio for 08808 is a constraint, not an exact second frequency. The [prior interpretation tests](FUNG.md) fix the two ways of applying it. The [multiple-period credit record](CREDIT.md) explains the three denominators.
 - Check the [older catalogue digests](prior_hashes.json), [Roman comparison file hashes](previous_files.json) and Gaia query text in [neighbours.py](neighbours.py). A live VizieR response can include date or server-dependent comments. Compare the parsed associations as well as raw hashes. The [Skowron et al. map](https://ogle.astrouw.edu.pl/cgi-ogle/get_ms_ext.py) returns red-clump reddening statistics for the optical coordinate.
 - Roman catalogue names follow `s3://stpubdata/roman/public/1018/L4/{fileSetName}_cat.parquet`. The catalogue digest concatenates the six full columns named in [catalogues.py](catalogues.py) in order as little-endian 64-bit floats before spatial filtering. Retain rows once in the union of 40 arcsec patches, with original row identifiers. The image reader requests HTTP byte ranges from the corresponding L2 calibrated ASDF file. Hash separately the YAML header through its terminator and the contiguous arrays of science intensity, data quality and uncertainty for each 49 × 49 cutout. The image metadata record the version ID, ETag, centre, origin and local sky transformation.
 
@@ -37,7 +38,7 @@ python "$d/visit_audit.py"
 python "$d/test_audit.py"
 ```
 
-For a smaller replay use `--sca 11` on each of the three detector commands in a visit. This covers the worked example but omits most of the targets. Skip both `--collect` commands, `family.py`, `transfer.py`, `census.py`, `matching.py` and all later commands in that case. Finish with `python "$d/check.py" --case` in place of the full check. `short_visit.py` generates the example forecast on its own. The full census uses all detectors. A fresh download can resume from completed catalogue files. The alignment writes cached time series, zero points, rejection codes and reference rows for each source. The scan stores per-source and per-comparison fits next to them. Collection refuses to pass if a detector ledger is absent.
+For a smaller replay use `--sca 11` on each of the three detector commands in a visit. Skip both `--collect` commands and the `family.py` and `sidebands.py` steps. Continue through `short_visit.py`, which generates the WFI11 forecast on its own. Then run `python "$d/check.py" --case` and stop. This checks 08375 alone. The full replay uses all detectors. A fresh download can resume from completed catalogue files. Alignment writes cached time series, zero points, rejection codes and reference rows. The scan stores per-source and per-comparison fits next to them. Collection requires all the detector ledgers.
 
 ```sh
 python "$d/catalogues.py" late
@@ -75,9 +76,8 @@ python "$d/mask_audit.py" early
 python "$d/phase.py"
 python "$d/short_visit.py"
 python "$d/transfer.py"
-python "$d/census.py"
 python "$d/matching.py"
-python "$d/sensitivity.py"
+python "$d/reference.py"
 python "$d/edges.py"
 python "$d/older_field.py"
 python "$d/supermacho.py"
@@ -93,8 +93,35 @@ python "$d/sky.py" early --target OGLE-LMC-DSCT-08358 --allow-jump
 python "$d/challenge.py" early --target OGLE-LMC-DSCT-08358 --allow-jump
 python "$d/other_case.py"
 python "$d/other_figure.py"
+python "$d/fung.py"
+python "$d/images.py" late --target OGLE-LMC-DSCT-08808
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08808 --alternative ground
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08808 --alternative ratio
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08808 --alternative inverse
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08808
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08808 --alternative ground --allow-jump
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08808 --alternative ratio --allow-jump
+python "$d/sky.py" late --target OGLE-LMC-DSCT-08808 --alternative inverse --allow-jump
+python "$d/challenge.py" late --target OGLE-LMC-DSCT-08808 --allow-jump
+python "$d/images.py" early --target OGLE-LMC-DSCT-08808
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative ground
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative ratio
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative inverse
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08808
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative ground --allow-jump
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative ratio --allow-jump
+python "$d/sky.py" early --target OGLE-LMC-DSCT-08808 --alternative inverse --allow-jump
+python "$d/challenge.py" early --target OGLE-LMC-DSCT-08808 --allow-jump
+python "$d/fung_transfer.py"
+python "$d/census.py"
+python "$d/sensitivity.py"
+python "$d/field_figure.py"
 python "$d/check.py"
 ```
+
+The [reference experiment](REFERENCE.md) takes all 201 complete long windows and repeats the initial nearest clean match on each frame. [One row per star](reference_stars.csv) contains a 648-character record in frame order and the digest of its rows in the generated cache file `reference_rows.csv`. The letters are U for no distinct long position, M for missing, A for ambiguous, R for outside the optical matching radius, F for failing quality, C for a closer acceptable competitor and S for selected. The alternative choices are diagnostics. The original fits and positive recovery counts never change.
+
+For the two other image cases use [the locked periods](DISAGREEMENTS.md) and the [frequency combinations](COMBINATIONS.md). Each uses its target-specific mid-times for image fits and detailed forecasts. The population forecast uses the WFI11 time series as a common clock. It is differential over 12 days and does not attempt to carry an absolute optical phase across decades. The pointing regressors from the WFI11 headers describe the shared pointing pattern. Repeated-position offsets provide a separate check on detector-dependent errors. Use the [original quality rule](POSITION.md) before interpreting the [jump sensitivity check](MASK.md).
 
 The small software tests check alias rejection, visit IDs, the match and rejection ledger, cycle removal and map orientation. They are not tests on independent stars. Compare the regenerated tables against a clean checkout. Give special attention to any changes in the coverage, source chosen, status, scores near a threshold or location of the peak. Hardware and floating-point libraries can affect the last digits. Do not treat a raw input revision as numerical roundoff.
 
