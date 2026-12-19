@@ -13,16 +13,19 @@ RAD=np.hypot(E,N)
 FIELD=RAD<1.6
 
 
-def stack(block,allow_jump=False):
-    rows=read("images_"+block)
+def stack(block,allow_jump=False,target=LEAD):
+    rows=read("images_"+label_for(block,target))
     obs=read("visits")
     obs=obs[obs.date==block].sort_values("step")
-    assert (obs.name.to_numpy()==rows.name.to_numpy()).all()
-    assert (obs.header.to_numpy()==rows.header.to_numpy()).all()
+    detector=int(read("targets").set_index("id").loc[target,block+"_det"])
+    expected=obs.name.str.replace("_wfi11_",f"_wfi{detector:02}_",regex=False)
+    assert expected.tolist()==rows.name.tolist()
+    if detector==11:
+        assert obs.header.tolist()==rows.header.tolist()
     flux=[]
     flags=[]
     for a in rows.itertuples():
-        with np.load(PATCH/(a.name+".npz")) as z:
+        with np.load(cutout_dir(target)/(a.name+".npz")) as z:
             raw=z["data"].astype(float)
             reject=z["dq"]!=0
             if allow_jump:
@@ -144,16 +147,16 @@ def jk(p):
     return np.sqrt((len(p)-1)*np.var(p,axis=0).sum(axis=-1))
 
 
-def analyse(block,allow_jump=False):
-    tagname=block+("_jump" if allow_jump else "")
-    rows,obs,cube=stack(block,allow_jump)
-    with np.load(path(LEAD,block)) as a:
+def analyse(block,allow_jump=False,target=LEAD):
+    tagname=label_for(block,target)+("_jump" if allow_jump else "")
+    rows,obs,cube=stack(block,allow_jump,target)
+    with np.load(path(target,block)) as a:
         j=np.flatnonzero(a["role"]=="target").item()
-        t0=read("targets").set_index("id").loc[LEAD]
+        t0=read("targets").set_index("id").loc[target]
         ref=np.array([(a["ra"][j]-t0.ra)*np.cos(np.deg2rad(t0.dec)),a["dec"][j]-t0.dec])*3600
         zp=np.nan_to_num(a["zp"])
         cube*=10**(.4*zp[:,None,None])
-    optical=read("optical").set_index("id").loc[LEAD]
+    optical=read("optical").set_index("id").loc[target]
     t=(rows.hjd-rows.hjd.iloc[0]).to_numpy()
     terms=design(t,optical.f0,optical.freq)
     positions=[]
@@ -213,5 +216,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("block",choices=["early","late"])
     p.add_argument("--allow-jump",action="store_true")
+    p.add_argument("--target",choices=[LEAD,SECOND],default=LEAD)
     args=p.parse_args()
-    analyse(args.block,args.allow_jump)
+    analyse(args.block,args.allow_jump,args.target)

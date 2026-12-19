@@ -11,13 +11,24 @@ from roman_cutout import RomanImage
 
 LEAD="OGLE-LMC-DSCT-08375"
 PATCH=C/"images-08375"
+SECOND="OGLE-LMC-DSCT-08358"
+
+
+def cutout_dir(target):
+    return C/("images-"+target[-5:])
+
+
+def label_for(block,target):
+    return block if target==LEAD else target[-5:]+"_"+block
+
+
 SIDE=49
 
 
 def patch(item):
-    a,ra,dec=item
+    a,ra,dec,folder=item
     key=a.fileSetName
-    loc=PATCH/(key+".npz")
+    loc=folder/(key+".npz")
     if loc.exists():
         return
     image=RomanImage(key,program=1018)
@@ -51,15 +62,16 @@ def patch(item):
         image.close()
 
 
-def run(block,workers,limit=None):
-    s=read("targets").set_index("id").loc[LEAD]
-    PATCH.mkdir(exist_ok=True,parents=True)
+def run(block,workers,limit=None,target=LEAD):
+    folder=cutout_dir(target)
+    s=read("targets").set_index("id").loc[target]
+    folder.mkdir(exist_ok=True,parents=True)
     x=visits()
     v=x[(x.date==block)&(x.sca==s[block+"_det"])].sort_values("step")
     assert len(v)==s[block]
     if limit is not None:
         v=v.iloc[:limit]
-    jobs=[(a,s.ra,s.dec) for a in v.itertuples() if not (PATCH/(a.fileSetName+".npz")).exists()]
+    jobs=[(a,s.ra,s.dec,folder) for a in v.itertuples() if not (folder/(a.fileSetName+".npz")).exists()]
     print(len(jobs),"missing",flush=True)
     with ThreadPoolExecutor(workers) as pool:
         for i,_ in enumerate(pool.map(patch,jobs),1):
@@ -67,11 +79,11 @@ def run(block,workers,limit=None):
                 print(block,i,flush=True)
     rows=[]
     for name in v.fileSetName:
-        with np.load(PATCH/(name+".npz")) as f:
+        with np.load(folder/(name+".npz")) as f:
             rows.append(json.loads(str(f["meta"])))
     print("cutouts",len(rows),"downloaded MB",round(sum(row["transferred"] for row in rows)/1.e6,2))
     if not limit:
-        save(pd.DataFrame(rows).drop(columns="transferred"),"images_"+block)
+        save(pd.DataFrame(rows).drop(columns="transferred"),"images_"+label_for(block,target))
 
 
 if __name__=="__main__":
@@ -79,5 +91,6 @@ if __name__=="__main__":
     p.add_argument("block",choices=["early","late"])
     p.add_argument("--workers",type=int,default=4)
     p.add_argument("--limit",type=int)
+    p.add_argument("--target",choices=[LEAD,SECOND],default=LEAD)
     args=p.parse_args()
-    run(args.block,args.workers,args.limit)
+    run(args.block,args.workers,args.limit,args.target)

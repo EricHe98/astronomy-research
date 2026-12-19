@@ -9,17 +9,22 @@ SITE="https://ogledb.astrouw.edu.pl/~ogle/photdb/"
 LEAD="OGLE-LMC-DSCT-08375"
 
 
-def get(typ):
-    path=C/("series-"+typ+".bin")
+def get(typ,box=None):
+    suffix="" if box is None else "-"+box["id"][-5:]
+    path=C/("series-"+typ+suffix+".bin")
     if not path.is_file():
         case=requests.Session()
         doc=BeautifulSoup(case.get(SITE+"phot_query.html",timeout=60).content,"html.parser")
         p={a["name"]:a.get("value","on") for a in doc.select("input[checked]")}
         p.update(dbtyp=typ,db_target="lmc",use_ra="on",use_decl="on",valmin_ra="05:19:34.49",
                  valmax_ra="05:19:35.43",valmin_decl="-69:36:09",valmax_decl="-69:36:04",pagelen="50",maxobj="20")
+        if box is not None:
+            p.update({key:value for key,value in box.items() if key!="id"})
         d=case.post(SITE+doc.form["action"],data=p,timeout=100)
         d.raise_for_status()
         query=BeautifulSoup(d.content,"html.parser")
+        if query.form is None:
+            raise ValueError("No results form for "+str(box))
         params={i.get("name"):i.get("value") for i in query.form.select("input[type=hidden]")}
         params.update(points="good",data="phot",db="DIA" if typ=="dia2" else "PSF")
         r=case.post(SITE+query.form["action"],data=params,timeout=100)
@@ -32,7 +37,8 @@ def get(typ):
                 assert part.size<200000
                 raw=f.extractfile(part).read()
                 star=int(Path(part.name).stem.split("_")[-1])
-                yield star,sha256(raw).hexdigest(),np.loadtxt(io.BytesIO(raw),usecols=(0,1,2)).T
+                label=Path(part.name).stem.upper().replace("_I_","_") if box else star
+                yield label,sha256(raw).hexdigest(),np.loadtxt(io.BytesIO(raw),usecols=(0,1,2)).T
 
 
 def base(t,y,e,f,g):
