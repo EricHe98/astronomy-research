@@ -15,7 +15,7 @@ STEPS = {
                    "score early", "score late", "evaluate", "replay", "examples",
                    "order early", "order late"],
     "review": ["ranking", "watch_figure", "check_direct"],
-    "scatter": ["stress"],
+    "scatter": ["stress", "check_scatter"],
 }
 
 

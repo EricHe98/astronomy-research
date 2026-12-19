@@ -6,10 +6,13 @@ Run from the repository root in a clean checkout of this branch. Python 3.12.14 
 
 The catalogue audit needs only NumPy, pandas and Astropy plus the committed tables. It reschedules the eclipses by intersecting calendar intervals using decimal arithmetic. It uses Astropy for the spherical search independently of the production Cartesian tree. It checks both timetable versions, the two eclipse conventions, the permutation ranks, candidate counts and stability losses.
 
+[check_direct.py](check_direct.py) rebuilds both calendars, direct decisions from the component medians, field totals, allocation comparisons and pairwise ranking areas. [check_scatter.py](check_scatter.py) uses row weights to recalculate all 48 detector ranges independently of the production grouping. It also reconstructs the exception’s two corrected contrasts and measured scatter from the individual measurements. Run these checks with assertions enabled. They audit the reductions and accounting. They cannot establish that every dip belongs to the intended binary.
+
 ```sh
 python -m pip install numpy==2.5.5 pandas==3.1.2 astropy==8.0.3
 python investigations/roman-variable-ids/audit.py
 python investigations/roman-variable-ids/check_direct.py
+python investigations/roman-variable-ids/check_scatter.py
 ```
 
 ## Rebuild from public sources
@@ -22,9 +25,10 @@ python investigations/roman-variable-ids/run.py --stage catalogue optical --veri
 python investigations/roman-variable-ids/run.py --stage images --verify
 python investigations/roman-variable-ids/run.py --stage photometry --verify
 python investigations/roman-variable-ids/run.py --stage review --verify
+python investigations/roman-variable-ids/run.py --stage scatter --verify
 ```
 
-The catalogue and optical stages are enough to rebuild the published-event comparisons and the two displaced-eclipse fits. The image stage fetches 355 calibrated cutouts by byte ranges, about 2.38 GB transferred in this run. The direct photometry stage reads six columns of each of 15,552 public source catalogues. Allow many hours and tens of GB of network traffic for a cold rebuild. Carry unfinished downloads forward in the cache. An incomplete archive request is a failure and must be retried. Use `--workers 3` to reduce concurrent transfers. No worker is needed between replays.
+The catalogue and optical stages are enough to rebuild the published-event comparisons and the two displaced-eclipse fits. The image stage fetches 355 calibrated cutouts by byte ranges, about 2.38 GB transferred in this run. The direct photometry stage reads six columns of each of 15,552 public source catalogues. Allow many hours and tens of GB of network traffic for a cold rebuild. Carry unfinished downloads forward in the cache. An incomplete archive request is a failure and must be retried. Use `--workers 3` to reduce concurrent transfers. The review stage needs the registered time series from the photometry step. The scatter stage needs both sets of registrations and one additional historical OGLE-III series. Omit the stage options to run all six stages in order. Archive updates, especially changes to footprints, can require a fresh cache and a separate comparison to the recorded hashes.
 
 ## Data trail
 
@@ -46,6 +50,7 @@ The catalogue and optical stages are enough to rebuild the published-event compa
 | Diagnostic objects | [examples.py](examples.py) | [Early](special_early.csv) and [late](special_late.csv) statuses, [early](component_tests_early.csv) and [late](component_tests_late.csv) tests, [early](neighbourhoods_early.csv) and [late](neighbourhoods_late.csv) positions, [early](examples_early.csv) and [late](examples_late.csv) series |
 | Control allocation | [order.py](order.py) and [design](ORDER.md) | [Early](swap_tests_early.csv) and [late](swap_tests_late.csv) comparisons. Updated [early](swap_direct_early.csv) and [late](swap_direct_late.csv) and older [early](swap_older_direct_early.csv) and [late](swap_older_direct_late.csv) measurements side by side with their initial decisions |
 | Interpretation | [ranking.py](ranking.py), [watch_figure.py](watch_figure.py) | [Matched rankings](ranking.csv), [cumulative returns at every budget](rank_trace.csv), [example measurements](example_12356.csv) and [main figure](four_hours.png) |
+| Target-specific scatter | [stress.py](stress.py) | [Every reduction](scatter_watches.csv), [comparison intervals](scatter_tests.csv), [exception sources](quarter_inputs.csv), [fits](quarter_fits.csv), [individual measurements](quarter_series.csv), [diagnostic](quarter.png) |
 
 ## What the identifiers and hashes mean
 
