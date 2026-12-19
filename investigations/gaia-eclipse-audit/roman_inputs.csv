@@ -1,0 +1,5 @@
+file,source,query,rows,sha256
+manifest_early.csv,https://raw.githubusercontent.com/EricHe98/roman-m13g/a1f78190e6963b3effae3997360d98ceee5b5a1d/investigations/roman-variable-ids/sources_early.csv,,3888,914d5a89430e281c0b6a8d915eb9b827caccc9ac462471a09918617bd3ab9eae
+manifest_late.csv,https://raw.githubusercontent.com/EricHe98/roman-m13g/a1f78190e6963b3effae3997360d98ceee5b5a1d/investigations/roman-variable-ids/sources_late.csv,,11664,2fdfb28518d7e76f2c9839ed69c74da5dae4f0f9733e3e9196191059b9a0298a
+anchors.csv,https://raw.githubusercontent.com/EricHe98/roman-m13g/a1f78190e6963b3effae3997360d98ceee5b5a1d/investigations/roman-variable-ids/anchors.csv,,6,132af9223690c26f9299d8d5a45f16f7b35284db7acba046bbda20f5c7647e95
+reserved.csv,https://raw.githubusercontent.com/EricHe98/roman-m13g/458a491c95858be02c61bec340d77265f5eb5787/investigations/lmc/sample/sample.csv,,27,c35c375d76e696c4a81af9d2e2f7623ecc9951ee626a0f8e4e43437acfdab93b
