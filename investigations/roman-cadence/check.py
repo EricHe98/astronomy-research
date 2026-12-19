@@ -435,9 +435,57 @@ def check_maps():
             np.testing.assert_array_equal(t[t.jump.eq(jump)].groupby("id").passed.all().loc[h.id],h[m])
             masks.append(m)
     assert (h.images==h[masks].all(axis=1)).all()
-    assert (h.complete==(h.images&h.robust&h.astrometric_match&~h.either_contradiction)).all()
+    other=read("additional_results").set_index("id").loc[h.id]
+    np.testing.assert_array_equal(h.other_contradiction,other.contradiction)
+    np.testing.assert_array_equal(h.other_passed,other.passed)
+    assert (h.complete==(h.images&h.robust&h.astrometric_match&~h.either_contradiction&~h.other_contradiction)).all()
+    assert (h.complete==h.assessment.eq("probable")).all()
     for name in ["counterpart-maps","counterpart-jump"]:
         assert (D/(name+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def check_forecast():
+    frames=read("additional_frames")
+    assert len(frames)==341 and frames.eligible.sum()==328 and frames.fileSetName.is_unique
+    assert (frames.eligible==(frames.edge>5)).all()
+    times=read("additional_times")
+    names=set(frames.loc[frames.eligible,"fileSetName"])
+    assert set(times.name)==names and len(times)==328
+    assert (times.clock.eq("Earth")==times.program.eq(1008)).all() and times.trial_s.abs().max()<1
+    hashes(times.header)
+    files=read("additional_catalogues")
+    assert set(files.name)==names and len(files)==328
+    hashes(files.sha256)
+    scores=read("additional_scores")
+    assert not scores.duplicated(["id","row"]).any()
+    z=scores[["used","outside","unmatched","duplicate","flag","photometry","zero_point"]].sum(axis=1)
+    np.testing.assert_array_equal(z,scores.id.map(times.groupby("id").size()))
+    assert (scores.n==scores.used).all()
+    fits=read("additional_results")
+    series=read("additional_series")
+    ids(fits,times.id.unique())
+    hashes(fits.codes_sha256)
+    assert set(series.name).issubset(names)
+    for a in fits.itertuples():
+        u=series[(series.id==a.id)&(series.role=="pulse")]
+        assert u.name.is_unique and len(u)==a.n
+        i=times[times.id==a.id]
+        assert i.name.is_unique
+        idx=["program","sca"]
+        for field,centred in [("prediction","centred"),("mag","measured")]:
+            z=u[field]-u.groupby(idx)[field].transform("mean")
+            np.testing.assert_allclose(z,u[centred],atol=2.e-8)
+        x,y=u.centred.values,u.measured.values
+        np.testing.assert_allclose(x@y/(x@x),a.slope,atol=2.e-7)
+        np.testing.assert_allclose([np.mean(y**2),np.mean((y-x)**2),np.mean((y+x)**2)],
+                                   [a.null,a.forecast,a.reverse],atol=2.e-10)
+        ref=scores[scores.id.eq(a.id)&scores.comparable&scores.role.eq("control")]
+        assert len(ref)==a.controls
+        np.testing.assert_allclose(np.sqrt(np.mean(ref.slope**2)),a.field_error)
+        passed=a.adequate and a.omissions_ok and a.min_drop>0 and a.slope>3*a.scale and a.slope>a.maximum and a.minimum_gain>0
+        assert bool(a.passed)==bool(passed)
+        assert bool(a.contradiction)==bool(a.adequate and a.slope<=0 and a.scale<.2 and a.omissions_ok)
+    assert (D/"additional-forecast.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def links():
@@ -464,6 +512,7 @@ if __name__=="__main__":
         check_controls()
         check_names()
         check_maps()
+        check_forecast()
         links()
     print("Verified ground sample and 864 WFI11 exposures"+("" if args.case else
           ", plus all 18 detectors, family ranks, assignment checks and local report links"))

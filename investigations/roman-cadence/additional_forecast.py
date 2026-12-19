@@ -1,7 +1,7 @@
 """Measure the four preselected stars at earlier epochs. Compare with every neighbour and control."""
 import warnings
 from align import align,Field,REASONS,path
-from catalogues import visits
+from catalogues import visits,ARC
 from windows import read,save,pd,np,C,sha256
 from counterpart_images import FOUR
 

@@ -19,7 +19,8 @@ def package():
                   ["ra","dec","late","early"]).add_prefix("prior_")
     check=include(read("reviewed_positions"),["late_error","early_error","late_revised","early_revised","robust"])
     ground=include(read("counterpart_phases"),["n","seasons","residual","adopted","either_contradiction"])
-    out=pd.concat([c,roman,data,check,ground],axis=1).reset_index()
+    extra=include(read("additional_results"),["n","slope","scale","passed","contradiction"]).add_prefix("other_")
+    out=pd.concat([c,roman,data,check,ground,extra],axis=1).reset_index()
     assert out.id.to_list()==FOUR and len(out)==4
     out["period_difference_s"]=3600*(out.roman_h-out.period_h)
     out["combined_s"]=np.hypot(out.period_err_s,3600*out.roman_err_h)
@@ -36,7 +37,9 @@ def package():
             out=out.join(tab.add_prefix(date+"_"+label+"_"),on="id",validate="one_to_one")
     cols=[v+"_"+m+"_passed" for v in ("late","early") for m in ("strict","jump")]
     out["images"]=out[cols].all(axis=1)
-    out["complete"]=out.images&out.robust&out.astrometric_match&~out.either_contradiction
+    out["complete"]=out.images&out.robust&out.astrometric_match&~out.either_contradiction&~out.other_contradiction
+    out["assessment"]=np.select([out.complete,out.either_contradiction|out.other_contradiction],
+                                ["probable","inconclusive"],default="suggestive")
     save(out,"cross_identifications")
     print(out[["id","source","robust","either_contradiction",*cols,"complete"]].to_string(index=False))
 
