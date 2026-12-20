@@ -1,5 +1,7 @@
 # Probable — The pulsar companion’s infrared rhythm repeats a month later
 
+**Also in this release** · [Probable colour effect in 14 close pairs of stars](investigations/kepler-eclipses/REPORT.md) · [Evidence figure](investigations/kepler-eclipses/eclipses.png) · [Reproduction](investigations/kepler-eclipses/REPRODUCE.md) · [Inconclusive simultaneous Gaia test](investigations/kepler-eclipses/GAIA.md)
+
 **Probable recurrence.** In the star cluster M13, a small companion circles a pulsar every 2 hours and 54 minutes. A patch of infrared light near the predicted position brightens once during each trip around. Roman saw the same rhythm again 33 days later on a different detector.
 
 [Maintainer’s brief and specialist report](FINDINGS.md) · [Reproduction guide](REPRODUCE.md) · [Code](scripts/) · [Data credits](CREDITS.md)

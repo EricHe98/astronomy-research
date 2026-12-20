@@ -1,0 +1,11 @@
+{
+  "kirk_sha256": "885f01461784d6c617a5fb19c1b61f6d89c5e264f8bc9f61e4400425e9feccac",
+  "metadata_sha256": "c94ec0eeb7e9a9b1149724f9d9afa020b8d29acc69d693de080208e6f467f85e",
+  "files": 14130,
+  "exposures": 785,
+  "time_blocks": 21,
+  "utc_days": 19,
+  "rows": 2876,
+  "kics": 2863,
+  "predicted": "aecc9bb1ede91908f5a29e71864b3ad3dbd282aa6555e7182d3e0a09f9e5bb1c"
+}
