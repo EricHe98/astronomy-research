@@ -30,12 +30,12 @@ def roster(part):
         d=d[d.ogle.isin(read("pilot_forecast").query("useful").ogle)].copy()
         d=d.merge(x[["ogle","source_id","ra","dec"]],on="ogle",validate="many_to_one")
         assert len(d)==36
-    elif part=="control":
+    elif part in ("control","remaining"):
         x=read("control_order")
         d=read("control_sectors")
-        d=d[d.use].merge(x[["paired","source_id","ra","dec"]],
+        d=d[d.use.eq(part=="control")].merge(x[["paired","source_id","ra","dec"]],
                          on=["source_id","paired"],validate="many_to_one")
-        assert len(d)==80 and d.ogle.nunique()==20
+        assert len(d)==(80 if part=="control" else 478) and d.ogle.nunique()==20
     elif part=="new":
         x=read("candidates")
         d=read("new_sectors")
@@ -106,10 +106,10 @@ def acquire(a):
 
 def main():
     cmd=argparse.ArgumentParser()
-    cmd.add_argument("part",choices=["pilot","control","new","all"])
+    cmd.add_argument("part",choices=["pilot","control","remaining","new","all"])
     cmd.add_argument("--workers",type=int,default=2,choices=[1,2])
     opts=cmd.parse_args()
-    parts=["control","pilot","new"] if opts.part=="all" else [opts.part]
+    parts=["control","pilot","remaining","new"] if opts.part=="all" else [opts.part]
     OUT.mkdir(exist_ok=True,parents=True)
     jobs=[roster(part) for part in parts]
     jobs=pd.concat([d for d in jobs if len(d)],ignore_index=True) if any(map(len,jobs)) else jobs[0]

@@ -173,7 +173,7 @@ def one(a):
         row=dict(amplitude=amp,center=np.linalg.norm(coeff[j,:,1]),
                  sky_amplitude=np.linalg.norm(coeff[j,:,2]),cosine=coeff[j,0,0],
                  sine=coeff[j,1,0],nside=len(other),rms=rms,
-                 empirical=formal[j],formal=quoted[j],error=error,snr=amp/error,
+                 empirical=formal[j],formal=quoted[j],error=error,snr=amp/error if error>0 else np.nan,
                  peak_y=peak[0],peak_x=peak[1],peak=m[peak],**dx)
         summary.update({tag+"_"+k:v for k,v in row.items()})
         for f,b in zip(side[j],other,strict=True):
