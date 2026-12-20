@@ -2,7 +2,7 @@
 
 ## 18 December 2026 · Feasibility
 
-After [the Kepler-132 investigation](https://github.com/EricHe98/roman-m13g/pull/4), tested [the double-eclipse idea](PLAN.md) against public metadata. Reproduce with the public checkout’s root requirements and the command below.
+After [the Kepler-132 investigation](https://github.com/EricHe98/astronomy-research/pull/4), tested [the double-eclipse idea](PLAN.md) against public metadata. Reproduce with the public checkout’s root requirements and the command below.
 
 ```sh
 python investigations/lmc/coverage.py
@@ -35,4 +35,4 @@ Both spatial tests favor A. Aperture summation reduces the measured fractional d
 ### Ranked checkpoint
 
 1. Investigate the timing of the two eclipses separately. The F146 secondary appears late relative to half a cycle. Exploratory harmonics on the previously inspected OGLE I series suggest a change in the separation between early and late seasons. The eight-season common-shift screen remains inconclusive. Fit each dip, quantify phase sampling and aliases near one day, then freeze a prediction before accessing additional images. The 26 WFI15, 123 WFI14 and 18 PID 1006 frames here, plus OGLE IV data, are already seen.
-2. Proceed to the Orion ejecta and archival proper-motion investigation in the [ranked alternatives](https://github.com/EricHe98/roman-m13g/blob/codex/roman-microlensing/ALTERNATIVES.md). Revisit the under-sampled double eclipsing systems if a new field or epoch becomes available.
+2. Proceed to the Orion ejecta and archival proper-motion investigation in the [ranked alternatives](https://github.com/EricHe98/astronomy-research/blob/codex/roman-microlensing/ALTERNATIVES.md). Revisit the under-sampled double eclipsing systems if a new field or epoch becomes available.

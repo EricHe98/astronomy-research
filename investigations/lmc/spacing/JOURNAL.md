@@ -2,7 +2,7 @@
 
 ## 18 December 2026 · Why follow this binary?
 
-[The localization analysis](../README.md) suggested a late secondary eclipse. The [first plan](PLAN.md) distinguishes this from a failed attempt to test period curvature with a common shift. Four time intervals had already been explored. A local fit to the two eclipses separately gave a first-to-last change of +0.02152 cycles. The optical selection criterion passed. The [detector test](PREDICTION.md) was fixed in [81a4fa7](https://github.com/EricHe98/roman-m13g/commit/81a4fa7) before the 136 new visits. The prediction used the other 123 images of the same events.
+[The localization analysis](../README.md) suggested a late secondary eclipse. The [first plan](PLAN.md) distinguishes this from a failed attempt to test period curvature with a common shift. Four time intervals had already been explored. A local fit to the two eclipses separately gave a first-to-last change of +0.02152 cycles. The optical selection criterion passed. The [detector test](PREDICTION.md) was fixed in [81a4fa7](https://github.com/EricHe98/astronomy-research/commit/81a4fa7) before the 136 new visits. The prediction used the other 123 images of the same events.
 
 ### Prior work and archival checks
 
@@ -18,4 +18,4 @@ The [report](README.md) treats the changing light minima as the result. Apsidal 
 
 ### Next checks
 
-Use new resolved eclipses to test for a turnover. Preserve all observations in this study as seen. A third epoch of sufficient phase coverage would distinguish several of the optical extrapolations. Prioritize the Orion motion search in the [ranked backlog](https://github.com/EricHe98/roman-m13g/blob/codex/roman-microlensing/ALTERNATIVES.md) while waiting for independent evidence.
+Use new resolved eclipses to test for a turnover. Preserve all observations in this study as seen. A third epoch of sufficient phase coverage would distinguish several of the optical extrapolations. Prioritize the Orion motion search in the [ranked backlog](https://github.com/EricHe98/astronomy-research/blob/codex/roman-microlensing/ALTERNATIVES.md) while waiting for independent evidence.

@@ -76,9 +76,9 @@ Both sets pass the positional prediction of less than 0.12″ from A and more th
 
 ### Why the photometric test failed
 
-The [first protocol](https://github.com/EricHe98/roman-m13g/commit/86663d1) required at least 8 usable pairs in each eclipse and 12 outside eclipse. Pointing changes repeatedly placed a single flagged WFI14 pixel near A. It accounts for all 46 flagged samples within 2.6 pixels of A in the first set. Dropping down to the smaller aperture after seeing the failure would have changed the test.
+The [first protocol](https://github.com/EricHe98/astronomy-research/commit/86663d1) required at least 8 usable pairs in each eclipse and 12 outside eclipse. Pointing changes repeatedly placed a single flagged WFI14 pixel near A. It accounts for all 46 flagged samples within 2.6 pixels of A in the first set. Dropping down to the smaller aperture after seeing the failure would have changed the test.
 
-For the [follow-up](https://github.com/EricHe98/roman-m13g/commit/50cf2db), archive footprints and predicted phase selected 48 unopened exposures farther from that pixel. These cover the **same two events** with different detector sampling and wider windows. All passed the 2.1-pixel mask. The 2.7-pixel aperture still retained only 5 / 7 / 9 usable pairs. The required check across all radii therefore failed again. The relative order of the two eclipse depths also changes between the 1.5- and 2.1-pixel apertures. We do not infer which minimum is deeper in F146.
+For the [follow-up](https://github.com/EricHe98/astronomy-research/commit/50cf2db), archive footprints and predicted phase selected 48 unopened exposures farther from that pixel. These cover the **same two events** with different detector sampling and wider windows. All passed the 2.1-pixel mask. The 2.7-pixel aperture still retained only 5 / 7 / 9 usable pairs. The required check across all radii therefore failed again. The relative order of the two eclipse depths also changes between the 1.5- and 2.1-pixel apertures. We do not infer which minimum is deeper in F146.
 
 ## How much does the neighbor change the signal?
 

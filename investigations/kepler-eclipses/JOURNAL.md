@@ -2,7 +2,7 @@
 
 ### 18 December 2026 · Selection
 
-[Prospective design](SELECTION.md), commit `9158d68`, preceded all new time series. This is a follow-up to the 1043 inventory and the [heated-companion coverage limit](https://github.com/EricHe98/roman-m13g/blob/b0e0c594d12675bebae3872dd7e05b463c4c0e44/investigations/irradiated/README.md). Inspection of published results suggested a population question. The 20 high-inequality pairs all sit near the temperature bound in a model whose authors already called those systems ambiguous. That is motivation, not an independent discovery. Villanova's bulk polynomial search returned HTTP 500. The catalogue overview pages supplied the individual values. No selection used WISE brightness changes.
+[Prospective design](SELECTION.md), commit `9158d68`, preceded all new time series. This is a follow-up to the 1043 inventory and the [heated-companion coverage limit](https://github.com/EricHe98/astronomy-research/blob/b0e0c594d12675bebae3872dd7e05b463c4c0e44/investigations/irradiated/README.md). Inspection of published results suggested a population question. The 20 high-inequality pairs all sit near the temperature bound in a model whose authors already called those systems ambiguous. That is motivation, not an independent discovery. Villanova's bulk polynomial search returned HTTP 500. The catalogue overview pages supplied the individual values. No selection used WISE brightness changes.
 
 ### 18 December · Optical clocks
 

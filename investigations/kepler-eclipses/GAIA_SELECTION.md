@@ -1,6 +1,6 @@
 # Do unequal eclipses still look more alike in red light when one telescope measures both colours together?
 
-Prospective validation of the [initial finding](https://github.com/EricHe98/roman-m13g/blob/5cb815284c920d48fed5dc20c6b927d174420bf1/investigations/kepler-eclipses/REPORT.md), 18 December 2026. No new epoch photometry or spectra examined. We have consulted source-level counts, flags, catalogue periods and phase references, including which Gaia candidates have usable colour data. The original ZTF and WISE results motivated this test. Leave the original result and all its gates intact.
+Prospective validation of the [initial finding](https://github.com/EricHe98/astronomy-research/blob/5cb815284c920d48fed5dc20c6b927d174420bf1/investigations/kepler-eclipses/REPORT.md), 18 December 2026. No new epoch photometry or spectra examined. We have consulted source-level counts, flags, catalogue periods and phase references, including which Gaia candidates have usable colour data. The original ZTF and WISE results motivated this test. Leave the original result and all its gates intact.
 
 **The sentence.** The two dips should be more alike in red light even when one telescope records blue and red together.
 

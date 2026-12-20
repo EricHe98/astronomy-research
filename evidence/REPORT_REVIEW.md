@@ -1,6 +1,6 @@
 # Review of the existing research records
 
-18 December 2026 · Retrospective assessment under the new [research standard](../RESEARCH_STANDARD.md). No grades for project selection were registered before these studies began. Assigning them now would conceal hindsight. Existing tests retain their original outcomes. These labels assess the specific claims at review time. They do not constitute external review.
+18 December 2026 · Retrospective assessment under the [research standard then in force](https://github.com/EricHe98/astronomy-research/blob/5f8b6775b4229c708a6d3b0eeb795ba0747e24fe/RESEARCH_STANDARD.md). No grades for project selection were registered before these studies began. Assigning them now would conceal hindsight. Existing tests retain their original outcomes. These labels assess the specific claims at review time. They do not constitute external review.
 
 ### Probable — The pulsar companion’s infrared rhythm repeats a month later
 
