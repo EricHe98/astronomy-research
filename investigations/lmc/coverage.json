@@ -1,0 +1,816 @@
+{
+  "ogle": "https://www.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/",
+  "visits": "https://roman-docs.stsci.edu/files/278176851/278176858/1/1796739026355/visits_M.csv",
+  "sha256": {
+    "visits_M.csv": "9cc6f4b139569d02e466cfaa6900e08e130fa6ecbda2ae22f3300f78fa84f1b7",
+    "remarks.txt": "36c844f3440d9e85ff0ca326baf2a986ccc03944182884dd7347bb386e18b102",
+    "ecl.dat": "2ee792b1d280d7b6d2e348849f929141495f0509347bb92cefda19b66ec4f5e6",
+    "ident.dat": "128a21f9875337ccb0fd1d0522736dd04390ae641f42a982bca78d7ee3871269"
+  },
+  "mast": {
+    "rows": 15570,
+    "selected": 14310,
+    "sha256": "db21391c459579aea2f588045d6f18aedf5691a1321db41f711183b00706711b",
+    "columns": [
+      "detector",
+      "program",
+      "optical_element",
+      "exposure_type",
+      "productLevel",
+      "exposure_start_time"
+    ]
+  },
+  "flagged": 113,
+  "covered": 1,
+  "targets": [
+    {
+      "id": "OGLE-LMC-ECL-32348",
+      "kind": "NC",
+      "ra": "05:22:24.75",
+      "dec": "-69:38:11.2",
+      "period": 2.0642637,
+      "hjd": 2460000.7152,
+      "I": 19.132,
+      "depth": 0.345,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "10": 216
+          },
+          "near_primary": 0,
+          "near_quadrature": 42
+        },
+        {
+          "n": 0,
+          "detectors": {},
+          "near_primary": 0,
+          "near_quadrature": 0
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "with_margin": 1399,
+    "both_epochs": 754,
+    "individual_screen": 27
+  },
+  "individuals": [
+    {
+      "id": "OGLE-LMC-ECL-12694",
+      "kind": "NC",
+      "ra": "05:19:16.51",
+      "dec": "-69:42:41.7",
+      "period": 1.1318486,
+      "hjd": 2460000.8811,
+      "I": 18.944,
+      "depth": 0.942,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "15": 216
+          },
+          "near_primary": 11,
+          "near_quadrature": 112
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "14": 579
+          },
+          "near_primary": 56,
+          "near_quadrature": 297
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-13965",
+      "kind": "NC",
+      "ra": "05:22:22.01",
+      "dec": "-69:53:59.9",
+      "period": 0.6246183,
+      "hjd": 2460000.1808,
+      "I": 19.257,
+      "depth": 0.907,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "16": 216
+          },
+          "near_primary": 12,
+          "near_quadrature": 93
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "16": 579
+          },
+          "near_primary": 31,
+          "near_quadrature": 218
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-12944",
+      "kind": "NC",
+      "ra": "05:19:55.12",
+      "dec": "-69:29:57.2",
+      "period": 1.1431268,
+      "hjd": 2460000.7988,
+      "I": 18.441,
+      "depth": 0.75,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "2": 216
+          },
+          "near_primary": 69,
+          "near_quadrature": 22
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "2": 579
+          },
+          "near_primary": 60,
+          "near_quadrature": 277
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-47975",
+      "kind": "NC",
+      "ra": "05:20:12.03",
+      "dec": "-69:52:54.8",
+      "period": 0.9229375,
+      "hjd": 2460000.8144,
+      "I": 20.246,
+      "depth": 0.748,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "18": 216
+          },
+          "near_primary": 6,
+          "near_quadrature": 133
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "17": 579
+          },
+          "near_primary": 48,
+          "near_quadrature": 217
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-31706",
+      "kind": "NC",
+      "ra": "05:19:16.96",
+      "dec": "-69:42:50.6",
+      "period": 0.9717279,
+      "hjd": 2460000.1305,
+      "I": 19.344,
+      "depth": 0.638,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "15": 216
+          },
+          "near_primary": 7,
+          "near_quadrature": 129
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "14": 579
+          },
+          "near_primary": 49,
+          "near_quadrature": 193
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48390",
+      "kind": "NC",
+      "ra": "05:21:37.37",
+      "dec": "-69:31:34.8",
+      "period": 0.783536,
+      "hjd": 2460000.7003,
+      "I": 20.137,
+      "depth": 0.638,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "1": 216
+          },
+          "near_primary": 7,
+          "near_quadrature": 118
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "1": 579
+          },
+          "near_primary": 43,
+          "near_quadrature": 225
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48012",
+      "kind": "NC",
+      "ra": "05:20:18.60",
+      "dec": "-69:45:06.0",
+      "period": 0.7724859,
+      "hjd": 2460000.5666,
+      "I": 20.39,
+      "depth": 0.589,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "14": 216
+          },
+          "near_primary": 26,
+          "near_quadrature": 116
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "14": 579
+          },
+          "near_primary": 38,
+          "near_quadrature": 233
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-13814",
+      "kind": "NC",
+      "ra": "05:22:03.77",
+      "dec": "-69:40:52.9",
+      "period": 1.413548,
+      "hjd": 2460000.9905,
+      "I": 19.262,
+      "depth": 0.578,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "10": 216
+          },
+          "near_primary": 85,
+          "near_quadrature": 11
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "10": 579
+          },
+          "near_primary": 73,
+          "near_quadrature": 306
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-31688",
+      "kind": "NC",
+      "ra": "05:19:12.96",
+      "dec": "-69:32:10.4",
+      "period": 0.8394079,
+      "hjd": 2460000.8176,
+      "I": 19.854,
+      "depth": 0.503,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "3": 216
+          },
+          "near_primary": 50,
+          "near_quadrature": 27
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "12": 579
+          },
+          "near_primary": 42,
+          "near_quadrature": 214
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-32009",
+      "kind": "NC",
+      "ra": "05:20:44.99",
+      "dec": "-69:47:41.4",
+      "period": 0.8211773,
+      "hjd": 2460000.8182,
+      "I": 19.805,
+      "depth": 0.478,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "14": 216
+          },
+          "near_primary": 49,
+          "near_quadrature": 32
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "13": 579
+          },
+          "near_primary": 45,
+          "near_quadrature": 243
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48094",
+      "kind": "NC",
+      "ra": "05:20:38.01",
+      "dec": "-69:52:16.5",
+      "period": 1.0385547,
+      "hjd": 2460000.6772,
+      "I": 20.159,
+      "depth": 0.47,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "17": 216
+          },
+          "near_primary": 63,
+          "near_quadrature": 64
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "17": 579
+          },
+          "near_primary": 58,
+          "near_quadrature": 174
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48695",
+      "kind": "NC",
+      "ra": "05:22:42.24",
+      "dec": "-69:23:19.0",
+      "period": 0.8037295,
+      "hjd": 2460000.1348,
+      "I": 20.45,
+      "depth": 0.452,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "4": 216
+          },
+          "near_primary": 29,
+          "near_quadrature": 120
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "4": 579
+          },
+          "near_primary": 86,
+          "near_quadrature": 210
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48671",
+      "kind": "NC",
+      "ra": "05:22:37.31",
+      "dec": "-69:23:01.1",
+      "period": 0.7571514,
+      "hjd": 2460000.1195,
+      "I": 19.881,
+      "depth": 0.451,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "4": 216
+          },
+          "near_primary": 45,
+          "near_quadrature": 86
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "4": 579
+          },
+          "near_primary": 40,
+          "near_quadrature": 283
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-31878",
+      "kind": "NC",
+      "ra": "05:20:13.96",
+      "dec": "-69:51:58.1",
+      "period": 0.6342708,
+      "hjd": 2460000.0466,
+      "I": 19.462,
+      "depth": 0.444,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "18": 216
+          },
+          "near_primary": 22,
+          "near_quadrature": 95
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "17": 579
+          },
+          "near_primary": 69,
+          "near_quadrature": 248
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-12627",
+      "kind": "NC",
+      "ra": "05:19:06.78",
+      "dec": "-69:53:47.6",
+      "period": 0.8752917,
+      "hjd": 2460000.2607,
+      "I": 19.401,
+      "depth": 0.442,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "18": 216
+          },
+          "near_primary": 53,
+          "near_quadrature": 88
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "18": 579
+          },
+          "near_primary": 54,
+          "near_quadrature": 228
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-12496",
+      "kind": "NC",
+      "ra": "05:18:47.36",
+      "dec": "-69:37:05.1",
+      "period": 1.100465,
+      "hjd": 2460000.0251,
+      "I": 17.897,
+      "depth": 0.44,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "12": 216
+          },
+          "near_primary": 66,
+          "near_quadrature": 45
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "12": 579
+          },
+          "near_primary": 52,
+          "near_quadrature": 235
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-13942",
+      "kind": "NC",
+      "ra": "05:22:19.57",
+      "dec": "-69:30:43.1",
+      "period": 0.92052,
+      "hjd": 2460000.7824,
+      "I": 18.916,
+      "depth": 0.437,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "1": 216
+          },
+          "near_primary": 56,
+          "near_quadrature": 70
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "1": 579
+          },
+          "near_primary": 46,
+          "near_quadrature": 216
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-47514",
+      "kind": "NC",
+      "ra": "05:18:22.93",
+      "dec": "-69:42:18.6",
+      "period": 0.810878,
+      "hjd": 2460000.0548,
+      "I": 19.596,
+      "depth": 0.435,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "15": 216
+          },
+          "near_primary": 48,
+          "near_quadrature": 34
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "15": 579
+          },
+          "near_primary": 74,
+          "near_quadrature": 214
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48449",
+      "kind": "NC",
+      "ra": "05:21:52.79",
+      "dec": "-69:33:25.6",
+      "period": 0.8049703,
+      "hjd": 2460000.4068,
+      "I": 19.687,
+      "depth": 0.419,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "1": 216
+          },
+          "near_primary": 48,
+          "near_quadrature": 90
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "1": 579
+          },
+          "near_primary": 71,
+          "near_quadrature": 212
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-13714",
+      "kind": "NC",
+      "ra": "05:21:50.31",
+      "dec": "-69:37:26.1",
+      "period": 1.5129125,
+      "hjd": 2460000.8417,
+      "I": 18.987,
+      "depth": 0.405,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "10": 216
+          },
+          "near_primary": 46,
+          "near_quadrature": 46
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "10": 579
+          },
+          "near_primary": 83,
+          "near_quadrature": 196
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48185",
+      "kind": "NC",
+      "ra": "05:20:54.32",
+      "dec": "-69:26:12.1",
+      "period": 1.4636617,
+      "hjd": 2460000.9748,
+      "I": 19.726,
+      "depth": 0.398,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "2": 216
+          },
+          "near_primary": 48,
+          "near_quadrature": 48
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "2": 579
+          },
+          "near_primary": 42,
+          "near_quadrature": 190
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48146",
+      "kind": "NC",
+      "ra": "05:20:46.50",
+      "dec": "-69:50:32.7",
+      "period": 0.7376573,
+      "hjd": 2460000.4863,
+      "I": 19.997,
+      "depth": 0.392,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "17": 216
+          },
+          "near_primary": 42,
+          "near_quadrature": 110
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "17": 579
+          },
+          "near_primary": 38,
+          "near_quadrature": 287
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-12961",
+      "kind": "NC",
+      "ra": "05:19:56.77",
+      "dec": "-69:26:03.0",
+      "period": 1.1310688,
+      "hjd": 2460000.4319,
+      "I": 19.052,
+      "depth": 0.375,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "2": 216
+          },
+          "near_primary": 69,
+          "near_quadrature": 41
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "2": 579
+          },
+          "near_primary": 63,
+          "near_quadrature": 171
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-47968",
+      "kind": "NC",
+      "ra": "05:20:09.94",
+      "dec": "-69:42:24.2",
+      "period": 0.622003,
+      "hjd": 2460000.1889,
+      "I": 20.281,
+      "depth": 0.373,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "14": 216
+          },
+          "near_primary": 38,
+          "near_quadrature": 80
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "14": 579
+          },
+          "near_primary": 31,
+          "near_quadrature": 248
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48337",
+      "kind": "NC",
+      "ra": "05:21:26.77",
+      "dec": "-69:35:58.4",
+      "period": 0.4639708,
+      "hjd": 2460000.0702,
+      "I": 20.169,
+      "depth": 0.371,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "10": 216
+          },
+          "near_primary": 28,
+          "near_quadrature": 102
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "10": 579
+          },
+          "near_primary": 46,
+          "near_quadrature": 213
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-47658",
+      "kind": "NC",
+      "ra": "05:18:54.37",
+      "dec": "-69:47:49.2",
+      "period": 0.5845532,
+      "hjd": 2460000.2736,
+      "I": 19.852,
+      "depth": 0.357,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "15": 216
+          },
+          "near_primary": 35,
+          "near_quadrature": 85
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "18": 579
+          },
+          "near_primary": 62,
+          "near_quadrature": 231
+        }
+      ]
+    },
+    {
+      "id": "OGLE-LMC-ECL-48197",
+      "kind": "NC",
+      "ra": "05:20:56.22",
+      "dec": "-69:57:15.4",
+      "period": 0.8325893,
+      "hjd": 2460000.1001,
+      "I": 19.694,
+      "depth": 0.357,
+      "epochs": [
+        {
+          "n": 216,
+          "detectors": {
+            "17": 216
+          },
+          "near_primary": 50,
+          "near_quadrature": 92
+        },
+        {
+          "n": 579,
+          "detectors": {
+            "16": 579
+          },
+          "near_primary": 46,
+          "near_quadrature": 254
+        }
+      ]
+    }
+  ]
+}
