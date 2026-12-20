@@ -1,0 +1,12 @@
+file,url,query,length,sha256
+old_periods.tsv,https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAcA%2F66%2F421%2Fecl&-out.all=1&-out.max=unlimited,,9141020,ec46c3bf5e48ec0afd41ff72126baed0718bb20f5daa991c60b1b036811da517
+lmc_iv_periods.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/ecl.dat,,4230728,2ee792b1d280d7b6d2e348849f929141495f0509347bb92cefda19b66ec4f5e6
+smc_iv_periods.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/smc/ecl/ecl.dat,,799126,df02fb6ac66e3377e326f1c1b54e7b20230e15952540c3e7ad16f46f42073185
+lmc_iii_periods.dat,https://ogle.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/ecl/ecl.dat,,2403132,d9304df68d567a1f5627e27124fa81829d2afbb02723f640300d1de868ac963b
+smc_iii_periods.dat,https://ogle.astrouw.edu.pl/ogle/ogle3/OIII-CVS/smc/ecl/ecl.dat,,521731,471250c99e66c079d0c1d7159b81e1bcda6b884c49713cf64f4717611cb5ca62
+lmc_RRab_clocks.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/rrlyr/RRab.dat,,2973402,aad1d10102604453b8b0de16b5cc27bafa077e1b23a640efaf86da2a215c9279
+lmc_RRc_clocks.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/rrlyr/RRc.dat,,1040196,8d54e7710da4248daaf6f83ea1eb67fab386e4c19d83d8cd71502ed67d1364a3
+lmc_RRd_clocks.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/rrlyr/RRd.dat,,352800,14573962bdcfb9fe1bc436b241d4b41c63fbf9fa69c89484f49f12fc6d566ea8
+lmc_dsct_clocks.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/dsct/dsct.dat,,1616044,a1f9637ffef1efede4e8aec62299a78391400e0a3c5cfa7708c351f5af9ebcdb
+smc_RRc_clocks.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/smc/rrlyr/RRc.dat,,89486,a79692690c6724cea08fcdf84c2952426221ab1c78bddc5f73e238a5bacadbf6
+smc_dsct_clocks.dat,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/smc/dsct/dsct.dat,,292264,a43f21bcce43c32d4305d9cd65a552593c90e3fc16cc30dba1a9faf14360f72a

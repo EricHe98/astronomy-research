@@ -1,0 +1,4 @@
+area,draw_index,old_weights,later_weights,old_first,new_first
+lmc,253,0 0 0 6 0 0,1 1 1 2 1 0,-6,0
+smc,658,0 6 0 0 0 0,1 2 1 0 1 1,-6,0
+smc,2592,6 0 0 0 0 0,2 1 0 2 0 1,-6,0

@@ -32,3 +32,7 @@ python scripts/check_lightcurves.py
 The script refits both corrected light curves, compares the target with the control tables and checks the November exposure selection. The [full procedure](REPRODUCE.md) starts with individual detector images and includes the [test definition](evidence/M13_NOVEMBER_TEST.md), [selection ledger](evidence/m13_nov_selection.csv) and [decision checks](evidence/m13_nov_decision.json).
 
 **Status · 18 December 2026.** This is a public code and data release. OpenAI Codex designed and executed the analysis and drafted the findings under human direction. The test was fixed locally before measuring the November target. This analysis has had no peer review or external validation. The original October detection belongs to Stinga.
+
+## Related catalogue study
+
+[When two catalogues disagree about an eclipse](investigations/eclipse-priority/README.md) · A **probable** warning for observers using short Gaia periods. The ranking experiment is **inconclusive**. [Full comparison](investigations/eclipse-priority/REPORT.md) · [Check a star](investigations/eclipse-priority/REPRODUCE.md).
