@@ -34,7 +34,7 @@ def vizier(a,cat,tag,cols):
     return [dict(zip(cols,[k.strip() for k in l.split("\t")],strict=True)) for l in lines[3:]]
 
 
-def neighbourhood(a):
+def neighbourhood(a,check_id=True):
     sql=("SELECT source_id,ra,dec,phot_g_mean_mag,bp_rp,phot_rp_mean_mag,pmra,pmdec,"
          "parallax,parallax_error,ruwe,duplicated_source,ipd_frac_multi_peak,phot_variable_flag "
          "FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),"
@@ -45,7 +45,8 @@ def neighbourhood(a):
     assert len(t)<20000 and t.source_id.is_unique
     t["offset"]=2*ARC*np.arcsin(np.linalg.norm(unit(t.ra,t.dec)-unit(a.ra,a.dec),axis=1)/2)
     t=t.sort_values(["offset","source_id"]).reset_index(drop=True)
-    assert t.iloc[0].source_id==a.source_id
+    if check_id:
+        assert t.iloc[0].source_id==a.source_id
     return t
 
 

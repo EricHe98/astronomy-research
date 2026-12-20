@@ -1,0 +1,2 @@
+hits,expected,largest,rank,lowest_deletion,lowest_limit,minimum,both,most,twice,deletions,lower,passed,failures
+6,0.5,3,0.00497512437810945,3.515,0.59,True,True,True,True,True,True,True,none
