@@ -1,3 +1,2 @@
 file,url,query,length,sha256
-bulk-dr3-list.txt,https://cdn.gea.esac.esa.int/Gaia/gdr3/Photometry/epoch_photometry/_MD5SUM.txt,,240406,f4ced29c6b85d771f0291413cd04794c917b7339d288c49876a91913b7d940de
 renorm.zip,https://anonftp.cosmos.esa.int/pub/GAIA_PUBLIC_DATA/Gaia_DR4/gaia-dr4-coefficients-for-photometric-error-renormalization.zip,,5656,5f77c4e58643d855f63cd8d1894b8c5bfc169fa9c2eafd85fc6308885cb1fd3f

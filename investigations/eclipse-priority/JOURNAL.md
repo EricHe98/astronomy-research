@@ -41,3 +41,11 @@ For secondary comparisons use the old catalogue's rank slots for the full-roster
 ## 19 December 2026 · Independent observing era
 
 The current database keys link [975 and 496](precursor.csv) pre-existing systems to eclipsing stars observed by OGLE-III in 2001–09 before Gaia flew. One more fails isolation. This lets us test the period disagreements on older observations, subject to the exceptions in the [secondary audit plan](GROUND_CHECK.md). The original two-region comparison remains primary. The older and newer OGLE periods, their observations and the later Gaia solutions stay closed until the Gaia scores have been frozen.
+
+## 19 December 2026 · Freeze before unsealing the comparison
+
+All 5,547 original stars and all 5,534 eligible DR4 counterparts were retrieved. The 87 DR3 files total 1,995,516,086 bytes. The DR4 column ranges total 53,764,057,162 bytes before local selection, in addition to the headers and manifests. Both pieces of 4660439502184428288 are included. The [inventory](transit_counts.csv) has 264,260 and 455,606 unique source–transit pairs. Of the former, 258,204 have usable numbers and 240,795 meet the main rule. DR4 contains 178 rows with no G time, 234,602 early measurements, 1,800 in the omitted gap and 219,026 on later dates. There are 223,575 retained pairs. No timing cut failed, with the largest difference 21.27 seconds rounded up. No later transit identifier recurs in DR3.
+
+Among the pre-existing eclipsers, 1,408 and 631 pass the shared-visit screen and 1,450 and 647 pass the later one. Both pass for 1,258 and 594. Of the 305 failures of the paired screen in this group, 291 have too little model variation on the observed dates. Multiple reasons can apply. This limits which predictions can be screened. The planned fallback will retain the difficult cases. See [all scores](scores.csv) and [all quality variants](variants.csv).
+
+The Gaia scores are frozen here. No new ground periods, ground light curves or newer Gaia eclipse solutions for this target list have been opened. Next collect them for the comparison, keeping the older catalogue and new additions separate.

@@ -107,7 +107,7 @@ def assemble(test):
             records.extend(verify(r,d,session))
             print(r,d.source_id.nunique(),len(d),flush=True)
     correction()
-    save(pd.DataFrame(SOURCES),"correction_source")
+    save(pd.DataFrame([r for r in SOURCES if r["file"]=="renorm.zip"]),"correction_source")
     save(pd.DataFrame(records),"delivery_check")
     if not test:
         save(pd.DataFrame(counts),"transit_counts")
