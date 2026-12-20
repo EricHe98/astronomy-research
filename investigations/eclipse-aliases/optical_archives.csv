@@ -1,0 +1,3 @@
+release,area,url,size,sha256
+iv,smc,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/smc/ecl/phot.tar.gz,156414869,3cd9478f5fb9b70d9fdd687a8c589cebb83ba45506cad74f3f28741f0a26c3bd
+iv,lmc,https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/phot.tar.gz,1069362444,e2ced2bd0428978fb440c84c8bdfa5944ba51e194b550f29817d740833015735
