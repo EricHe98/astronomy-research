@@ -4,7 +4,7 @@ We search public telescope archives for physical objects and events. Can a star�
 
 **Research is paused.** The maintainer chooses one of three proposals before any science data are downloaded or images opened. The previous queue is retired.
 
-[Research charter](AGENTS.md) · [Research log](LOG.md) · [Historical journal](RESEARCH_PLAN.md)
+[Research charter](AGENTS.md) · [White dwarf search plan](WHITE_DWARFS.md) · [Research log](LOG.md) · [Historical journal](RESEARCH_PLAN.md)
 
 ## How we test a lead
 
