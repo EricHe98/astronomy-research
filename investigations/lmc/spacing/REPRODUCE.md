@@ -1,0 +1,26 @@
+# Reproducing the spacing measurements
+
+Use Python 3.12 and the repository's [locked dependencies](../../../requirements.lock) from the root of this branch. Run with assertions enabled.
+
+```sh
+python -m venv .venv
+# Activate the environment, then run
+python -m pip install -r requirements.lock
+python investigations/lmc/spacing/check.py
+python investigations/lmc/spacing/replay.py --with-inputs
+```
+
+The first test checks the compact records offline. The full run replays the [earlier localization study](../REPRODUCE.md) and obtains 136 additional WFI14 stamps in the ignored cache under `data/cache/lmc/pair/`. A cold replay transfers several gigabytes from public archives even though the stored cutouts are much smaller. Use `python investigations/lmc/spacing/replay.py` to run just the timing stages if the previous study's inputs are present. Review the changed-file list and Git diff before interpreting discrepancies. Replay writes new derived files in place.
+
+## Files and tests
+
+- [profiles.py](profiles.py) uses the actual OGLE observations specified in [the I-band manifest](../optical.json) and [the V-band manifest](../catalog.json). The filters retain finite measurements with reported magnitude uncertainty in (0, 0.25). Flux is relative to the catalog maximum-light magnitude. The linearized uncertainty includes a 0.015 flux floor and is clipped to 0.45–2 times the median magnitude error in these normalized units. These are robust fitting weights. The reported intervals come from resampling.
+- For each nominal eclipse j, wrap phase minus j/2 into [−0.5, 0.5). Within 0.13 cycles the local model is a level minus a depth times exp(−0.5 |(x − center) / width|^shape). Fit the two eclipses independently by bounded soft-L1 least squares. Compare a free linear baseline, an ordinary Gaussian, a narrower window and a robust 10-harmonic light curve. The primary and secondary dates in a given interval do not need to be simultaneous. Resample all observations from each integer HJD night together, 800 times per I-band group, with seed 3170601. Require at least 12 samples and three on either side of ±0.015 cycles to attempt a local fit. Failed fits stay absent.
+- [diagnostics.py](diagnostics.py) tests parity, equal weighting, season removal, crossing times at three depths and specific trial periods. It trains Fourier profiles on one random half of nights and scores the other, then reverses the halves. The null simulations use each epoch's measured shape, common seasonal timing offsets and a fixed separation. Multiply the unrestricted residuals by a common random sign per night, keeping the observed times. Repeat 500 times per null. Correlations across nights and unmodeled systematics are outside this test.
+- [overlap.py](overlap.py) requires proximity in time to observations of the opposite eclipse, and separately masks the neighboring binary. [asymmetry.py](asymmetry.py) allows separate widths on the two flanks or removes two orbital harmonics estimated outside eclipse.
+- [clock.py](clock.py) fixes individual eclipse shapes within the four intervals and fits the original I-band fluxes. The model center is a common drift plus or minus half the instantaneous spacing offset. Time is measured in Julian years relative to HJD 2458000. Scan 300 frequencies between 1/100 and 1/2 per year and locally refine the troughs. Compare constant, linear, quadratic and sinusoidal offsets along with alternative common drift and mean terms. Report soft-L1 costs only for descriptive comparison. Season removal in this scan retains nuisance shapes from the full sample. These are conditional sensitivity checks.
+- [visits.py](visits.py) reconstructs [the locked selection](visits.json) from metadata. [roman.py](roman.py) verifies the identifiers before fetching images using the [same range reader](../../../scripts/roman_cutout.py) as the earlier study. The [manifest](manifest.json) gives dataset identifiers, versions, UTC midpoints, HJD corrections in the form of corrected times, origins, WCS transformations, header and plane hashes. The code verifies each cached plane. The [photometry table](photometry.json) retains the light curves, comparison normalizations, registration shifts and phases. The adopted 0.01 normalized-flux scale controls robust weighting. See [the fixed gates](PREDICTION.md) for the separate block resampling.
+- [gaps.py](gaps.py) is a post-test diagnostic. It locates the nearest observations on either side of each fitted center, allows unequal widths and compares the reserved sample with pooled photometry. The zero-offset trials hold the actual times fixed, place both symmetric light profiles at a common shift and apply random signs to residuals in blocks of three. These trials address sampling under the assumed shapes only.
+- [plot.py](plot.py) generates the figure. [check.py](check.py) checks the reported numbers without access to the archives. Run `git diff --stat -- investigations/lmc/spacing` to compare results. Updated archive versions and platform-dependent floating-point and rendering differences may change exact file hashes.
+
+The new public Level 2 image reads transferred about 2.12 GB in addition to the earlier localization study. The input images are not distributed in Git. The cached timing replay regenerated 11 products without a difference.

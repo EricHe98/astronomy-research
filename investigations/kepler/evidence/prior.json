@@ -1,0 +1,45 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/docs/appPdfReports_20170420.tar",
+  "members": [
+    {
+      "name": "kplr006021275_K00284_01_dr25_app.pdf",
+      "start": 334141952,
+      "size": 157829,
+      "sha256": "0c8870a66a136dd305b5d4a04176741d4b4df613e47d50d9f10b34c9cc3425cf",
+      "probabilities": {
+        "KIC 6021275": 0.5378,
+        "hiresKIC 22000306": 0.4622
+      }
+    },
+    {
+      "name": "kplr006021275_K00284_02_dr25_app.pdf",
+      "start": 334300672,
+      "size": 188711,
+      "sha256": "bdab8f44ead2542f80fcea3f011b670960aa3531fbe9e5c23228cf6e16f0021e",
+      "probabilities": {
+        "KIC 6021275": 0.4572,
+        "hiresKIC 22000306": 0.5428
+      }
+    },
+    {
+      "name": "kplr006021275_K00284_03_dr25_app.pdf",
+      "start": 334490112,
+      "size": 179271,
+      "sha256": "e06335433f8c6d620735c7a311e753a306ca5122b6bdc9029e595accd7195f8e",
+      "probabilities": {
+        "KIC 6021275": 0.527,
+        "hiresKIC 22000306": 0.473
+      }
+    },
+    {
+      "name": "kplr006021275_K00284_04_dr25_app.pdf",
+      "start": 334670336,
+      "size": 226595,
+      "sha256": "cb6c5cb828686ff6439d9a38ba086de9c56110ff277b31f3c15b5a1bc804d7ec",
+      "probabilities": {
+        "KIC 6021275": 0.5561,
+        "hiresKIC 22000306": 0.4439
+      }
+    }
+  ]
+}

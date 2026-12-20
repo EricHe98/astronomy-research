@@ -1,0 +1,296 @@
+{
+  "bad": [
+    1985,
+    462
+  ],
+  "jobs": [
+    {
+      "index": 216,
+      "role": "baseline",
+      "phase": 0.32990665705347055,
+      "clearance": 3.9538525552195325
+    },
+    {
+      "index": 308,
+      "role": "secondary",
+      "phase": 0.4690032221851652,
+      "clearance": 2.9259149324840745
+    },
+    {
+      "index": 311,
+      "role": "secondary",
+      "phase": 0.4731598973016844,
+      "clearance": 3.1446633430207545
+    },
+    {
+      "index": 314,
+      "role": "secondary",
+      "phase": 0.4773007791091004,
+      "clearance": 3.106053372714641
+    },
+    {
+      "index": 317,
+      "role": "secondary",
+      "phase": 0.4815699395619504,
+      "clearance": 3.9083133778282786
+    },
+    {
+      "index": 323,
+      "role": "secondary",
+      "phase": 0.4900803656798871,
+      "clearance": 3.3473327695457225
+    },
+    {
+      "index": 325,
+      "role": "secondary",
+      "phase": 0.49426121979331583,
+      "clearance": 3.164678935197846
+    },
+    {
+      "index": 333,
+      "role": "secondary",
+      "phase": -0.49303635164437765,
+      "clearance": 3.325075845391849
+    },
+    {
+      "index": 335,
+      "role": "secondary",
+      "phase": -0.49032473291845236,
+      "clearance": 2.6740886463675406
+    },
+    {
+      "index": 339,
+      "role": "secondary",
+      "phase": -0.48478619860793515,
+      "clearance": 3.816012440307081
+    },
+    {
+      "index": 341,
+      "role": "secondary",
+      "phase": -0.4805179673423936,
+      "clearance": 3.117484231238442
+    },
+    {
+      "index": 344,
+      "role": "secondary",
+      "phase": -0.47636686591204125,
+      "clearance": 3.302421318267501
+    },
+    {
+      "index": 346,
+      "role": "secondary",
+      "phase": -0.47358458102962686,
+      "clearance": 2.7703861628914446
+    },
+    {
+      "index": 347,
+      "role": "secondary",
+      "phase": -0.4721906452757594,
+      "clearance": 3.2699932289052605
+    },
+    {
+      "index": 350,
+      "role": "secondary",
+      "phase": -0.4677913482821623,
+      "clearance": 3.8297064876662326
+    },
+    {
+      "index": 445,
+      "role": "baseline",
+      "phase": -0.31681737324652204,
+      "clearance": 3.7473402692985145
+    },
+    {
+      "index": 449,
+      "role": "baseline",
+      "phase": -0.31120353978121784,
+      "clearance": 2.7440102041844447
+    },
+    {
+      "index": 457,
+      "role": "baseline",
+      "phase": -0.29978998267552015,
+      "clearance": 3.739782070563034
+    },
+    {
+      "index": 463,
+      "role": "baseline",
+      "phase": -0.2913780820406373,
+      "clearance": 3.2364634930243708
+    },
+    {
+      "index": 468,
+      "role": "baseline",
+      "phase": -0.28285187411461266,
+      "clearance": 3.7789918501893323
+    },
+    {
+      "index": 474,
+      "role": "baseline",
+      "phase": -0.27439534421523604,
+      "clearance": 3.249539999686859
+    },
+    {
+      "index": 480,
+      "role": "baseline",
+      "phase": -0.2659378975879463,
+      "clearance": 3.822900101968992
+    },
+    {
+      "index": 483,
+      "role": "baseline",
+      "phase": -0.26012982372094484,
+      "clearance": 2.7765072332898386
+    },
+    {
+      "index": 488,
+      "role": "baseline",
+      "phase": -0.2530737209478957,
+      "clearance": 3.0985816161284707
+    },
+    {
+      "index": 495,
+      "role": "baseline",
+      "phase": -0.24336176506403717,
+      "clearance": 2.674371111777561
+    },
+    {
+      "index": 500,
+      "role": "baseline",
+      "phase": -0.23635868874430344,
+      "clearance": 3.076059187980722
+    },
+    {
+      "index": 507,
+      "role": "baseline",
+      "phase": -0.21946241134310185,
+      "clearance": 3.0572228182381336
+    },
+    {
+      "index": 514,
+      "role": "baseline",
+      "phase": -0.20950601114827805,
+      "clearance": 2.6557731216118525
+    },
+    {
+      "index": 522,
+      "role": "baseline",
+      "phase": -0.19834622377129563,
+      "clearance": 3.6656693778315956
+    },
+    {
+      "index": 534,
+      "role": "baseline",
+      "phase": -0.18175575394297994,
+      "clearance": 3.7204044344305376
+    },
+    {
+      "index": 626,
+      "role": "primary",
+      "phase": -0.032487224827491445,
+      "clearance": 3.173816132637891
+    },
+    {
+      "index": 629,
+      "role": "primary",
+      "phase": -0.02833705258444752,
+      "clearance": 3.8274185015194244
+    },
+    {
+      "index": 632,
+      "role": "primary",
+      "phase": -0.024107864916686594,
+      "clearance": 3.086561883804152
+    },
+    {
+      "index": 637,
+      "role": "primary",
+      "phase": -0.015761044292958104,
+      "clearance": 3.240683793789242
+    },
+    {
+      "index": 639,
+      "role": "primary",
+      "phase": -0.011425910103071146,
+      "clearance": 3.8505654552710973
+    },
+    {
+      "index": 643,
+      "role": "primary",
+      "phase": -0.003016797030113594,
+      "clearance": 3.257746039450826
+    },
+    {
+      "index": 649,
+      "role": "primary",
+      "phase": 0.005266837418957948,
+      "clearance": 3.7947345161205392
+    },
+    {
+      "index": 659,
+      "role": "primary",
+      "phase": 0.022067388879122518,
+      "clearance": 3.7504999469636906
+    },
+    {
+      "index": 662,
+      "role": "primary",
+      "phase": 0.026135758135524156,
+      "clearance": 3.003508689280705
+    },
+    {
+      "index": 665,
+      "role": "primary",
+      "phase": 0.03328201364229244,
+      "clearance": 2.690975230339067
+    },
+    {
+      "index": 666,
+      "role": "primary",
+      "phase": 0.03463782300536877,
+      "clearance": 3.1685773555120846
+    },
+    {
+      "index": 752,
+      "role": "baseline",
+      "phase": 0.17374828090078154,
+      "clearance": 3.728846690206439
+    },
+    {
+      "index": 757,
+      "role": "baseline",
+      "phase": 0.1820793077365579,
+      "clearance": 3.207736454668925
+    },
+    {
+      "index": 766,
+      "role": "baseline",
+      "phase": 0.19886036159778087,
+      "clearance": 3.1606857702937954
+    },
+    {
+      "index": 774,
+      "role": "baseline",
+      "phase": 0.21132206259835584,
+      "clearance": 2.907811861942776
+    },
+    {
+      "index": 783,
+      "role": "baseline",
+      "phase": 0.22398359062594864,
+      "clearance": 3.645445225149841
+    },
+    {
+      "index": 789,
+      "role": "baseline",
+      "phase": 0.2323229787098171,
+      "clearance": 3.122383289348351
+    },
+    {
+      "index": 792,
+      "role": "baseline",
+      "phase": 0.23646757726646683,
+      "clearance": 3.1279838022918622
+    }
+  ]
+}

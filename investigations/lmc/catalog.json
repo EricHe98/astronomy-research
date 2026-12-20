@@ -1,0 +1,99 @@
+{
+  "service": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
+  "params": {
+    "-source": "J/AcA/66/421",
+    "-c": "079.82066667 -69.71405556",
+    "-c.rs": 20,
+    "-out.all": 1,
+    "-out.max": 500
+  },
+  "table_sha256": "90e38d334b7a4acd20287fd1d96adbb03af66be261bfc1387e5f686fa0e01706",
+  "entries": {
+    "OGLE-LMC-ECL-31706": {
+      "old": {
+        "_r": "0.62",
+        "recno": "39954",
+        "n_Star": "",
+        "Star": "OGLE-LMC-ECL-31706",
+        "<Imag>": "18.870",
+        "<Vmag>": "18.796",
+        "Per": "0.9717379",
+        "T0": "7000.6156",
+        "Depth": "0.620",
+        "Depth2": "0.074",
+        "LC": "LC",
+        "Type": "NC",
+        "RAJ2000": "05 19 16.93",
+        "DEJ2000": "-69 42 51.2",
+        "OGLEIV": "LMC503.04.35222",
+        "OGLEIII": "LMC103.3.64743",
+        "OGLEII": "-",
+        "OName": "",
+        "Simbad": "Simbad"
+      },
+      "current": {
+        "coord": [
+          79.82066666666665,
+          -69.71405555555556
+        ],
+        "hjd": 2460000.1305,
+        "period": 0.9717279,
+        "I": 19.344,
+        "V": 18.754,
+        "primary": 0.638,
+        "secondary": 0.422,
+        "ogle4": "LMC503.04.39125",
+        "ogle3": "LMC103.3.66656"
+      },
+      "legacy_offset": [
+        -0.15601750300185915,
+        -0.5999999999687589
+      ],
+      "V_source": "https://www.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/phot/V/OGLE-LMC-ECL-31706.dat",
+      "V_sha256": "2ff32091d1dcea003acd5b16f046025e1bb841b298fb86dbb0107d789d1c74ae"
+    },
+    "OGLE-LMC-ECL-12694": {
+      "old": {
+        "_r": "9.11",
+        "recno": "21034",
+        "n_Star": "",
+        "Star": "OGLE-LMC-ECL-12694",
+        "<Imag>": "18.941",
+        "<Vmag>": "19.139",
+        "Per": "1.1318444",
+        "T0": "7000.3554",
+        "Depth": "0.986",
+        "Depth2": "0.203",
+        "LC": "LC",
+        "Type": "NC",
+        "RAJ2000": "05 19 16.51",
+        "DEJ2000": "-69 42 41.8",
+        "OGLEIV": "LMC503.04.38590",
+        "OGLEIII": "LMC103.3.67365",
+        "OGLEII": "-",
+        "OName": "",
+        "Simbad": "Simbad"
+      },
+      "current": {
+        "coord": [
+          79.81879166666666,
+          -69.71158333333334
+        ],
+        "hjd": 2460000.8811,
+        "period": 1.1318486,
+        "I": 18.944,
+        "V": 19.179,
+        "primary": 0.942,
+        "secondary": 0.189,
+        "ogle4": "LMC503.04.38590",
+        "ogle3": "LMC103.3.67365"
+      },
+      "legacy_offset": [
+        0.0,
+        -0.09999999998626663
+      ],
+      "V_source": "https://www.astrouw.edu.pl/ogle/ogle4/OCVS/lmc/ecl/phot/V/OGLE-LMC-ECL-12694.dat",
+      "V_sha256": "24ed735ff8935b5c563ebe2dd129a6245e334559940a1794c431676945d8a895"
+    }
+  }
+}
