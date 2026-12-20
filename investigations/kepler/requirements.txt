@@ -1,0 +1,2 @@
+-r ../../requirements.lock
+pypdf==7.4.1
