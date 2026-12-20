@@ -45,7 +45,7 @@ def payout(orders,w,wrong,budgets=BUDGETS):
     w=np.atleast_2d(w)
     assert w.shape[1]==len(wrong) and np.min(w)>=0
     n=w.sum(axis=1)
-    total=w@wrong.astype(np.int64)
+    total=w @ wrong.astype(np.int64)
     output={"n":n,"disputes":total}
     for method,order in orders.items():
         counts=np.take_along_axis(w,order,axis=1)

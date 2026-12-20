@@ -35,7 +35,7 @@ class Terms:
         assert (self.present.sum(axis=0)>=2).all()
 
     def fit(self,weights,minimum=2):
-        value=(weights@self.matrix).reshape(len(weights),self.n,7)
+        value=(weights @ self.matrix).reshape(len(weights),self.n,7)
         n,x,xx,y,z,xy,xz=np.moveaxis(value,2,0)
         active=(weights>0).astype(float)@self.present
         mean=x/np.maximum(n,1)
