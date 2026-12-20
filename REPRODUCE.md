@@ -1,14 +1,36 @@
 # Reproduce the M13G analysis
 
-Run commands from the root of this repository. The quick check uses only the distributed tables. The pixel-level run downloads several gigabytes from public archives and rewrites derived outputs in `evidence/`. Use a fresh working tree for each full run. Additional images in a cache can change the selected sample.
+Run commands from the root of this repository. The quick check reads only the distributed files. The automated pixel-level run downloads several gigabytes and writes to a new directory under `scratch/`. The manual commands write to the current checkout. Use a fresh working tree for a manual run because extra cached images can change the sample.
+
+## Full October and systematic error audit
+
+The original 90-frame pilot remains frozen. The expanded 719-frame comparison has its own output names. From the repository root with the locked environment, the offline commands are
+
+```sh
+python scripts/m13_october.py
+python scripts/m13_error_budget.py
+```
+
+The first command checks all six method hashes, reconstructs the pilot stride and compares the complete and complementary exposure lists. It refits the raw differential flux and the nuisance columns retained in the two compact October tables. The second recomputes the block and model sensitivity, comparing the one-peak, two-peak and combined fits. It regenerates [the figure](evidence/m13_full_comparison.png). The November basis and signed map allow this step to run without image downloads.
+
+To start from archive pixels, first complete the original `--pixels` run described below, then run
+
+```sh
+python scripts/m13_october.py --fetch
+python scripts/m13_error_budget.py --export-november scratch/m13g-run
+```
+
+The October script caches 97-pixel stamps in the ignored `scratch/m13g-october/data/cache/stamps/` directory. Use `--cached` instead of `--fetch` to repeat both image reductions without network access. The November argument names the earlier run directory. Input rows must match the original ledgers. The [audit table](evidence/m13_october_selection.csv) records the pilot, quality decisions and SHA-256 of the concatenated data, error, DQ and DQ2 plane bytes, in that order. Two boundary rows have only coordinates. For every available stamp the code checks the archive version, ETag, header digest, timing and individual plane hashes. The released tables keep input rows, signed fluxes, exposure lengths and trend columns. Use normal Python with assertions enabled.
+
+Expected results are 719 and 629 fitted frames, with semi-amplitudes of 0.06211 and 0.06160 µJy. The nominal full-sample phase is 0.72977. The [sensitivity estimates](evidence/m13_error_budget.json) are broader than the formal fit errors. Original commands below continue to reproduce the 90-frame pilot.
 
 ## 1. Check the released light curves offline
 
 ```sh
-python scripts/check_lightcurves.py
+python scripts/reproduce_m13g.py
 ```
 
-This standard-library script recalculates orbital phase from the barycentric times and the [radio ephemeris](seeds/m13.csv). It fits sine and cosine coefficients including exposure integration, checks the spatial ranks against the saved statistics and matches the November exposure IDs, versions and science hashes across the ledgers.
+The runner checks the hashes of the original six method files, then calls [the standard-library light-curve check](scripts/check_lightcurves.py). It recalculates orbital phase from the barycentric times and the [radio ephemeris](seeds/m13.csv). It fits sine and cosine coefficients including exposure integration, checks the spatial ranks against the saved statistics and matches the November exposure IDs, versions and science hashes across the ledgers.
 
 ```text
 2026-10: 90 exposures, 0.06572 uJy, phase 0.72550, 0/235 controls at least as high
@@ -31,6 +53,18 @@ In PowerShell use `.\.venv\Scripts\Activate.ps1`. In a POSIX shell use `. .venv/
 ```sh
 python -m pip install -r requirements.lock
 ```
+
+### Automated run
+
+```sh
+python scripts/reproduce_m13g.py --pixels
+```
+
+Use `--plan` alone to inspect the commands offline. The runner starts with a clean `scratch/m13g-run/` containing scripts, seeds and input ledgers. It downloads public cutouts, runs the twenty steps below and compares the October, November and native-pixel sample sizes, amplitudes, phases and uncertainties with the release. It also checks the November decision. A disagreement or failed command produces a nonzero exit. The original evidence remains untouched.
+
+Use `--pixels --run-name repeat-2` for another run. To resume an interrupted download, change to the existing run folder, repeat the failed command and continue down the manual list. The manual sequence ends with the light-curve check. The automated run also compares freshly generated values with the original release.
+
+### Manual run
 
 The commands below use the supplied [inventory](evidence/m13_inventory.csv), [header ledger](evidence/m13_headers.csv), Gaia calibrations and [Hubble neighbors](evidence/m13_hugs_neighbors.csv). Section 3 explains how to regenerate the auxiliary inputs. Each cutout request checks the public archive version. The November target alone required 6.32 GB of HTTP range reads for 728 products totaling 151 GB. Downloads resume by skipping completed stamps.
 
