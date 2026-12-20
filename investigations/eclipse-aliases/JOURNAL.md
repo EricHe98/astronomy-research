@@ -37,3 +37,19 @@ The real controls include twenty of 29 attempted matches. Eight failed the forec
 Retrieve **all 478** additional sector entries for the same 20 controls. Freeze this check before acquiring them. Use the same rules and false clocks on those additional sectors alone, requiring ≥8/10 in each set and zero false wins. Also show all 558 together and the original 80 separately. Record the sector and exposure losses, the original control result and a four-sector sensitivity check. Test the pilot with and without the hardware mask and with both sets of position uncertainties. The same controls and instrument recur on different visits. A successful check could explain the failures and support individual clock measurements. It cannot retroactively change the original joint decision.
 
 [EROS](eros_coverage.csv) has a reference entry within 6″ in six of the 13 daily cases. [SkyMapper](skymapper_coverage.csv) has uneven coverage from another longitude. SMC 07689 has no such EROS entry and only a four-observation SkyMapper neighbour 1.35″ away. The official MACHO light-curve link failed name resolution. The NOIRLab TAP service timed out obtaining a database connection. Keep the archive constraints distinct from physical non-detections.
+
+## 19 December 2026 · Additional visits, seasons and an independent longitude
+
+Both [Australian series](australia_results.csv) meet their exploratory criterion. The original joint TESS test stays inconclusive. Of 478 additional sectors, 457 have fully illuminated cutouts. The additional visits alone recover 9/10 and 10/10, with zero false wins. The remaining star has three usable sectors. The combined illuminated subset recovers all 20. The strongest pixel at the Gaia dip frequency coincides with the target pixel in all 29 illuminated pilot sectors for the pair. Neither star has stable alternating minima. The SMC harmonic case has no secure position or winning clock.
+
+Of 52 seasonal controls, 50 favour the known clock in G, 37 in I, zero favour the false one. Five of 13 cases prefer the Gaia family stably in G and I. Only four preserve direction under a shift of the formal frequency. Three still do so with stricter CCD cuts. All four of the most dramatic short-term changes in SMC 07689 lose one endpoint on those cuts. The repeated seasonal pattern survives. Keep the hourly test secondary.
+
+The official NOIRLab anonymous client succeeded after the separate TAP outage. [The third-camera test](EXTERNAL.md) was committed at 5bb7002 before opening any NSC measurements. All 7,563 requested source and neighbour rows arrived. Two of 52 controls passed against a required five. The test is inconclusive. No positive claim rests on the isolated pass for SMC 10377. The DECam observations of SMC 07689 all carry deblending and neighbour flags.
+
+[The adversarial review](ADVERSARIAL.md) limits the result to a probable sampling warning. Archive the full denominators, the controls, the independent-camera evidence and the unresolvable fields. Check the complete cached replay and source hashes before release. Reopen SMC 07689 with resolved measurements away from the Chilean night and orbital velocities. The unexamined Roman-field eclipse sample remains reserved.
+
+## 19 December 2026 · Release checkpoint
+
+The cached replay completed all 37 stages, in two runs covering 1–34 and 35–37. The cache audit verified 238 responses, 2 OGLE archives, 127 files and all 594 TESS cutouts. The independent arithmetic check reconciles the controls, both failed joint tests and the reserved comparison. [Release guide](REPRODUCE.md) · [Brief](README.md) · [Report](REPORT.md).
+
+The nightly comparison closes as a probable sampling warning. The next action is to refresh the public Roman observation inventory and count genuinely independent time sequences before selecting another field. Keep the 25 reserved LMC targets untouched.

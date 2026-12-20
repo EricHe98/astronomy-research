@@ -1,4 +1,10 @@
-# M13G’s infrared signal repeats on a second Roman detector
+# Probable nightly sampling error behind a 505-day eclipse timetable
+
+Why can an apparent dimming every eight months also look like a dip every day? [See the two clocks](investigations/eclipse-aliases/README.md) · [Full comparison and limits](investigations/eclipse-aliases/REPORT.md) · [Reproduce it](investigations/eclipse-aliases/REPRODUCE.md)
+
+This complementary archive study follows the Roman-field work. The original M13G result is below.
+
+## M13G’s infrared signal repeats on a second Roman detector
 
 The black-widow pulsar **PSR J1641+3627G** in the globular cluster M13 has a companion that orbits it every 2.89 hours. When the companion turns its pulsar-facing side toward us, the system brightens in the infrared. We see that pattern in two sets of Nancy Grace Roman Space Telescope observations taken 33 days apart.
 
