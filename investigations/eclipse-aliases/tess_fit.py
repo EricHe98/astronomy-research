@@ -21,7 +21,7 @@ def clocks(part):
     r=roster(part)
     if not len(r):
         return r
-    if part=="control":
+    if part in ("control","remaining"):
         c=read("control_checks").query("selected").copy()
         c["sign"]=np.where(c.groupby("paired").cumcount()%2==0,1.,-1.)
         q=c.merge(read("control_order")[["source_id","paired","period4","current"]],
@@ -204,11 +204,16 @@ def run(part):
         t=pd.DataFrame(stats)
         print(part,len(t),"usable",t.usable.sum(),"kept",t.kept.sum(),"of",t.raw.sum())
         save(t,"sectors_"+part)
-        save(pd.DataFrame(sides),"noise_"+part)
-        save(pd.DataFrame(stamps),"maps_"+part)
+        # The extended run keeps large per-pixel and sideband arrays in the local cache.
+        if part=="remaining":
+            for tag,table in [("noise",sides),("maps",stamps)]:
+                pd.DataFrame(table).to_parquet(CACHEFIT/(tag+"_remaining.parquet"),index=False)
+        else:
+            save(pd.DataFrame(sides),"noise_"+part)
+            save(pd.DataFrame(stamps),"maps_"+part)
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("part",choices=["control","pilot","new"])
+    parser.add_argument("part",choices=["control","pilot","remaining","new"])
     run(parser.parse_args().part)
