@@ -1,0 +1,242 @@
+"""Conditional models of the orbit. No component masses are measured here."""
+
+import json
+
+import numpy as np
+import pandas as pd
+from astropy.constants import GM_sun, R_sun, c, pc
+from scipy.special import logsumexp
+from scipy.stats import qmc
+
+from archive import DAY, P, series, target
+from clock import distances, measured, seal
+
+E, PER, PDOT = seal["epoch"]
+G = GM_sun.value
+R = R_sun.value
+C = c.value
+YEAR = 365.25 * DAY
+K = 96.0 / 5.0 * (2 * np.pi) ** (8.0 / 3.0)
+SD = 0.37e-12
+
+
+def shrink(chirp, p):
+    return -K * (G * chirp / C**3 / p) ** (5.0 / 3.0)
+
+
+def radius(mass):
+    return 0.0112 * R * np.sqrt((1.44 / mass) ** (2.0 / 3.0) - (mass / 1.44) ** (2.0 / 3.0))
+
+
+def quantities():
+    out = {}
+    for mult in [1, 2]:
+        p = mult * PER
+        dp = mult * PDOT
+        chirp = p / (G / C**3) * (abs(dp) / K) ** 0.6
+        m = 2.0**0.2 * chirp
+        a = (G * 2 * m * (p / (2 * np.pi)) ** 2) ** (1.0 / 3.0)
+        v = 2.0 * np.pi * a / p
+        # h_0 convention in which a face-on circular source has h+ = h0 cos(phi).
+        h = (
+            4
+            * (G * chirp) ** (5.0 / 3.0)
+            * (2 * np.pi / p) ** (2.0 / 3.0)
+            / (C**4 * (1000 / 1.301927) * pc.value)
+        )
+        out[str(mult)] = dict(
+            p=p,
+            dp=dp,
+            msyr=dp * YEAR * 1000.0,
+            sd_msyr=SD * mult * YEAR * 1000.0,
+            f_mHz=2000.0 / p,
+            chirp=chirp,
+            sd_chirp=0.6 * SD / abs(PDOT) * chirp,
+            equal_mass=m,
+            sep_km=a / 1000.0,
+            speed_kms=v / 1000.0,
+            equal_cold_radius_km=radius(m) / 1000.0,
+            equal_central_duration=p / np.pi * np.arcsin(min(1.0, 2 * radius(m) / a)),
+            h0=h,
+            point_yr=3 * p / 8.0 / abs(dp) / YEAR,
+        )
+    return out
+
+
+def area(d, x, y):
+    # Optical depth of a circular occultor at projected separation d.
+    z = np.maximum(abs(x - y), np.minimum(x + y, d)).clip(1.0e-9)
+    a = (z * z + x * x - y * y) / 2.0 / z
+    u = x * x * np.arccos(np.clip(a / x, -1.0, 1.0))
+    v = y * y * np.arccos(np.clip((z - a) / y, -1.0, 1.0))
+    return np.where(
+        d >= x + y,
+        0.0,
+        np.where(
+            d <= abs(x - y),
+            np.pi * np.minimum(x, y) ** 2,
+            u + v - z * np.sqrt(np.clip(x * x - a * a, 0.0, None)),
+        ),
+    )
+
+
+def fold(q, mult):
+    # Compress the weighted quadratic loss exactly on a rounded half-second
+    # grid. This works because all rays at a given folded time have the same
+    # model flux. Use the same data and weights for both period hypotheses.
+    d, k = distances(q.t.to_numpy(), E, PER, PDOT)
+    a = abs(d)
+    other = k % 2 == 1
+    if mult == 1:
+        other = a > PER / 4.0
+        a = np.where(other, PER / 2.0 - a, a)
+    j = np.rint(2.0 * a).astype(int) + 500 * other
+    w0 = 1.0 / (q.error.to_numpy() ** 2 + 0.035**2)
+    # Charge the entire average visit correlation at 0.08, an extra
+    # variance factor up to 1.64, then fit an overall background analytically.
+    w = w0 / (1 + 0.08 * (q.groupby("visit").t.transform("size").to_numpy() - 1))
+    y = q.loss.to_numpy()
+    y = y - np.average(y, weights=w)
+    ww = np.bincount(j, w)
+    wy = np.bincount(j, w * y)
+    i = np.flatnonzero(ww)
+    return (i % 500) / 2.0, i >= 500, ww[i], wy[i]
+
+
+def draws(u, mult):
+    # Draws are conditional on eclipsing geometry, without an occurrence
+    # prior. Fraction of the light in each star is free, independent of mass.
+    p = PER * mult
+    m = 0.13 + 1.07 * u[:, 0]
+    n = 0.13 + 1.07 * u[:, 1]
+    x = radius(m) * (1.0 + u[:, 2] * np.where(m < 0.35, 0.65, 0.22))
+    y = radius(n) * (1.0 + u[:, 3] * np.where(n < 0.35, 0.65, 0.22))
+    a = (G * (m + n) * (p / (2 * np.pi)) ** 2) ** (1.0 / 3.0)
+
+    def roche(q):
+        return a * 0.49 * q ** (2.0 / 3.0) / (0.6 * q ** (2.0 / 3.0) + np.log1p(q ** (1.0 / 3.0)))
+
+    good = (x < roche(m / n)) & (y < roche(n / m))
+    chirp = (m * n) ** 0.6 / (m + n) ** 0.2
+    dp = shrink(chirp, p) / mult
+    return pd.DataFrame(
+        dict(
+            m=m,
+            n=n,
+            x=x / a,
+            y=y / a,
+            a=a,
+            cosi=(x + y) / a * u[:, 4],
+            light=u[:, 5],
+            chirp=chirp,
+            dp=dp,
+            valid=good,
+        )
+    )
+
+
+def geometry(q, z, mult):
+    d, odd, w, v = fold(q, mult)
+    a, b = np.polynomial.legendre.leggauss(3)
+    phase = 2.0 * np.pi * (d[:, None] + 2.21 * a) / (mult * PER)
+    sin2 = np.sin(phase) ** 2
+    out = []
+    for j in range(0, len(z), 256):
+        g = z.iloc[j : j + 256]
+        x, y, c0, f = [g[k].to_numpy()[:, None] for k in ["x", "y", "cosi", "light"]]
+        # Full projected circular motion. Integrate over 4.42 seconds.
+        disk = np.zeros((len(g), len(d)))
+        for k in range(3):
+            dist = np.sqrt(sin2[:, k] + c0**2 * (1.0 - sin2[:, k]))
+            disk += 0.5 * b[k] * area(dist, x, y)
+        loss = disk * np.where(odd, (1 - f) / y**2, f / x**2) / np.pi
+        # Baseline-marginalized Gaussian log likelihood relative to a flat star.
+        out.append(loss @ v - 0.5 * ((loss**2) @ w - (loss @ w) ** 2 / w.sum()))
+    return np.concatenate(out)
+
+
+def summarize(x, logl):
+    w = np.exp(logl - logsumexp(logl))
+
+    def quant(v):
+        o = np.argsort(v)
+        return np.interp([0.16, 0.5, 0.84], np.cumsum(w[o]), np.asarray(v)[o]).tolist()
+
+    return dict(
+        ess=1.0 / (w @ w),
+        chirp=quant(x.chirp.to_numpy()),
+        separation_m=quant(x.a.to_numpy()),
+        msmall=quant(np.minimum(x.m, x.n).to_numpy()),
+        mlarge=quant(np.maximum(x.m, x.n).to_numpy()),
+        logZ=logsumexp(logl) - np.log(len(x)),
+    )
+
+
+def log_density(x, sigma):
+    return -0.5 * (x / sigma) ** 2 - np.log(sigma * np.sqrt(2 * np.pi))
+
+
+def score(mult, bits=17, seed=379121):
+    q = measured(series(target()))
+    u = qmc.Sobol(d=6, scramble=True, seed=seed).random_base2(bits)
+    z = draws(u, mult)
+    z = z[z.valid].reset_index(drop=True)
+    shape = geometry(q, z, mult)
+    # Include 10% uncertainty in a pure radiation prediction, enclosing
+    # variations in tidal coupling in a stress test, not a measured prior.
+    spread = np.hypot(0.10 * z.dp.to_numpy(), SD)
+    delta = PDOT - z.dp.to_numpy()
+    direct = log_density(delta, spread)
+    # Additional line-of-sight acceleration with zero mean and a scale large
+    # enough to explain all the timing drift. The same nuisance is allowed
+    # under either period. A long outer orbit can have little measurable jerk.
+    extra = log_density(delta, np.hypot(spread, PER * 6.0e-6 / C))
+    out = {"detached": len(z), "draws": len(u)}
+    for name, ll in [
+        ("shape", shape),
+        ("isolated", shape + direct),
+        ("acceleration", shape + extra),
+        ("broad", 0.5 * shape + direct),
+        ("broad_accel", 0.5 * shape + extra),
+    ]:
+        out[name] = summarize(z, ll)
+    return out
+
+
+def weights(one, two, prior2, accel, broad=False):
+    a = "broad" if broad else "isolated"
+    b = "broad_accel" if broad else "acceleration"
+    cell = {}
+    for m, v, p in [(1, one, 1 - prior2), (2, two, prior2)]:
+        for i, prob in [(a, 1 - accel), (b, accel)]:
+            cell[str(m) + "_" + i] = np.log(p * prob) + v[i]["logZ"]
+    norm = logsumexp(list(cell.values()))
+    return {k: np.exp(x - norm) for k, x in cell.items()}
+
+
+def run(repeat=False):
+    output = {"derived": quantities()}
+    for m in [1, 2]:
+        x = score(m, 18, 82461) if repeat else score(m)
+        output[str(m)] = x
+        print(m, x["detached"])
+        for k in ["shape", "isolated", "acceleration", "broad", "broad_accel"]:
+            print(
+                k,
+                round(x[k]["logZ"], 2),
+                "ESS",
+                round(x[k]["ess"], 1),
+                "chirp",
+                np.round(x[k]["chirp"], 3),
+                flush=True,
+            )
+    for label, p, acc, broad in [("neutral", 0.5, 0.1, False), ("skeptical", 0.01, 0.5, True)]:
+        output[label] = weights(output["1"], output["2"], p, acc, broad)
+        print(label, output[label], flush=True)
+    (P / ("repeat.json" if repeat else "physical.json")).write_text(json.dumps(output, indent=2))
+
+
+if __name__ == "__main__":
+    import sys
+
+    run("repeat" in sys.argv)
