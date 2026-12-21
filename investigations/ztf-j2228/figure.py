@@ -247,14 +247,14 @@ def run():
     fig.text(
         0.063,
         0.953,
-        "A probable slowdown in the light cycle of ZTF J2228+4949",
+        "A probable change in the light cycle of ZTF J2228+4949",
         weight="bold",
         fontsize=21,
     )
     fig.text(
         0.064,
         0.917,
-        "The cycle grows about 0.6 milliseconds longer each year. Gas in the disk could shift it even if the orbit stays steady.",
+        "Gaia supports a changing cycle. Pan-STARRS falls short of the test for steady lengthening. Gas could shift the dips.",
         fontsize=12,
         color=GRAY,
     )
@@ -263,8 +263,8 @@ def run():
     name(ax[1], "Two unequal dips per cycle", "ZTF  ·  2018–2025  ·  3,471 measurements")
     drawing(ax[0])
     training(ax[1], models["clean_quadratic"])
-    name(ax[2], "Earlier Gaia observations", "2014–2018  ·  71 visits before the first ZTF point")
-    name(ax[3], "Earlier Pan-STARRS observations", "2010–2014  ·  56 measurements on 28 nights")
+    name(ax[2], "Gaia passes the primary test", "2014–2018  ·  71 visits before the first ZTF point")
+    name(ax[3], "Pan-STARRS misses the threshold", "2010–2014  ·  56 measurements on 28 nights")
     checks(ax[2:], models)
     key = [
         Line2D([], [], color=INK, marker="o", lw=0, label="Observed mean"),

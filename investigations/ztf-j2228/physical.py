@@ -3,11 +3,12 @@
 import json
 
 import numpy as np
+import pandas as pd
 from archive import J, ground, neighbours
 from astropy.constants import G, M_sun, R_sun, au, c
 from astropy.timeseries import LombScargle
 from clock import MID, SPAN, F, lock
-from profiles import P0, Fit, observations
+from profiles import Fit, observations
 from scipy.optimize import minimize_scalar
 
 YEAR = 365.25 * 86400
@@ -15,7 +16,7 @@ MU = G.value * M_sun.value
 C = c.value
 
 
-def physical(m1, m2, rate=18.8e-12, period=1713.58446):
+def physical(m1, m2, rate, period):
     """Circular, conservative, no spin losses. Positive m is donor loss."""
     a = (MU * (m1 + m2) * (period / (2 * np.pi)) ** 2) ** (1 / 3)
     q = m2 / m1
@@ -43,8 +44,13 @@ def physical(m1, m2, rate=18.8e-12, period=1713.58446):
 
 
 def scales():
-    prop = [physical(a, b) for a, b in [(0.8, 0.05), (0.6, 0.03), (1.0, 0.12)]]
-    acc = C * 18.8e-12 / P0
+    shared = pd.read_csv(J / "profiles.csv").set_index("name").loc["shared"]
+    rate = shared.rate * 1e-12
+    prop = [
+        physical(a, b, rate, shared.period)
+        for a, b in [(0.8, 0.05), (0.6, 0.03), (1.0, 0.12)]
+    ]
+    acc = C * rate / shared.period
     m3 = 0.3
     r = np.sqrt(m3 * MU / acc)
     orbit = 2 * np.pi * np.sqrt(r**3 / (MU * (m3 + 0.85)))
@@ -59,9 +65,9 @@ def scales():
         outer_years=orbit / YEAR,
         quadratic_delay=acc * dt**2 / (2 * C),
         light_travel_delay=delay,
-        timescale_myr=P0 / (18.8e-12 * YEAR * 1e6),
-        milliseconds_per_year=18.8e-9 * YEAR,
-        wave_mHz=2000 / P0,
+        timescale_myr=shared.period / (rate * YEAR * 1e6),
+        milliseconds_per_year=rate * 1000 * YEAR,
+        wave_mHz=2000 / shared.period,
     )
 
 

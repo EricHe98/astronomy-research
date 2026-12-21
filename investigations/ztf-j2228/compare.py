@@ -36,10 +36,13 @@ def sample():
         early["w"][cut, :, None] * np.exp(2j * np.pi * delta[:, :, None] * h), axis=1
     )
     x = prepare(panstarrs(), True)
+    trial = pd.read_csv(J / "prediction.csv")
+    measured = trial[(trial.archive == "PS1") & (trial.qa == "strict")].noise.item()
+    print("Error inflation from corrected Pan-STARRS residuals", measured, flush=True)
     ps = dict(
         t=x.mid.to_numpy(),
         y=x.y.to_numpy(),
-        e=x.err.to_numpy() * 1.615,
+        e=x.err.to_numpy() * measured,
         zero=x.filterID.to_numpy(),
         group=x.night.to_numpy(),
         kernel=np.sinc(x.expTime.to_numpy()[:, None] * F / 86400 * h),

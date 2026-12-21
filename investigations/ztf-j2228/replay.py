@@ -63,8 +63,12 @@ def report_tests():
     assert set(p.qa) == {"strict", "inclusive"}
     assert (g.groups >= 12).all() and (g.z >= 3).all()
     assert (g.vs_constant >= 9).all() and (g.min_year > 0).all()
-    assert (p.groups >= 12).all() and (p.z >= 3).all()
-    assert (p.vs_constant >= 9).all() and (p.vs_break >= 9).all()
+    passes = (p.groups >= 12) & (p.z >= 3) & (p.vs_constant >= 9) & (p.vs_break >= 9)
+    # A reproducible failed check is part of the result. Keep the original gates.
+    assert dict(zip(p.qa, passes, strict=True)) == {"strict": False, "inclusive": True}
+    strict = p[p.qa == "strict"].iloc[0]
+    assert strict.z < 3 and strict.vs_constant < 9 and strict.vs_break < 9
+    print("Early Gaia passes. Pan-STARRS fails the prespecified test.")
     a = pd.read_csv(J / "profiles.csv").set_index("name")
     assert 0 < a.loc["free bands", "rate"] < a.loc["ZTF depth>20.1", "rate"]
     assert a.loc["h4", "rate"] < 0  # Preserve a discordant result.

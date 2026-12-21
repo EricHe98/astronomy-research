@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 from archive import J, bjd, gaia, panstarrs
+from astropy.time import Time
 from clock import adjustment, lock
 
 A, D = 337.112748, 49.821239
@@ -223,9 +224,15 @@ def prepare(d, strict):
     base = x.groupby("filterID").psfFlux.transform("median")
     x["y"] = x.psfFlux / base - 1
     x["err"] = np.hypot(0.04, x.psfFluxErr / base)
-    x["mid"] = bjd(x.obsTime.to_numpy(), A, D)
+    # MAST PS1 Detection.obsTime is the midpoint in TAI. The common
+    # geocentric light-time routine accepts UTC. Do not add half an exposure.
+    tai = x.obsTime.to_numpy()
+    utc = Time(tai, format="mjd", scale="tai").utc.mjd
+    offset = np.where(utc < 56109, 34.0, 35.0)  # 2012 July 1
+    np.testing.assert_allclose((tai - utc) * 86400, offset, rtol=0, atol=2e-6)
+    x["mid"] = bjd(utc, A, D)
     x["year"] = np.floor((x.mid + 150) / 365.25).astype(int)
-    x["night"] = np.floor(x.obsTime - 0.8).astype(int)
+    x["night"] = np.floor(utc - 0.8).astype(int)
     return x
 
 
