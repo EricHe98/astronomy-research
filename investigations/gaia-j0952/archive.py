@@ -68,6 +68,19 @@ def download(ids, kind, name):
 def batch(name):
     part = MANIFEST[MANIFEST.batch == name]
     assert 0 < len(part) <= 50
+    dest = P / (name + ".csv.gz")
+    if not dest.exists() and len(part) > 5:
+        # Fifty-at-once requests timed out during the archive replay. Cache
+        # short transfers separately, keeping the same manifest batch.
+        ids = sorted(part.source_id)
+        chunks = [
+            download(ids[j : j + 5], "EPOCH_PHOTOMETRY_CCD", f"chunk_{name}_{j}.csv.gz")
+            for j in range(0, len(ids), 5)
+        ]
+        body = pd.concat(chunks, ignore_index=True).to_csv(index=False, lineterminator="\n")
+        temp = dest.with_suffix(".part")
+        temp.write_bytes(gzip.compress(body.encode(), mtime=0))
+        temp.replace(dest)
     return download(part.source_id, "EPOCH_PHOTOMETRY_CCD", name + ".csv.gz")
 
 
@@ -235,6 +248,10 @@ def prior_work():
     rows = {}
     for name, digests in {
         "VariSummary": ["ab81934e3002e8aa87dcec6cc8e7047b069af761bdc493f8554676b7297899e9"],
+        "VariGvdClassifierFeature": [
+            "b69090d357d7aa94b5c2e82544f9d2445577371b83a597b6f99e1b8163b12fad"
+        ],
+        "VariUnsupervised": ["41335d2dba80996d32e7ced589d50a0465e6a26cc9660560027465dbc4cf9b23"],
         "VariClassifierResult": [
             "ced2da951e36f92ab593b829bb11a5418c5f931596ddbc903f26f76ba672e5f6"
         ],

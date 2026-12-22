@@ -355,10 +355,32 @@ def converge(bits=18, count=4, order=5):
     (P / "convergence.json").write_text(json.dumps(runs, indent=2))
 
 
+def check_integral():
+    """Validate the analytic light-fraction integral against direct flux quadrature."""
+    q = measured(series(target()))
+    nodes, w = np.polynomial.legendre.leggauss(256)
+    for mult in (1, 2):
+        u = qmc.Sobol(d=6, scramble=True, seed=4242 + mult).random_base2(8)
+        table = draws(u, mult)
+        z = table[table.valid].iloc[:64].reset_index(drop=True)
+        assert len(z) == 64
+        analytic = integrated(q, z, mult, order=3)
+        expanded = z.loc[z.index.repeat(len(nodes))].copy()
+        expanded["light"] = np.tile((nodes + 1) / 2, len(z))
+        ll = geometry(q, expanded, mult).reshape(len(z), -1)
+        for j, power in enumerate((1.0, 0.5)):
+            direct = logsumexp(ll * power + np.log(w / 2), axis=1)
+            error = np.max(np.abs(direct - analytic[j]))
+            print("Light integral", mult, power, len(z), "max log error", error)
+            assert error < 1.0e-7
+
+
 if __name__ == "__main__":
     import sys
 
-    if "converge" in sys.argv:
+    if "check" in sys.argv:
+        check_integral()
+    elif "converge" in sys.argv:
         converge(19, 4)
     else:
         run("repeat" in sys.argv)

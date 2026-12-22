@@ -279,6 +279,135 @@ def ground(ax):
     )
 
 
+def field(ax):
+    """North-up sky view of the actual calibrated 2023 detector. Display only."""
+    from astropy.io import fits
+    from astropy.wcs import WCS
+    from scipy.ndimage import map_coordinates
+
+    from archive import DEC, RA
+    from decam import ROOT
+
+    d = json.loads((ROOT / "1194211.json").read_text())
+    with fits.open(ROOT / (d["md5"] + ".fits.fz")) as h:
+        ext = h[d["hdu"]]
+        wcs = WCS(ext.header)
+        x, y = np.meshgrid(np.linspace(-40, 40, 600), np.linspace(-19, 19, 285))
+        col, row = wcs.all_world2pix(RA - x / (3600 * np.cos(np.deg2rad(DEC))), DEC + y / 3600, 0)
+        img = map_coordinates(ext.data.astype(float), [row, col], order=1)
+    sky = np.median(img)
+    noise = 1.4826 * np.median(abs(img - sky))
+    ax.imshow(
+        np.arcsinh((img - sky) / (2 * noise)),
+        extent=(-40, 40, -19, 19),
+        origin="lower",
+        vmin=-0.5,
+        vmax=4,
+        cmap="gray",
+        interpolation="bilinear",
+    )
+    marker = "#5bffdc"
+    for r in (-1, 1):
+        ax.plot([r * 2, r * 4.3], [0, 0], color=marker, lw=1.6)
+        ax.plot([0, 0], [r * 2, r * 4.3], color=marker, lw=1.6)
+    ax.text(
+        1,
+        6,
+        "J0952−3827",
+        ha="center",
+        color=marker,
+        size=10,
+        weight="bold",
+        bbox=dict(facecolor="#081d32", alpha=0.78, pad=2, lw=0),
+    )
+    ax.plot([25, 35], [-15, -15], lw=1.8, color="white")
+    ax.text(30, -13.5, "10″", ha="center", color="white", size=10)
+    ax.text(-37, -15, "North up  ·  East left", size=9.5, color="white")
+    ax.set_axis_off()
+    PLOT["field"] = dict(
+        id=d["id"],
+        md5=d["md5"],
+        hdu=d["hdu"],
+        center_deg=[RA, DEC],
+        width_arcsec=80,
+        height_arcsec=38,
+        stretch="asinh",
+        utc_start=d["date"],
+    )
+
+
+def red(ax):
+    """Compare 2023 with every r exposure, including the nominal no-dip prediction."""
+    from archive import NSC
+    from rivals import draws, pulse
+
+    q = pd.read_csv(P / "forced.csv")
+    a = (
+        q[q.star.eq(NSC) & q.ap.eq("seeing") & q.source.eq("instcal") & q.band.eq("r")]
+        .sort_values("id")
+        .copy()
+    )
+    assert len(a) == 7 and a.catalog.sum() == 5
+    t, dt = a.t.to_numpy(), a.dt.to_numpy()
+    old = a.catalog.to_numpy()
+    w = a.error.to_numpy()[old] ** -2
+
+    def norm(x):
+        return 100 * x / np.average(x[..., old], axis=-1, weights=w)[..., None]
+
+    x = np.arange(len(a))
+    value = norm(a.flux.to_numpy())
+    err = value * a.error.to_numpy() / a.flux.to_numpy()
+    a["light_pct"], a["error_pct"] = value, err
+    ax.axvspan(4.5, 6.5, color="#edf5f6", zorder=-2)
+    ax.axhline(100, color=GREY, ls=(0, (3, 2)), lw=0.9)
+    # Gray wings illustrate the per-night calibration stress test.
+    a["stress_pct"] = np.hypot(err, 5 * np.median(value[old]) / 100)
+    ax.errorbar(x - 0.28, value, yerr=a.stress_pct, fmt="none", ecolor="#bbc7d0", lw=4, zorder=1)
+    ax.errorbar(x - 0.28, value, yerr=err, fmt="o", color=INK, capsize=2.2, ms=5, label="Image")
+    models = json.loads((P / "ensembles.json").read_text())
+    for label, offset, col, symbol, title in [
+        ("clock", -0.075, TEAL, "D", "Changing"),
+        ("local", 0.12, OCHRE, "s", "Steady"),
+        ("other", 0.31, "#79519B", "^", "Long alias"),
+    ]:
+        flux = []
+        for f in models:
+            if f["name"] != label:
+                continue
+            for _, v, _ in draws(f):
+                b = pulse(t, dt, v.T[:, :, None], f["shape"])
+                flux.append(norm(1 - b))
+        vals = np.vstack(flux)
+        a[label + "_pct"], a[label + "_sd"] = vals.mean(0), vals.std(0)
+        ax.errorbar(
+            x + offset,
+            vals.mean(0),
+            yerr=vals.std(0),
+            color=col,
+            fmt=symbol,
+            ms=4.8,
+            capsize=2,
+            lw=1.1,
+            label=title,
+        )
+    ax.set(
+        xlim=(-0.5, 6.5),
+        ylim=(77, 113),
+        xticks=x,
+        xticklabels=["2017", "2017", "2018", "2018", "2018", "2023", "2026"],
+        ylabel="Light in red filter (%)",
+        xlabel="Exposure year   ·   Shading marks later images",
+    )
+    style(ax)
+    ax.legend(
+        ncol=4, loc="lower left", frameon=False, fontsize=8.9, handletextpad=0.18, columnspacing=0.8
+    )
+    PLOT["red"] = a[
+        "id light_pct error_pct stress_pct clock_pct clock_sd local_pct local_sd other_pct other_sd".split()
+    ].to_dict("records")
+
+
 def run():
     plt.rcParams.update(
         {
@@ -290,10 +419,10 @@ def run():
             "axes.unicode_minus": True,
         }
     )
-    fig = plt.figure(figsize=(14, 10.35), facecolor=PAPER)
+    fig = plt.figure(figsize=(14, 14.25), facecolor=PAPER)
     fig.text(
         0.06,
-        0.938,
+        0.955,
         "A star fades every 6 minutes 22 seconds",
         fontsize=26,
         color=NAVY,
@@ -301,37 +430,41 @@ def run():
     )
     fig.text(
         0.061,
-        0.896,
+        0.924,
         "J0952−3827    /    Established dips    /    Probable white dwarf pair    /    One eclipse or two per orbit?",
         fontsize=13,
         color=GREY,
     )
     fig.add_artist(
-        Line2D([0.06, 0.955], [0.868, 0.868], color=GRID, lw=1.25, transform=fig.transFigure)
+        Line2D([0.06, 0.955], [0.902, 0.902], color=GRID, lw=1.25, transform=fig.transFigure)
     )
-    header(fig, 0.061, 0.817, "A", "One possible orbit")
-    header(fig, 0.552, 0.817, "B", "Gaia caught a brief loss of light")
-    header(fig, 0.061, 0.442, "C", "The dips arrive early in Gaia")
-    header(fig, 0.552, 0.442, "D", "A second telescope saw the dips")
-    orbit(fig.add_axes([0.055, 0.513, 0.419, 0.279]))
-    folded(fig.add_axes([0.583, 0.548, 0.364, 0.232]))
-    timing(fig.add_axes([0.107, 0.164, 0.356, 0.239]))
-    ground(fig.add_axes([0.583, 0.164, 0.364, 0.239]))
+    header(fig, 0.061, 0.866, "A", "One possible orbit")
+    header(fig, 0.552, 0.866, "B", "Gaia caught a brief loss of light")
+    header(fig, 0.061, 0.592, "C", "The dips arrive early in Gaia")
+    header(fig, 0.552, 0.592, "D", "A second telescope saw the dips")
+    orbit(fig.add_axes([0.055, 0.645, 0.419, 0.203]))
+    folded(fig.add_axes([0.583, 0.666, 0.364, 0.168]))
+    timing(fig.add_axes([0.107, 0.39, 0.356, 0.174]))
+    ground(fig.add_axes([0.583, 0.39, 0.364, 0.174]))
+    header(fig, 0.061, 0.315, "E", "Where the star was in April 2023")
+    header(fig, 0.552, 0.315, "F", "One later exposure matters most")
+    field(fig.add_axes([0.06, 0.116, 0.413, 0.18]))
+    red(fig.add_axes([0.583, 0.122, 0.364, 0.168]))
     fig.add_artist(
-        Line2D([0.06, 0.955], [0.085, 0.085], color=GRID, lw=1.25, transform=fig.transFigure)
+        Line2D([0.06, 0.955], [0.065, 0.065], color=GRID, lw=1.25, transform=fig.transFigure)
     )
     fig.text(
         0.061,
-        0.048,
-        "DECam in Chile measured 95 ± 19% of the predicted signal. It cannot establish orbital decay on its own.",
+        0.038,
+        "The star was faint in April 2023. Two different changing periods predicted a dip that night.",
         color=NAVY,
         fontsize=12.2,
         weight="bold",
     )
     fig.text(
         0.061,
-        0.019,
-        "Gaia’s combined test with color data failed. TESS was too noisy to decide. The stars’ masses and the cause of the timing change remain uncertain.",
+        0.016,
+        "DECam’s original 23 measurements give 95 ± 19% of the predicted signal. Gaia’s combined color test failed. TESS was inconclusive.",
         color=GREY,
         fontsize=10.25,
     )

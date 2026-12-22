@@ -1,4 +1,4 @@
-"""Independent image extraction. One public, unstacked InstCal frame per exposure."""
+"""Forced photometry on matched raw and unstacked calibrated DECam images."""
 
 import hashlib
 import json
@@ -92,6 +92,7 @@ def acquire():
     a = inventory("instcal")
     raw = inventory("raw")
     print(len(a), "InstCal", len(raw), "raw", set(raw.EXPNUM) - set(a.EXPNUM))
+    assert set(a.EXPNUM) == set(raw.EXPNUM), "Review unmatched raw or calibrated frames"
     # Interleave programs so a partial run can reveal missing coverage early.
     a["program"] = a.archive_filename.str.split("/").str[-2]
     a["order"] = a.groupby("program").cumcount()
@@ -190,7 +191,10 @@ def original_pixels(file, hdr, shape):
             return values[y1 - 1 : y2, x1 - 1 : x2]
 
         halves = []
-        for amp in "AB":
+        # S chips put amplifier B at lower x and N chips put A there.
+        # Order by the raw science columns instead of the amplifier names.
+        amps = sorted("AB", key=lambda a: int(re.findall(r"\d+", raw.header["DATASEC" + a])[0]))
+        for amp in amps:
             z = region("DATASEC" + amp)
             bias = np.median(region("BIASSEC" + amp)[:, 4:-4], axis=1)
             halves.append((z - bias[:, None]) * raw.header["GAIN" + amp] / hdr["GAINA"])
@@ -271,7 +275,9 @@ def photometry(d, raw=None):
         ratio = signal * 10 ** (0.4 * (b.mag.to_numpy() - 20))
         valid = b.ref.to_numpy() & np.isfinite(ratio) & (signal > 10 * noise)
         valid &= np.max(np.where(aperture > 0, img, -np.inf), axis=1) < 0.85 * hdr["SATURATE"]
-        if valid.sum() < 10:
+        # Preserve a diagnostic flux for failed frames, even if it is negative.
+        # The ten-star cut is applied below, before scoring.
+        if valid.sum() < 3:
             raise ValueError("too few unsaturated reference stars")
         scale = np.median(ratio[valid])
         scatter0 = 1.4826 * np.median(abs(ratio[valid] / scale - 1))
@@ -317,11 +323,20 @@ def sample(require_all=True):
             continue
         d = json.loads(path.read_bytes())
         d["raw_md5"] = raw.loc[i, "md5sum"]
+        d["raw_name"] = raw.loc[i, "archive_filename"].split("/")[-1]
         d["catalog"] = i in old
         records.append(d)
         if "hdu" not in d:
             d.setdefault("status", "gap")
             continue
+        if require_all:
+            raw_header = fits.getheader(ROOT / (d["raw_md5"] + ".fits.fz"))
+            calibrated = fits.getheader(ROOT / (d["md5"] + ".fits.fz"))
+            for hdr in (raw_header, calibrated):
+                assert int(hdr["EXPNUM"]) == i
+                assert hdr["TIMESYS"] == "UTC" and hdr["DATE-OBS"] == d["date"]
+                assert abs(hdr["EXPTIME"] - d["sec"]) < 0.001
+            d["program"] = raw_header["PROPID"]
         u = Time(d["date"], scale="utc", location=where) + d["sec"] / 2 * units.s
         t = float(
             ((u.tdb + u.light_travel_time(SkyCoord(RA, DEC, unit="deg"))).jd - 2459000.5) * DAY
@@ -335,7 +350,7 @@ def sample(require_all=True):
             except ValueError as exc:
                 d[name] = str(exc)
                 continue
-            d[name] = "measured"
+            d[name] = "measured" if min(row["nref"] for row in rows) >= 10 else "few references"
             for row in rows:
                 data.append(
                     dict(
@@ -386,7 +401,7 @@ def compare_pixels(q):
         b["error"] = b.error / v
         return test(b)
 
-    def predictive(b):
+    def predictive(b, floor=0.0, frozen_only=False):
         # For held-out images, integrate out each filter baseline trained
         # on the 23 previous frames. Use the full correlated error within
         # each band. No target-based inclusion and no additional fitting.
@@ -394,26 +409,69 @@ def compare_pixels(q):
 
         t, dt, y, e = [b[k].to_numpy() for k in ("t", "dt", "flux", "error")]
 
-        def marginal(pred, subset):
+        def marginal(pred, subset, noise):
             score = np.zeros(len(pred))
             for band in b.band.unique():
                 take = (b.band.to_numpy() == band) & subset
-                f = (1 - pred[:, take]) / e[take]
                 if not take.any():
                     raise ValueError("missing filter baseline")
-                yy = y[take] / e[take]
+                nights = b.campaign.to_numpy()[take]
+                # Stress test a shared zero-point error per filter and night.
+                # Use a common scale from the catalog-era exposures only.
+                baseline = np.median(y[original & (b.band.to_numpy() == band)])
+                cov = np.diag((noise * e[take]) ** 2) + (floor * baseline) ** 2 * np.equal.outer(
+                    nights, nights
+                )
+                white = np.linalg.inv(np.linalg.cholesky(cov))
+                f = (1 - pred[:, take]) @ white.T
+                yy = white @ y[take]
                 xx = np.sum(f * f, 1)
                 score += (f @ yy) ** 2 / xx - np.log(xx)
             return score
 
         original = b.catalog.to_numpy()
 
-        def scores(pred):
-            return marginal(pred, np.ones(len(y), bool)) - marginal(pred, original)
+        def forecast_points(pred):
+            # Each check night lies outside the original six nights.
+            # Marginalize the level, then use total variance over Gaia draws.
+            days = b.campaign.to_numpy()
+            assert not set(days[original]) & set(days[~original])
+            check = {}
+            for band in b.band.unique():
+                old = original & b.band.eq(band).to_numpy()
+                add = ~original & b.band.eq(band).to_numpy()
+                if not add.any():
+                    continue
+                systematic = (floor * np.median(y[old])) ** 2
+                cov = np.diag(e[old] ** 2) + systematic * np.equal.outer(days[old], days[old])
+                w = np.linalg.inv(cov)
+                f = 1 - pred[:, old]
+                var = 1 / np.sum((f @ w) * f, axis=1)
+                level = var * (f @ (w @ y[old]))
+                for j in np.flatnonzero(add):
+                    response = 1 - pred[:, j]
+                    expected = level * response
+                    variance = (
+                        e[j] ** 2 + systematic + np.mean(response**2 * var) + np.var(expected)
+                    )
+                    check[str(b.id.iloc[j])] = dict(
+                        mean=expected.mean(),
+                        sigma=np.sqrt(variance),
+                        residual_sigma=(y[j] - expected.mean()) / np.sqrt(variance),
+                    )
+            return check
+
+        def scores(pred, noise=1.0):
+            return marginal(pred, np.ones(len(y), bool), noise) - marginal(pred, original, noise)
 
         null = scores(np.zeros((1, len(y))))[0]
+        noisy_null = scores(np.zeros((1, len(y))), 1.5)[0]
         fixed = scores(b.pred.to_numpy()[None, :])[0] - null
         out = dict(frozen_gain=fixed)
+        if frozen_only:
+            return out
+        out["new_ids"] = b.id.to_numpy()[~original].tolist()
+        out["constant"] = forecast_points(np.zeros((1, len(y))))
         for name in ("clock", "local", "other", "steady"):
             predictions = []
             for item in models:
@@ -424,11 +482,22 @@ def compare_pixels(q):
                     predictions.append((a - v[:, 5, None]) / (1 - v[:, 5, None]))
             pred = np.vstack(predictions)
             gain = scores(pred) - null
+            noisy = scores(pred, 1.5) - noisy_null
             out[name] = dict(
+                noisy_gain=2 * (logsumexp(0.5 * noisy) - np.log(len(noisy))),
                 gain=2 * (logsumexp(0.5 * gain) - np.log(len(gain))),
                 expected=pred.mean(0)[~original].tolist(),
                 sd=pred.std(0)[~original].tolist(),
+                points=forecast_points(pred),
             )
+        labels = ("clock", "local", "other", "steady")
+        for method, prior, tag in [
+            ("gain", [0.25] * 4, "nominal"),
+            ("noisy_gain", [0.02, 0.33, 0.32, 0.33], "skeptical"),
+        ]:
+            w = np.log(prior) + 0.5 * np.array([out[k][method] for k in labels])
+            for k, v in zip(labels, np.exp(w - logsumexp(w))):
+                out[k][tag] = v
         return out
 
     out = {}
@@ -450,6 +519,16 @@ def compare_pixels(q):
             else:
                 scores[label] = compare(sub)
         scores["transfer"] = predictive(b)
+        scores["night_floor"] = predictive(b, floor=0.05)
+        scores["omit_2023"] = predictive(b[b.id != 1194211])
+        scores["floor_omit_2023"] = predictive(b[b.id != 1194211], floor=0.05)
+        scores["omit_each_new"] = {
+            str(i): predictive(b[b.id != i], frozen_only=True)["frozen_gain"]
+            for i in b[~b.catalog].id
+        }
+        scores["omit_each_night"] = {
+            str(g): compare(b[b.campaign != g]) for g in b.campaign.unique()
+        }
         scores["neighbours"] = {
             star: compare(s) for star, s in part[part.star.ne(NSC)].groupby("star")
         }
@@ -458,16 +537,221 @@ def compare_pixels(q):
     return out
 
 
+def wide_r(d):
+    """Independent positions and colors from DR4 for the influential r-band night."""
+    import pyarrow.parquet as pq
+    from astropy.time import Time
+    from scipy.spatial import cKDTree
+
+    from archive import SID
+
+    dst = ROOT / ("field_" + str(d["id"]) + ".csv")
+    if dst.exists():
+        return pd.read_csv(dst, dtype={"source_id": str})
+    files = sorted(P.glob("GaiaSource_9123_001_*.parquet"))
+    if len(files) != 2:
+        raise FileNotFoundError("Run archive.py for the Gaia position and color tables")
+    cols = "source_id phot_g_mean_mag ra dec bp_rp pmra pmdec phot_variable_flag".split()
+    b = pd.concat(
+        [
+            pq.read_table(
+                f,
+                columns=cols,
+                filters=[
+                    ("ra", ">", RA - 0.62),
+                    ("ra", "<", RA + 0.62),
+                    ("dec", ">", DEC - 0.50),
+                    ("dec", "<", DEC + 0.50),
+                ],
+            ).to_pandas()
+            for f in files
+        ],
+        ignore_index=True,
+    )
+    b["source_id"] = b.source_id.astype(str)
+    dt = Time(d["date"], scale="utc").jyear - 2017.5
+    b["ra"] += b.pmra.fillna(0) * dt / 3.6e6 / np.cos(np.deg2rad(b.dec))
+    b["dec"] += b.pmdec.fillna(0) * dt / 3.6e6
+    xy = (b[["ra", "dec"]].to_numpy() - [RA, DEC]) * [np.cos(np.deg2rad(DEC)), 1.0]
+    isolated = cKDTree(xy).query(xy, 2)[0][:, 1] * 3600 > 5
+    good = isolated & (np.hypot(*xy.T) < 0.45) & b.phot_g_mean_mag.between(16.0, 20.8)
+    good &= b.bp_rp.between(-0.6, 3.2) & b.phot_variable_flag.eq("NON_VARIABLE")
+    b = b[good | b.source_id.eq(SID)]
+    rows = []
+    with fits.open(ROOT / (d["md5"] + ".fits.fz")) as h:
+        for ext in h[1:]:
+            if "CCDNUM" not in ext.header or "FWHM" not in ext.header:
+                continue
+            w = WCS(ext.header)
+            ny, nx = ext.shape
+            # Preselect around each sensor to keep memory bounded.
+            ra, dec = w.all_pix2world([[nx / 2, ny / 2]], 0)[0]
+            a = b[(abs(b.ra - ra) < 0.31) & (abs(b.dec - dec) < 0.23)].copy()
+            if a.empty:
+                continue
+            xy = w.all_world2pix(a[["ra", "dec"]].to_numpy(), 0, quiet=True)
+            ok = (np.minimum(xy, [nx - 1, ny - 1] - xy) > 23).all(axis=1)
+            if ok.sum() < 10:
+                continue
+            x, y = xy[ok].T
+            a = a.loc[ok, ["source_id", "phot_g_mean_mag", "bp_rp"]].copy()
+            im = ext.data
+            u, v = np.meshgrid(np.arange(-20, 21), np.arange(-20, 21))
+            i = np.rint(x[:, None]).astype(int) + u.ravel()
+            j = np.rint(y[:, None]).astype(int) + v.ravel()
+            r = np.hypot(i - x[:, None], j - y[:, None])
+            pix = im[j, i]
+            sky = np.nanmedian(np.where(r >= 14, pix, np.nan), axis=1)
+            radius = np.clip(1.5 * ext.header["FWHM"], 5, 9)
+            a["counts"] = (np.clip(radius + 0.5 - r, 0, 1) * (pix - sky[:, None])).sum(1)
+            a["sensor"] = ext.header["CCDNUM"]
+            a["peak"] = np.max(np.where(r <= radius, pix, -np.inf), axis=1)
+            rows.append(a[a.peak < 0.8 * ext.header["SATURATE"]])
+    data = pd.concat(rows, ignore_index=True)
+    assert len(data[data.source_id.eq(SID)]) == 1 and data.source_id.is_unique
+    data.to_csv(dst, index=False)
+    return data
+
+
+def color_check(records):
+    """Compare April 2023 to each other r image, calibrating detector pairs separately."""
+    from scipy.optimize import least_squares
+
+    from archive import SID
+
+    fields = {r["id"]: wide_r(r) for r in records if r.get("band") == "r" and "hdu" in r}
+    results = {}
+    exposure = 1194211
+    for i, f in fields.items():
+        if i == exposure:
+            continue
+        a = fields[exposure].merge(f, on="source_id", suffixes=("", "_ref"), validate="1:1")
+        a = a[(a.counts > 0) & (a.counts_ref > 0)].copy()
+        a["pair"] = a.sensor * 100 + a.sensor_ref
+        a["diff"] = np.log(a.counts / a.counts_ref)
+        target = a[a.source_id.eq(SID)].iloc[0]
+        field = a[~a.source_id.eq(SID)].copy()
+        field = field[field.groupby("pair").pair.transform("size") >= 15]
+        # Robust within-pair differencing. Remove throughput differences
+        # before estimating how much colors shift the common scale.
+        y = field["diff"] - field.groupby("pair")["diff"].transform("median")
+        color = field.bp_rp - field.groupby("pair").bp_rp.transform("median")
+
+        def slope(use):
+            return least_squares(
+                lambda v: ((y - color * v[0]) / 0.025).to_numpy()[use], [0.0], loss="soft_l1"
+            ).x[0]
+
+        beta = slope(np.ones(len(y), bool))
+        chunks = field.sensor.unique()
+        jack = [slope(field.sensor.ne(k)) for k in chunks]
+        local = field[field.pair == target.pair]
+        if len(local) < 15:
+            raise ValueError("few common r controls")
+
+        def response(b):
+            z = local["diff"] - b * (local.bp_rp - target.bp_rp)
+            return np.exp(target["diff"] - z.median())
+
+        field["adjusted"] = field["diff"] - beta * field.bp_rp
+        residual = field.adjusted - field.groupby("pair").adjusted.transform("median")
+        use = abs(field.phot_g_mean_mag - target.phot_g_mean_mag) < 0.5
+        controls = np.exp(residual[use])
+        blue = np.exp(residual[field.bp_rp < 0.5])
+        results[str(i)] = dict(
+            stars=len(field),
+            common=len(local),
+            blue=len(blue),
+            blue_median=float(blue.median()) if len(blue) > 0 else None,
+            beta=beta,
+            se_beta=np.std(jack) * np.sqrt(len(jack) - 1),
+            no_color=response(0),
+            ratio=response(beta),
+            matched=len(controls),
+            fraction_scatter=1.4826 * np.median(abs(controls - controls.median())),
+            as_faint=int(sum(controls <= response(beta))),
+        )
+    return results
+
+
+def check_flags(records, q):
+    """Check every flagged pixel under each aperture and in the sky annulus."""
+    from archive import NSC
+
+    products = P / "review-products.json"
+    if not products.exists():
+        params = json.loads((P / "review-instcal.json").read_bytes())[0]["PARAMETERS"][
+            "json_payload"
+        ]
+        params["search"] = [i for i in params["search"] if i[0] != "prod_type"]
+        r = requests.post(BASE + "adv_search/find/?limit=10000", json=params, timeout=240)
+        r.raise_for_status()
+        products.write_bytes(r.content)
+    v = json.loads(products.read_bytes())
+    assert len(v) < 10001
+    masks = {
+        r["archive_filename"].split("/")[-1]: r["md5sum"]
+        for r in v[1:]
+        if r["prod_type"] == "dqmask"
+    }
+    for d in records:
+        if "hdu" not in d:
+            continue
+        key = d["name"].replace("_ooi_", "_ood_")
+        d["mask_md5"] = masks.get(key)
+        if key not in masks:
+            raise FileNotFoundError("Missing DECam quality mask " + key)
+        stars = q[(q.id == d["id"]) & (q.star == NSC) & q.source.eq("instcal")]
+        with fits.open(fetch(masks[key])) as h:
+            ext = h[d["hdu"]]
+            assert ext.header["CCDNUM"] == d["ccd"]
+            image = ext.data
+            for a in stars.itertuples():
+                x, y = round(a.x), round(a.y)
+                cut = image[y - 22 : y + 23, x - 22 : x + 23]
+                ii, jj = np.where(cut != 0)
+                r = np.hypot(ii + y - 22 - a.y, jj + x - 22 - a.x)
+                source = r < a.radius + 0.5
+                d["flags_" + a.ap] = int(source.sum())
+                d["codes_" + a.ap] = np.unique(cut[ii[source], jj[source]]).tolist()
+                d["flags_sky"] = int(np.sum((r >= 13) & (r < 21)))
+
+
 def report():
     q = sample()
-    result = compare_pixels(q)
+    records = json.loads((P / "coverage.json").read_text())
+    check_flags(records, q)
+    assert all(d.get("flags_seeing") == d.get("flags_fixed") == 0 for d in records if "hdu" in d)
+    good = q.groupby(["id", "source"]).nref.transform("min") >= 10
+    result = compare_pixels(q[good])
+    result["r_color"] = color_check(records)
+    # Include all extraction decisions, target points, and close stars.
+    # No image pixels or absolute source counts enter version control.
+    from archive import NSC
 
-    def serialize(v):
-        if isinstance(v, (np.integer, np.floating)):
+    result["coverage"] = records
+    keep = "id source ap band t dt campaign catalog star sep radius dx dy nref scatter flux error pred".split()
+    result["target"] = json.loads(
+        q.loc[q.star == NSC, keep].to_json(orient="records", double_precision=12)
+    )
+    result["companions"] = json.loads(
+        q.loc[
+            (q.star != NSC) & (q.ap == "seeing"), ["id", "source", "star", "sep", "flux", "error"]
+        ].to_json(orient="records")
+    )
+
+    def plain(v):
+        if isinstance(v, dict):
+            return {str(k): plain(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [plain(x) for x in v]
+        if isinstance(v, (float, np.floating)) and not np.isfinite(v):
+            return None
+        if isinstance(v, np.generic):
             return v.item()
-        raise TypeError(type(v))
+        return v
 
-    (P / "image_scores.json").write_text(json.dumps(result, indent=2, default=serialize))
+    (P / "image_scores.json").write_text(json.dumps(plain(result), indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

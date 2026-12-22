@@ -499,6 +499,7 @@ def summary():
             "forecast",
             "timetable",
             "ensembles",
+            "image_scores",
         )
     }
     q = pd.read_csv(P / "periods.csv")
@@ -523,7 +524,10 @@ def summary():
     )
     out["eight_days"] = v[v.days >= 8].groupby("low").correct.agg(["size", "sum"]).to_dict("index")
     out["scrambles"] = dict(
-        count=len(n), best=n.gain.max(), observed=float(pd.read_csv(P / "cycles.csv").gain.max())
+        count=len(n),
+        best=n.gain.max(),
+        observed=float(pd.read_csv(P / "cycles.csv").gain.max()),
+        gains=n.gain.round(6).tolist(),
     )
     (HERE / "evidence.json").write_text(readable(out) + "\n", encoding="utf8", newline="\n")
 
