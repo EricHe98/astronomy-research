@@ -393,6 +393,84 @@ def calendar(families):
     return events
 
 
+def wfi_predict(table, power=14, seed=3837):
+    """Importance sample a wider distribution of 2010 arrival times, then undo the tilt."""
+    import json
+
+    from scipy.special import logsumexp, ndtri
+    from scipy.stats import qmc
+
+    from validate import wfi_project
+
+    b = pd.DataFrame(table).query("keep")
+    t, dt, y, e = [b[k].to_numpy() for k in ["t", "dt", "relative", "err"]]
+    clean = wfi_project(t, e)
+    loss = clean(1 - y)
+    families = json.loads((P / "ensembles.json").read_bytes())
+    full = {}
+    # Matched standardized residuals across the competing models.
+    z = ndtri(qmc.Sobol(8, scramble=True, seed=seed).random_base2(power))
+    units = np.array([1.0, 1.0e-5, 1.0e-12, 1.0, 1.0, 1.0, 1.0])
+    for f in families:
+        shape = f["shape"]
+        center = np.array(f["par"])
+        lo, hi = bounds(center[1], shape)
+        k = np.rint((t.mean() - center[0]) / center[1])
+        tangent = np.array([1.0, k, 0.5 * center[1] * k * k, 0.0, 0.0, 0.0, 0.0]) * units
+        cells = full.setdefault(f["name"], {})
+        for tag, cov in f["cov"].items():
+            vals, vec = np.linalg.eigh(cov)
+            L = (vec * np.sqrt(np.maximum(0.0, vals))) @ vec.T
+            a = tangent @ L
+            v = a / np.linalg.norm(a)
+            # Scale just one standard normal by 2.5. In likelihood ratios
+            # the proposal normalizing constant cancels within each cell.
+            h = z[:, :7] @ v
+            par = center + ((z[:, :7] + 1.5 * h[:, None] * v) @ L.T) * units
+            lp = -0.5 * (2.5**2 - 1) * h * h
+            ok = np.all((par > lo) & (par < hi), axis=1)
+            lp = lp[ok] - logsumexp(lp[ok])
+            case = {}
+            for jitter in [0.0, 15.0]:
+                coef = par[ok].T.copy()
+                coef[0] += jitter * z[ok, 7]
+                frac = pulse(t[None, :], dt[None, :], coef[:, :, None], shape)
+                frac = (frac - coef[5, :, None]) / (1 - coef[5, :, None])
+                pred = clean(frac)
+                twice = 2 * (pred @ loss)
+                square = np.sum(pred**2, axis=1)
+                if not jitter:
+                    mu = np.exp(lp) @ frac
+                    sd = np.sqrt(np.exp(lp) @ (frac - mu) ** 2)
+                for r, s in [(1.0, 1.0), (0.8, 1.0), (1.2, 1.0), (1.0, 1.5), (1.0, 2.0)]:
+                    score = lp + 0.5 * (r * twice - r * r * square) / (s * s)
+                    mass = logsumexp(score)
+                    case[f"{jitter:g}_{r:g}_{s:g}"] = dict(
+                        gain=2 * mass, ess=np.exp(-logsumexp(2 * (score - mass)))
+                    )
+            cells[shape + "_" + tag] = dict(
+                accepted=int(ok.sum()), phase_sigma=np.linalg.norm(a), mean=mu, sd=sd, case=case
+            )
+    out = {}
+    for name, cells in full.items():
+        members = list(cells.values())
+        mean = np.mean([c["mean"] for c in members], axis=0)
+        var = np.mean([c["sd"] ** 2 + (c["mean"] - mean) ** 2 for c in members], axis=0)
+        score = {}
+        for key in members[0]["case"]:
+            g = np.array([c["case"][key]["gain"] / 2 for c in members])
+            ess = np.array([c["case"][key]["ess"] for c in members])
+            s = logsumexp(g)
+            score[key] = dict(
+                gain=2 * (s - np.log(len(g))), ess=1 / np.sum(np.exp(2 * (g - s)) / ess)
+            )
+        for c in members:
+            c.pop("mean")
+            c.pop("sd")
+        out[name] = dict(mean=mean.tolist(), sd=np.sqrt(var).tolist(), score=score, blocks=cells)
+    return out
+
+
 if __name__ == "__main__":
     import sys
 

@@ -383,5 +383,114 @@ def xray_cones(centers):
     return rows
 
 
+WFI = P / "wfi"
+
+
+def wfi_manifest():
+    WFI.mkdir(exist_ok=True, parents=True)
+    for label, query in [
+        (
+            "wfi",
+            "SELECT TOP 100 * FROM dbo.raw WHERE instrument='WFI' AND mjd_obs BETWEEN 55279.117 AND 55279.22 AND dp_cat='SCIENCE'",
+        ),
+        (
+            "cal",
+            "SELECT dp_id,filter_path,dp_type,access_url,access_estsize,exposure,mjd_obs,ob_name,tpl_id FROM dbo.raw WHERE instrument='WFI' AND mjd_obs BETWEEN 55277.9 AND 55279.9 AND dp_cat='CALIB' AND filter_path='White' ORDER BY mjd_obs",
+        ),
+    ]:
+        path = P / "foot_wfi.csv" if label == "wfi" else WFI / "cal.csv"
+        if not path.exists():
+            r = requests.get(
+                "https://archive.eso.org/tap_obs/sync",
+                params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=query),
+                timeout=(30, 240),
+            )
+            r.raise_for_status()
+            path.write_bytes(r.content)
+    q = pd.read_csv(P / "foot_wfi.csv").sort_values("mjd_obs")
+    s = q[q.filter_path.eq("White")].copy()
+    assert len(s) == 80 and np.array_equal(s.tpl_expno, np.arange(1, 81))
+    assert (
+        sha256(("\n".join(s.dp_id)).encode()).hexdigest()
+        == "ab0f07e98dcb6df08a10f9ee318e6bb24c2dfbf38df5a5779b446e73c0729414"
+    )
+    c = pd.read_csv(WFI / "cal.csv").sort_values("mjd_obs")
+    c = c[c.mjd_obs.between(55278.8, 55279.5)].copy()
+    assert c.dp_type.tolist() == ["FLAT,SCREEN"] * 5 + ["FLAT,SKY"] * 5 + ["BIAS"] * 10
+    c["tpl_expno"] = np.arange(81, 101)
+    return pd.concat([s, c], ignore_index=True)
+
+
+def wfi_get(r):
+    f = WFI / f"{r.tpl_expno:02d}.fits.Z"
+    if f.exists():
+        return
+    tmp = f.with_suffix(".part")
+    for k in range(4):
+        try:
+            with requests.get(r.access_url, stream=True, timeout=(25, 240)) as resp:
+                resp.raise_for_status()
+                with tmp.open("wb") as dst:
+                    for chunk in resp.iter_content(1048576):
+                        dst.write(chunk)
+                size = tmp.stat().st_size
+                assert (
+                    int(resp.headers["Content-Length"]) == size and size // 1000 == r.access_estsize
+                )
+                assert r.dp_id in resp.headers["Content-Disposition"]
+                tmp.replace(f)
+                print(r.tpl_expno, r.dp_id, size, flush=True)
+                return
+        except (requests.RequestException, OSError, AssertionError):
+            if k == 3:
+                raise
+            time.sleep(30 * (k + 1))
+
+
+def wfi_read(i):
+    import shutil
+    import subprocess
+
+    from astropy.io import fits
+
+    gz = shutil.which("gzip") or r"C:\Program Files\Git\usr\bin\gzip.exe"
+    f = WFI / f"{i:02d}.fits.Z"
+    with f.open("rb") as src:
+        raw = subprocess.run([gz, "-dc"], stdin=src, stdout=subprocess.PIPE, check=True).stdout
+    return fits.open(io.BytesIO(raw), memmap=False)
+
+
+def wfi_chip(i):
+    import json
+
+    chip = WFI / f"{i:02d}.npy"
+    rec = WFI / f"{i:02d}.json"
+    if not rec.is_file():
+        with wfi_read(i) as hd:
+            assert len(hd) == 9 and all(h.verify_checksum() == h.verify_datasum() == 1 for h in hd)
+            assert hd[5].name == "WIN1.CHIP8.OUT1" and hd[5].shape == (4128, 2142)
+            hdr = hd[0].header
+            assert hdr["ESO INS FILT1 NAME"] == "White" and (i > 80 or hdr["ESO TPL EXPNO"] == i)
+            info = dict(
+                i=i,
+                name=hdr["ARCFILE"],
+                date=hdr["DATE-OBS"],
+                mjd=hdr["MJD-OBS"],
+                dt=hdr["EXPTIME"],
+                air=hdr.get("ESO TEL AIRM START"),
+                digest=sha256((WFI / f"{i:02d}.fits.Z").read_bytes()).hexdigest(),
+            )
+            np.save(chip, hd[5].data)
+            rec.write_text(json.dumps(info))
+    return np.load(chip), json.loads(rec.read_bytes())
+
+
 if __name__ == "__main__":
-    prior_work()
+    import sys
+
+    if "wfi" in sys.argv:
+        for row in wfi_manifest().itertuples():
+            wfi_get(row)
+            wfi_chip(row.tpl_expno)
+    else:
+        prior_work()

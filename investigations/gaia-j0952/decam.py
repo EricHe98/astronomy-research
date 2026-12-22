@@ -1,4 +1,4 @@
-"""Forced photometry on matched raw and unstacked calibrated DECam images."""
+"""Forced photometry on DECam and the 2010 RATS Wide Field Imager sequence."""
 
 import hashlib
 import json
@@ -10,8 +10,10 @@ import pandas as pd
 import requests
 from astropy.io import fits
 from astropy.wcs import WCS
+from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
-from archive import DEC, RA, P
+from archive import DAY, DEC, RA, SID, P, wfi_chip
 
 BASE = "https://astroarchive.noirlab.edu/api/"
 ROOT = P / "blanco"
@@ -752,6 +754,249 @@ def report():
         return v
 
     (P / "image_scores.json").write_text(json.dumps(plain(result), indent=2, allow_nan=False))
+
+
+def wfi_stars():
+    a = pd.read_parquet(
+        P / "GaiaSource_9123_001_001.parquet",
+        columns=[
+            "ra",
+            "dec",
+            "source_id",
+            "phot_g_mean_mag",
+            "pmra",
+            "pmdec",
+            "bp_rp",
+            "ref_epoch",
+        ],
+    )
+    a = a[(a.ra - RA).abs().lt(0.18) & (a.dec - DEC).abs().lt(0.22)].copy()
+    a.index = a.source_id.map(str)
+    a = a.rename(columns={"phot_g_mean_mag": "g"})
+    a["u"] = (
+        -(
+            (a.ra - RA) * 3600 * np.cos(np.deg2rad(DEC))
+            + a.pmra.fillna(0) * (2010.225 - a.ref_epoch) / 1000
+        )
+        / 0.238
+    )
+    a["v"] = ((a.dec - DEC) * 3600 + a.pmdec.fillna(0) * (2010.225 - a.ref_epoch) / 1000) / 0.238
+    a["sep"] = np.hypot(a.u, a.v) * 0.238
+    a["isol"] = cKDTree(a[["u", "v"]].values).query(a[["u", "v"]].values, k=2)[0][:, 1] * 0.238
+    return a.sort_index()
+
+
+def wfi_peaks(z):
+    # Bin for detection only.
+    b = z[:4128, :2142].reshape(1376, 3, 714, 3).mean(axis=(1, 3))
+    v = ndi.gaussian_filter(b, 1)
+    ys, xs = np.where(ndi.maximum_filter(v, 7) == v)
+    ok = (
+        (xs > 21)
+        & (xs < 692)
+        & (ys > 15)
+        & (ys < 1360)
+        & (v[ys, xs] > np.median(v) + 34)
+        & (v[ys, xs] < 20000)
+    )
+    return np.stack([xs[ok] * 3 + 1, ys[ok] * 3 + 1], axis=1)
+
+
+def wfi_stamp(z, xy, r):
+    u, v = np.meshgrid(np.arange(-r, r + 1), np.arange(-r, r + 1))
+    x, y = xy.T
+    i = np.rint(x[:, None]).astype(int) + u.ravel()
+    j = np.rint(y[:, None]).astype(int) + v.ravel()
+    return i - x[:, None], j - y[:, None], z[j, i].astype(float)
+
+
+def wfi_register(z, a):
+    # Use Gaia stars well outside the test aperture, no source flux needed.
+    u, v = a.u.values / 1000, a.v.values / 1000
+    A = np.column_stack([np.ones_like(u), u, v, u * u, u * v, v * v])
+    ref = (a.g.between(14.5, 18.2) & (a.sep > 30) & (a.isol > 5.0)).values
+    peaks = wfi_peaks(z)
+    peaks = peaks[np.linalg.norm(peaks - [1177, 2407], axis=1) > 95]
+    tree = cKDTree(peaks)
+    uv = np.array([u, v]).T * 1000
+    # Search a 260 px square around the approximate first-frame registration.
+    delta = (peaks[None, :, :] - uv[ref, None, :]).reshape(-1, 2)
+    hist, x, y = np.histogram2d(*delta.T, bins=[np.arange(1040, 1310, 8), np.arange(2272, 2542, 8)])
+    i, j = np.unravel_index(ndi.gaussian_filter(hist, 1).argmax(), hist.shape)
+    xy = uv + [x[i] + 4, y[j] + 4]
+    for limit in [23, 12, 7, 4, 3, 3]:
+        d, k = tree.query(xy)
+        use = ref & (d < limit)
+        assert use.sum() >= 50
+        M = A[:, :3] if limit >= 7 else A
+        xy = M @ np.linalg.lstsq(M[use], peaks[k[use]], rcond=None)[0]
+    use = ref & np.all(np.minimum(xy - [48, 30], [2093, 4095] - xy) > 22, axis=1)
+    for limit in [3.0, 1.5, 1.0, 0.8]:
+        dx, dy, f = wfi_stamp(z, xy[use], 11)
+        rr = np.hypot(dx, dy)
+        bkg = np.nanmedian(np.where(rr > 9, f, np.nan), axis=1)
+        w = (f - bkg[:, None]) * np.clip(8.5 - rr, 0, 1)
+        centroid = np.array([(w * d).sum(1) / np.maximum(1, w.sum(1)) for d in [dx, dy]]).T
+        ok = (f.max(1) < 49000) & (w.sum(1) > 1000) & (np.linalg.norm(centroid, axis=1) < limit)
+        idx = np.flatnonzero(use)[ok]
+        assert len(idx) > 40
+        xy += A @ np.linalg.lstsq(A[idx], centroid[ok], rcond=None)[0]
+    # Field PSF width from the growth of bright star counts in fixed annuli.
+    width = np.arange(1.0, 9.51, 0.25)
+    growth = np.array(
+        [
+            ((f[ok] - bkg[ok, None]) * np.clip(r + 0.5 - rr[ok], 0, 1)).sum(1) / w[ok].sum(1)
+            for r in width
+        ]
+    )
+    half = np.interp(0.5, np.median(growth, axis=1), width)
+    return xy, dict(
+        half=half, n_match=len(idx), rms=np.sqrt(np.mean(np.sum(centroid[ok] ** 2, axis=1)))
+    )
+
+
+def wfi_bias(z):
+    # Strips lie outside illuminated columns 48:2094 in zero-based indices.
+    level = np.median(z[:, np.r_[6:41, 2101:2136]], axis=1)
+    return z.astype(np.float32) - ndi.median_filter(level, 31).astype(np.float32)[:, None]
+
+
+def wfi_master():
+    bias = np.median([wfi_bias(wfi_chip(i)[0]) for i in range(91, 101)], axis=0)
+    out = {"raw": (0, 1)}
+    for kind, first in [("sky", 86), ("screen", 81)]:
+        flats = []
+        for i in range(first, first + 5):
+            z = wfi_bias(wfi_chip(i)[0]) - bias
+            level = np.median(z[50:4050, 100:2050])
+            assert 4000 < level < 50000
+            flats.append(z / level)
+        response = np.median(flats, axis=0)
+        out[kind] = (bias, response)
+    return out
+
+
+def wfi_field():
+    # Append fainter NSC neighbors and clear sky controls. Use Gaia positions
+    # with motion where available. Unmatched NSC positions are approximate.
+    a = wfi_stars()
+    b = pd.read_csv(P / "neighbor.csv").groupby("objectid")[["ra", "dec"]].median()
+    q = (b.to_numpy() - [RA, DEC]) * [-np.cos(np.deg2rad(DEC)), 1] * 3600 / 0.238
+    cat = cKDTree(a[["u", "v"]].to_numpy())
+    add = {}
+    for name, xy in zip(b.index, q):
+        if np.linalg.norm(xy) * 0.238 < 30 and cat.query(xy)[0] * 0.238 > 1.5:
+            add[name] = xy
+    clear = cKDTree(np.vstack((q, a[["u", "v"]].to_numpy())))
+    for k in range(16):
+        d = k * np.pi / 8
+        xy = np.array([np.cos(d), np.sin(d)]) * 23 / 0.238
+        if clear.query(xy)[0] * 0.238 > 6:
+            add["sky" + str(k)] = xy
+    v = pd.DataFrame.from_dict(add, orient="index", columns=["u", "v"])
+    v["sep"] = np.hypot(v.u, v.v) * 0.238
+    return pd.concat([a, v]).sort_index()
+
+
+def wfi_geometry(a):
+    meta = []
+    positions = []
+    for i in range(1, 81):
+        z, m = wfi_chip(i)
+        xy, fit = wfi_register(z, a)
+        meta.append(dict(**m, **fit))
+        positions.append(xy)
+    xy = np.stack(positions)
+    ok = np.all(np.minimum(xy - [48, 0], [2093, 4097] - xy) > 34, axis=(0, 2))
+    return a[ok].copy(), xy[:, ok], pd.DataFrame(meta)
+
+
+def wfi_measure(a, xy, meta, master, show):
+    # Controls mode skips the target pixels in the photometry step.
+    sel = (a.index != SID) | show
+    ids = a.index[sel]
+    bias, flat = master
+    out = []
+    for m, pos in zip(meta.itertuples(), xy[:, sel]):
+        z = wfi_chip(m.i)[0]
+        u, v, img = wfi_stamp(z, pos, 22)
+        if np.ndim(flat):
+            i = np.rint(u + pos[:, 0, None]).astype(int)
+            j = np.rint(v + pos[:, 1, None]).astype(int)
+            response = flat[j, i]
+            img = (
+                img
+                - ndi.median_filter(np.median(z[:, np.r_[6:41, 2101:2136]], axis=1), 31)[j]
+                - bias[j, i]
+            ) / np.maximum(response, 0.1)
+        else:
+            response = np.ones_like(img)
+        rho = np.hypot(u, v)
+        ann = (rho >= 13) & (rho < 21)
+        sky = np.nanmedian(np.where(ann, img, np.nan), axis=1)
+        val = img - sky[:, None]
+        rms = 1.4826 * np.nanmedian(np.where(ann, abs(val), np.nan), axis=1)
+        frame = {}
+        for ap, r in [
+            ("primary", np.clip(1.75 * m.half, 4.5, 9)),
+            ("small", np.clip(1.3 * m.half, 3.5, 8)),
+            ("fixed", 8),
+        ]:
+            w = np.clip(r + 0.5 - rho, 0, 1)
+            flux = np.sum(w * val, axis=1)
+            # Adopt 1.5 electrons/ADU conservatively, check against field scatter.
+            var = (
+                rms**2 * ((w * w).sum(1) + np.pi / 2 * w.sum(1) ** 2 / ann.sum(1))
+                + np.maximum(0, flux) / 1.5
+            )
+            bad = np.any((w > 0) & ((response < 0.75) | (response > 1.25) | (img > 50000)), axis=1)
+            frame[ap] = pd.DataFrame(dict(flux=flux, noise=var**0.5, bad=bad, sky=sky), index=ids)
+        out.append(pd.concat(frame, names=["ap", "star"]))
+    return pd.concat(out, keys=meta.i, names=["i", "ap", "star"])
+
+
+def wfi_times(meta):
+    from astropy import units as u
+
+    from validate import EarthLocation, SkyCoord, Time, fraction
+
+    t = Time(
+        meta.date.to_numpy(str),
+        location=EarthLocation.from_geodetic(-70.7346, -29.2543, 2335.0),
+        scale="utc",
+    )
+    assert np.max(abs(t.mjd - meta.mjd.to_numpy())) * DAY < 0.01
+    t += meta.dt.to_numpy() / 2 * u.s
+    meta["t"] = ((t.tdb + t.light_travel_time(SkyCoord(RA, DEC, unit="deg"))).jd - 2459000.5) * DAY
+    meta["pred"] = fraction(meta.t.to_numpy(), meta.dt.to_numpy())
+    return meta
+
+
+def wfi_calibrate(a, meta, measure, ap):
+    # Throughput and quality use only the bright comparison set.
+    tab = measure.xs(ap, level="ap").unstack("star")
+    stars = a.loc[tab.flux.columns]
+    flux = tab.flux.to_numpy()
+    noise = tab.noise.to_numpy()
+    ref = (stars.g.between(15.5, 18.5) & (stars.sep > 30) & (stars.isol > 7)).to_numpy()
+    use = ref[None, :] & ~tab.bad.to_numpy() & (flux > 25 * noise)
+    ratio = flux / np.maximum(1, np.median(flux, axis=0))
+    scale = np.nanmedian(np.where(use, ratio, np.nan), axis=1)
+    scatter = 1.4826 * np.nanmedian(np.where(use, abs(ratio / scale[:, None] - 1), np.nan), axis=1)
+    keep = (
+        (use.sum(1) >= 25)
+        & (scale > 0.30)
+        & (scatter < 0.08)
+        & (meta.rms.values < 0.55)
+        & (meta.half.values < 5)
+    )
+    flux = flux / scale[:, None]
+    # Full reference scatter and floor. Do not let a faint point set its error.
+    med = np.median(flux[keep], axis=0)
+    err = np.hypot(noise / scale[:, None], np.maximum(0.008, scatter)[:, None] * med)
+    info = meta.assign(nref=use.sum(1), scale=scale, scatter=scatter, keep=keep)
+    stars = stars.assign(med=med, flags=tab.bad.sum(axis=0))
+    return stars, info, flux, err
 
 
 if __name__ == "__main__":
