@@ -1,14 +1,20 @@
-# ASASSN-22gm · Probable size contrast in a 41-minute eclipsing binary
+# ASASSN-22gm · Four helium lines recur in a 41-minute eclipsing binary with probable mass transfer
 
-Every 41½ minutes, about 93% of the light from this faint blue star disappears. **The object passing in front probably looks larger than the region that shines.** The giveaway is how fast the light falls and how long it stays low. Two equal circles can cover one another completely, but they have to line up almost perfectly. Move them a little and light immediately escapes.
+Every 41½ minutes, about 93% of the light from this faint blue star disappears. Two spectra from Chile now show **the same four helium lines, each bright on both sides of a dark centre**. A natural explanation is that a white dwarf is pulling gas off a companion. Gas coming towards us shifts the light to the blue. Gas moving away on the opposite side of a rotating disc shifts it to the red.
 
-ASAS-SN and the [AAVSO Variable Star Index (VSX)](https://www.aavso.org/vsx/index.php?view=detail.top&oid=2227214) have priority for the known variable and its eclipsing identification. Our contribution is a measurement of the eclipse shape and an **established recurrence time** tested on a second telescope. The old period misses by half a cycle in about four days. With the new one, an observer can plan to catch the roughly 100-second event.
+**Established.** Gaia predicted eclipses in four TESS observing runs. The helium pattern also repeated in a second Sloan Digital Sky Survey exposure using a test fixed on the first one we examined. The exposures were a day apart but covered almost the same part of the orbit. Neither caught an eclipse.
+
+**Probable.** The pair is transferring gas, and the object passing in front casts a wider shadow than the bright region it hides. The sharp fall and the time spent near darkness favour unequal sizes. If the light comes from a hot patch in a disc, the eclipse measures that patch. Inferring the size of a whole star from it would be risky.
+
+**Inconclusive.** A rotating disc can explain the spectrum, but one broad emission line with stronger absorption in the middle can mimic two peaks. We find no convincing hydrogen signature. These spectra could miss weak hydrogen, so a strictly hydrogen-free AM CVn classification remains open. One blue Gaia measurement also contradicts both simple eclipse shapes.
+
+ASAS-SN and the [AAVSO Variable Star Index (VSX)](https://www.aavso.org/vsx/index.php?view=detail.top&oid=2227214) have priority for the known variable and its eclipsing identification. We measured the eclipse shape and recurrence time, tested them with other detectors and found independent evidence of helium emission. We have not established priority for the spectroscopy. The old period misses by half a cycle in about four days. With the new one, an observer can plan to catch the roughly 100-second event.
 
 **Why it matters.** A cool star stripped down by a dense companion can still cast a large shadow. A deep eclipse lets observers isolate the light of the individual components and, if they also see where the gas stream hits a disc, measure how much mass the stripped star has left. That is a way to test how these exceptionally tight pairs form. A [recent spectroscopic search](https://arxiv.org/abs/2610.40346) counted just 17 deeply eclipsing helium-accreting systems under its definition. We cannot add this one to that count yet.
 
-![Gaia eclipse edges favour a larger silhouette. One reserved blue reading conflicts with both fits. TESS repeats the dip at the predicted times.](eclipse.png)
+![Gaia eclipse edges favour a larger silhouette. One reserved blue reading conflicts with both fits. TESS repeats the dip at the predicted times. The same four helium lines show two bright wings on both nights.](eclipse.png)
 
-*In A, each point is one detector crossing on one of five visits. The green band spans example radius ratios 2–18, with 6 drawn in full. It is a model range. In C the same curves predict measurements on other detectors, assuming the eclipse looks alike in each colour. Negative fluxes are possible after sky subtraction. In D, folding the best fit at the VSX period on the new clock smears its dip nearly flat. The TESS integrations blur the edges.*
+*In A, each point is one detector crossing on one of five visits. The green band spans example radius ratios 2–18, with 6 drawn in full. It is a model range. In C the same curves predict measurements on other detectors, assuming the eclipse looks alike in each colour. Negative fluxes are possible after sky subtraction. In D, folding the best fit at the VSX period on the new clock smears its dip nearly flat. The TESS integrations blur the edges. E and F compare four helium lines on the same speed scale. The curves fitted to E were applied to F unchanged in relative units. The two rival curves are hard to tell apart.*
 
 ### What could change the interpretation?
 
@@ -26,6 +32,8 @@ The target is WDJ195655.26−482040.29, Gaia DR4 **6670750931346599936** at 299.
 | [Gentile Fusillo et al.](https://arxiv.org/abs/2106.07669), [EDR3 table](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FMNRAS%2F508%2F3877%2Fmaincat&-c=299.230125+-48.344549&-c.rs=10) | Parallax 3.123 ± 0.264 mas. Single-star fits give 17,988 ± 4,772 K and 0.73 ± 0.25 solar masses for hydrogen, 18,731 ± 7,314 K and 0.80 ± 0.37 for helium. | DR4 parallax 3.142 ± 0.162 mas. Those masses are plausible inputs to eclipse models. The data do not choose between the atmospheres. |
 | [Kojiguchi et al. 2025](https://doi.org/10.1093/pasj/psaf092), [SIMBAD object list](https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2025PASJ...77.1126K&simbo=on) | ASASSN-22gm is associated with this study of GP Com. Its full tabulation was unavailable for comparison. | No claim of first measurement. We found no public resolved profile to compare directly. |
 | [Green et al. on Gaia14aae](https://arxiv.org/abs/1802.00499), a different binary | 49.7 min, fully eclipsed white dwarf, masses 0.87 ± 0.02 and 0.0250 ± 0.0013 Suns | A comparable geometry is possible here. The separate contacts needed for that kind of mass measurement are missing. |
+| [SDSS DR20](https://www.sdss.org/dr20/bhm/data/spectra/), field 106042 | Two public spectra, 4 and 5 September 2024. The 5 September pipeline galaxy fit has redshift 0.938 and a warning flag. | Four neutral helium lines repeat close to their laboratory positions. [Line measurements](#what-the-two-spectra-tell-us) |
+| [Green et al. on Gaia14aae](https://arxiv.org/abs/1902.01213) | Double-peaked Hα limit of 1.14 Å, with no hydrogen detection | Our comparable sensitivity is only about 7–10 Å. We cannot exclude weak hydrogen. |
 
 ### Physical scale
 
@@ -34,6 +42,7 @@ The target is WDJ195655.26−482040.29, Gaia DR4 **6670750931346599936** at 299.
 | Brightness and distance | Gaia G 18.896, BP−RP −0.160. About 1,020 light-years (960–1,094), absolute G 11.41 (11.27–11.55) before extinction. Invert parallax with a +0.046 mas adjustment and span one formal error plus [0 to +0.092 mas](https://gea.esac.esa.int/archive/documentation/GDR4/Data_processing/chap_cu3ast/sec_cu3ast_results/sec_cu3ast_syst.html) as a sensitivity check. |
 | Mid-eclipse, constant period | BJD TDB 2456946.077443 ± 0.000026 plus **2,488.464605 ± 0.000049 seconds** per cycle. The errors assume the selected cycle count and a stable shape. Recheck the epoch before precision timing. |
 | Light lost and duration | Roughly 91–95% in G. About 37–45 s to fade, roughly 100–110 s from first to last contact in representative fits. Allowing missing visits broadens the latter to about 129 s. No direct measurement of the full duration of totality. |
+| Helium emission | The bright peaks sit roughly 700–750 km/s to either side of the centre. A model with gas orbiting in a ring gives a different speed, about 880–950 km/s projected along the line of sight. The inferred ring would fit inside the region bound to a 0.80 solar-mass accretor. [Physical assumptions](JOURNAL.md#the-strongest-alternatives) |
 | Example A | Assume a 0.70 solar-mass helium-atmosphere white dwarf emitting 93% of G. At zero extinction the implied temperature is 15,300 K and radius 7,900 km. A lobe-filling companion could have a radius of 30,500 km and mass of 0.013 Suns, with 246,000 km between centres and a tilt of 85° to the line of sight for the orbital axis. |
 | Example B | Assume 0.85 Suns instead. The same calculation gives 18,000 K, 6,660 km, a companion of 40,500 km and 0.032 Suns, separation 264,000 km and tilt 83°. Both separations fit inside the Earth–Moon distance. |
 
@@ -64,12 +73,33 @@ The scale multiplies the fractional eclipse template. The actual peak loss in a 
 
 **Gaia uncertainty correction.** After freezing the forecast we repeated the comparison with [ESA’s DR4 additional flux errors](https://www.cosmos.esa.int/web/gaia/dr4-coefficients-for-photometric-error-renormalization). Run `python errors.py` after the [replay](REPRODUCE.md). Adding the G CCD terms in quadrature changes the fitted period by less than 0.00001 s. On a smaller grid of radius ratios 1, 1.5, 3, 6 and 18 the equal-radius penalty becomes 49.5, at least 14.3 under the skeptical visit omissions. The discrepant blue measurement still misses the six-to-one prediction by 6.28 error units after the BP correction. For negative fluxes we use the faintest tabulated error term. No separate Sky Mapper correction is supplied. The [sensitivity calculation](errors.py) retains the original sealed predictions. Correction tables by Saad Ahmed and Dafydd Wyn Evans for ESA/Gaia/DPAC/CU5, described in Evans et al., *Gaia Data Release 4, Photometric calibrations and catalogue*.
 
-**Alternative explanations.** With twice the TESS errors, a half-normal amplitude scale of 5 electrons/s and equal weight on steady light, VSX, double frequency and alternating eclipses, the fixed prediction wins by 17.9 natural-log units. This is a conditional clock comparison. Put 50% prior weight on an eclipse here and 5% on an exactly matching unresolved binary, triple or rotating obscurer, distributing the rest across those four rivals. The eclipse interpretation gets 91% conditional weight. With skeptical weights of 5% and 20% it gets 20%. The data cannot distinguish identical waveforms, so these numbers expose the dependence on assumptions. They are not classification probabilities. Spectra showing orbital motion and the presence or absence of hydrogen are the next physical test.
+**Alternative explanations.** With twice the TESS errors, a half-normal amplitude scale of 5 electrons/s and equal weight on steady light, VSX, double frequency and alternating eclipses, the fixed prediction wins by 17.9 natural-log units. This is a conditional clock comparison. Put 50% prior weight on an eclipse here and 5% on an exactly matching unresolved binary, triple or rotating obscurer, distributing the rest across those four rivals. The eclipse interpretation gets 91% conditional weight. With skeptical weights of 5% and 20% it gets 20%. The data cannot distinguish identical waveforms, so these numbers expose the dependence on assumptions. They are not classification probabilities. Both available spectra fall outside eclipse. We still need spectra spanning the orbit to identify which component carries the gas.
+
+### What the two spectra tell us
+
+[SDSS-V DR20](https://www.sdss.org/dr20/bhm/data/spectra/) contains two 900 s exposures from Las Campanas. The higher-quality one from 5 September 2024 suggested a pair of peaks near ±700 km/s. Before retrieving the 4 September spectrum, we fixed the line positions, width, separation and repeat criterion. All four measured lines cleared it. The score was 14.94 on the first spectrum examined and **9.38 on the held-out night**, against a threshold of 5. The score ranks patterns. It is not a detection significance in standard deviations.
+
+| Transition | 5 September, fitted flux | 4 September, fitted flux |
+|---|---:|---:|
+| Helium 5876 | 98.6 ± 10.7 | 76.4 ± 16.3 |
+| Helium 6678 | 64.0 ± 8.3 | 55.0 ± 11.8 |
+| Helium 7065 | 49.1 ± 7.1 | 58.6 ± 11.2 |
+| Helium 5016 | 65.1 ± 10.7 | 66.7 ± 16.0 |
+| Helium 4471 | 13.3 ± 14.5 | −39.3 ± 18.3 |
+| Helium 4922 | −0.9 ± 10.1 | −6.2 ± 15.1 |
+| Hydrogen Hα | 4.8 ± 8.0 | 19.3 ± 12.5 |
+| Hydrogen Hβ | 10.1 ± 10.6 | −17.5 ± 17.0 |
+
+Fluxes are coefficients of the fixed two-peak profile in 10⁻¹⁷ erg s⁻¹ cm⁻². Errors here are statistical with a local noise floor. They include the fit of a sloping continuum. Absorption can lower these numbers. For a check that includes the dark centre, the net 5876 line has equivalent width 10.6 ± 1.8 and 7.4 ± 2.8 Å on the two nights, positive for emission. Varying the continuum gives **6.6–10.6 Å** across the nights. The 4471 and 4922 regions show absorption, especially on 4 September.
+
+Requiring every contributing camera to be unflagged leaves insufficient coverage. Checking the original camera spectra separately with flagged pixels removed recovers all four lines, with scores 14.17 and 9.67. No other usable spectrum in those fields passed the same four-line test, **0/464 and 0/468**. The fields overlap. The [research record](JOURNAL.md#two-spectra-of-the-eclipsing-source) gives the sensitivity, false alarms, alternative shapes and the weak hydrogen constraint.
+
+**What would settle it?** Take short spectra through a complete eclipse. If the approaching and receding gas disappear in sequence, that would tie the broad lines to a rotating disc in this binary. If the lines come from another source or track only a narrow atmospheric feature, the accretion interpretation weakens. Repeat eclipses in several colours to locate the source of the anomalous blue light.
 
 ## External Handoff
 
 - The maintainer could share the timing and figure with the [AAVSO VSX](https://www.aavso.org/vsx/) editors for entry 2227214.
 - For classification, the [mass-transferring ultracompact binary catalogue](https://zenodo.org/records/18842123) team could assess the evidence.
 - A southern high-speed camera could resolve several complete eclipses at 2–5 s cadence in multiple colours.
-- Phase-resolved spectra should test hydrogen, helium and orbital motion before assigning a donor type.
+- Short spectra through eclipse should track both helium wings and look for weak hydrogen.
 - A possible venue after those tests is *MNRAS*. No submission or outreach has been made.

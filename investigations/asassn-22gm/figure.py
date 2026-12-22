@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib
 import numpy as np
 import pandas as pd
+
 from geometry import M, curve, dataset
 from neighbour import neighbor
 from rivals import load_data, wave
@@ -74,6 +75,82 @@ def bins():
     return q
 
 
+def spectral_panels(fig):
+    """Keep the original sizing of the photometry and add two common-scale views."""
+    import json
+
+    from spectrum import OUT
+
+    data = json.loads((OUT / "spectrum.json").read_text())
+    ratio = 12.7 / 17.2
+    fig.set_size_inches(14.1, 17.2)
+    for ax in fig.axes:
+        l, b, w, h = ax.get_position(original=True).bounds
+        ax.set_position([l, 1 - (1 - b) * ratio, w, h * ratio])
+    for caption in fig.texts:
+        x, y = caption.get_position()
+        caption.set_position((x, 1 - (1 - y) * ratio))
+    fig.add_artist(
+        Line2D([0.066, 0.952], [0.269, 0.269], color=PALE, transform=fig.transFigure, lw=1.1)
+    )
+    detail = data["shapes"]
+    for left, label, date in [
+        (0.078, "E   Helium on 5 September 2024", "60558"),
+        (0.556, "F   The other night, 4 September", "60557"),
+    ]:
+        ax = fig.add_axes([left, 0.075, 0.394, 0.151])
+        style(ax)
+        ax.set_title(label, loc="left", fontsize=14, weight="bold", pad=13)
+        ax.axhline(0, color=FADE, ls=":", lw=1)
+        for name, color, ls, title in [
+            ("ring", GREEN, "-", "Orbiting ring"),
+            ("single_core", OCHRE, "--", "Broad line with absorption"),
+        ]:
+            ax.plot(
+                detail["kms"], detail[name]["mean_percent"], color=color, lw=2.1, ls=ls, label=title
+            )
+        points = data[date]["helium"]
+        x, y, e = np.array([[v["kms"], v["pct"], v["err"]] for v in points]).T
+        ax.errorbar(
+            x,
+            y,
+            yerr=e,
+            fmt="o",
+            color=BLUE,
+            capsize=2.1,
+            elinewidth=1.2,
+            ms=5,
+            markeredgecolor="white",
+            markeredgewidth=0.55,
+            zorder=5,
+        )
+        ax.set(
+            xlim=(-1950, 1950),
+            ylim=(-41, 55),
+            xlabel="Speed along our line of sight (km/s)",
+            xticks=[-1500, -1000, -500, 0, 500, 1000, 1500],
+            yticks=[-40, -20, 0, 20, 40],
+        )
+        if date == "60558":
+            ax.set_ylabel("Light above local continuum (%)")
+        ax.legend(ncol=2, loc="upper center", frameon=False, fontsize=9.0, handlelength=2.1)
+    fig.text(
+        0.078,
+        0.026,
+        "Each point combines four helium lines. The curves fitted on 5 September carry over unchanged to 4 September.",
+        color=INK,
+        weight="bold",
+        fontsize=11.3,
+    )
+    fig.text(
+        0.078,
+        0.010,
+        "Both spectra cover nearly the same part of the orbit. They show the gas, but cannot track its motion around the binary.",
+        color=FADE,
+        fontsize=10.9,
+    )
+
+
 def render():
     plt.rcParams.update(
         {
@@ -89,7 +166,7 @@ def render():
     fig.text(
         0.065,
         0.957,
-        "ASASSN-22gm   /   PROBABLE ECLIPSE GEOMETRY",
+        "ASASSN-22gm   /   ESTABLISHED ECLIPSES   /   PROBABLE HELIUM ACCRETION",
         fontsize=11.5,
         color=GREEN,
         weight="bold",
@@ -98,7 +175,7 @@ def render():
     fig.text(
         0.065,
         0.883,
-        "A larger shadow fits the brief plunge into darkness better than an equal-sized one.",
+        "A broad shadow fits the eclipse. Two nights of spectra also show fast-moving helium.",
         fontsize=14,
         color=FADE,
     )
@@ -343,6 +420,7 @@ def render():
         fontsize=11,
         color=FADE,
     )
+    spectral_panels(fig)
     fig.savefig(Path(__file__).with_name("eclipse.png"), dpi=155)
     fig.savefig(CACHE / "preview.png", dpi=100)
     plt.close(fig)

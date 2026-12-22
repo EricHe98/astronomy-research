@@ -17,6 +17,7 @@ def verify():
 
     import numpy as np
     import pandas as pd
+
     from calibration import TEST
     from geometry import P, area, curve
     from neighbour import neighbor
@@ -67,6 +68,18 @@ def verify():
     assert a[a.band == "bp"].pull.max() > 5
     var = pd.read_csv(CACHE / "variable.csv")
     assert var[var.ratio == 1].dc.item() > 12
+    spectra = json.loads((CACHE / "boss" / "spectrum.json").read_text())
+    for day, count, score in [("60558", 464, 14.94), ("60557", 468, 9.38)]:
+        d = spectra[day]
+        assert d["nominal"]["count"] == 4 and abs(d["nominal"]["score"] - score) < 0.01
+        assert not d["mask"]["usable"] and d["arms"]["score"] > 9
+        assert all(d[name]["passed"] for name in ("narrower", "wider", "sky", "quadratic"))
+        assert sum(c["usable"] for c in d["controls"]) == count
+        assert not any(c["passed"] for c in d["controls"])
+        assert 0.10 < d["phase"][0] < d["phase"][2] < 0.49
+    assert all(h["max_joint_sn"] < 2 for h in spectra["balmer"].values())
+    assert spectra["models"]["skeptical"]["single_core"] > 0.80
+    print("Verified both nights, field controls, camera masks and the competing absorption fit.")
     print(
         "Verified panel, exposure integration, clock, location control, competing fits and prediction."
     )
@@ -86,6 +99,7 @@ if __name__ == "__main__":
             "geometry",
             "odds",
             "physical",
+            "spectrum",
             "figure",
         ):
             print("Running", module, flush=True)
