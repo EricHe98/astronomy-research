@@ -731,6 +731,712 @@ def wfi_summary():
     (P / "rats.json").write_text(json.dumps(out, allow_nan=False, indent=2))
 
 
+def wfi_match(z, n):
+    # Form the blur estimate and the injection library from disjoint stars.
+    from scipy.fft import ifftshift, irfft2, rfft2
+
+    y, x = np.mgrid[-20:21, -20:21]
+    r = np.hypot(x, y)
+    refs = z[:, n:].copy()
+    refs /= np.sum(refs[..., r <= 9], axis=-1)[..., None, None]
+    psf = np.median(refs[:, ::2], axis=1) * np.clip((15 - r) / 4, 0, 1)
+    psf /= psf.sum((1, 2))[:, None, None]
+    blur = np.exp(-0.5 * (r / 3.8) ** 2)
+    H = rfft2(ifftshift(psf, axes=(-2, -1)))
+    G = rfft2(ifftshift(blur / blur.sum()))
+    kernel = G * np.conj(H) / (abs(H) ** 2 + 0.0001)
+    z = z.copy()
+    z[:, n:] = refs
+    for k in range(len(z)):
+        z[k] = irfft2(rfft2(z[k]) * kernel[k], s=(41, 41))
+    return z[:, :n], z[:, n + 1 :: 2]
+
+
+def wfi_peak(v):
+    # Maximum of a Gaussian matched filter with local parabolic interpolation.
+    from scipy.ndimage import gaussian_filter
+
+    v = gaussian_filter(v, (0, 3.8, 3.8))
+    j, i = np.unravel_index(v[:, 10:31, 10:31].reshape(len(v), -1).argmax(1), (21, 21))
+    j, i = j + 10, i + 10
+    k = np.arange(len(v))
+
+    def sub(x, y, z):
+        # Keep boundary failures in the tail.
+        return np.clip(0.5 * (x - z) / np.minimum(-1e-15, x + z - 2 * y), -0.5, 0.5)
+
+    dx = sub(v[k, j, i - 1], v[k, j, i], v[k, j, i + 1])
+    dy = sub(v[k, j - 1, i], v[k, j, i], v[k, j + 1, i])
+    return np.column_stack([i + dx - 20, j + dy - 20])
+
+
+def wfi_maps(cal, order=1, omit=None):
+    t, dt = cal.t.to_numpy(), cal.dt.to_numpy()
+    x = (t - t.mean()) / 3600
+    d = fraction(t, dt, blur=False)
+    keep = np.floor((t - t[0]) / 960) != omit if omit is not None else np.ones(len(t), bool)
+    A = np.column_stack([x**j for j in range(order + 1)] + [-d])
+    W = np.linalg.pinv(A * keep[:, None])
+    # Evaluate the baseline with the same effective dates as the lost light.
+    return np.stack([(-d * W[-1]) @ A[:, :-1] @ W[:-1], W[-1]])
+
+
+def wfi_offsets(cal, ids, img, library, order):
+    # Each column has a different disk occultation. The false companion contributes
+    # half the light. Alter the signal but retain all of the faint star's noise.
+    from scipy.ndimage import shift
+
+    t = cal.t.to_numpy()
+    n = len(ids)
+    rng = np.random.default_rng(22626)
+    d = distances(t, *seal["epoch"])[0]
+    r = np.hypot(
+        rng.uniform(0.12, 0.25, n),
+        rng.uniform(0.045, 0.056, n)
+        * (
+            d[:, None, None]
+            + cal.dt.to_numpy()[:, None, None] * ((np.arange(61)[None, :, None] + 0.5) / 61 - 0.5)
+        ),
+    )
+    r = np.minimum(1, r)
+    loss = (np.arccos(r) - r * np.sqrt(1 - r * r)).mean(axis=1) / np.pi
+    W = wfi_maps(cal, order)
+
+    def project(v):
+        return np.einsum("at,tnyx->anyx", W, v, optimize=True)
+
+    def move(v, delta):
+        return np.stack(
+            [
+                shift(x, (0, dy, dx), order=3, mode="constant")
+                for x, (dx, dy) in zip(v.transpose(1, 0, 2, 3), delta)
+            ],
+            axis=1,
+        )
+
+    y, x = np.mgrid[-20:21, -20:21]
+    flux = np.median(np.sum(img[..., np.hypot(x, y) <= 9], axis=-1), axis=0)
+    base = project(img / flux[None, :, None, None])
+    donor = library[:, np.arange(n) % library.shape[1]]
+    constant = project(0.5 * donor)
+    variable = constant - project(donor * loss[:, :, None, None])
+    delta = wfi_peak(base[0]) - wfi_peak(constant[0])
+    residual = base - move(constant, delta)
+    out = {}
+    for radius in [0, 0.5, 1.0]:
+        for a, b in [(0, 0)] if radius == 0 else [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            injected = residual + move(variable, delta + np.array([a, b]) * radius / 0.238)
+            center = (wfi_peak(injected[1]) - wfi_peak(injected[0])) * [-0.238, 0.238]
+            out[f"{-a * radius:g},{b * radius:g}"] = center.round(6).tolist()
+    return out
+
+
+def wfi_lost(cal, img, order):
+    t = cal.t.to_numpy()
+    groups = np.unique(np.floor((t - t[0]) / 960))
+
+    def one(omit):
+        W = wfi_maps(cal, order, omit)
+        maps = np.einsum("at,tyx->ayx", W, img)
+        q = wfi_peak(maps)
+        return (q[1] - q[0]) * [-0.238, 0.238]
+
+    v = one(None)
+    jack = np.array([one(k) for k in groups])
+    return dict(
+        en=v.tolist(),
+        radial=float(np.linalg.norm(v)),
+        blocks=jack.tolist(),
+        se=(jack.std(0) * np.sqrt(len(groups) - 1)).tolist(),
+    )
+
+
+def wfi_motion(cal, img):
+    # Estimate any curved drift from the out-of-dip images alone.
+    t = cal.t.to_numpy()
+    u = (t - t.mean()) / 3600
+    ok = fraction(t, cal.dt.to_numpy(), blur=False) < 0.001
+    xy = wfi_peak(img.reshape(-1, 41, 41)).reshape(len(t), -1, 2) * [-0.238, 0.238]
+    A = np.column_stack([np.ones_like(u), u, u * u])
+    path = (A @ np.linalg.lstsq(A[ok], xy[ok].reshape(ok.sum(), -1), rcond=None)[0]).reshape(
+        xy.shape
+    )
+    delta = path[-1] - path[0]
+    leakage = np.einsum("t,tnj->nj", wfi_maps(cal)[1], path)
+    return dict(
+        n=int(ok.sum()), end_minus_start=delta.round(6).tolist(), leakage=leakage.round(6).tolist()
+    )
+
+
+def locate_wfi(show):
+    from archive import SID, WFI
+    from decam import wfi_positions
+
+    cal, ids, refs, z = wfi_positions(show)
+    n = len(ids) - int(show)
+    img, lib = wfi_match(z, len(ids))
+    motion = wfi_motion(cal, img)
+    data = dict(
+        controls=ids[:n],
+        reference=refs[::2],
+        donors=refs[1::2],
+        order="east, north in arcseconds",
+        motion=motion,
+        models={},
+    )
+    for order in [1, 2]:
+        key = "linear" if order == 1 else "quadratic"
+        offsets = wfi_offsets(cal, ids[:n], img[:, :n], lib, order)
+        path = WFI / f"blend_{key}.json"
+        std = np.std(offsets["0,0"], axis=0, ddof=1)
+        model = dict(field_std=std.tolist(), offsets=offsets)
+        data["models"][key] = model
+        if not show:
+            path.write_text(json.dumps(model, allow_nan=False))
+            print(key, n, std)
+            continue
+        assert ids[-1] == SID
+        # Require recovery of the control results before measuring missing light.
+        check = json.loads(path.read_bytes())
+        assert offsets.keys() == check["offsets"].keys()
+        for j, v in offsets.items():
+            np.testing.assert_allclose(v, check["offsets"][j], atol=2e-6)
+        result = wfi_lost(cal, img[:, -1], order)
+        result["adopted"] = np.maximum(std, result["se"]).tolist()
+        result["larger"] = {
+            j: int((np.linalg.norm(v, axis=1) > result["radial"]).sum()) for j, v in offsets.items()
+        }
+        model["target"] = result
+        print(key, result["en"], result["adopted"], result["larger"])
+    if show:
+        (P / "localization.json").write_text(json.dumps(data, allow_nan=False))
+
+
+def wfi_orbit(t, y, w, dp, inside, mass, periods):
+    """Fit a circular outer orbit, allowing all phases and inclinations."""
+    # The two time-delay coefficients occupy a disk. At the boundary the
+    # line of sight is in the orbital plane. Remove epoch and slope analytically.
+    omega = 2 * np.pi / (periods * 31557600)
+    a = (GM_sun.value * (mass + inside) / omega**2) ** (1 / 3)
+    cap = a * mass / (mass + inside) / c.value
+    u = np.column_stack([np.ones(len(t)), t / 31557600]) * w[:, None]
+    proj = np.eye(len(t)) - u @ np.linalg.pinv(u)
+    data = proj @ (w * (y - 0.5 * dp / PER * t * t))
+    phase = omega[:, None] * t
+    B = np.stack([1 - np.cos(phase), np.sin(phase) - phase], axis=2)
+    B = proj @ (B * w[None, :, None])
+    # Solve constrained least squares in the two principal directions.
+    vals, vec = np.linalg.eigh(B.transpose(0, 2, 1) @ B)
+    f = (B @ vec).transpose(0, 2, 1) @ data
+    lo = np.zeros_like(cap)
+    hi = np.linalg.norm(f, axis=1) / cap
+    for _ in range(54):
+        mid = (hi + lo) * 0.5
+        exceed = np.linalg.norm(f / (vals + mid[:, None]), axis=1) > cap
+        lo = np.where(exceed, mid, lo)
+        hi = np.where(exceed, hi, mid)
+    coef = np.einsum("ijk,ik->ij", vec, f / (vals + hi[:, None]))
+    residual = data - np.einsum("ijk,ik->ij", B, coef)
+    rms = np.linalg.norm(residual, axis=1) / np.linalg.norm(w)
+    return dict(
+        years=periods,
+        au=a / au.value,
+        coef=coef,
+        sin_i=np.linalg.norm(coef, axis=1) / cap,
+        wrms=rms,
+        at_wfi=residual[:, 0] / w[0],
+        chi2=np.sum(residual**2, axis=1),
+    )
+
+
+def outer_series(b, t, y, w, dp, cycles):
+    a, z = b["coef"].T[:, :, None]
+    omega = 2 * np.pi / (b["years"][:, None] * 31557600)
+
+    def model(x):
+        u = x * omega
+        return 0.5 * dp / PER * x**2 + a * (1 - np.cos(u)) + z * (np.sin(u) - u)
+
+    A = np.column_stack([np.ones(len(t)), t / 31557600])
+    poly = np.linalg.pinv(A * w[:, None]) @ ((y - model(t)) * w).T
+    xp = cycles * PER
+    return poly[0, :, None] + poly[1, :, None] * xp / 31557600 + model(xp) - 0.5 * DP / PER * xp**2
+
+
+def wfi_decam(cal, offset, floor, pred=None):
+    t, dt, y, e = [cal[k].to_numpy() for k in ["t", "dt", "flux", "error"]]
+    if pred is None:
+        pred = fraction(t, dt, shift=offset, blur=False)
+    score = np.zeros(len(pred))
+    for b in cal.band.unique():
+        idx = cal.band.to_numpy() == b
+        night = cal.campaign.to_numpy()[idx]
+        norm = np.median(y[idx & cal.catalog.to_numpy()])
+        cov = np.diag(e[idx] ** 2) + (norm * floor) ** 2 * np.equal.outer(night, night)
+        M = np.linalg.inv(cov)
+        g = 1 - pred[:, idx]
+        q = y[idx]
+        res = q - g * ((g @ M @ q) / np.sum((g @ M) * g, axis=1))[:, None]
+        score += np.sum((res @ M) * res, axis=1)
+    return score, pred
+
+
+def wfi_match_flux(gaia, rats, delta):
+    g, t, y, e = [
+        gaia.t.to_numpy(),
+        gaia.dt.to_numpy(),
+        gaia.loss.to_numpy(),
+        gaia.error.to_numpy(),
+    ]
+    pred = V[5] + (1 - V[5]) * fraction(
+        g[None, :], t[None, :], shift=delta[:, : len(g)], blur=False
+    )
+    gc = np.sum(robust((y - pred) / e) ** 2, axis=1)
+    x, dt, y, e = [rats[a].to_numpy() for a in ["t", "dt", "relative", "err"]]
+    Q = np.linalg.qr(np.column_stack((np.ones_like(x), x - x.mean())) / e[:, None])[0]
+    A = (fraction(x[None, :], dt[None, :], shift=delta[:, len(g) :], blur=False) - 1 + y) / e
+    wc = np.sum((A - (A @ Q) @ Q.T) ** 2, axis=1)
+    return gc, wc
+
+
+def outer_grid():
+    # Test existence, without attaching probabilities to fitted counterexamples.
+    z = pd.read_csv(P / "centres.csv").sort_values("t")
+    rec = json.loads((P / "rats.json").read_bytes())
+    q = rec["checks"]["fit"]
+    s = json.loads((P / "light.json").read_bytes())["solutions"]
+    models = [
+        x
+        for x in s
+        if x["av"] == 0.25
+        and x["skymapper"]
+        and not x["drift"]
+        and x["atmospheres"] == ["DA", "DA"]
+    ]
+    assert len(models) == 2
+    ga = measured(series(target()))
+    rs = pd.DataFrame(rec["photometry"]["sky_primary"]["table"])
+    cycles = distances(np.r_[ga.t.values, rs.t.values], E, PER, DP)[1]
+    cal = (
+        pd.DataFrame(json.loads((P / "image_scores.json").read_bytes())["target"])
+        .query("source=='instcal' & ap=='seeing' & nref>=10")
+        .sort_values("t")
+    )
+    k = distances(cal.t.to_numpy(), E, PER, DP)[1]
+    assert len(k) == 31
+    gc, wc = wfi_match_flux(ga, rs, np.zeros((1, len(cycles))))
+    ref = [gc[0], wc[0]] + [wfi_decam(cal, np.zeros((1, len(k))), f)[0][0] for f in [0, 0.05]]
+    rows = []
+    trials = [
+        (3500, 5.0, [0.1, 0.5, 1.0, 1.35, 3.0, 10.0]),
+        (7000, 5.0, [1.0]),
+        (3500, 1.0, [1.0]),
+        (3500, 15.0, [1.0]),
+    ]
+    for n, slack, masses in trials:
+        for step in range(-2, 3):
+            t = np.r_[q["k"] + step, z.k.to_numpy()] * PER
+            y = np.r_[q["oc"] - step * PER, z.oc.to_numpy()]
+            w = (
+                1
+                / np.r_[
+                    q["absolute_clock"][str(slack)]["error"],
+                    np.hypot(1.0, 0.5 * (z.hi - z.lo).values),
+                ]
+            )
+            for model in models:
+                dp = model["dp"]
+                for mass in masses:
+                    b = wfi_orbit(t, y, w, dp, sum(model["mass"]), mass, np.geomspace(1, 500, n))
+                    D = outer_series(b, t, y, w, dp, k)
+                    f0, drop = wfi_decam(cal, D, 0.0)
+                    f5, _ = wfi_decam(cal, D, 0.05)
+                    # Select trials using centers only, or centers and DECam.
+                    # Check all Gaia and WFI fluxes on these exact curves.
+                    scores = [b["chi2"], b["chi2"] + f0, b["chi2"] + f5]
+                    j = np.array([np.argmin(x) for x in scores])
+                    take = {u: v[j] for u, v in b.items()}
+                    G, W = wfi_match_flux(ga, rs, outer_series(take, t, y, w, dp, cycles))
+                    for i, ix in enumerate(j):
+                        rows.append(
+                            [
+                                n,
+                                slack,
+                                model["mult"],
+                                mass,
+                                step,
+                                ["centers", "joint", "floor"][i],
+                                *[b[u][ix] for u in ["years", "au", "sin_i"]],
+                                *b["coef"][ix],
+                                b["wrms"][ix],
+                                b["chi2"][ix],
+                                G[i],
+                                W[i],
+                                f0[ix],
+                                f5[ix],
+                                drop[ix, -3],
+                            ]
+                        )
+    fields = "grid clock_s mult mass step selection yr au sin_i cos_s sin_s wrms centers_chi2 gaia_cost wfi_chi2 decam_chi2 decam_floor_chi2 loss_apr2023".split()
+    out = dict(fields=fields, rows=rows, reference_gaia_wfi_decam_floor=ref)
+    out["third_light"] = third_light(models, pd.DataFrame(rows, columns=fields), cal, ga, rs, z, q)
+    (P / "triple.json").write_text(json.dumps(out, allow_nan=False))
+    return pd.DataFrame(rows, columns=fields)
+
+
+def third_light(models, rows, cal, ga, rs, z, q):
+    """Could the 22-year counterexample be faint enough, with plausible eclipses?"""
+    from scipy.optimize import brentq
+
+    from physical import area, atmospheres
+
+    da = atmospheres()["DA"]
+    test = rows.query(
+        "grid==3500 and clock_s==5 and step==1 and mult==1 and selection=='joint' and mass in [0.5,1.]"
+    )
+    tt = np.r_[ga.t, rs.t, cal.t]
+    span = np.r_[ga.dt, rs.dt, cal.dt]
+    d, k = distances(tt, E, PER, DP)
+    gaia = slice(0, len(ga))
+    wfi = slice(len(ga), len(ga) + len(rs))
+    subsamples = np.arange(241) / 241 + 0.5 / 241 - 0.5
+    out = []
+    for b in [None, *test.itertuples()]:
+        mult = 2 if b is None else 1
+        s = next(m for m in models if m["mult"] == mult)
+        shift = 0.0
+        l3 = np.zeros(3)
+        example = dict(mult=mult)
+        if b is not None:
+            phase = {"years": np.array([b.yr]), "coef": np.array([[b.cos_s, b.sin_s]])}
+            t = np.r_[q["k"] + b.step, z.k.values] * PER
+            y = np.r_[q["oc"] - b.step * PER, z.oc.values]
+            w = (
+                1
+                / np.r_[
+                    q["absolute_clock"]["5.0"]["error"], np.hypot(1.0, 0.5 * (z.hi - z.lo).values)
+                ]
+            )
+            shift = outer_series(phase, t, y, w, s["dp"], k)[0]
+            temp = np.log10(4500.0)
+            gravity = brentq(lambda h: da((h, temp))[0] - b.mass, 7.0, 9.0)
+            f = da((gravity, temp))
+            mag = f[1:4] + 5 * np.log10(100 / s["parallax"]) + np.array([0.835, 1.139, 0.65]) * 0.25
+            l3 = 1 / (1 + 10 ** (0.4 * (mag - s["apparent"][:3])))
+            example.update(
+                mass=b.mass,
+                gravity=gravity,
+                age_gyr=f[-1] / 1e9,
+                mag=mag.tolist(),
+                share=l3.tolist(),
+            )
+        x, y = np.array(s["radii_km"]) / s["separation_km"]
+        phi = (
+            2
+            * np.pi
+            * ((d + (k % mult) * PER - shift)[:, None] + span[:, None] * subsamples)
+            / (mult * PER)
+        )
+        sep = np.hypot(np.sin(phi), np.cos(np.deg2rad(s["angle_deg"])) * np.cos(phi))
+        overlap = area(sep, x, y) / np.pi
+        scores = []
+        for color in range(3):
+            h = s["fraction"][color]
+            loss = (1 - l3[color]) * np.mean(
+                overlap * np.where(np.cos(phi) > 0, h / x**2, (1 - h) / y**2), axis=1
+            )
+            g = dev(ga, V[5] + (1 - V[5]) * loss[gaia])
+            W = np.column_stack([np.ones(len(rs)), rs.t - rs.t.mean()]) / rs.err.to_numpy()[:, None]
+            resid = (rs.relative.to_numpy() - 1 + loss[wfi]) / rs.err.to_numpy()
+            chi = np.sum((resid - W @ np.linalg.lstsq(W, resid, rcond=None)[0]) ** 2)
+            penalties = [
+                wfi_decam(cal, None, f, loss[None, -len(cal) :])[0][0] for f in (0.0, 0.05)
+            ]
+            scores.append([g, chi, *penalties])
+        out.append(dict(**example, costs=scores))
+    return out
+
+
+def lpc_frames(f, src):
+    from astropy.time import Time
+
+    def v(col):
+        return np.repeat(f[col].to_numpy(float), 10)
+
+    def parse(col):
+        return np.fromstring(
+            ",".join(f[col].str[1:-1]).replace("true", "1").replace("false", "0"), sep=","
+        )
+
+    tcb = (parse("obs_time_tcb") + v("obs_time_bary_corr")) * 1e-9
+    theta = np.deg2rad(parse("scan_pos_angle"))
+    y = parse("centroid_pos_al")
+    e = np.hypot(parse("centroid_pos_error_al"), v("agis_source_excess_noise"))
+    u = parse("used_by_agis_al").astype(bool)
+    series = pd.DataFrame(
+        dict(
+            visit=np.repeat(np.arange(len(f)), 10),
+            af=np.tile(np.arange(10), len(f)),
+            tcb=tcb,
+            dt=tcb / 31557600 + 2010 - src.ref_epoch,
+            s=np.sin(theta),
+            c=np.cos(theta),
+            pa=v("parallax_factor_al"),
+            color=parse("colour_factor_al"),
+            y=y,
+            e=e,
+            use=u,
+            flag=parse("ccd_proc_flags").astype(int),
+        )
+    )
+    good = (
+        np.isfinite(series[["tcb", "s", "c", "color", "pa", "y", "e"]]).all(axis=1)
+        & (series.e > 0)
+        & (series.af > 0)
+    )
+    assert not np.any(u & ~good)
+    a = series[good].sort_values("tcb").reset_index(drop=True)
+    a["time"] = (
+        Time(2455197.5, a.tcb.to_numpy() / DAY, format="jd", scale="tcb").tdb
+        - Time(2459000.5, format="jd", scale="tdb")
+    ).to_value("s")
+    a["loss"] = fraction(a.time.to_numpy(), np.full(len(a), 4.42), blur=False)
+    return a
+
+
+def lpc_base(d):
+    return np.column_stack([d.s, d.c, d.s * d.dt, d.c * d.dt, d.pa, d.color])
+
+
+def lpc_geometry(d):
+    # Offset of the source that loses light, relative to the system photocenter.
+    return -np.column_stack([d.s, d.c]) * (d.loss / (1 - d.loss)).to_numpy()[:, None]
+
+
+def lpc_inputs(d, mode):
+    e = d.e.to_numpy()
+    y = d.y.to_numpy()
+    x = lpc_base(d)
+    if mode == "all":
+        # Keep the rejected positions as a sensitivity test, with bounded influence.
+        r = d[d.use]
+        b = np.linalg.lstsq(
+            lpc_base(r) / r.e.to_numpy()[:, None], (r.y / r.e).to_numpy(), rcond=None
+        )[0]
+        e = np.maximum(e, np.abs(y - x @ b) / 4)
+    if mode == "color":
+        x = np.column_stack([x, d.loss, d.color * d.loss])
+    if mode in ("levels", "slopes"):
+        # Remove local nuisance terms from the observations AND signal columns.
+        a = np.column_stack([lpc_geometry(d), y]) / e[:, None]
+        for idx in d.groupby("visit").indices.values():
+            h = (
+                np.ones((len(idx), 1))
+                if mode == "levels"
+                else np.column_stack([np.ones(len(idx)), d.af.values[idx]])
+            )
+            h = h / e[idx, None]
+            a[idx] -= h @ np.linalg.lstsq(h, a[idx], rcond=None)[0]
+        return a[:, :2], a[:, 2], np.zeros((2, 2))
+    X = np.column_stack([x, lpc_geometry(d)]) / e[:, None]
+    penalty = np.zeros((X.shape[1], X.shape[1]))
+    penalty[5, 5] = 0.085**-2
+    return X, y / e, penalty
+
+
+def lpc_measure(data, mode):
+    q = data if mode == "all" else data[data.use]
+    if mode == "clean":
+        q = q[(q.flag == 0) & (q.af > 1)]
+    X, y, prior = lpc_inputs(q, mode)
+    A = X.T @ X + prior
+    b = X.T @ y
+    C = np.linalg.inv(A)
+    est = C @ b
+    residual = y - X @ est
+    scale = max(1.0, np.sqrt(residual @ residual / (len(y) - len(est))))
+    formal = np.sqrt(np.diag(C)[-2:]) * scale
+    t = q.time.to_numpy() / DAY
+    err = []
+    for block in (np.cumsum(np.r_[True, np.diff(t) > 5]), np.floor(t / 182.625)):
+        shifts = []
+        for j in np.unique(block):
+            ii = block == j
+            normal = A - X[ii].T @ X[ii]
+            shifts.append(np.linalg.solve(normal, b - X[ii].T @ y[ii])[-2:])
+        err.append(np.std(shifts, axis=0) * np.sqrt(len(shifts) - 1))
+    return dict(
+        n=len(q),
+        deep=int((q.loss > 0.2).sum()),
+        deep_visits=int(q.loc[q.loss > 0.2, "visit"].nunique()),
+        max_depth=q.loss.max(),
+        offset=est[-2:].tolist(),
+        formal=formal.tolist(),
+        group=err[0].tolist(),
+        season=err[1].tolist(),
+        se=np.max([formal, *err], axis=0).tolist(),
+    )
+
+
+def lpc_catalog(f, src, q):
+    d = q[q.use]
+    h = np.vstack([lpc_base(d) / d.e.to_numpy()[:, None], np.r_[np.zeros(5), 1 / 0.085]])
+    y = np.r_[(d.y / d.e).to_numpy(), 0.0]
+    beta = np.linalg.lstsq(h, y, rcond=None)[0]
+    delta = beta[2:] - [
+        src.pmra,
+        src.pmdec,
+        src.parallax,
+        float(f.nu_eff_used_in_astrometry.iloc[0]) - src.pseudocolour,
+    ]
+    return dict(
+        n=len(d),
+        delta=delta.tolist(),
+        position=beta[:2].tolist(),
+        catalog=int(src.astrometric_n_good_obs_al),
+    )
+
+
+def lpc_inject(q, angle):
+    # A 40 mas equal-light pair. Alternate the direction among comparison stars.
+    # Approximate clipping is a stress test, not a simulation of AGIS.
+    d = q[q.use].copy()
+    truth = 20 * np.array([np.cos(angle), np.sin(angle)])
+    h = lpc_base(d)
+    d["y"] += lpc_geometry(d) @ truth
+    b = np.linalg.lstsq(h / d.e.to_numpy()[:, None], (d.y / d.e).to_numpy(), rcond=None)[0]
+    d["use"] = np.abs(d.y - h @ b) < 4 * d.e
+    fit = lpc_measure(d, "standard")
+    return dict(truth=truth.tolist(), offset=fit["offset"], se=fit["se"], lost=len(d) - fit["n"])
+
+
+def lpc_orbits():
+    z = json.loads((P / "triple.json").read_bytes())
+    models = pd.DataFrame(z["rows"], columns=z["fields"])
+    # Include two different masses giving the same travel time.
+    pick = models.query(
+        "clock_s==5 and grid==3500 and mult==1 and mass in [0.5,1.,1.35] and step==1 and selection=='joint'"
+    )
+    other = models.query(
+        "clock_s==5 and grid==3500 and mult==1 and mass==1. and step==0 and selection=='centers'"
+    )
+    return pd.concat([pick, other]).sort_values(["step", "mass"])
+
+
+def lpc_wobble(q, model, parallax, which=0):
+    # A circular orbit's measured light-time coefficients fix the line of sight.
+    # Rotate its two sky projections by all possible node angles.
+    from astropy.constants import au, c
+
+    d = q[q.use]
+    phi = (d.time.to_numpy() - E) * (2 * np.pi / (model.yr * 31557600)) + np.arctan2(
+        model.sin_s, model.cos_s
+    )
+    scale = parallax * c.value / au.value * np.hypot(model.cos_s, model.sin_s) / model.sin_i
+    a = scale * np.sin(phi)
+    b = scale * np.sqrt(max(0.0, 1 - model.sin_i**2)) * np.cos(phi)
+    s0, c0 = d.s.to_numpy(), d.c.to_numpy()
+    B = np.column_stack([a * s0, a * c0, b * c0, -b * s0])
+    h = np.vstack([lpc_base(d) / d.e.to_numpy()[:, None], np.r_[np.zeros(5), 1 / 0.085]])
+    data = np.column_stack([d.y.to_numpy(), B]) / d.e.to_numpy()[:, None]
+    data = np.vstack([data, np.zeros(5)])
+    residual = data - h @ np.linalg.lstsq(h, data, rcond=None)[0]
+    v, M = residual[:, 0], residual[:, 1:]
+    angles = np.arange(180) * np.pi / 90
+    node = np.column_stack([np.cos(angles), np.sin(angles)])
+    U = np.vstack([np.column_stack([node, sign * node]) for sign in [-1, 1]])
+    power = np.sum((U @ (M.T @ M)) * U, axis=1)
+    chi = power - 2 * U @ (M.T @ v)
+    planted = chi - 2 * U @ (M.T @ M @ U[which])
+    return dict(
+        au_mass_step=[model.au, model.mass, int(model.step)],
+        semimajor_mas=scale,
+        snr=np.sqrt(np.clip([power.min(), power.max()], 0, None)).tolist(),
+        delta=[chi.min(), np.median(chi), chi.max()],
+        injected=planted.min(),
+    )
+
+
+def lpc_single(f, src, which):
+    d = lpc_frames(f, src)
+    fit = lpc_catalog(f, src, d)
+    modes = ["standard", "all", "clean", "levels", "slopes", "color"]
+    checks = {k: lpc_measure(d, k) for k in modes}
+    inj = lpc_inject(d, 2 * np.pi * (which % 32) / 32)
+    return dict(
+        id=str(src.name),
+        catalog=fit,
+        measure=checks,
+        injection=inj,
+        wobble=[lpc_wobble(d, m, 1.2807, which * 137 % 360) for m in lpc_orbits().itertuples()],
+    )
+
+
+def lpc_results(sets, panel):
+    from archive import SID
+
+    # Give controls a deterministic phase and node ordering by ascending ID.
+    refs = [lpc_single(sets[j], panel.loc[j], i) for i, j in enumerate(sorted(set(sets) - {SID}))]
+    f = sets[SID]
+    d = lpc_frames(f, panel.loc[SID])
+    obj = lpc_single(f, panel.loc[SID], 0)
+    cg = [r["catalog"] for r in refs + [obj]]
+    assert all(r["n"] == r["catalog"] for r in cg)
+    residual = np.max(np.abs([r["delta"] for r in cg]), axis=0)
+    assert max(residual[:3]) < 0.002
+    t = target().sort_values("transit_id")
+    tt = pd.DataFrame(series(t)[0] * DAY, index=t.transit_id, columns=range(1, 10)).stack()
+    idx = pd.MultiIndex.from_arrays([f.transit_id.to_numpy()[d.visit], d.af])
+    dt = tt.reindex(idx).to_numpy() - d.time
+    assert dt.abs().max() < 0.01
+    for key, fit in obj["measure"].items():
+        null = np.array([q["measure"][key]["offset"] for q in refs])
+        # One control has essentially zero projected loss. Preserve the failed
+        # raw comparison. Standardize by each experiment's formal leverage.
+        err = np.array([q["measure"][key]["formal"] for q in refs])
+        covered = np.array([q["measure"][key]["deep_visits"] >= 2 for q in refs])
+        fit["all_raw"] = null.std(axis=0, ddof=1).tolist()
+        fit["equivalent"] = ((null / err).std(axis=0, ddof=1) * fit["formal"]).tolist()
+        fit["covered"] = int(covered.sum())
+        fit["field"] = null[covered].std(axis=0, ddof=1).tolist()
+        fit["adopted"] = np.max([fit["se"], fit["field"], fit["equivalent"]], axis=0).tolist()
+        fit["larger"] = int((np.linalg.norm(null, axis=1) >= np.linalg.norm(fit["offset"])).sum())
+    # Compare 20 mas injections with the radial offset of this target.
+    injected = np.array([q["injection"]["offset"] for q in refs])
+    true = np.array([q["injection"]["truth"] for q in refs])
+    test = np.linalg.norm(obj["measure"]["standard"]["offset"])
+    for i, m in enumerate(lpc_orbits().itertuples()):
+        contrast = obj["wobble"][i]
+        contrast["better_unmodified"] = int(
+            sum(r["wobble"][i]["delta"][0] <= contrast["delta"][0] for r in refs)
+        )
+        contrast["worse_injected"] = int(
+            sum(r["wobble"][i]["injected"] >= contrast["delta"][0] for r in refs)
+        )
+        contrast["parallax_tests"] = [lpc_wobble(d, m, x)["delta"] for x in [1.02, 1.54]]
+        del contrast["injected"]
+    del obj["injection"]
+    return dict(
+        target=obj,
+        controls=refs,
+        max_catalog_error=residual.tolist(),
+        time_n=int(dt.count()),
+        max_time_error_s=dt.abs().max(),
+        inj_larger=int((np.linalg.norm(injected, axis=1) > test).sum()),
+        rms_inj=np.sqrt(np.mean((injected - true) ** 2, axis=0)).tolist(),
+        recovery_within_10mas=int((np.linalg.norm(injected - true, axis=1) < 10).sum()),
+        median_error_mas=np.median(np.linalg.norm(injected - true, axis=1)),
+    )
+
+
+def check_lpc():
+    from archive import lpc_data
+
+    output = lpc_results(*lpc_data())
+    print(len(output["controls"]), output["max_catalog_error"])
+    (P / "astrometry.json").write_text(json.dumps(output, allow_nan=False))
+
+
 def summary():
     # Each section records a different test. The model weights are conditional
     # sensitivity analyses and must not be multiplied together.
@@ -750,6 +1456,9 @@ def summary():
             "ensembles",
             "image_scores",
             "rats",
+            "localization",
+            "triple",
+            "astrometry",
         )
     }
     q = pd.read_csv(P / "periods.csv")
@@ -785,7 +1494,13 @@ def summary():
 if __name__ == "__main__":
     import sys
 
-    if "wfi" in sys.argv:
+    if "positions" in sys.argv:
+        check_lpc()
+    elif "triple" in sys.argv:
+        print(outer_grid().shape)
+    elif "locate" in sys.argv:
+        locate_wfi("target" in sys.argv)
+    elif "wfi" in sys.argv:
         wfi_summary()
     elif "summary" in sys.argv:
         summary()

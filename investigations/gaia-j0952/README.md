@@ -38,7 +38,7 @@ J0952−3827 is shorthand for **Gaia DR4 5432156408416880256**, also the DR3 sou
 | [Gaia DR4](https://gea.esac.esa.int/archive/), same star | Variable, white dwarf class score 0.947. The summary uses 122 G visits over 1,995 days. The classifier's leading sinusoid is 12.480718 cycles/day, or 115.38 min. No entry found in the eclipsing-binary or short-timescale tables. | Individual detectors resolve a 226.26 cycles/day pattern of dips. The classifier feature is not a published orbit. |
 | [Burdge et al.](https://arxiv.org/abs/2009.02567), benchmark J0722−1839 | Orbital period 1,422.548655 s | Without a benchmark period the solver recovered a spacing of 711.27445 s, half the orbit to within one cycle over the observation span. |
 | [Hermes et al.](https://arxiv.org/abs/1208.5051), comparison J0651 | Period 765.206543 s, early measured change −0.31 ± 0.09 ms/year | For J0952 the two-eclipse interpretation gives 763.718 s and an apparent change around −0.47 ms/year. |
-| [Recent search of 1.64 billion Gaia time series](https://arxiv.org/abs/2612.20959) | Searched visit photometry down to 2 min and reported a different, 36.4 min binary | We used changes within a visit. We found no earlier public report of this clock in the searches listed in [JOURNAL.md](JOURNAL.md). Priority is provisional. |
+| [Recent search of 1.64 billion Gaia time series](https://arxiv.org/abs/2612.20959) | Searched visit photometry down to 2 min and reported a different, 36.4 min binary. No match among the 88 other unequal-minimum sources in Table 6 | We used changes within a visit. We found no earlier public report of this clock in the searches listed in [JOURNAL.md](JOURNAL.md). Priority is provisional. |
 
 ## Methods and uncertainty
 
@@ -64,6 +64,8 @@ The errors use the largest resampling scale with a shape allowance. Independent 
 The actual dips were sharper than the average of many uncertain forecasts. Allowing a common time shift after the test, a sharp template gave **0.99 ± 0.14** of the expected depth and arrived 1.5 s early. Omitting time blocks moved the fitted time by about 1.7 s RMS on the jackknife scale. The absolute accuracy of the observatory clock remains unverified. Odd and even dips were indistinguishable. [Timing, field controls and every alternative](JOURNAL.md#what-la-silla-settles)
 
 **Could we have miscounted the dips?** We checked all 1,289,953 possible whole counts between the first and last Gaia dips for regular spacings from 2 minutes to 3 hours. No steady spacing placed a dip within 15 seconds of all 14 centers. Looser tolerances admit aliases, and the test assumes each event belongs to the same repeating pattern. The independent 2010 timing agrees with a dip interval shortening by about **0.23 milliseconds a year**. That says nothing by itself about the force responsible.
+
+**Which star fades?** We compared the center of the light that vanished with the center of the star. The offset was 0.09 arcseconds in Chile. Gaia placed it about 0.003 arcseconds away. Both offsets are within the measurement errors. [The position tests](JOURNAL.md#which-star-loses-light) disfavor a more distant neighbor, though a very close blend could still fool us.
 
 **Independent DECam test.** At the star's position, [NOIRLab Source Catalog DR2](https://datalab.noirlab.edu/data/nsc) supplied 23 DECam measurements in five filters. We checked exposure start times, added half the integration, corrected to the Solar System barycenter and used nearby stars to correct each exposure. The amplitude is measured relative to the prediction, where 1 means exact agreement and 0 means no dip. Statistical error 0.13 grows to 0.19 on omitting nights. The fitted scale ranges from 0.80 to 1.06 on leaving out one night and 0.87 to 1.15 across photometry choices. Just 43 of 32,768 random shifts of whole nights matched the fixed prediction as well. This is a test at one preselected star. **A steady model with nearly the same interval also fits much of the Chilean signal.** Those observations establish the timed dips much better than the change in spacing.
 
@@ -104,7 +106,9 @@ Yes. We required the same two stars to produce the dips, the visible colors and 
 
 The cool star can block much of the hot one. When it passes behind, almost no light disappears. NASA’s GALEX satellite recorded **28 far-ultraviolet photons against about eight expected from the sky** in a 6″ aperture. The inferred magnitude, about **20.0 ± 0.4**, fits both examples. That single 109-second exposure cannot test the period.
 
-The **observed** shortening is about **0.23 ms per year** for this dip sequence. The short-orbit example predicts five times as much. Refitting the stars to explain the drift still favors the longer orbit, but the short-period fit runs into a limit of the stellar models. Another body could also hide part of the shortening. [What the models miss and a failed check between dips](JOURNAL.md#brightness-and-orbital-motion)
+The **observed** shortening is about **0.23 ms per year** for this dip sequence. The short-orbit example predicts five times as much. Refitting the stars to explain the drift still favors the longer orbit, but the short-period fit runs into a limit of the stellar models. [What the models miss and a failed check between dips](JOURNAL.md#brightness-and-orbital-motion)
+
+**How could the shorter orbit still work?** Suppose the pair also circles a third, faint white dwarf every 22 years. The extra travel time for its light can hide much of the faster shrinking orbit. With one fewer dip between 2010 and Gaia, [this example](JOURNAL.md#a-counterexample-with-three-stars) fits the timing and brightness data fairly well. We built it after seeing the images. Gaia’s positions challenge the heavier example but leave a lighter companion possible. We have no direct evidence for a third star.
 
 **Could the dips come from one spinning star?** Gas falling onto a magnetic white dwarf could make it spin faster. Across six passes in May 2020, the eROSITA telescope counted **zero X-ray photons** at the star’s position. For a white dwarf with 60% of the Sun’s mass, suppose a steady flow of gas explains the whole change in spin rate. If 1% of the available power reached us as soft X-rays, we would expect 36 or 92 counts in 111 seconds, depending on whether we see two dips per turn or one. Other masses and lower X-ray output can fit. Dark patches on a spinning star need no infalling gas at all. [The nearby X-ray source, limits and assumptions](JOURNAL.md#could-infalling-gas-spin-up-a-magnetic-white-dwarf)
 
@@ -114,7 +118,7 @@ The **observed** shortening is about **0.23 ms per year** for this dip sequence.
 
 | Claim | Strongest challenge and decisive observation |
 |---|---|
-| **Established** recurring dips | A different source could be fading in the aperture. Gaia image positions depend on how we model motion within each visit. Fast resolved imaging showing a neighbor disappearing would move the signal to that source. |
+| **Established** recurring dips | The calibrated Gaia positions and the 2010 images are consistent with J0952 fading. A very close blend remains possible. Fast resolved imaging showing a neighbor disappearing would move the signal to that source. |
 | **Probable** 12.7-minute white dwarf pair | The dips barely differ. A bright and a faint component in a shorter orbit could hide one eclipse. Velocities repeating every 381.86 s would favor that orbit. Polarized pulses locked to stellar rotation would challenge the eclipse interpretation. |
 | **Suggestive** gravitational radiation | With the 2010 timing included, a half-solar-mass companion about 32 AU away can still supply half the apparent drift at almost the same residual scatter. Changing curvature, systemic velocity shifts or independent masses inconsistent with the inferred chirp mass would change the interpretation. |
 
@@ -129,7 +133,7 @@ Observe for at least an hour with a 1–3 s cadence and a GPS-checked clock. A c
 | 2027 Mar 15 | 01:58:12 | 2461479.586767 | ±42 s | +6 s |
 | 2028 Feb 15 | 04:01:57 | 2461816.672376 | ±51 s | +175 s |
 
-These are examples, with one standard error within the frozen changing family. The steady column gives the median time of a particular competing cycle. The [full timetable](evidence.json) gives 44 events, four models and 68% and 95% ranges. On the last date the steady model’s 95% interval runs from +112 to +240 s, while the changing model spans −72 to +72 s. Record the entire interval and neighboring cycles. Use the barycentric times to recalculate UTC for a different observatory or revised leap seconds.
+These are examples, with one standard error within the frozen changing family. The steady column gives the median time of a particular competing cycle. The [full timetable](evidence.json) gives 44 events, four models and 68% and 95% ranges. On the last date the steady model’s 95% interval runs from +112 to +240 s, while the changing model spans −72 to +72 s. An unseen companion could shift the dips outside these ranges. Record the entire interval and neighboring cycles. Use the barycentric times to recalculate UTC for a different observatory or revised leap seconds.
 
 ## External Handoff
 - The [Burdge ultracompact-binary team](https://arxiv.org/abs/2009.02567) is a suitable specialist group for the maintainer to approach.

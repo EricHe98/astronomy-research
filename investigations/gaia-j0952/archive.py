@@ -485,6 +485,37 @@ def wfi_chip(i):
     return np.load(chip), json.loads(rec.read_bytes())
 
 
+def lpc_panel():
+    a = pd.read_parquet(
+        P / "GaiaSource_9123_001_001.parquet",
+        columns="source_id ra dec pmra pmdec parallax pseudocolour ref_epoch bp_rp ruwe phot_g_mean_mag astrometric_params astrometric_n_good_obs_al".split(),
+    )
+    a.index = a.source_id.map(str)
+    a["r"] = np.hypot((a.ra - RA) * np.cos(np.deg2rad(DEC)), a.dec - DEC)
+    ok = (
+        (a.phot_g_mean_mag - 20).abs().lt(0.35)
+        & a.bp_rp.abs().lt(0.4)
+        & (a.index != SID)
+        & a.astrometric_params.eq(a.loc[SID, "astrometric_params"])
+    )
+    return a.loc[[SID]], a[ok].sort_values("r")
+
+
+def lpc_data():
+    a, b = lpc_panel()
+    ids = b.index[:64].tolist()
+    assert len(ids) == 64
+    sets = {}
+    for i in range(0, len(ids), 4):
+        stars = ids[i : i + 4]
+        name = f"lpc_ref_{i:02d}.csv.gz"
+        f = download(stars, "EPOCH_ASTROMETRY", name)
+        assert set(f.source_id) == set(stars)
+        sets.update(dict(list(f.groupby("source_id"))))
+    sets[SID] = download([SID], "EPOCH_ASTROMETRY", "lpc_candidate.csv.gz")
+    return sets, pd.concat([a, b.iloc[:64]])
+
+
 if __name__ == "__main__":
     import sys
 

@@ -999,6 +999,40 @@ def wfi_calibrate(a, meta, measure, ap):
     return stars, info, flux, err
 
 
+def wfi_positions(show):
+    """Calibrate individual images, skipping the target in controls mode."""
+    from archive import WFI
+
+    a, xy, _ = wfi_geometry(wfi_field())
+    cal = pd.read_csv(WFI / "sky_primary_calibration.csv")
+    assert cal.keep.all() and list(cal.i) == list(range(1, 81))
+    controls = pd.read_csv(WFI / "sky_primary_controls.csv", dtype={"id": str})
+    ids = list(controls.id) + ([SID] if show else [])
+    bright = a.index[a.g.between(15.5, 18) & (a.isol > 8) & (a.sep > 30)]
+    assert len(bright) > 60
+    idx = a.index.get_indexer(ids + list(bright))
+    assert min(idx) >= 0
+    bias, flat = wfi_master()["sky"]
+    stamps = []
+    for m, pos in zip(cal.itertuples(), xy[:, idx]):
+        z = wfi_chip(m.i)[0]
+        dx, dy, f = wfi_stamp(z, pos, 23)
+        i = np.rint(dx + pos[:, 0, None]).astype(int)
+        j = np.rint(dy + pos[:, 1, None]).astype(int)
+        row = ndi.median_filter(np.median(z[:, np.r_[6:41, 2101:2136]], axis=1), 31)
+        v = (f - row[j] - bias[j, i]) / np.maximum(0.1, flat[j, i]) / m.scale
+        r = np.hypot(dx, dy)
+        sky = np.nanmedian(np.where((r >= 13) & (r < 21), v, np.nan), axis=1)
+        sample = (v - sky[:, None]).reshape(-1, 47, 47)
+        # Shift to common sky coordinates. Pad the interpolation on every edge.
+        shifted = [
+            ndi.shift(p, np.rint(c[::-1]) - c[::-1], order=3)[3:-3, 3:-3]
+            for p, c in zip(sample, pos)
+        ]
+        stamps.append(np.array(shifted, dtype=np.float32))
+    return cal, ids, list(bright), np.stack(stamps)
+
+
 if __name__ == "__main__":
     if "get" in sys.argv:
         inventory("instcal")
