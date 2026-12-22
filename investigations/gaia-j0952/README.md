@@ -1,26 +1,30 @@
-# J0952−3827 is a probable pair of white dwarfs in a 12.7-minute orbit
+# J0952−3827 — Independently detected dimming every 381.86 seconds in a candidate ultracompact double white dwarf binary
 
-**A faint blue star loses about 40% of its light every 6 minutes 22 seconds.** Two white dwarfs taking turns blocking each other would explain why the dips come twice as often as the stars go around. At the likely separation the entire orbit would fit inside the space between Earth and the Moon.
+**Established · The star repeatedly loses about 40% of its light for a few seconds.** We used Gaia’s short exposures in space to predict which images from Chile would show a dip. A 17-second dip gets washed out in a minute-long photograph. Even so, the Dark Energy Camera (DECam) measured **95% ± 19% of the predicted signal** with no adjustment to the times.
 
-The strongest evidence came from a telescope we kept out of the search. We used Gaia measurements made in space to predict which old photographs taken in Chile would show the star dimming, including how much each long exposure would wash out the dip. **The Dark Energy Camera measured 95% ± 19% of the predicted signal** across 23 exposures on six nights. We made no timing adjustment. One night supplies much of the precision. The result stays positive if any night is removed.
+**Probable · Two white dwarfs orbit each other every 12.7 minutes.** A pair of Earth-sized stars could take turns blocking each other twice per orbit. The dips look so similar that one visible eclipse every 6.36 minutes still works. The longer orbit fits the durations and timing better under a particular model of how white dwarfs lose energy. Under skeptical assumptions it gets about **66% of the weight among detached white dwarf pairs**. This calculation cannot tell us how likely the star is to be a binary.
 
-**What could be wrong?** The alternating dips are almost identical. A single eclipse every 6.4 minutes can look much like two every 12.7. The longer orbit makes better physical sense if gravitational waves are draining energy from the pair. A third star pulling the system toward us could imitate part of the timing change. The exact orbit, the identities of both stars and the cause of the change still need testing.
+**Suggestive · Gravitational waves may be shortening the orbit.** Gaia’s dip times follow a curve. A distant third star pulling the pair toward us can reproduce it too. The ground observations test the dips far better than the change in their spacing.
+
+**How much rests on one night?** Fifteen of the 23 catalog measurements came from one night in 2018. Without it the signal falls to **0.795 ± 0.319** times the prediction, only **2.49 standard errors**. The original improvement scores for the changing and nearby steady clocks are close, **55.75 versus 53.39**. The combined Gaia color test failed. TESS was inconclusive. A [separate image analysis](JOURNAL.md#flagship-reanalysis--22-december-2026) is in progress.
+
+**How often did the search work?** Only **1 of 8** known binaries reached the timing threshold. The solver received no benchmark period. We knew the objects’ identities and dip shapes by that stage. Under the broader eight-visit rule only **89 of 672** simulated systems yielded a correct clock. The search misses most systems and cannot tell us how rare they are.
 
 **Why it matters.** If the longer orbit is right, this would be a Galactic source of gravitational waves with a predicted frequency of 2.62 millihertz. Its orbit would be only 1.5 seconds shorter than that of the well-studied [J0651](https://arxiv.org/abs/1208.5051). A second pair with almost the same period and potentially different masses would give observers a way to test how losing energy to gravitational waves and heating the stars through tides affect the orbit. For now the useful result is a location and a timing prediction that a fast camera can test.
 
 ![A scale drawing of the possible binary, Gaia light and timing measurements, and all 23 independent exposures from Chile](eclipses.png)
 
-**How to read the figure.** A shows an illustrative view from above. Eclipses require us to see the orbit nearly edge-on. B stacks short Gaia measurements around each expected dip. The dashed curve is a smooth three-harmonic alternative. C times 14 dips separately against a reference interval fixed near 2017. A steady interval would give a straight line. The curved band includes timing and shape uncertainty, conditional on the number of cycles between visits. D compares each Chilean exposure with its own filter average. Positive means fainter. The highlighted night carries 15 of the 23 measurements. The [research record](JOURNAL.md) explains the errors and the failed tests.
+**How to read the figure.** A shows an illustrative view from above. Eclipses require us to see the orbit nearly edge-on. B stacks short Gaia measurements around each expected dip. The dashed curve is a smooth three-harmonic alternative. C times 14 dips separately against a reference interval fixed near 2017. A steady interval would give a straight line. The curved band includes timing and shape uncertainty, conditional on the number of cycles between visits. D compares the 23 catalog measurements with the frozen prediction and the nearby steady model averaged over its timing and shape uncertainty. Positive means fainter relative to that filter’s average. The highlighted night carries 15 of the 23 measurements. [Figure data and all tests](evidence.json) · [Research record](JOURNAL.md) · [Reproduction guide](REPRODUCE.md)
 
 ## Prior work and identification
 
-J0952−3827 is shorthand for **Gaia DR4 5432156408416880256**, also the DR3 source number. ICRS position 09ʰ52ᵐ54.26ˢ −38°27′06.6″ (148.226079°, −38.451840°). The proposed new result is the eclipse timing and binary interpretation. The star and its variability were already catalogued.
+J0952−3827 is shorthand for **Gaia DR4 5432156408416880256**, also the DR3 source number. ICRS position 09ʰ52ᵐ54.26ˢ −38°27′06.6″ (148.226079°, −38.451840°). The white dwarf and its variability were already catalogued. The potentially new result is the short interval and its interpretation. **Priority remains provisional.** The [search record](JOURNAL.md#prior-work-check) includes outstanding SIMBAD coverage.
 
 | Source | Previously reported | This investigation |
 |---|---|---|
 | [Gentile Fusillo et al.](https://arxiv.org/abs/2106.07669), same position to 0.002″ | White dwarf probability 0.976. Single H atmosphere fit about 14,380 K and 0.28 ± 0.19 solar masses | Two light sources could bias a single-star fit. Neither component has a measured temperature or mass here. |
-| [Gaia DR4](https://gea.esac.esa.int/archive/), same star | Variable, white dwarf class score 0.947. The classifier's leading sinusoid is 12.480718 cycles/day, or 115.38 min. No entry found in the eclipsing-binary or short-timescale tables. | Individual detectors resolve a 226.26 cycles/day pattern of dips. The classifier feature is not a published orbit. |
-| [Burdge et al.](https://arxiv.org/abs/2009.02567), benchmark J0722−1839 | Orbital period 1,422.548655 s | Blind search recovered a spacing of 711.27445 s, half the orbit to within one cycle over the observation span. |
+| [Gaia DR4](https://gea.esac.esa.int/archive/), same star | Variable, white dwarf class score 0.947. The summary uses 122 G visits over 1,995 days. The classifier's leading sinusoid is 12.480718 cycles/day, or 115.38 min. No entry found in the eclipsing-binary or short-timescale tables. | Individual detectors resolve a 226.26 cycles/day pattern of dips. The classifier feature is not a published orbit. |
+| [Burdge et al.](https://arxiv.org/abs/2009.02567), benchmark J0722−1839 | Orbital period 1,422.548655 s | Without a benchmark period the solver recovered a spacing of 711.27445 s, half the orbit to within one cycle over the observation span. |
 | [Hermes et al.](https://arxiv.org/abs/1208.5051), comparison J0651 | Period 765.206543 s, early measured change −0.31 ± 0.09 ms/year | For J0952 the two-eclipse interpretation gives 763.718 s and an apparent change around −0.47 ms/year. |
 | [Recent search of 1.64 billion Gaia time series](https://arxiv.org/abs/2612.20959) | Searched visit photometry down to 2 min and reported a different, 36.4 min binary | We used changes within a visit. We found no earlier public report of this clock in the searches listed in [JOURNAL.md](JOURNAL.md). Priority is provisional. |
 
@@ -41,9 +45,13 @@ J0952−3827 is shorthand for **Gaia DR4 5432156408416880256**, also the DR3 sou
 
 The errors use the largest resampling scale with a shape allowance. Independent alternatives remain a larger uncertainty. In the Gaussian alias search the best retained changing model scores 881 on the robust cost scale, versus 1,051 for a different spacing and 1,124 for the strongest steady rival. Lower is better. These differences are not detection probabilities.
 
+**Timing cross-check.** Fit an intercept and slope to the 14 individual dip times over 4.96 years and the weighted residual is 22.87 s RMS. Allow curvature and it falls to 1.46 s. The derivative is −7.35 × 10⁻¹² s/s, ranging from −7.41 to −7.28 × 10⁻¹² across 13 group deletions. This reuses the photons and the integer counts between events. It checks the calculation only.
+
 **Independent test.** At the star's position, [NOIRLab Source Catalog DR2](https://datalab.noirlab.edu/data/nsc) supplied 23 DECam measurements in five filters. We checked exposure start times, added half the integration, corrected to the Solar System barycenter and used nearby stars to correct each exposure. The amplitude is measured relative to the prediction, where 1 means exact agreement and 0 means no dip. Statistical error 0.13 grows to 0.19 on omitting nights. The fitted scale ranges from 0.80 to 1.06 on leaving out one night and 0.87 to 1.15 across photometry choices. Just 43 of 32,768 random shifts of whole nights matched the fixed prediction as well. This is a test at one preselected star. **A steady model with nearly the same interval also fits much of the Chilean signal.** Those observations establish the timed dips much better than the change in spacing.
 
-**Other checks.** Gaia's separate sky-mapper detector gave 1.02 ± 0.17, but the planned combination with blue and red photometry **failed** at 0.49 ± 0.54. A flagged blue measurement was nine times the median. The cameras shared visits and calibration risks. TESS gave 1.59 ± 1.79 electrons/s for an expected source rate around 1.2, too imprecise to locate the signal. The Australian SkyMapper survey missed the predicted eclipses in its usable data. [All checks](checks.csv) · [Model comparisons](evidence.json)
+**A fairer comparison of clocks.** We repeated the prediction with the same treatment of uncertainty for four period choices, including two pulse shapes and correlated errors in time, width and depth. The changing and nearby steady models scored 55.68 and 51.34 on a twice-log predictive likelihood scale. Without the 2018 night they scored **8.73 and 7.80**. The new comparison was designed after inspecting the data. [Details and all four forecasts](JOURNAL.md#four-clocks-on-equal-terms)
+
+**Other checks.** Gaia's separate sky-mapper detector gave 1.02 ± 0.17, but the planned combination with blue and red photometry **failed** at 0.49 ± 0.54. A flagged blue measurement was nine times the median. The cameras shared visits and calibration risks. TESS gave 1.59 ± 1.79 electrons/s for an expected source rate around 1.2, too imprecise to locate the signal. The Australian SkyMapper survey missed the predicted eclipses in its usable data. [Checks and model comparisons](evidence.json)
 
 ## What kind of pair fits?
 
@@ -59,9 +67,28 @@ The errors use the largest resampling scale with a shape allowance. Independent 
 
 **Why favor the longer orbit?** The eclipse shape alone barely distinguishes the periods. But the timing change sets a mass scale if gravitational radiation drives it. For the shorter orbit, two equal stars would then be less massive and larger. A central eclipse would last 73 seconds, about twice the observed length. In the longer orbit the same calculation gives 37 seconds. Unequal masses and a grazing eclipse can change this comparison.
 
-In the detached white dwarf models, adding the timing drift gives the longer orbit **over 99%** of the weight with equal period priors. Giving it only 1% in advance, increasing the noise and allowing a large acceleration from another companion reduces that to **64–67%**. These are conditional model weights. They do not give the probability that the star is a binary. A separate comparison using only Chilean fluxes is substantially less decisive about the changing clock.
+In the detached white dwarf models, adding the timing drift gives the longer orbit **over 99%** of the weight with equal period priors. Giving it only 1% in advance, increasing the noise and allowing a large acceleration from another companion reduced that to **64–67%** in the initial integrations. More precise integrations give **65.5–65.7%**. Real uncertainty about the stars is much larger than this numerical spread. These are conditional model weights. They do not give the probability that the star is a binary. A separate comparison using only Chilean fluxes is substantially less decisive about the changing clock.
 
-**Assessment.** The repeating loss of light is established. The two-white-dwarf interpretation is **probable**. Attributing the timing change to gravitational radiation remains suggestive. An expert would likely ask to see two distinct eclipses in a continuous recording and the two stars moving in opposite directions. A narrow pulse from a rotating star, a blended eclipsing source or a third body would need different follow-up. [Reproduce the analysis](REPRODUCE.md)
+## What would change the conclusion?
+
+| Claim | Strongest challenge and decisive observation |
+|---|---|
+| **Established** recurring dips | A different source could be fading in the aperture. Gaia image positions depend on how we model motion within each visit. Fast resolved imaging showing a neighbor disappearing would move the signal to that source. |
+| **Probable** 12.7-minute white dwarf pair | The dips barely differ. A bright and a faint component in a shorter orbit could hide one eclipse. Velocities repeating every 381.86 s would favor that orbit. Polarized pulses locked to stellar rotation would challenge the eclipse interpretation. |
+| **Suggestive** gravitational radiation | A 0.1 solar mass companion about 14 AU away can supply half the apparent drift with essentially the same timing residual. Changing curvature, systemic velocity shifts or independently measured masses inconsistent with the inferred chirp mass would change the interpretation. |
+
+## A test with a fast camera
+
+Observe for at least an hour with a 1–3 s cadence and a GPS-checked clock. A continuous run covers nine or ten dips and looks for a faint secondary halfway between them. The two proposed orbital periods **predict the same bright dips**. Different depths or colors on alternating dips and phase-resolved velocities can break that ambiguity. A later season can separate the clocks below.
+
+| Night at Cerro Tololo, UTC date | Predicted dip UTC | BJD TDB | Conservative timing uncertainty | Nearby steady dip relative to prediction |
+|---|---|---:|---:|---:|
+| 2027 Jan 15 | 05:02:01 | 2461420.712781 | ±41 s | −21 s |
+| 2027 Feb 15 | 04:01:53 | 2461451.672339 | ±42 s | −7 s |
+| 2027 Mar 15 | 01:58:12 | 2461479.586767 | ±42 s | +6 s |
+| 2028 Feb 15 | 04:01:57 | 2461816.672376 | ±51 s | +175 s |
+
+These are examples, with one standard error within the frozen changing family. The steady column gives the median time of a particular competing cycle. The [full timetable](evidence.json) gives 44 events, four models and 68% and 95% ranges. On the last date the steady model’s 95% interval runs from +112 to +240 s, while the changing model spans −72 to +72 s. Record the entire interval and neighboring cycles. Use the barycentric times to recalculate UTC for a different observatory or revised leap seconds.
 
 ## External Handoff
 - The [Burdge ultracompact-binary team](https://arxiv.org/abs/2009.02567) is a suitable specialist group for the maintainer to approach.

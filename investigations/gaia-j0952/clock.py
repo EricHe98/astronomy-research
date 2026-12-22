@@ -2,6 +2,7 @@
 
 import json
 import warnings
+from functools import lru_cache
 from hashlib import sha256
 
 import numpy as np
@@ -16,6 +17,7 @@ grid, weight = roots_legendre(9)
 weight /= 2
 
 
+@lru_cache(maxsize=1)
 def start():
     r = pd.read_csv(P / "cycles.csv").iloc[0]
     t = -1200.0 * DAY
@@ -26,10 +28,8 @@ def start():
     return t, p, r.pdot
 
 
-T0, PER, DT = start()
-
-
 def eph(v):
+    T0, PER, _ = start()
     return (T0 + v[0], PER + v[1] * 1.0e-5, v[2] * 1.0e-12)
 
 
@@ -81,7 +81,7 @@ def estimate(q, kind="disc", init=None, constant=False, same=False, gaussian=Fal
             [
                 0.0,
                 0.0,
-                DT * 1.0e12,
+                start()[2] * 1.0e12,
                 0.39,
                 0.39,
                 0.0,

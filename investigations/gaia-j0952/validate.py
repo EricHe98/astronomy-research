@@ -7,7 +7,7 @@ from astropy.time import Time
 from astropy.utils import iers
 from scipy.special import ndtr
 
-from archive import DAY, DEC, HERE, RA, P, gaia, ground, southern
+from archive import DAY, DEC, RA, P, gaia, ground, southern
 from clock import distances, seal
 
 iers.conf.auto_download = False
@@ -323,7 +323,7 @@ def run():
     data.loc[data.power < 0.1, ["beta", "nominal", "jack", "z", "free", "min_beta", "max_beta"]] = (
         np.nan
     )
-    data.to_csv(HERE / "checks.csv", index=False, float_format="%.8g", lineterminator="\n")
+    data.to_csv(P / "checks.csv", index=False, float_format="%.8g", lineterminator="\n")
     print(data.round(3).to_string(index=False))
 
 

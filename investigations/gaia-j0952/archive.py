@@ -31,8 +31,9 @@ def cached(name, url, args, start, post=False):
     if not path.exists():
         for trial in range(5):
             try:
-                opt = {"data" if post else "params": args}
-                r = requests.request("POST" if post else "GET", url, **opt, timeout=(25, 600))
+                use_post = post and trial % 2 == 1
+                opt = {"data" if use_post else "params": args}
+                r = requests.request("POST" if use_post else "GET", url, **opt, timeout=(25, 300))
                 r.raise_for_status()
                 body = r.content
                 if not body.startswith(start) or b"<" in body[-8192:]:
@@ -72,7 +73,11 @@ def batch(name):
 
 def target(sid=SID):
     row = MANIFEST[MANIFEST.source_id == sid].iloc[0]
-    data = batch(row.batch)
+    # A one-source GET allows a clean candidate replay while large batches queue.
+    if sid == SID and not (P / (row.batch + ".csv.gz")).exists():
+        data = download([SID], "EPOCH_PHOTOMETRY_CCD", "EPOCH_PHOTOMETRY_CCD.csv.gz")
+    else:
+        data = batch(row.batch)
     return data[data.source_id == sid].sort_values("transit_id").reset_index(drop=True)
 
 
@@ -218,3 +223,66 @@ def nearby():
     )
     data["sep"] = np.hypot((data.ra - RA) * np.cos(np.deg2rad(DEC)), data.dec - DEC) * 3600.0
     return data.sort_values("sep")
+
+
+def prior_work():
+    """Repeat the DR4 source and variability cross-identification without TAP."""
+    import pyarrow.parquet as pq
+
+    # HEALPix root face 9, then quadrants 1,2,3 for this source.
+    h = int(SID) >> 35
+    assert h >> 24 == 9 and [(h >> i) & 3 for i in [22, 20, 18]] == [1, 2, 3]
+    rows = {}
+    for name, digests in {
+        "VariSummary": ["ab81934e3002e8aa87dcec6cc8e7047b069af761bdc493f8554676b7297899e9"],
+        "VariClassifierResult": [
+            "ced2da951e36f92ab593b829bb11a5418c5f931596ddbc903f26f76ba672e5f6"
+        ],
+        "VariClassifierFeature": [
+            "668bc9b6471ddd858cb3b7b0eabc070bb281138296da8be0879ac36c1db6b9ea"
+        ],
+        "VariEclipsingBinary": ["325277655bcef4e9256b3eb04a60e4bfdedbed76fecbdc3449e219e8b1b88e03"],
+        "VariShortTimescale": ["7ca7f39ffa0ac036ab46efceebac5d231946cac91472432bc241321cd2531d34"],
+        "VariRotationModulation": [
+            "5930a0bcbffc73fe3173795c8c99d747d2752389179382af054bb95922844552"
+        ],
+        "GaiaSource": [
+            "6b80a60900bbcba51713787a5b97eb7b7875fb4dd03246ef003c2238db2ddb17",
+            "f96c2561ee2a5f4ba032aa3b2c98597f8f5c5a57b3650b4d2306aa40830a7af3",
+        ],
+    }.items():
+        base = "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+        base += (
+            ("" if name == "GaiaSource" else "Variability/")
+            + name
+            + "/data/region=9123/sector_001/"
+        )
+        pieces = []
+        for i, expected in enumerate(digests, 1):
+            path = P / f"{name}_9123_001_{i:03d}.parquet"
+            if not path.exists():
+                with requests.get(base + path.name, stream=True, timeout=(30, 180)) as response:
+                    response.raise_for_status()
+                    temp = path.with_suffix(".partial")
+                    with temp.open("wb") as f:
+                        for part in response.iter_content(1024 * 512):
+                            f.write(part)
+                    temp.replace(path)
+            assert sha256(path.read_bytes()).hexdigest() == expected
+            pieces.append(pq.read_table(path, filters=[("source_id", "=", int(SID))]).to_pandas())
+        table = pd.concat(pieces, ignore_index=True)
+        print(name, len(table))
+        if len(table):
+            assert len(table) == 1
+            table.to_csv(P / ("priority-" + name + ".csv"), index=False)
+            rows[name] = table
+    print(rows["VariSummary"][["num_selected_g_fov", "time_duration_g_fov", "range_mag_g_fov"]])
+    print(
+        rows["VariClassifierResult"][["classifier_best_class_name", "classifier_best_class_prob"]]
+    )
+    print(rows["VariClassifierFeature"][["ls_frequency", "model_frequency"]])
+    print(rows["GaiaSource"][["parallax", "parallax_error", "pmra", "pmdec", "ruwe"]])
+
+
+if __name__ == "__main__":
+    prior_work()

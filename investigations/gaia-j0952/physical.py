@@ -236,7 +236,129 @@ def run(repeat=False):
     (P / ("repeat.json" if repeat else "physical.json")).write_text(json.dumps(output, indent=2))
 
 
+def integrated(q, z, mult, order=5):
+    """Integrate the linear light fraction analytically, with the same uniform prior.
+
+    At fixed radii and inclination, loss = b + f*a. After removing a
+    constant, the log likelihood ratio is C + B*f - A*f*f/2. Use log CDF
+    differences in either tail. Half precision here means double variance.
+    """
+    from scipy.special import log_ndtr
+
+    d, odd, w, v = fold(q, mult)
+    grid, wt = np.polynomial.legendre.leggauss(order)
+    s = np.sin(2 * np.pi * (d[:, None] + 2.21 * grid) / (mult * PER)) ** 2
+    minimum = s.min(axis=1)
+    chunks = []
+    for i in range(0, len(z), 512):
+        batch = z.iloc[i : i + 512]
+        x, y, ci = [batch[k].to_numpy()[:, None] for k in ("x", "y", "cosi")]
+        active = minimum <= np.max((x + y) ** 2)
+        phase = s[active]
+        wd, vd = w[active], v[active]
+        disk = np.zeros((len(x), len(wd)))
+        for j, weight in enumerate(wt):
+            r = np.sqrt(phase[:, j] + ci**2 * (1 - phase[:, j]))
+            live = np.nonzero(r < x + y)
+            disk[live] += weight / (2 * np.pi) * area(r[live], x[live[0], 0], y[live[0], 0])
+        b = disk * odd[active] / y**2
+        a = disk * (~odd[active]) / x**2 - b
+
+        def dot(l, r):
+            return (l * r) @ wd - (l @ wd) * (r @ wd) / w.sum()
+
+        A = dot(a, a)
+        B = a @ vd - dot(a, b)
+        C0 = b @ vd - 0.5 * dot(b, b)
+
+        def marginal(power):
+            # Near a tangent eclipse A and B may both vanish.
+            out = power * C0
+            good = A > 1.0e-8
+            t = np.sqrt(power * A[good])
+            u = power * B[good] / t
+            hi = np.maximum(u, t - u)
+            lo = hi - t
+            xhi, xlo = log_ndtr(hi), log_ndtr(lo)
+            # For positive lo evaluate survival probabilities instead.
+            tail = lo > 0
+            xhi[tail], xlo[tail] = log_ndtr(-lo[tail]), log_ndtr(-hi[tail])
+            out[good] += (
+                0.5 * u * u
+                + 0.5 * np.log(2 * np.pi)
+                - np.log(t)
+                + xhi
+                + np.log(-np.expm1(xlo - xhi))
+            )
+            out[~good] += power * (0.5 * B[~good] - A[~good] / 6)
+            return out
+
+        chunks.append(np.stack([marginal(1.0), marginal(0.5)]))
+    return np.hstack(chunks)
+
+
+def converge(bits=18, count=4, order=5):
+    """Independent randomized quadratures. Integrate over the same physical priors."""
+    runs = []
+    q = measured(series(target()))
+    for j in range(count):
+        results = {}
+        seed = 70201 + 137 * j
+        for mult in (1, 2):
+            u = qmc.Sobol(d=6, scramble=True, seed=seed + mult).random_base2(bits)
+            # Half the short-period proposals concentrate on low chirp masses.
+            # Correct by the full mixture density, before conditioning on detachment.
+            if mult == 1:
+                focused = u[:, 5] < 0.5
+                u[focused, 0] *= 0.08 / 1.07
+                u[focused, 1] = (0.10 + 0.45 * u[focused, 1]) / 1.07
+                flip = u[:, 5] < 0.25
+                u[flip, :2] = u[flip, :2][:, ::-1]
+            z = draws(u, mult)
+            z = z[z.valid].reset_index(drop=True)
+            small, large = np.minimum(z.m, z.n), np.maximum(z.m, z.n)
+            within = (small < 0.21) & (large >= 0.23) & (large < 0.68)
+            density = (
+                0.5 + within.to_numpy() * 0.25 * 1.07**2 / (0.08 * 0.45)
+                if mult == 1
+                else np.ones(len(z))
+            )
+            offset = -np.log(density)
+            shape, broad = integrated(q, z, mult, order)
+            spread = np.hypot(0.10 * z.dp.to_numpy(), SD)
+            delta = PDOT - z.dp.to_numpy()
+            direct = log_density(delta, spread)
+            accel = log_density(delta, np.hypot(spread, PER * 6.0e-6 / C))
+            cells = {}
+            for name, score0 in dict(
+                shape=shape,
+                isolated=shape + direct,
+                acceleration=shape + accel,
+                broad=broad + direct,
+                broad_accel=broad + accel,
+            ).items():
+                logw = score0 + offset
+                assert np.isfinite(logw).all()
+                cells[name] = dict(
+                    logZ=logsumexp(logw) - logsumexp(offset),
+                    ess=np.exp(2 * logsumexp(logw) - logsumexp(2 * logw)),
+                )
+            results[str(mult)] = cells
+        for label, prob, acc, broad in [
+            ("neutral", 0.5, 0.1, False),
+            ("skeptical", 0.01, 0.5, True),
+        ]:
+            x = weights(results["1"], results["2"], prob, acc, broad)
+            results[label] = sum(v for k, v in x.items() if k.startswith("2_"))
+        print(seed, results["neutral"], results["skeptical"], results["1"]["isolated"], flush=True)
+        runs.append(dict(seed=seed, n=2**bits, order=order, **results))
+    (P / "convergence.json").write_text(json.dumps(runs, indent=2))
+
+
 if __name__ == "__main__":
     import sys
 
-    run("repeat" in sys.argv)
+    if "converge" in sys.argv:
+        converge(19, 4)
+    else:
+        run("repeat" in sys.argv)

@@ -200,6 +200,222 @@ def outer():
     return rows
 
 
+def center_check(z):
+    # Times are seconds relative to the tangent ephemeris. Sort by time,
+    # never by the per-batch transit index, which wraps in the middle.
+    z = z.sort_values("k")
+    x = z.k.to_numpy() / 1.0e5
+    y = z.oc.to_numpy()
+    w = 1.0 / np.hypot(1.0, 0.5 * (z.hi - z.lo).to_numpy())
+    t = E + PER * z.k.to_numpy() + y
+    group = np.cumsum(np.r_[True, np.diff(t) > DAY])
+
+    def fit(keep, deg):
+        coef = np.polyfit(x[keep], y[keep], deg, w=w[keep])
+        res = y[keep] - np.polyval(coef, x[keep])
+        return dict(
+            coef=coef.tolist(),
+            rms=np.sqrt(np.average(res**2, weights=w[keep] ** 2)),
+            dp=2 * coef[0] / (PER * 1.0e10) if deg == 2 else 0.0,
+        )
+
+    return dict(
+        years=np.ptp(t) / (365.25 * DAY),
+        groups=int(group.max()),
+        constant=fit(group > 0, 1),
+        quadratic=fit(group > 0, 2),
+        omit_dp=[fit(group != g, 2)["dp"] for g in np.unique(group)],
+    )
+
+
+def alternatives(q, z):
+    """Evaluate a surface-contrast bound and exact circular light-time counterexamples."""
+    from validate import fraction
+
+    # A fixed, isotropically radiating map, intensity 0..Imax. The flux
+    # is the integral of I(n) max(n.dot(view),0). Its largest possible fall
+    # through an angle theta is pi Imax sin(theta/2). Boxcar averaging
+    # preserves the bound. At half the maximum disk brightness, this
+    # gives a deliberately steep, symmetric V-shaped recovery envelope.
+    d, k = distances(q.t.to_numpy(), E, PER, DP)
+    t, dt, y, err = (q[a].to_numpy() for a in ["t", "dt", "loss", "error"])
+    grid, wt = np.polynomial.legendre.leggauss(25)
+    tests = []
+    for interval in [PER, 2 * PER]:
+        r = abs(d[:, None] + grid * dt[:, None] / 2)
+        for minimum in [0.5, 0.25]:
+
+            def profile0(v):
+                baseline, depth = v
+                return baseline + (
+                    np.maximum(0, depth - (1 - baseline) * np.sin(np.pi * r / interval) / minimum)
+                    @ (wt / 2)
+                )
+
+            fit = least_squares(
+                lambda a: robust((profile0(a) - y) / err), [0, 0.35], bounds=([-0.1, 0], [0.1, 1])
+            )
+            tests.append(
+                dict(period=interval, mean_over_max=minimum, depth=fit.x[1], cost=2 * fit.cost)
+            )
+    # At a fixed phase lag, bound the required mean/max brightness of
+    # any such surface using a prediction-defined within-visit contrast.
+    t0 = q.copy()
+    t0["mu"] = fraction(t, dt, blur=False)
+    pairs = []
+    for visit, a in t0.groupby("visit"):
+        deep = a.loc[a.mu.idxmax()]
+        b = a[(abs(a.t - deep.t) >= 13) & (abs(a.t - deep.t) < 21)]
+        if deep.mu < 0.30 or b.empty:
+            continue
+        other = b.loc[b.mu.idxmin()]
+        pairs.append(
+            (
+                int(visit),
+                float(deep.loss - other.loss),
+                float(abs(deep.t - other.t)),
+                float(np.hypot(deep.error, other.error)),
+                float(deep.t),
+            )
+        )
+    x = np.array(sorted(pairs, key=lambda p: p[-1]))
+    groups = np.cumsum(np.r_[True, np.diff(x[:, 4]) > 5 * DAY])
+
+    def avg(sel):
+        return np.average(x[sel, 1], weights=x[sel, 3] ** -2)
+
+    vals = [avg(groups != g) for g in np.unique(groups)]
+    contrast = dict(
+        pairs=[r[:4] for r in pairs],
+        blocks=len(vals),
+        drop=avg(groups > 0),
+        largest_allowed_at_half=2 * np.sin(np.pi * x[:, 2].max() / PER) * (1 - V[5]),
+        se=max(np.sum(x[:, 3] ** -2) ** -0.5, np.std(vals) * np.sqrt(len(vals) - 1)),
+    )
+    # Use the measured integer counts throughout. Compare curvature with
+    # the same linear nuisance terms removed for every prescribed delay.
+    t = z.k.to_numpy() * PER
+    obs = z.oc.to_numpy()
+    w = 1 / np.hypot(1, 0.5 * (z.hi - z.lo).to_numpy())
+    full = 0.5 * DP / PER * t * t
+
+    def score(delay):
+        coef = np.polyfit(t / DAY, obs - delay, 1, w=w)
+        return np.sqrt(np.average((obs - delay - np.polyval(coef, t / DAY)) ** 2, weights=w * w))
+
+    lt = []
+    for frac in [0.5, 1.0]:
+        acceleration = frac * c.value * abs(DP / PER)
+        for m in [0.1, 0.5, 1.0]:
+            a = np.sqrt(GM_sun.value * m / acceleration)
+            omega = np.sqrt(GM_sun.value * (1 + m) / a**3)
+            delay = (1 - frac) * full - 2 * acceleration / (omega**2 * c.value) * np.sin(
+                0.5 * omega * t
+            ) ** 2
+            lt.append(
+                dict(
+                    mass=m,
+                    fraction=frac,
+                    radius_au=a / au.value,
+                    period_yr=2 * np.pi / omega / (DAY * 365.25),
+                    rms_s=score(delay),
+                )
+            )
+    return dict(surface=tests, contrast=contrast, light_time=lt, quadratic_rms_s=score(full))
+
+
+def photocenter(q, excise=True):
+    """Does the image move during deep fades? Use Gaia AF2-9 one-dimensional windows."""
+    from archive import SID, images
+    from screen import seq
+    from validate import fraction
+
+    visits = images(SID).reindex(target().transit_id)
+    pos, charge, scan = [], [], []
+    rows = q[q.af.ge(2)].copy()
+    for r in rows.itertuples():
+        v = visits.iloc[r.visit]
+        assert v.g_class == 3 and seq(v.n_samp_al)[r.af] == 12
+        pix = seq(v.af19_samples)[6:].reshape(-1, 12)[r.af - 2]
+        x = seq(v.sample_pos_al)[r.af] + np.arange(12) * seq(v.sample_size_al)[r.af]
+        pos.append(x)
+        charge.append(pix)
+        scan.append(np.deg2rad(seq(v.scan_pos_angle)[r.af]))
+    u, b = np.array(pos), np.array(charge)
+    good = np.isfinite(u + b).all(axis=1) & np.isfinite(scan)
+    missing = int(sum(~good))
+    excursions = []
+    for i in np.unique(rows.visit):
+        sel = (rows.visit.to_numpy() == i) & good
+        if excise and sel.any() and np.ptp(u[sel, 5]) > 500:
+            excursions.append(int(i))
+            good[sel] = False
+    angle, u, b, rows = np.array(scan)[good], u[good], b[good], rows[good]
+    assert len(rows) > 0
+    loss = fraction(rows.t.to_numpy(), rows.dt.to_numpy(), blur=False)
+    design = -np.c_[np.sin(angle), np.cos(angle)] * (loss / (1 - loss))[:, None]
+    block = np.cumsum(np.r_[True, np.diff(rows.t.to_numpy()) > 5 * DAY])
+    visit = rows.visit.to_numpy()
+    for i in np.unique(visit):
+        u[visit == i] -= np.median(u[visit == i])
+
+    def fit_center(pixels, width):
+        # Positive correlation with an offset Gaussian, fitting a constant
+        # under each profile and a free amplitude. No phase-dependent cuts.
+        trial = np.arange(-220.0, 221.0, 2.0)
+        out = []
+        for j in range(0, len(u), 100):
+            basis = np.exp(-0.5 * ((u[j : j + 100, None, :] - trial[None, :, None]) / width) ** 2)
+            basis -= basis.mean(2, keepdims=True)
+            score = (basis * pixels[j : j + 100, None, :]).sum(2) / np.linalg.norm(basis, axis=2)
+            out.extend(trial[np.argmax(score, 1)])
+        return np.array(out)
+
+    def regress(center, trend):
+        x = np.c_[design, center].copy()
+        for i in np.unique(visit):
+            m = visit == i
+            a = np.ones((m.sum(), 1))
+            if trend:
+                a = np.c_[a, rows.af.to_numpy()[m]]
+            x[m] -= a @ np.linalg.lstsq(a, x[m], rcond=None)[0]
+
+        def estimate(g):
+            return np.linalg.lstsq(x[g, :2], x[g, 2], rcond=None)[0]
+
+        point = estimate(block > 0)
+        v = np.stack([estimate(block != g) for g in np.unique(block)])
+        cov = np.cov(v, rowvar=False, bias=True) * (len(v) - 1)
+        return dict(
+            offset_mas=point.tolist(),
+            se_mas=np.sqrt(cov.diagonal()).tolist(),
+            cov=cov.tolist(),
+            edge=int((abs(center) >= 220).sum()),
+        )
+
+    out = {}
+    for width in (38, 50, 65):
+        center = fit_center(b, width)
+        for trend in (False, True):
+            out[str(width) + ("_linear" if trend else "_level")] = regress(center, trend)
+
+    # Sensitivity check only. Mix copies of the observed profile separated
+    # by 60 mas with equal baseline light, dim just one of the two copies.
+    def shifted(dx):
+        return np.stack([np.interp(xx - d, xx, yy) for xx, yy, d in zip(u, b, dx)])
+
+    for label, d in [("east", np.sin(angle)), ("north", np.cos(angle))]:
+        left, right = shifted(-30 * d), shifted(30 * d)
+        fixed = fit_center(0.5 * (left + right), 50)
+        eclipse = fit_center((0.5 * left + (0.5 - loss[:, None]) * right) / (1 - loss[:, None]), 50)
+        out[label + "_recovery_mas"] = regress(eclipse - fixed, False)["offset_mas"]
+    out["windows"] = len(rows)
+    out["missing"] = missing
+    out["excursions"] = excursions
+    out["deep_windows"] = int(sum(loss > 0.2))
+    return out
+
+
 def evaluate():
     q = measured(series(target()))
     d = pd.read_csv(P / "decam.csv")
@@ -213,8 +429,60 @@ def evaluate():
     print(pd.DataFrame(models).round(5))
     a = outer()
     print(pd.DataFrame(a).round(4))
-    out = dict(forecasts=result, weights=models, outer=a, field=field)
+    out = dict(
+        forecasts=result,
+        weights=models,
+        outer=a,
+        field=field,
+        center_check=center_check(z),
+        alternatives=alternatives(q, z),
+        photocenter=photocenter(q),
+        all_coordinates=photocenter(q, False),
+    )
     (P / "diagnostics.json").write_text(json.dumps(out, indent=2))
+
+
+def fingerprints():
+    """Canonical text for the star only. Ignore row order and transport gzip headers."""
+    from hashlib import sha256
+
+    from archive import SID, target
+
+    inputs = {}
+    for key, data in [
+        ("EPOCH_PHOTOMETRY_CCD", target()),
+        ("EPOCH_PHOTOMETRY", pd.read_csv(P / "visits.csv.gz", dtype=str)),
+        ("EPOCH_IMAGE", pd.read_csv(P / ("image_" + SID + ".csv.gz"), dtype=str)),
+    ]:
+        t = data.sort_values("transit_id").to_csv(index=False, lineterminator="\n").encode()
+        inputs[key] = dict(rows=len(data), sha256=sha256(t).hexdigest())
+    for key in ("nsc", "dates", "neighbor", "sky", "skydate", "skypool", "skycontrol"):
+        header, *lines = (P / (key + ".csv")).read_text(encoding="utf-8").splitlines()
+        t = ("\n".join([header] + sorted(lines)) + "\n").encode()
+        inputs[key] = dict(rows=len(lines), sha256=sha256(t).hexdigest())
+    return inputs
+
+
+def readable(obj, n=0):
+    """Keep one object per table row and group long plot arrays for review."""
+
+    def compact(x):
+        return json.dumps(x, ensure_ascii=False, allow_nan=False)
+
+    pad = "  " * (n + 1)
+    sep = ",\n" + pad
+    if isinstance(obj, dict) and obj:
+        body = sep.join(compact(str(k)) + ": " + readable(v, n + 1) for k, v in obj.items())
+        return "{\n" + pad + body + "\n" + "  " * n + "}"
+    if isinstance(obj, list) and len(compact(obj)) > 160:
+        if isinstance(obj[0], (list, dict)):
+            body = sep.join(
+                compact(x) if len(compact(x)) < 900 else readable(x, n + 1) for x in obj
+            )
+        else:
+            body = sep.join(compact(obj[i : i + 12])[1:-1] for i in range(0, len(obj), 12))
+        return "[\n" + pad + body + "\n" + "  " * n + "]"
+    return compact(obj)
 
 
 def summary():
@@ -222,10 +490,21 @@ def summary():
     # sensitivity analyses and must not be multiplied together.
     out = {
         name: json.loads((P / (name + ".json")).read_text())
-        for name in ("diagnostics", "physical", "repeat")
+        for name in (
+            "diagnostics",
+            "physical",
+            "repeat",
+            "convergence",
+            "figure",
+            "forecast",
+            "timetable",
+            "ensembles",
+        )
     }
     q = pd.read_csv(P / "periods.csv")
     timing = pd.read_csv(P / "centres.csv")
+    out["inputs"] = fingerprints()
+    out["checks"] = json.loads((pd.read_csv(P / "checks.csv")).to_json(orient="records"))
     out["centres"] = timing[["visit", "k", "oc", "lo", "hi"]].round(5).to_dict("records")
     out["representatives"] = {
         label: item.to_dict()
@@ -246,9 +525,7 @@ def summary():
     out["scrambles"] = dict(
         count=len(n), best=n.gain.max(), observed=float(pd.read_csv(P / "cycles.csv").gain.max())
     )
-    (HERE / "evidence.json").write_text(
-        json.dumps(out, indent=2, allow_nan=False) + "\n", encoding="utf8", newline="\n"
-    )
+    (HERE / "evidence.json").write_text(readable(out) + "\n", encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":

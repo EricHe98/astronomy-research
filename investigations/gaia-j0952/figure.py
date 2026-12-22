@@ -1,5 +1,7 @@
 """One evidence figure. All plots use measured or exposure-integrated quantities."""
 
+import json
+
 import matplotlib
 from astropy.time import Time
 
@@ -26,6 +28,7 @@ TEAL = "#007c73"
 OCHRE = "#a45b1e"
 PAPER = "#ffffff"
 E, PER, DP = seal["epoch"]
+PLOT = {}
 
 
 def style(ax):
@@ -104,6 +107,12 @@ def folded(ax):
     ax.plot(
         xx, 100 * (1.0 - y) / (1.0 - v[5]), lw=1.9, color=OCHRE, ls=(0, (4, 2)), label="Smooth wave"
     )
+    PLOT["fold"] = dict(
+        bins=[],
+        curve_s=xx.round(4).tolist(),
+        eclipse_pct=(100 * (1 - p)).round(5).tolist(),
+        wave_pct=(100 * (1 - y) / (1 - v[5])).round(5).tolist(),
+    )
     for left in np.arange(-50, 50, 4):
         g = b[b.d.between(left, left + 4, inclusive="left")].copy()
         if len(g) < 3:
@@ -114,6 +123,15 @@ def folded(ax):
         h = g.visit_group.to_numpy()
         jack = [np.average(z[h != i], weights=w[h != i]) for i in np.unique(h) if np.any(h != i)]
         sd = max(w.sum() ** -0.5, np.std(jack) * np.sqrt(len(jack) - 1) if len(jack) > 1 else 0.0)
+        PLOT["fold"]["bins"].append(
+            dict(
+                n=len(g),
+                groups=len(np.unique(h)),
+                seconds=np.average(g.d, weights=w),
+                pct=100 * (1 - value) / (1 - v[5]),
+                se_pct=100 * sd / (1 - v[5]),
+            )
+        )
         ax.errorbar(
             np.average(g.d, weights=w),
             100 * (1 - value) / (1.0 - v[5]),
@@ -149,6 +167,14 @@ def timing(ax):
     err = np.column_stack([z.oc - z.lo, z.hi - z.oc]).clip(0.2)
     sigma = np.hypot(err.mean(1), 1.0)
     coef = np.polyfit((t - E) / DAY, z.oc, 1, w=1 / sigma)
+    PLOT["timing"] = dict(
+        bjd_tdb=(2459000.5 + t / DAY).round(9).tolist(),
+        error_s=np.hypot(err, 1.0).round(5).tolist(),
+        jyear=yr(a).round(7).tolist(),
+        curve_s=delay.round(5).tolist(),
+        sigma_s=sd.round(5).tolist(),
+        linear_s=np.polyval(coef, (a - E) / DAY).round(5).tolist(),
+    )
     ax.fill_between(yr(a), delay - sd, delay + sd, alpha=0.18, color=BLUE, lw=0)
     ax.plot(yr(a), delay, color=BLUE, lw=2.5, label="Shortening interval")
     ax.plot(
@@ -186,13 +212,29 @@ def ground(ax):
 
     obs = centered(b.loss)
     pred = centered(b.pred)
+    ensemble = json.loads((P / "forecast.json").read_text())["all"]
+    original = pd.read_csv(P / "decam.csv")
+    assert original.exposure.to_list() == b.exposure.to_list()
+    alt = np.array(ensemble["local"]["mean"])
+    b["observed_pct"] = 100 * (1 - np.exp(-obs))
+    b["minus_pct"] = 100 * np.exp(-obs) * np.expm1(b.error)
+    b["plus_pct"] = -100 * np.exp(-obs) * np.expm1(-b.error)
+    b["frozen_pct"] = 100 * (1 - np.exp(-pred))
+    b["local_pct"] = 100 * (1 - np.exp(-alt))
+    b["bjd_tdb"] = 2459000.5 + b.t / DAY
+    PLOT["decam"] = b[
+        "exposure campaign filter bjd_tdb dt controls observed_pct minus_pct plus_pct frozen_pct local_pct".split()
+    ].to_dict("records")
     xpos = np.arange(len(b))
     # All source errors including the reference-star floor, before subtracting
     # a filter mean. Display each measurement once even for low leverage.
     ax.axvspan(5.5, 20.5, color="#edf5f6", zorder=-2)
-    ax.axhline(0, color=OCHRE, lw=1.6, ls=(0, (4, 2)), label="No dip")
+    ax.axhline(0, color=GREY, lw=1.0, ls=(0, (4, 2)))
+    ax.scatter(
+        xpos + 0.24, b.local_pct, marker="_", s=56, lw=2, color=OCHRE, zorder=4, label="Steady"
+    )
     ax.errorbar(
-        xpos - 0.09,
+        xpos - 0.23,
         100 * (1 - np.exp(-obs)),
         yerr=100
         * np.vstack([np.exp(-obs) * np.expm1(b.error), np.exp(-obs) * (-np.expm1(-b.error))]),
@@ -206,7 +248,7 @@ def ground(ax):
         zorder=4,
     )
     ax.scatter(
-        xpos + 0.1,
+        xpos,
         100 * (1 - np.exp(-pred)),
         marker="D",
         s=39,
@@ -214,7 +256,7 @@ def ground(ax):
         edgecolors="white",
         lw=0.65,
         zorder=5,
-        label="Gaia prediction",
+        label="Frozen",
     )
     ax.text(13, 18.2, "One night in 2018", color=TEAL, ha="center", fontsize=10.2)
     ax.set(
@@ -260,7 +302,7 @@ def run():
     fig.text(
         0.061,
         0.896,
-        "J0952−3827    /    Probable eclipsing white dwarf pair    /    The two dips look almost identical.",
+        "J0952−3827    /    Established dips    /    Probable white dwarf pair    /    One eclipse or two per orbit?",
         fontsize=13,
         color=GREY,
     )
@@ -269,7 +311,7 @@ def run():
     )
     header(fig, 0.061, 0.817, "A", "One possible orbit")
     header(fig, 0.552, 0.817, "B", "Gaia caught a brief loss of light")
-    header(fig, 0.061, 0.442, "C", "A steady period misses the timing")
+    header(fig, 0.061, 0.442, "C", "The dips arrive early in Gaia")
     header(fig, 0.552, 0.442, "D", "A second telescope saw the dips")
     orbit(fig.add_axes([0.055, 0.513, 0.419, 0.279]))
     folded(fig.add_axes([0.583, 0.548, 0.364, 0.232]))
@@ -293,6 +335,7 @@ def run():
         color=GREY,
         fontsize=10.25,
     )
+    (P / "figure.json").write_text(json.dumps(PLOT, allow_nan=False, indent=2))
     fig.savefig(HERE / "eclipses.png", dpi=175)
     fig.savefig(P / "preview.png", dpi=100)
     plt.close(fig)

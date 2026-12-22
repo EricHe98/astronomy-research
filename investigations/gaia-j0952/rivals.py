@@ -122,5 +122,281 @@ def compare():
         print("N", len(b), eph(v), np.round(v[3:7], 4), "cost", round(chi, 1), flush=True)
 
 
+def pulse(t, duration, coef, shape):
+    """All trial clocks use the same two free depths and analytic boxcar integrals."""
+    epoch, per, dot, even, odd, zero, width = coef
+    d, k = distances(t, epoch, per, dot)
+    # Sum adjacent pulses too, for long integrations near a phase boundary.
+    amp = np.where(k % 2, odd, even)
+
+    def area(x):
+        if shape == "gauss":
+            return np.sqrt(2 * np.pi) * width * ndtr(x / width)
+        u = np.clip(x / width, -1, 1)
+        return width * 0.5 * (u + np.sin(np.pi * u) / np.pi)
+
+    def part(x):
+        return (area(x + duration / 2) - area(x - duration / 2)) / duration
+
+    return zero + amp * part(d) + (odd + even - amp) * (part(d - per) + part(d + per))
+
+
+def trial(q, start, shape, fixed):
+    t, dt, y, err = [q[k].to_numpy() for k in ("t", "dt", "loss", "error")]
+    base = np.array(start)
+    scale = np.array([1.0, 1.0e-5, 1.0e-12, 1.0, 1.0, 1.0, 1.0])
+    active = np.arange(7) != (2 if fixed else -1)
+
+    def values(u):
+        a = base.copy()
+        a[active] += u * scale[active]
+        return a
+
+    def residual(u):
+        return robust((pulse(t, dt, values(u), shape) - y) / err)
+
+    def jac(u):
+        step = np.array([0.001, 0.0003, 0.0003, 0.00002, 0.00002, 0.00002, 0.0005])[active]
+        return np.stack(
+            [(residual(u + i) - residual(u - i)) / (2 * h) for i, h in zip(np.diag(step), step)], 1
+        )
+
+    lo, hi = bounds(base[1], shape)
+    lo[:3] = base[:3] - scale[:3] * [50, 60, 20]
+    hi[:3] = base[:3] + scale[:3] * [50, 60, 20]
+    result = least_squares(
+        residual,
+        np.zeros(active.sum()),
+        jac=jac,
+        x_scale="jac",
+        ftol=2.0e-8,
+        bounds=(((lo - base) / scale)[active], ((hi - base) / scale)[active]),
+        max_nfev=700,
+    )
+    if not result.success:
+        raise RuntimeError((result.message, result.optimality, result.x, result.cost))
+    cov = np.zeros((7, 7))
+    cov[np.ix_(active, active)] = np.linalg.pinv(result.jac.T @ result.jac)
+    return values(result.x), cov, result.cost * 2
+
+
+def bounds(per, shape):
+    return (
+        np.array([-np.inf] * 3 + [0.0, 0.0, -0.12, 2.8]),
+        np.array(
+            [np.inf] * 3
+            + [
+                1.0,
+                1.0,
+                0.12,
+                min(per * 0.15, 70.0) if shape == "gauss" else min(per * 0.30, 140.0),
+            ]
+        ),
+    )
+
+
+def families(q):
+    z = pd.read_csv(P / "periods.csv")
+    ref = np.array([E0, P0, S0, *seal["gauss"][3:7]])
+    b = z[z.dp.eq(0)]
+
+    def seed(row):
+        return row["epoch p dp even odd zero sigma".split()].to_numpy(float)
+
+    for name, start in [
+        ("clock", ref),
+        ("local", seed(b[abs(b.p - P0) < 0.0006].iloc[0])),
+        ("other", seed(z[~z.same_family].iloc[0])),
+        ("steady", seed(b.iloc[0])),
+    ]:
+        fixed = start[2] == 0
+        for shape in ("gauss", "cos"):
+            center = start.copy()
+            if shape == "cos":
+                center[-1] *= 2.355
+            par, curv, cost = trial(q, center, shape, fixed)
+            days = q.t.to_numpy() / 86400.0
+            covs = {"curvature": curv.tolist()}
+            for label, groups in [
+                ("campaign", np.cumsum(np.r_[True, np.diff(days) > 5])),
+                ("semester", np.floor(days / 182.625)),
+            ]:
+                a = np.stack(
+                    [trial(q[groups != g], par, shape, fixed)[0] for g in np.unique(groups)]
+                )
+                a = (a - par) / [1.0, 1.0e-5, 1.0e-12, 1.0, 1.0, 1.0, 1.0]
+                covs[label] = (np.cov(a, rowvar=False, bias=True) * (len(a) - 1)).tolist()
+            print(name, shape, cost, par, flush=True)
+            yield dict(name=name, shape=shape, par=par.tolist(), cost=cost, cov=covs)
+
+
+def draws(item, n=2048):
+    # Same standardized random variates per family. Draw one entire clock
+    # per realization to preserve correlations over years and across filters.
+    rng = np.random.default_rng(9523827)
+    par = np.array(item["par"])
+    lo, hi = bounds(par[1], item["shape"])
+    for key, cov in item["cov"].items():
+        vals, vec = np.linalg.eigh(cov)
+        L = (vec * np.sqrt(np.maximum(0.0, vals))) @ vec.T
+        a = par + rng.standard_normal((4 * n, 7)) @ L.T * [1.0, 1.0e-5, 1.0e-12, 1.0, 1.0, 1.0, 1.0]
+        ok = np.all((a > lo) & (a < hi), 1)
+        assert ok.sum() >= n
+        yield key, a[ok][:n], 1.0 - np.mean(ok)
+
+
+def forecasts(data, families):
+    from scipy.special import logsumexp
+
+    groups = pd.factorize(data.band)[0]
+    t, dt, y, e = [data[k].to_numpy() for k in ("t", "dt", "loss", "error")]
+    wt = e**-2
+
+    def center(a):
+        a = a.copy()
+        for g in np.unique(groups):
+            i = groups == g
+            a[..., i] -= np.average(a[..., i], axis=-1, weights=wt[i])[..., None]
+        return a
+
+    y = center(y)
+
+    def gain(x):
+        return ((2 * y - x) * x) @ wt
+
+    def stats(x):
+        return dict(
+            mean_gain=gain(x.mean(axis=0)),
+            mixture_gain=2 * (logsumexp(gain(x) / 2) - np.log(len(x))),
+            noisy_gain=2 * (logsumexp(gain(x) / 4.5) - np.log(len(x))),
+        )
+
+    out = {}
+    for name in dict.fromkeys(f["name"] for f in families):
+        joint, blocks = [], {}
+        for f in families:
+            if f["name"] != name:
+                continue
+            for method, a, bad in draws(f):
+                pred = pulse(t[None, :], dt[None, :], a.T[:, :, None], f["shape"])
+                loss = -np.log(np.maximum(0.01, (1 - pred) / (1 - a[:, 5, None])))
+                x = center(loss)
+                blocks[f["shape"] + "_" + method] = dict(rejected=bad, **stats(x))
+                joint.append(x)
+        x = np.vstack(joint)
+        out[name] = dict(
+            blocks=blocks, **stats(x), mean=x.mean(axis=0).tolist(), sd=x.std(axis=0).tolist()
+        )
+    for label, prior, score in [
+        ("nominal", [0.25] * 4, "mixture_gain"),
+        ("skeptical", [0.02, 0.33, 0.32, 0.33], "noisy_gain"),
+    ]:
+        logw = np.log(prior) + 0.5 * np.array([r[score] for r in out.values()])
+        for r, w in zip(out.values(), np.exp(logw - logsumexp(logw))):
+            r[label] = w
+    return out
+
+
+def uncertainty():
+    import json
+
+    q = measured(series(target()))
+    models = list(families(q))
+    (P / "ensembles.json").write_text(json.dumps(models, indent=2))
+    a = pd.read_csv(P / "decam.csv")
+    answer = {}
+    for label, b in [("all", a), ("omit2018", a[a.campaign != 58259])]:
+        out = forecasts(b, models)
+        print(label, pd.DataFrame(out).T[["mean_gain", "mixture_gain", "nominal", "skeptical"]])
+        answer[label] = out
+    (P / "forecast.json").write_text(json.dumps(answer, indent=2))
+    (P / "timetable.json").write_text(json.dumps(calendar(models), indent=2))
+
+
+def calendar(families):
+    """Return consecutive nominal events and the nearest rival centers to each one."""
+    from astropy.coordinates import AltAz, EarthLocation, SkyCoord
+    from astropy.time import Time
+    from astropy.utils import iers
+
+    from archive import DAY, DEC, RA
+    from validate import projection
+
+    iers.conf.auto_download = False
+    iers.conf.iers_degraded_accuracy = "warn"
+    site = EarthLocation.from_geodetic(-70.815, -30.165, 2200.0)
+    target = SkyCoord(RA, DEC, unit="deg")
+
+    def to_bjd(t):
+        return ((t.tdb + t.light_travel_time(target)).jd - 2459000.5) * DAY
+
+    def utc(t):
+        # Invert the barycentric correction at the observatory, including
+        # relativistic time conversion, by iteration to better than 1 ms.
+        u = Time(2459000.5 + t / DAY, format="jd", scale="tdb", location=site)
+        for _ in range(3):
+            u = Time(u.tdb.jd + (t - to_bjd(u)) / DAY, format="jd", scale="tdb", location=site)
+        assert np.max(np.abs(to_bjd(u) - t)) < 0.001
+        return u.utc
+
+    def mid(k, v):
+        # Invert exactly the phase law used for the flux fit.
+        t = v[0] + k * v[1]
+        for _ in range(3):
+            x = (t - v[0]) / v[1]
+            t -= v[1] * (x * (1 + x * v[2] * (-0.5 + x * v[2] * 11 / 18)) - k)
+        return t
+
+    anchors = Time(
+        [
+            "2027-01-15T05:00:00",
+            "2027-02-15T04:00:00",
+            "2027-03-15T02:00:00",
+            "2028-02-15T04:00:00",
+        ],
+        scale="utc",
+        location=site,
+    )
+    _, k0 = distances(to_bjd(anchors), E0, P0, S0)
+    k = (k0[:, None] + np.arange(11)).ravel()
+    t = mid(k, (E0, P0, S0))
+    u = utc(t)
+    alt = target.transform_to(AltAz(obstime=u, location=site)).alt.deg
+    events = [
+        dict(
+            k=int(i),
+            bjd_tdb=round(2459000.5 + a / DAY, 9),
+            ctio_utc=b,
+            altitude_deg=round(float(h), 1),
+        )
+        for i, a, b, h in zip(k, t, u.isot, alt)
+    ]
+    for name in dict.fromkeys(f["name"] for f in families):
+        subset = [f for f in families if f["name"] == name]
+        first = subset[0]["par"]
+        _, cycle = distances(t, *first[:3])
+        samples = np.vstack([a for f in subset for method, a, bad in draws(f)])
+        ts = mid(cycle[:, None], samples.T[:, None, :])
+        med = np.quantile(ts, [0.025, 0.16, 0.50, 0.84, 0.975], axis=1)
+        for i, (row, center) in enumerate(zip(events, mid(cycle, first))):
+            delta = med[:, i] - t[i]
+            row[name] = dict(
+                k=int(cycle[i]),
+                center_s=round(center - t[i], 3),
+                offset_s=np.round(delta, 3).tolist(),
+                ambiguous=bool(delta[-1] - delta[0] >= first[1]),
+                depth=round(first[3 + cycle[i] % 2] / (1 - first[5]), 3),
+            )
+        if name == "clock":
+            for row, a in zip(events, projection(t)):
+                row["frozen_sigma_s"] = round(float(a), 3)
+    return events
+
+
 if __name__ == "__main__":
-    compare()
+    import sys
+
+    if "ensemble" in sys.argv:
+        uncertainty()
+    else:
+        compare()
