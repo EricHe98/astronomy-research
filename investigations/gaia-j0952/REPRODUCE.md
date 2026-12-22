@@ -51,6 +51,23 @@ python figure.py
 
 PyArrow is only needed for the catalog and image work. The first two commands install it, fetch the Gaia DR4 field and cross-check the identification in the ESA Parquet archive. The field files are also used for the r-band color comparison. The files and their SHA-256 checksums are in `archive.prior_work`. We used the release’s region 9123 tables, including XpSummary for the number of useful spectral coefficients. Repeat the live SIMBAD, VSX and literature checks separately.
 
+### Repeat the bibliography check
+
+On 22 December 2026 we used [SIMBAD TAP at IDIA](https://simbad.idia.ac.za/simbad/sim-tap). Submit this ADQL to the synchronous endpoint with `REQUEST=doQuery`, `LANG=ADQL` and `FORMAT=csv`. Expect one source on two rows, once per reference. A later query can legitimately add papers. The same service recovered Algol and the DR2 and DR3 identifiers.
+
+```sql
+SELECT b.main_id, b.ra, b.dec, b.otype, b.nbref, r.bibcode
+FROM basic AS b
+LEFT JOIN has_ref AS h ON h.oidref = b.oid
+LEFT JOIN ref AS r ON r.oidbib = h.oidbibref
+WHERE 1 = CONTAINS(POINT('ICRS',b.ra,b.dec),
+                   CIRCLE('ICRS',148.226079,-38.451840,10.0/3600.0))
+```
+
+Match Gaia identifier 5432156408416880256 in [the DR2 white dwarf table](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/482/4570/gaia2wd&-c=148.226079%20-38.451840&-c.rs=10&-out.all=1) and [the EDR3 table](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/508/3877/maincat&-c=148.226079%20-38.451840&-c.rs=10&-out.all=1). Read `Pwd`, `TeffH`, `MassH` and their available errors. The separations are those reported by the 10″ VizieR queries.
+
+### Image and timing checks
+
 The WFI step uses [ESO's raw archive](https://archive.eso.org/tap_obs/examples/) and needs GNU `gzip` with support for Unix compress files. Use `gzip` on PATH or the bundled copy in Git for Windows. Downloading requires no account for this public programme. Run `python archive.py wfi` again to resume a transfer. The code checks the ordered exposure list and the FITS checksum and data sum of every HDU, then caches chip 8. The 100 observations comprise 80 White frames on the field, five twilight flats, five screen flats and ten biases. Use a fresh cache to verify downloads again. The three single-filter images are excluded as [specified before extraction](JOURNAL.md#a-prediction-for-the-rapid-temporal-survey).
 
 Run `python validate.py wfi` **before** `python validate.py wfi target`. The first pass omits the target aperture, saves each control fit and runs the injections. The second checks those control results, applies the identical photometry to J0952 and writes `wfi/test.json`. The field stars come from the same ESA region as the priority check. The comparison with the four Gaia models also requires `python rivals.py ensemble`. Run `python diagnostics.py wfi` after those tests and before making the figure. It reads the 14 Gaia centers, evaluates the steady-clock bounds and recomputes the predictive mixtures, including both convergence runs. Expect 80 retained frames, 193 control stars, 145 aligned recoveries, scale 1.418, block error 0.363 and a nominal changing-minus-steady score difference near 35.1. This step may take several minutes.
