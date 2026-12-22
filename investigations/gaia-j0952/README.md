@@ -36,6 +36,7 @@ J0952−3827 is shorthand for **Gaia DR4 5432156408416880256**, also the DR3 sou
 | [Gentile Fusillo et al. 2021](https://doi.org/10.1093/mnras/stab2672), Gaia EDR3, 0.002″ away | White dwarf probability 0.976. Single hydrogen atmosphere fit 14,380 ± 3,685 K and 0.28 ± 0.19 solar masses | Two light sources could bias a single-star fit. Neither component has a measured temperature or mass here. |
 | [RATS](https://arxiv.org/abs/1101.2445), ESO programme 084.D-0054(A) | The first five-year report ends in 2008. The team also took 80 unfiltered exposures of field B6 in March 2010. | The dip train in those images agrees with the Gaia prediction. We have not located an earlier period report for this star. |
 | [GALEX](https://archive.stsci.edu/missions-and-data/galex) J095254.2−382705 | Catalog far-ultraviolet magnitude 19.97 ± 0.32 | A fixed aperture on Gaia’s position gives 19.99 ± 0.41 with allowance for aperture choice. Both periods fit this measurement. |
+| [Gaia DR3 quasar candidates](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=I/356/qsocand), same source ID | Flagged redshift estimate 2.68 (flag 10), supplied in review | At that redshift the [GALEX far-UV band](https://doi.org/10.1086/520512) would sample 365–485 Å in the source frame, far below hydrogen’s 912 Å absorption edge. Detecting that light disfavors a distant quasar. A spectrum would settle the identification. |
 | [Gaia DR4](https://gea.esac.esa.int/archive/), same star | Variable, white dwarf class score 0.947. The summary uses 122 G visits over 1,995 days. The classifier's leading sinusoid is 12.480718 cycles/day, or 115.38 min. No entry found in the eclipsing-binary or short-timescale tables. | Individual detectors resolve a 226.26 cycles/day pattern of dips. The classifier feature is not a published orbit. |
 | [Burdge et al.](https://arxiv.org/abs/2009.02567), benchmark J0722−1839 | Orbital period 1,422.548655 s | Without a benchmark period the solver recovered a spacing of 711.27445 s, half the orbit to within one cycle over the observation span. |
 | [Hermes et al.](https://arxiv.org/abs/1208.5051), comparison J0651 | Period 765.206543 s, early measured change −0.31 ± 0.09 ms/year | For J0952 the two-eclipse interpretation gives 763.718 s and an apparent change around −0.47 ms/year. |
@@ -64,6 +65,13 @@ The errors use the largest resampling scale with a shape allowance. Independent 
 
 The actual dips were sharper than the average of many uncertain forecasts. Allowing a common time shift after the test, a sharp template gave **0.99 ± 0.14** of the expected depth and arrived 1.5 s early. Omitting time blocks moved the fitted time by about 1.7 s RMS on the jackknife scale. The absolute accuracy of the observatory clock remains unverified. Odd and even dips were indistinguishable. [Timing, field controls and every alternative](JOURNAL.md#what-la-silla-settles)
 
+**Retrospective comparison of all 80 exposures.** We scored how well each Gaia model predicted the pattern of dimming, averaging over uncertain timing and dip shape. Higher scores mean a better prediction relative to a smooth trend. The changing clock leads its nearest steady rival by **35.17**. These scores depend on the noise model. They do not give the odds of gravitational radiation.
+
+| RATS forecast | Changing, 381.86 s | Nearby steady | Changing, 1,146 s | Steady, 1,154 s |
+|---|---:|---:|---:|---:|
+| Reference score | 293.98 | 258.81 | 84.22 | −28.12 |
+| With 15 s of shared clock uncertainty | 292.76 | 262.65 | 84.16 | 3.98 |
+
 **Could we have miscounted the dips?** We checked all 1,289,953 possible whole counts between the first and last Gaia dips for regular spacings from 2 minutes to 3 hours. No steady spacing placed a dip within 15 seconds of all 14 centers. Looser tolerances admit aliases, and the test assumes each event belongs to the same repeating pattern. The independent 2010 timing agrees with a dip interval shortening by about **0.23 milliseconds a year**. That says nothing by itself about the force responsible.
 
 **Which star fades?** We compared the center of the light that vanished with the center of the star. The offset was 0.09 arcseconds in Chile. Gaia placed it about 0.003 arcseconds away. Both offsets are within the measurement errors. [The position tests](JOURNAL.md#which-star-loses-light) disfavor a more distant neighbor, though a very close blend could still fool us.
@@ -72,7 +80,7 @@ The actual dips were sharper than the average of many uncertain forecasts. Allow
 
 **A fairer comparison of clocks.** We repeated the prediction with the same treatment of uncertainty for four period choices, including two pulse shapes and correlated errors in time, width and depth. The changing and nearby steady models scored 55.68 and 51.34 on a twice-log predictive likelihood scale. Without the 2018 night they scored **8.73 and 7.80**. The new comparison was designed after inspecting the data. [Details and all four forecasts](JOURNAL.md#four-clocks-on-equal-terms)
 
-**Raw and calibrated images.** Of 106 public DECam pointings in our search, 32 put the star on a detector. We could calibrate 31 across 13 nights. Using an aperture matched to the image sharpness on the calibrated frames, the original 23 gave **0.946 ± 0.190** of the predicted signal. With eight more exposures this became **1.13 ± 0.23**. Without the 2018 night it was **1.25 ± 0.62**, just **2.00 standard errors** above zero. Measuring directly from the raw counts gave **1.05 ± 0.17** for all 31. These are different reductions of the same images. In April 2023 the star gave 88% of the earlier red average, against forecasts of 94% for the changing clock, 101% for the nearby steady one and 93% for the longer alternative. It could be a deeper dip, another source of variability or an error in comparing blue and red stars across nights. The extra data alone cannot establish orbital decay.
+**Raw and calibrated images.** Of 106 public DECam pointings in our search, 32 put the star on a detector. We could calibrate 31 across 13 nights. Using an aperture matched to the image sharpness on the calibrated frames, the original 23 gave **0.946 ± 0.190** of the predicted signal. With eight more exposures this became **1.13 ± 0.23**. Without the 2018 night it was **1.25 ± 0.62**, just **2.00 standard errors** above zero. Measuring directly from the raw counts gave **1.05 ± 0.17** for all 31. These are different reductions of the same images. In April 2023 the star gave 88% of the earlier red average, against forecasts of 94% for the changing clock, 101% for the nearby steady one and 93% for the longer alternative. One dip of the measured shape can remove at most 7.9% of the light in 90 s. A dip plus the 4.4% offset seen in three other blue stars could explain the apparent 12% loss. The reference levels differ, so this is a plausibility check. The extra data alone cannot establish orbital decay.
 
 **Other checks.** Gaia's separate sky-mapper detector gave 1.02 ± 0.17, but the planned combination with blue and red photometry **failed** at 0.49 ± 0.54. A flagged blue measurement was nine times the median. The cameras shared visits and calibration risks. TESS gave 1.59 ± 1.79 electrons/s for an expected source rate around 1.2, too imprecise to locate the signal. The Australian SkyMapper survey missed the predicted eclipses in its usable data. [Checks and model comparisons](evidence.json)
 
@@ -134,7 +142,18 @@ Observe for at least an hour with a 1–3 s cadence and a GPS-checked clock. A c
 | 2027 Mar 15 | 01:58:12 | 2461479.586767 | ±42 s | +6 s |
 | 2028 Feb 15 | 04:01:57 | 2461816.672376 | ±51 s | +175 s |
 
-These are examples, with one standard error within the frozen changing family. The steady column gives the median time of a particular competing cycle. The [full timetable](evidence.json) gives 44 events, four models and 68% and 95% ranges. On the last date the steady model’s 95% interval runs from +112 to +240 s, while the changing model spans −72 to +72 s. An unseen companion could shift the dips outside these ranges. Record the entire interval and neighboring cycles. Use the barycentric times to recalculate UTC for a different observatory or revised leap seconds.
+The table above preserves the pre-RATS prediction. Its ± values are **one standard error**. The steady column tracks a specific competing dip. On 15 February 2028 the [original mixture](evidence.json) gives a 95% range of −72 to +72 s for the changing clock and +112 to +240 s for that steady dip. **Allow at least ±101 s around the frozen time** for the changing clock that night. Averaging three estimates of the timing error gives too narrow a window for scheduling.
+
+**Retrospective observing guide.** The second column uses the largest projected variance plus the pulse-shape allowance. Half-widths are rounded up. The joint prediction uses the 2010 La Silla night and the 14 Gaia dip times. The last column gives the nearest dip in one specific three-star model, measured from the original frozen time. Positive means later.
+
+| UTC date at Cerro Tololo | Frozen 95% | 2010 + Gaia UTC | Joint 1σ | Joint 95% | 22.06-year triple |
+|---|---:|---:|---:|---:|---:|
+| 2027 Jan 15 | ±81 s | 05:01:58.9 | 12.6 s | ±25 s | +122 s |
+| 2027 Feb 15 | ±82 s | 04:01:50.6 | 12.8 s | ±26 s | +57 s |
+| 2027 Mar 15 | ±84 s | 01:58:09.6 | 13.0 s | ±26 s | −2 s |
+| 2028 Feb 15 | ±101 s | 04:01:54.2 | 15.4 s | ±31 s | −33 s |
+
+January 2027 best separates this triple from the joint clock. They nearly coincide in March. The nearby steady clock runs close throughout early 2027 and separates more clearly in 2028. The joint errors assume the assigned cycles, quadratic timing and a 5 s La Silla clock allowance. Changing that allowance to 1 or 15 s gives 9.1 or 19.6 s for February 2027 at one standard error. Other triples can give other times. Record neighboring cycles and use the [44 barycentric predictions](evidence.json) to recalculate UTC for a different site or revised leap seconds.
 
 ## External Handoff
 - The [Burdge ultracompact-binary team](https://arxiv.org/abs/2009.02567) is a suitable specialist group for the maintainer to approach.

@@ -528,7 +528,7 @@ def run():
     timing(fig.add_axes([0.107, 0.304, 0.356, 0.136]))
     ground(fig.add_axes([0.583, 0.304, 0.364, 0.136]))
     header(fig, 0.061, 0.246, "F", "Where the star was in April 2023")
-    header(fig, 0.552, 0.246, "G", "The most telling red image")
+    header(fig, 0.552, 0.246, "G", "A dip plus a color offset?")
     field(fig.add_axes([0.06, 0.09, 0.413, 0.141]))
     red(fig.add_axes([0.583, 0.095, 0.364, 0.131]))
     fig.add_artist(

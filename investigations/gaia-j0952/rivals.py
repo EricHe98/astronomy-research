@@ -313,14 +313,13 @@ def uncertainty():
     (P / "timetable.json").write_text(json.dumps(calendar(models), indent=2))
 
 
-def calendar(families):
-    """Return consecutive nominal events and the nearest rival centers to each one."""
-    from astropy.coordinates import AltAz, EarthLocation, SkyCoord
+def ctio_clock():
+    """Convert between CTIO UTC and barycentric seconds from JD 2459000.5."""
+    from astropy.coordinates import EarthLocation, SkyCoord
     from astropy.time import Time
     from astropy.utils import iers
 
     from archive import DAY, DEC, RA
-    from validate import projection
 
     iers.conf.auto_download = False
     iers.conf.iers_degraded_accuracy = "warn"
@@ -338,6 +337,19 @@ def calendar(families):
             u = Time(u.tdb.jd + (t - to_bjd(u)) / DAY, format="jd", scale="tdb", location=site)
         assert np.max(np.abs(to_bjd(u) - t)) < 0.001
         return u.utc
+
+    return to_bjd, utc, target, site
+
+
+def calendar(families):
+    """Return consecutive nominal events and the nearest rival centers to each one."""
+    from astropy.coordinates import AltAz
+    from astropy.time import Time
+
+    from archive import DAY
+    from validate import projection
+
+    to_bjd, utc, target, site = ctio_clock()
 
     def mid(k, v):
         # Invert exactly the phase law used for the flux fit.
@@ -393,7 +405,7 @@ def calendar(families):
     return events
 
 
-def wfi_predict(table, power=11, seed=3837):
+def wfi_predict(table, power=11, seed=3837, pilot_seed=None):
     """Predict WFI fluxes with balanced, density-corrected importance sampling."""
     import json
 
@@ -410,7 +422,9 @@ def wfi_predict(table, power=11, seed=3837):
     full = {}
     # Matched standardized residuals across the competing models.
     z = ndtri(qmc.Sobol(8, scramble=True, seed=seed).random_base2(power))
-    zi = ndtri(qmc.Sobol(8, scramble=True, seed=59847).random_base2(11))
+    if pilot_seed is None:
+        pilot_seed = int(np.random.SeedSequence([seed, 1]).generate_state(1)[0])
+    zi = ndtri(qmc.Sobol(8, scramble=True, seed=pilot_seed).random_base2(11))
     units = np.array([1.0, 1.0e-5, 1.0e-12, 1.0, 1.0, 1.0, 1.0])
     for f in families:
         shape = f["shape"]
@@ -424,7 +438,7 @@ def wfi_predict(table, power=11, seed=3837):
             L = (vec * np.sqrt(np.maximum(0.0, vals))) @ vec.T
             a = tangent @ L
             v = a / np.linalg.norm(a)
-            case = {}
+            case, scans = {}, {}
             for jitter in [0.0, 15.0]:
                 # Use the held-out data only to allocate numerical integration effort.
                 # The predictive distribution is still the truncated Gaia fit.
@@ -465,10 +479,37 @@ def wfi_predict(table, power=11, seed=3837):
                     chol = np.linalg.cholesky(np.linalg.inv(fit.jac.T @ fit.jac)) * 1.4
                     return fit.x, chol
 
-                # A broad pilot finds modes. A new sample includes broad, central
-                # and localized proposals with exact multiple-importance weights.
+                # A 1-D quadrature at fixed pulse shape. Search well
+                # into the tails: even perfect agreement gains at most loss @ loss.
+                axis = np.r_[a, jitter]
+                sigma = np.linalg.norm(axis)
+                direction = axis / sigma
+                radius = np.ceil(np.sqrt(loss @ loss + 100))
+                n = max(400, int(np.ceil(radius * sigma / 0.25)))
+                x = np.linspace(-radius, radius, 2 * n + 1)
+                profile = np.tile(center, (len(x), 1))
+                profile[:, 0] += x * sigma
+                wave = clean(signals(profile))
+                linear, squared = 2 * (wave @ loss), np.sum(wave**2, axis=1)
+                curve = linear - squared - x**2
+
+                def integral(step):
+                    return 2 * (logsumexp(curve[::step] / 2) - logsumexp(-(x[::step] ** 2) / 2))
+
+                scans[str(int(jitter))] = dict(
+                    sigma_s=sigma,
+                    peak_s=x[np.argmax(curve)] * sigma,
+                    fixed_shape_gain=integral(1),
+                    half_grid_gain=integral(2),
+                )
+                # Preserve the arrival shift if the minimum-norm start has
+                # unphysical depths or width. Reset shape in the nullspace.
+                shape_map = np.column_stack((L[3:], np.zeros(4)))
+                undo = np.linalg.pinv(shape_map - np.outer(shape_map @ direction, direction))
+
                 boost = np.eye(8)
                 boost[:7, :7] += 1.5 * np.outer(v, v)
+                assert np.isclose(np.linalg.slogdet(boost)[1], np.log(2.5))
                 pilot = np.vstack([zi, zi @ boost.T])
                 keep, _, cross, quad = metrics(pilot)
                 pilot = pilot[keep]
@@ -476,13 +517,26 @@ def wfi_predict(table, power=11, seed=3837):
                 for r, s in [(1.0, 1.0), (0.8, 1.0), (1.2, 1.0), (1.0, 2.0)]:
                     top = np.argmax((r * cross - r * r * quad) / s**2 - np.sum(pilot**2, 1))
                     props.append(mode(pilot[top], r, s))
+                    # Seed separated arrival modes as well as the random pilot.
+                    merit = (r * linear - r * r * squared) / s**2 - x**2
+                    peaks = (
+                        np.flatnonzero((merit[1:-1] > merit[:-2]) & (merit[1:-1] >= merit[2:])) + 1
+                    )
+                    for j in peaks[merit[peaks] >= merit.max() - 60]:
+                        start = direction * x[j]
+                        par = parameters(start)
+                        if np.any((par <= lo) | (par >= hi)):
+                            start -= undo @ (shape_map @ start)
+                        props.append(mode(start, r, s))
                 u = np.vstack([avg + z @ chol.T for avg, chol in props])
                 ok, frac, twice, square = metrics(u)
                 u = u[ok]
                 den = []
                 for avg, chol in props:
                     d = (u - avg) @ np.linalg.inv(chol).T
-                    den.append(-0.5 * np.sum(d * d, 1) - np.log(np.diag(chol)).sum())
+                    # The symmetric boost is not triangular.
+                    logdet = np.linalg.slogdet(chol)[1]
+                    den.append(-0.5 * np.sum(d * d, 1) - logdet)
                 lp = -0.5 * np.sum(u * u, 1) - logsumexp(den, axis=0)
                 lp -= logsumexp(lp)
                 if not jitter:
@@ -491,11 +545,16 @@ def wfi_predict(table, power=11, seed=3837):
                 for r, s in [(1.0, 1.0), (0.8, 1.0), (1.2, 1.0), (1.0, 1.5), (1.0, 2.0)]:
                     score = lp + 0.5 * (r * twice - r * r * square) / (s * s)
                     mass = logsumexp(score)
+                    if r == s == 1:
+                        scans[str(int(jitter))].update(
+                            posterior_mean_s=np.exp(score - mass) @ (u @ axis), proposals=len(props)
+                        )
                     case[f"{jitter:g}_{r:g}_{s:g}"] = dict(
                         gain=2 * mass, ess=np.exp(-logsumexp(2 * (score - mass)))
                     )
             cells[shape + "_" + tag] = dict(
                 accepted_jitter15=int(ok.sum()),
+                arrival=scans,
                 phase_sigma=np.linalg.norm(a),
                 mean=mu,
                 sd=sd,

@@ -715,19 +715,35 @@ def wfi_summary():
         cadence=wfi_alias_test(table, grid),
         parity=wfi_parity(primary),
     )
-    # The public evidence retains every family, case and covariance result
-    # for the largest run, and family-level scores for both smaller runs.
-    smaller = {}
-    for power, seed in [(9, 3837), (11, 798), (12, 3999)]:
-        z = wfi_predict(table, power, seed)
+    # Change the pilot and integration scrambles independently. Keep cell
+    # scores too: the family mean can hide a missed arrival-time mode.
+    smaller, audit = {}, {}
+    for power, seed, pilot in [(9, 3837, 59847), (11, 798, 51253), (12, 3999, 7919)]:
+        z = wfi_predict(table, power, seed, pilot)
         print(
             power,
             {k: round(float(v["score"]["0_1_1"]["gain"]), 3) for k, v in z.items()},
             flush=True,
         )
+        audit[str(power)] = dict(seed=seed, pilot_seed=pilot)
         if power < 12:
             smaller[str(power)] = {k: v["score"] for k, v in z.items()}
-    out = dict(photometry=results, checks=tests, forecast=z, convergence=smaller)
+            audit[str(power)]["gains"] = {
+                fam: {
+                    tag: {k: c["gain"] for k, c in block["case"].items()}
+                    for tag, block in rec["blocks"].items()
+                }
+                for fam, rec in z.items()
+            }
+    # Retrospective regression fixtures for the two formerly missed modes.
+    ref = z["local"]["blocks"]["cos_campaign"]
+    assert abs(ref["case"]["0_1_1"]["gain"] - 40.87) < 0.5
+    assert abs(z["steady"]["score"]["15_1_1"]["gain"] - 3.97) < 0.5
+    for block, key in [(ref, "0"), (z["steady"]["blocks"]["gauss_semester"], "15")]:
+        check = block["arrival"][key]
+        assert abs(check["peak_s"] - check["posterior_mean_s"]) < 3
+        assert abs(check["fixed_shape_gain"] - check["half_grid_gain"]) < 0.01
+    out = dict(photometry=results, checks=tests, forecast=z, convergence=smaller, integration=audit)
     (P / "rats.json").write_text(json.dumps(out, allow_nan=False, indent=2))
 
 
@@ -1437,6 +1453,91 @@ def check_lpc():
     (P / "astrometry.json").write_text(json.dumps(output, allow_nan=False))
 
 
+def observer_update(frozen, fit, triple, solutions):
+    """Retrospective forecasts, always relative to the original table's cycle."""
+    from scipy.stats import norm
+
+    from rivals import ctio_clock
+
+    z = pd.read_csv(P / "centres.csv").sort_values("t")
+    k = np.array([row["k"] for row in frozen])
+    ref = (np.array([row["bjd_tdb"] for row in frozen]) - 2459000.5) * DAY
+    cycles = np.r_[fit["k"], z.k.values]
+    y = np.r_[fit["oc"], z.oc.values]
+
+    def design(j):
+        return np.vander(j / 1e5, 3, increasing=True)
+
+    def predict(slack):
+        err = fit["absolute_clock"][str(float(slack))]["error"]
+        w = 1 / np.r_[err, np.hypot(1.0, 0.5 * (z.hi - z.lo).values)]
+        X = design(cycles) * w[:, None]
+        coef = np.linalg.lstsq(X, y * w, rcond=None)[0]
+        scale = max(1.0, np.sum((y * w - X @ coef) ** 2) / (len(y) - 3))
+        cov = np.linalg.inv(X.T @ X) * scale
+        future = design(k)
+        joint = E + k * PER + future @ coef
+        sig = np.sqrt(np.sum((future @ cov) * future, axis=1))
+        return joint, sig, w, coef, cov, scale
+
+    joint, sig, w, coef, cov, scale = predict(5)
+    optimistic = predict(1)[1]
+    cautious = predict(15)[1]
+    utc = ctio_clock()[1](joint).isot
+
+    # A particular counterexample, with one fewer intervening dip.
+    rows = pd.DataFrame(triple["rows"], columns=triple["fields"])
+    b = rows.query(
+        "grid==3500 and clock_s==5 and step==1 and mult==1 and selection=='joint' and mass==1"
+    ).iloc[0]
+    star = next(
+        s
+        for s in solutions
+        if s["mult"] == 1
+        and s["av"] == 0.25
+        and s["skymapper"]
+        and not s["drift"]
+        and s["atmospheres"] == ["DA", "DA"]
+    )
+    phase = {"years": np.array([b.yr]), "coef": np.array([[b.cos_s, b.sin_s]])}
+    t = cycles.copy()
+    t[0] += 1
+    y[0] -= PER
+
+    def arrival(j):
+        delta = outer_series(phase, t * PER, y, w, star["dp"], j)[0]
+        return E + j * PER + 0.5 * DP * PER * j**2 + delta
+
+    # Compare actual neighboring minima, not unwrapped multi-cycle delays.
+    near = k - np.rint((arrival(k) - ref) / PER).astype(int)
+    offset = arrival(near) - ref
+    assert np.all(abs(offset) < PER / 2)
+    c95 = norm.ppf(0.975)
+    events = [
+        dict(
+            k=int(k[i]),
+            frozen_95_half_s=round(c95 * row["frozen_sigma_s"], 3),
+            joint_bjd_tdb=round(2459000.5 + joint[i] / DAY, 9),
+            joint_ctio_utc=utc[i],
+            joint_offset_s=round(joint[i] - ref[i], 3),
+            joint_sigma_s=round(sig[i], 3),
+            joint_sigma_clock1_s=round(optimistic[i], 3),
+            joint_sigma_clock15_s=round(cautious[i], 3),
+            joint_95_half_s=round(c95 * sig[i], 3),
+            triple_k=int(near[i]),
+            triple_offset_s=round(offset[i], 3),
+        )
+        for i, row in enumerate(frozen)
+    ]
+    return dict(
+        correction_s=coef.tolist(),
+        covariance_s2=cov.tolist(),
+        variance_scale=scale,
+        triple_years=b.yr,
+        events=events,
+    )
+
+
 def summary():
     # Each section records a different test. The model weights are conditional
     # sensitivity analyses and must not be multiplied together.
@@ -1463,6 +1564,9 @@ def summary():
     }
     q = pd.read_csv(P / "periods.csv")
     timing = pd.read_csv(P / "centres.csv")
+    out["observer_update"] = observer_update(
+        out["timetable"], out["rats"]["checks"]["fit"], out["triple"], out["light"]["solutions"]
+    )
     out["inputs"] = fingerprints()
     out["checks"] = json.loads((pd.read_csv(P / "checks.csv")).to_json(orient="records"))
     out["centres"] = timing[["visit", "k", "oc", "lo", "hi"]].round(5).to_dict("records")
