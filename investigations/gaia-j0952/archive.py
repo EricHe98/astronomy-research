@@ -65,23 +65,39 @@ def download(ids, kind, name):
     return data
 
 
+def ccd_group(ids, name):
+    """Keep a fixed manifest. Retry a disconnected transfer in smaller pieces."""
+    dest = P / (name + ".csv.gz")
+    kind = "EPOCH_PHOTOMETRY_CCD"
+    if dest.exists() or len(ids) <= 5:
+        try:
+            data = download(ids, kind, dest.name)
+        except (
+            requests.ConnectionError,
+            requests.Timeout,
+            requests.exceptions.ChunkedEncodingError,
+        ):
+            if len(ids) == 1 or dest.exists():
+                raise
+        else:
+            if set(data.source_id) != set(ids):
+                raise ValueError(f"Incomplete CCD response for {name}. Inspect {dest}.")
+            return data
+    # Preserve the original five-source cache names. Recursively split only
+    # after cached() has exhausted its connection retries on a small request.
+    step = 5 if len(ids) > 5 else (len(ids) + 1) // 2
+    chunks = [ccd_group(ids[j : j + step], f"chunk_{name}_{j}") for j in range(0, len(ids), step)]
+    body = pd.concat(chunks, ignore_index=True).to_csv(index=False, lineterminator="\n")
+    temp = dest.with_suffix(".part")
+    temp.write_bytes(gzip.compress(body.encode(), mtime=0))
+    temp.replace(dest)
+    return download(ids, kind, dest.name)
+
+
 def batch(name):
     part = MANIFEST[MANIFEST.batch == name]
     assert 0 < len(part) <= 50
-    dest = P / (name + ".csv.gz")
-    if not dest.exists() and len(part) > 5:
-        # Fifty-at-once requests timed out during the archive replay. Cache
-        # short transfers separately, keeping the same manifest batch.
-        ids = sorted(part.source_id)
-        chunks = [
-            download(ids[j : j + 5], "EPOCH_PHOTOMETRY_CCD", f"chunk_{name}_{j}.csv.gz")
-            for j in range(0, len(ids), 5)
-        ]
-        body = pd.concat(chunks, ignore_index=True).to_csv(index=False, lineterminator="\n")
-        temp = dest.with_suffix(".part")
-        temp.write_bytes(gzip.compress(body.encode(), mtime=0))
-        temp.replace(dest)
-    return download(part.source_id, "EPOCH_PHOTOMETRY_CCD", name + ".csv.gz")
+    return ccd_group(sorted(part.source_id), name)
 
 
 def target(sid=SID):

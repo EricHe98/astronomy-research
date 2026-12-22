@@ -375,10 +375,415 @@ def check_integral():
             assert error < 1.0e-7
 
 
+def atmospheres():
+    from hashlib import sha256
+
+    import requests
+    from scipy.interpolate import RegularGridInterpolator
+
+    grids = {}
+    for kind, digest in [
+        ("DA", "85017c5d59255aa81d378b7e7ad32b8c3345bc07b3e01a5ced4dadcc97fa342b"),
+        ("DB", "8d4f097f18fe2fd20180b537e8c302df5a27be639b5d47cb5af6282e9f6dabb7"),
+    ]:
+        path = P / f"flux-{kind}.txt"
+        if not path.exists():
+            res = requests.get(
+                "https://www.astro.umontreal.ca/~bergeron/CoolingModels/Tables/Table_" + kind,
+                timeout=75,
+            )
+            res.raise_for_status()
+            assert sha256(res.content).hexdigest() == digest
+            path.write_bytes(res.content)
+        assert sha256(path.read_bytes()).hexdigest() == digest
+        table = np.loadtxt(path, skiprows=2)
+        temp, gravity = np.unique(table[:, 0]), np.unique(table[:, 1])
+        grid = table.reshape(len(gravity), len(temp), -1)
+        assert np.all(grid[:, :, 0] == temp) and np.all(grid[:, :, 1] == gravity[:, None])
+        # M/Msun, Gaia EDR3, presumed SkyMapper g,r in uvgriz (also omit
+        # these in a separate fit), GALEX FUV, cooling time in years.
+        grids[kind] = RegularGridInterpolator(
+            (gravity, np.log10(temp)), grid[:, :, [2, 38, 39, 40, 45, 46, 41, 49]]
+        )
+    return grids
+
+
+def photometric_test(q, grids, mult, kind, gr, seed, fixed=None, sky=True):
+    from scipy.optimize import differential_evolution
+
+    # Frozen timing, five-node exposure integration, same error model as fold().
+    d, odd, w, v = fold(q, mult)
+    period = mult * PER
+    grid, wt = np.polynomial.legendre.leggauss(5)
+    phase = np.sin(2 * np.pi * (d[:, None] + 2.21 * grid) / period) ** 2
+    # Large separations cannot eclipse a detached system.
+    sel = np.min(phase, axis=1) < 0.85**2
+    use = phase[sel]
+
+    def lobe(mu):
+        return 0.49 * mu ** (2 / 3) / (0.6 * mu ** (2 / 3) + np.log1p(mu ** (1 / 3)))
+
+    def evaluate(params, full=False):
+        g1, t1, g2, t2, impact, parallax, ebv = np.atleast_2d(params).T
+        if fixed is not None:
+            ebv = np.full_like(ebv, fixed)
+        # Use the interpolated table mass and gravity to infer each physical radius.
+        star1 = grids[kind[0]]((g1, t1))
+        star2 = grids[kind[1]]((g2, t2))
+        m, n = star1[:, 0], star2[:, 0]
+        a = (G * (m + n) * (period / (2 * np.pi)) ** 2) ** (1 / 3)
+        x, y = np.sqrt(G * m * 100 / 10**g1) / a, np.sqrt(G * n * 100 / 10**g2) / a
+        c0 = impact * (x + y)
+        chirp = (m * n) ** 0.6 / (m + n) ** 0.2
+        dp = shrink(chirp, period) / mult
+        ratio = np.maximum(x / lobe(m / n), y / lobe(n / m))
+        f1 = 10 ** (-0.4 * star1[:, 1:7])
+        f2 = 10 ** (-0.4 * star2[:, 1:7])
+        share = f1 / (f1 + f2)
+        ext = np.array([0.835 * 3.1, 1.139 * 3.1, 0.650 * 3.1, 2.986 / 0.86, 2.288 / 0.86, 8.0])
+        apparent = (
+            -2.5 * np.log10(f1 + f2) + 5 * np.log10(100 / parallax[:, None]) + ext * ebv[:, None]
+        )
+        # Approximate mean eclipse loss in the survey means, absorbed within floors.
+        apparent[:, :3] += 0.02
+        r = (apparent[:, :5] - [19.980484, 20.015228, 20.062353, 19.81464, 20.110903]) / [
+            0.05,
+            0.07,
+            0.09,
+            0.10,
+            0.08,
+        ]
+        if not sky:
+            r = r[:, :3]
+        colors = (r**2).sum(axis=1) + ((parallax - 1.301927) / 0.26) ** 2
+        clock = ((dp - PDOT) / np.hypot(SD, 0.10 * dp)) ** 2
+        disk = np.zeros((len(x), use.shape[0]))
+        for j, weight in enumerate(wt):
+            dist = np.sqrt(use[:, j] + c0[:, None] ** 2 * (1 - use[:, j]))
+            i, k = np.nonzero(dist < (x + y)[:, None])
+            disk[i, k] += weight / (2 * np.pi) * area(dist[i, k], x[i], y[i])
+        loss = disk * np.where(
+            odd[sel], (1 - share[:, 0:1]) / y[:, None] ** 2, share[:, 0:1] / x[:, None] ** 2
+        )
+        gain = 2 * (loss @ v[sel]) - (loss**2 @ w[sel]) + (loss @ w[sel]) ** 2 / w.sum()
+        # A residual cost for examples, never a likelihood ratio between populations.
+        score = colors - gain + gr * clock
+        valid = (ratio < 1) & (np.maximum(star1[:, -1], star2[:, -1]) < 13.8e9)
+        if full:
+            return dict(
+                separation_km=a[0] / 1000,
+                mass=[m[0], n[0]],
+                T=[10 ** t1[0], 10 ** t2[0]],
+                gravity=[g1[0], g2[0]],
+                radii_km=[x[0] * a[0] / 1e3, y[0] * a[0] / 1e3],
+                lobe=ratio[0],
+                maximum_age=1e-9 * max(star1[0, -1], star2[0, -1]),
+                angle_deg=np.rad2deg(np.arccos(c0[0])),
+                ebv=ebv[0],
+                parallax=parallax[0],
+                fraction=share[0].tolist(),
+                apparent=apparent[0].tolist(),
+                shape_gain=gain[0],
+                brightness=colors[0],
+                dp=dp[0],
+                drift_cost=clock[0],
+                total=score[0],
+                physical=bool(valid[0]),
+            )
+        return np.where(valid, score, 1e4 + ratio)
+
+    # Column order is (log g, log T) for each star, then impact, parallax, E(B-V).
+    bounds = [(7, 9), (np.log10(4000), np.log10(60000))] * 2 + [(0, 1), (0.4, 2.4), (0, 0.1806)]
+    res = differential_evolution(
+        lambda x: evaluate(x.T),
+        bounds,
+        seed=seed,
+        vectorized=True,
+        updating="deferred",
+        popsize=12,
+        polish=True,
+        tol=1e-6,
+        maxiter=250,
+    )
+    fit = evaluate(res.x, True)
+    assert fit["physical"]
+    fit["converged"] = bool(res.success)
+    return fit
+
+
+def waves(q, mult, cut):
+    """Fit phase harmonics away from both conjunctions. Positive beaming toward us."""
+    dt, k = distances(q.t.to_numpy(), E, PER, PDOT)
+    period = PER * mult
+    phase = 2 * np.pi * (dt / PER + k % mult) / mult
+    out = np.abs(dt) > cut
+    if mult == 1:
+        out &= np.abs(dt) < PER / 2 - cut
+    # Exposure averaging of sines and cosines. Positive loss at conjunction.
+    one, two = np.sinc(q.dt.to_numpy() / period), np.sinc(2 * q.dt.to_numpy() / period)
+    X = np.column_stack(
+        [
+            np.ones(len(q)),
+            one * np.cos(phase),
+            -one * np.sin(phase),
+            two * np.cos(2 * phase),
+            two * np.sin(2 * phase),
+        ]
+    )[out]
+    t = q.t.to_numpy()
+    group = np.cumsum(np.r_[True, np.diff(t) > 5 * DAY])[out]
+    season = np.floor(t / (DAY * 182.625))[out]
+    w = (
+        1 / (q.error**2 + 0.035**2) / (1 + 0.08 * (q.groupby("visit").t.transform("size") - 1))
+    ).to_numpy()[out]
+    y = q.loss.to_numpy()[out]
+
+    def fit(keep):
+        a = X[keep]
+        h = a.T * w[keep]
+        cov = np.linalg.inv(h @ a)
+        return cov @ (h @ y[keep]), np.sqrt(np.diag(cov))
+
+    beta, err = fit(group > 0)
+
+    def delete(labels):
+        omitted = np.stack([fit(labels != v)[0] for v in np.unique(labels)])
+        return np.sqrt(len(omitted) - 1) * omitted.std(axis=0)
+
+    block, half = delete(group), delete(season)
+    return dict(
+        mult=mult,
+        cut=cut,
+        n=int(out.sum()),
+        visits=int(q.visit[out].nunique()),
+        groups=len(np.unique(group)),
+        seasons=len(np.unique(season)),
+        fit=beta.tolist(),
+        formal=err.tolist(),
+        block=block.tolist(),
+        season=half.tolist(),
+        error=np.maximum.reduce([err, block, half]).tolist(),
+    )
+
+
+def consequences(s, z):
+    """Approximate additional signatures, without refitting the dip times."""
+    from astropy.constants import au
+
+    m, n = s["mass"]
+    a = s["separation_km"] * 1000
+    inc = np.deg2rad(s["angle_deg"])
+    x, y = np.array(s["radii_km"]) * 1000 / a
+    period = PER * s["mult"]
+    f = s["fraction"][0]
+    speed = 2 * np.pi * a * np.sin(inc) / period
+    vel = np.array([n, m]) * speed / (m + n)
+    # Blackbody logarithmic slope at 600 nm. Broad-band response is approximate.
+    h = 1.438777e-2 / (600e-9 * np.array(s["T"]))
+    b1, b2 = h / (-np.expm1(-h)) * vel / C
+    beam = f * b1 - (1 - f) * b2
+    tide = (f * n / m * x**3 + (1 - f) * m / n * y**3) * np.sin(inc) ** 2
+    # Maximum integrated FUV loss anywhere in one 109 s visit.
+    phase = 2 * np.pi * np.arange(32768) / 32768
+    sep = np.hypot(np.sin(phase), np.cos(inc) * np.cos(phase))
+    h = s["fraction"][-1]
+    profile = area(sep, x, y) / np.pi * np.where(np.cos(phase) > 0, h / x**2, (1 - h) / y**2)
+    length = round(len(profile) * 109 / period)
+    cs = np.r_[0, np.cumsum(np.r_[profile, profile[:length]])]
+    delta = -2.5 * np.log10(1 - np.max(cs[length:] - cs[:-length]) / length)
+    # Compare delays after a common free epoch and slope, outer conjunction at epoch.
+    t = z.k.to_numpy() * PER
+    obs = z.oc.to_numpy()
+    w = 1 / np.hypot(1.0, 0.5 * (z.hi - z.lo).to_numpy())
+    acc = (PDOT - s["dp"]) * C / PER
+    rms = []
+    for mass in [0.1, 0.5, 1.0]:
+        outer = np.sqrt(G * mass / abs(acc))
+        omega = np.sqrt(G * (m + n + mass) / outer**3)
+        delay = (
+            0.5 * s["dp"] / PER * t * t + 2 * acc / (omega**2 * C) * np.sin(0.5 * omega * t) ** 2
+        )
+        r = obs - delay
+        r -= np.polyval(np.polyfit(t / DAY, r, 1, w=w), t / DAY)
+        rms.append(
+            [
+                mass,
+                outer / au.value,
+                2 * np.pi / omega / YEAR,
+                np.sqrt(np.average(r**2, weights=w * w)),
+            ]
+        )
+    return dict(
+        speed_kms=(vel / 1000).tolist(),
+        beaming=beam,
+        tide_scale=tide,
+        fuv_max_mag_loss=delta,
+        acceleration=acc,
+        outer=rms,
+    )
+
+
+def atmosphere_runs():
+    """Feasibility examples only. Multiband constraints never set the clock."""
+    q = measured(series(target()))
+    grids = atmospheres()
+    solutions = []
+    for av, sky in [(0.25, True), (0.22, True), (0.37, True), (None, True), (0.25, False)]:
+        for mult in [1, 2]:
+            for gr in [False, True]:
+                for kind in [("DA", "DA"), ("DA", "DB"), ("DB", "DA"), ("DB", "DB")]:
+                    runs = [
+                        photometric_test(
+                            q, grids, mult, kind, gr, seed, None if av is None else av / 3.1, sky
+                        )
+                        for seed in (381, 762, 1143)
+                    ]
+                    fit = min(runs, key=lambda x: x["total"])
+                    row = dict(
+                        av=av,
+                        skymapper=sky,
+                        mult=mult,
+                        drift=gr,
+                        atmospheres=list(kind),
+                        objectives=[x["total"] for x in runs],
+                        converged_seeds=[x["converged"] for x in runs],
+                        **fit,
+                    )
+                    solutions.append(row)
+                    print(
+                        av,
+                        mult,
+                        gr,
+                        kind,
+                        round(fit["total"], 3),
+                        round(fit["apparent"][-1], 3),
+                        flush=True,
+                    )
+    return solutions
+
+
+def ultraviolet():
+    """Far-UV counts at a fixed sky position and surrounding apertures. No phase fit."""
+    from hashlib import sha256
+
+    import requests
+    from astropy.io import fits
+    from astropy.wcs import WCS
+
+    from archive import DEC, RA
+
+    base = "https://galex.stsci.edu/data/GR6/pipe/02-vsn/50438-AIS_438/d/01-main/0001-img/07-try/"
+    digests = {
+        "cnt": "9eb340ed1fc131b91abe501606d54203e7fd142ee8b086b4f0fc5d3bc65fe4c1",
+        "rrhr": "9f4bdbaae4fb0a9c7a081cc4a88c3d3655f57ade9042fee0d24fb0a67e15bd88",
+        "skybg": "f602fa35780408175ec92330fc1ea4f3c3c094e22d23cfff4eb490b30b0f399e",
+        "flags": "704f21ed96ad242a6c952ac05d25e9ecdf22d558d8c2fb7a9efc5dee02aa2b57",
+    }
+    fields = {}
+    for k, digest in digests.items():
+        path = P / f"AIS_438_sg23-fd-{k}.fits.gz"
+        if not path.exists():
+            res = requests.get(base + path.name, timeout=(25, 180))
+            res.raise_for_status()
+            assert sha256(res.content).hexdigest() == digest
+            path.write_bytes(res.content)
+        assert sha256(path.read_bytes()).hexdigest() == digest
+        data, header = fits.getdata(path, header=True)
+        wcs = WCS(header).celestial
+        if k == "cnt":
+            ref = wcs
+            x, y = map(float, ref.world_to_pixel_values(RA, DEC))
+            assert np.allclose(ref.proj_plane_pixel_scales()[0].to_value("arcsec"), 1.5)
+            assert header["EXPTIME"] == 109
+        if k == "flags":
+            flags = wcs
+        else:
+            assert np.allclose(wcs.world_to_pixel_values(RA, DEC), [x, y], rtol=0, atol=0.01)
+            assert np.allclose(wcs.pixel_scale_matrix, ref.pixel_scale_matrix)
+        fields[k] = data
+    # Transfer the same subpixel aperture across a 30 arcsec grid.
+    dy, dx = np.mgrid[-20:21, -20:21]
+    other = (dx != 0) | (dy != 0)
+    ix = np.r_[0, 20 * dx[other]]
+    iy = np.r_[0, 20 * dy[other]]
+    yy, xx = np.mgrid[-9:10, -9:10]
+    xx += round(x)
+    yy += round(y)
+    results = []
+    for radius, correction in [(3.8, 0.20), (6.0, 0.10), (9.0, 0.07), (12.8, 0.05)]:
+        inside = 1.5 * np.hypot(xx - x, yy - y) < radius
+        col = ix[:, None] + xx[inside]
+        row = iy[:, None] + yy[inside]
+        c, e, b = [fields[k][row, col].astype(float) for k in ("cnt", "rrhr", "skybg")]
+        ax, ay = flags.world_to_pixel_values(*ref.pixel_to_world_values(col, row))
+        unflagged = fields["flags"][np.rint(ay).astype(int), np.rint(ax).astype(int)] == 0
+        ok = (unflagged & (e > 0) & np.isfinite(e + b + c)).all(1)
+        ok &= np.abs(e.mean(1) / e[0].mean() - 1) < 0.20
+        assert ok[0]
+        w = np.divide(1.0, e, out=np.zeros_like(e), where=e > 0)
+        rate = (c * w - b).sum(1)
+        control = rate[1:][ok[1:]]
+        formal = np.sqrt((c[0] * w[0] ** 2).sum())
+        scatter = np.std(control, ddof=1)
+        error = max(formal, np.sqrt(scatter**2 + max(0.0, rate[0]) / e[0].mean()))
+        results.append(
+            dict(
+                radius=radius,
+                counts=float(c[0].sum()),
+                background=float((b[0] * e[0]).sum()),
+                response=e[0].mean(),
+                rate=rate[0],
+                formal=formal,
+                control_sd=scatter,
+                control_median=np.median(control),
+                controls=len(control),
+                as_bright=int(sum(control >= rate[0])),
+                mag=18.82 - 2.5 * np.log10(rate[0]) - correction,
+                stat_mag=2.5 / np.log(10) * error / rate[0],
+            )
+        )
+    result = dict(x=x, y=y, measurements=results)
+    (P / "ultraviolet.json").write_text(json.dumps(result, allow_nan=False, indent=2))
+    return result
+
+
+def light():
+    from validate import reserve
+
+    z = pd.read_csv(P / "centres.csv")
+    solutions = atmosphere_runs()
+    for row in solutions:
+        row.update(consequences(row, z))
+    q = measured(series(target()))
+    shapes = []
+    for mult in (1, 2):
+        for cut in (25, 35, 45):
+            shapes.append(dict(detector="AF", **waves(q, mult, cut)))
+    sm = reserve()
+    strict = measured(series(target(), strict=True))
+    for tag, y in [
+        ("AF-zero-flags", strict),
+        ("AF2-9", q[q.af > 1]),
+        ("AF-clip", q[q.loss.abs() < 0.28]),
+        ("AF-zero-2-9", strict[strict.af > 1]),
+        ("AF-zero-clip", strict[strict.loss.abs() < 0.28]),
+    ]:
+        shapes.append(dict(detector=tag, **waves(y, 2, 35)))
+    for b, y in sm.groupby("band"):
+        shapes.append(dict(detector=b, **waves(y, 2, 35)))
+        shapes.append(dict(detector=b + "-no-bit7", **waves(y[(y["flags"] & 128) == 0], 2, 35)))
+    out = dict(solutions=solutions, harmonics=shapes)
+    (P / "light.json").write_text(json.dumps(out, allow_nan=False, indent=2))
+
+
 if __name__ == "__main__":
     import sys
 
-    if "check" in sys.argv:
+    if "uv" in sys.argv:
+        print(ultraviolet())
+    elif "light" in sys.argv:
+        light()
+    elif "check" in sys.argv:
         check_integral()
     elif "converge" in sys.argv:
         converge(19, 4)

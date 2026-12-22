@@ -495,6 +495,8 @@ def summary():
             "physical",
             "repeat",
             "convergence",
+            "light",
+            "ultraviolet",
             "figure",
             "forecast",
             "timetable",

@@ -2,7 +2,7 @@
 
 **Established · The star repeatedly loses about 40% of its light for a few seconds.** We used Gaia’s short exposures in space to predict which images from Chile would show a dip. A 17-second dip gets washed out in a minute-long photograph. Even so, the Dark Energy Camera (DECam) measured **95% ± 19% of the predicted signal** with no adjustment to the times.
 
-**Probable · Two white dwarfs orbit each other every 12.7 minutes.** A pair of Earth-sized stars could take turns blocking each other twice per orbit. The dips look so similar that one visible eclipse every 6.36 minutes still works. The longer orbit fits the durations and timing better under a particular model of how white dwarfs lose energy. Under skeptical assumptions it gets about **66% of the weight among detached white dwarf pairs**. This calculation cannot tell us how likely the star is to be a binary.
+**Probable · Two white dwarfs orbit each other every 12.7 minutes.** A pair of Earth-sized stars could take turns blocking each other twice per orbit. One hot star and a much cooler one could instead circle every 6.36 minutes. The cool star can block the hot one, then disappear behind it almost unnoticed. The longer orbit fits the durations and timing better under a particular model of how white dwarfs lose energy. Under skeptical assumptions it gets about **66% of the weight among detached white dwarf pairs**. This calculation cannot tell us how likely the star is to be a binary.
 
 **Suggestive · Gravitational waves may be shortening the orbit.** Gaia’s dip times follow a curve. A distant third star pulling the pair toward us can reproduce it too. The ground observations test the dips far better than the change in their spacing.
 
@@ -27,6 +27,7 @@ J0952−3827 is shorthand for **Gaia DR4 5432156408416880256**, also the DR3 sou
 | Source | Previously reported | This investigation |
 |---|---|---|
 | [Gentile Fusillo et al.](https://arxiv.org/abs/2106.07669), same position to 0.002″ | White dwarf probability 0.976. Single H atmosphere fit about 14,380 K and 0.28 ± 0.19 solar masses | Two light sources could bias a single-star fit. Neither component has a measured temperature or mass here. |
+| [GALEX](https://archive.stsci.edu/missions-and-data/galex) J095254.2−382705 | Catalog far-ultraviolet magnitude 19.97 ± 0.32 | A fixed aperture on Gaia’s position gives 19.99 ± 0.41 with allowance for aperture choice. Both periods fit this measurement. |
 | [Gaia DR4](https://gea.esac.esa.int/archive/), same star | Variable, white dwarf class score 0.947. The summary uses 122 G visits over 1,995 days. The classifier's leading sinusoid is 12.480718 cycles/day, or 115.38 min. No entry found in the eclipsing-binary or short-timescale tables. | Individual detectors resolve a 226.26 cycles/day pattern of dips. The classifier feature is not a published orbit. |
 | [Burdge et al.](https://arxiv.org/abs/2009.02567), benchmark J0722−1839 | Orbital period 1,422.548655 s | Without a benchmark period the solver recovered a spacing of 711.27445 s, half the orbit to within one cycle over the observation span. |
 | [Hermes et al.](https://arxiv.org/abs/1208.5051), comparison J0651 | Period 765.206543 s, early measured change −0.31 ± 0.09 ms/year | For J0952 the two-eclipse interpretation gives 763.718 s and an apparent change around −0.47 ms/year. |
@@ -74,6 +75,25 @@ The errors use the largest resampling scale with a shape allowance. Independent 
 **Why favor the longer orbit?** The eclipse shape alone barely distinguishes the periods. But the timing change sets a mass scale if gravitational radiation drives it. For the shorter orbit, two equal stars would then be less massive and larger. A central eclipse would last 73 seconds, about twice the observed length. In the longer orbit the same calculation gives 37 seconds. Unequal masses and a grazing eclipse can change this comparison.
 
 In the detached white dwarf models, adding the timing drift gives the longer orbit **over 99%** of the weight with equal period priors. Giving it only 1% in advance, increasing the noise and allowing a large acceleration from another companion reduced that to **64–67%** in the initial integrations. More precise integrations give **65.5–65.7%**. Real uncertainty about the stars is much larger than this numerical spread. These are conditional model weights. They do not give the probability that the star is a binary. A separate comparison using only Chilean fluxes is substantially less decisive about the changing clock.
+
+### Can both explanations produce the light we see?
+
+Yes. We required the same two stars to produce the dips, the visible colors and the brightness at Gaia’s distance. Here are two examples with hydrogen atmospheres, fitted **without** asking the stars to explain the drift. The masses and temperatures illustrate the alternatives. Neither has been measured directly.
+
+| Prediction | Two eclipses per 12.73 min | One visible eclipse per 6.36 min |
+|---|---:|---:|
+| Temperatures | 16,200 and 15,800 K | 16,400 and 5,400 K |
+| Masses in Suns | 0.54 and 0.59 | 0.36 and 0.56 |
+| Shares of visible light | 54% and 46% | 98% and 2% |
+| Speeds toward and away from us, peak | 559 and 514 km/s | 765 and 492 km/s |
+| Predicted far-ultraviolet magnitude before eclipse | 20.06 | 20.05 |
+| Predicted shortening of the **dip interval** per year from gravitational radiation | 0.28 ms | 1.20 ms |
+
+The cool star can block much of the hot one. When it passes behind, almost no light disappears. NASA’s GALEX satellite recorded **28 far-ultraviolet photons against about eight expected from the sky** in a 6″ aperture. The inferred magnitude, about **20.0 ± 0.4**, fits both examples. That single 109-second exposure cannot test the period.
+
+The **observed** shortening is about **0.23 ms per year** for this dip sequence. The short-orbit example predicts five times as much. Refitting the stars to explain the drift still favors the longer orbit, but the short-period fit runs into a limit of the stellar models. Another body could also hide part of the shortening. [What the models miss and a failed check between dips](JOURNAL.md#brightness-and-orbital-motion)
+
+**The decisive observation would be a series of short spectra.** Look for two sets of lines moving in opposite directions and exchanging sides every 382 seconds. One prominent set making a complete return in that time would favor the shorter orbit.
 
 ## What would change the conclusion?
 
