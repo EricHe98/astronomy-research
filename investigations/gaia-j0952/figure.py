@@ -408,6 +408,72 @@ def red(ax):
     ].to_dict("records")
 
 
+def la_silla(ax):
+    # Keep exposure order. The sequence was nearly commensurate with the dips.
+    obj = json.loads((P / "rats.json").read_bytes())
+    q = pd.DataFrame(obj["photometry"]["sky_primary"]["table"])
+    assert len(q) == 80 and q.keep.all()
+    x = q.i.to_numpy()
+    y = q.relative.to_numpy()
+    e = q.err.to_numpy()
+    tx = (q.t.to_numpy() - q.t.mean()) / 3600
+    for i in x[q.pred > 0.08]:
+        ax.axvspan(i - 0.48, i + 0.48, color="#ceeae6", alpha=0.9, lw=0, zorder=-2)
+    ax.errorbar(
+        x,
+        y * 100,
+        yerr=e * 100,
+        color=INK,
+        ecolor="#738496",
+        fmt="o",
+        ms=4,
+        lw=1.1,
+        capsize=1.6,
+        zorder=4,
+        label="La Silla",
+    )
+    for key, offset, color, marker, label in [
+        ("clock", -0.27, TEAL, "D", "Changing"),
+        ("local", 0.27, OCHRE, "s", "Steady"),
+    ]:
+        model = obj["forecast"][key]
+        mean = np.array(model["mean"])
+        trend = np.polyval(np.polyfit(tx, y + mean, 1, w=1 / e), tx)
+        q[key + "_pct"] = 100 * (trend - mean)
+        q[key + "_sd"] = 100 * np.array(model["sd"])
+        ax.errorbar(
+            x + offset,
+            q[key + "_pct"],
+            yerr=q[key + "_sd"],
+            color=color,
+            fmt=marker,
+            ms=3.1,
+            lw=1.0,
+            elinewidth=1.05,
+            alpha=0.9,
+            zorder=3,
+            label=label,
+        )
+    q["light_pct"] = 100 * y
+    q["err_pct"] = 100 * e
+    q["highlight"] = q.pred > 0.08
+    PLOT["rats"] = q[
+        "i light_pct err_pct highlight clock_pct clock_sd local_pct local_sd".split()
+    ].to_dict("records")
+    ax.set(
+        xlim=(0.3, 80.7),
+        ylim=(68, 121),
+        xticks=[1, 5, 10, 15, 20, 24, 28, 32, 36, 42, 46, 50, 54, 58, 62, 66, 70, 75, 80],
+        yticks=[70, 80, 90, 100, 110, 120],
+        ylabel="Light (% of median)",
+        xlabel="Exposure number   ·   24 March 2010   ·   RApid Temporal Survey",
+    )
+    style(ax)
+    ax.legend(
+        ncol=3, loc="lower left", frameon=False, fontsize=10, handletextpad=0.25, columnspacing=1.5
+    )
+
+
 def run():
     plt.rcParams.update(
         {
@@ -419,10 +485,10 @@ def run():
             "axes.unicode_minus": True,
         }
     )
-    fig = plt.figure(figsize=(14, 14.25), facecolor=PAPER)
+    fig = plt.figure(figsize=(14, 18.25), facecolor=PAPER)
     fig.text(
         0.06,
-        0.955,
+        0.965,
         "A star fades every 6 minutes 22 seconds",
         fontsize=26,
         color=NAVY,
@@ -430,40 +496,55 @@ def run():
     )
     fig.text(
         0.061,
-        0.924,
+        0.941,
         "J0952−3827    /    Established dips    /    Probable white dwarf pair    /    One eclipse or two per orbit?",
         fontsize=13,
         color=GREY,
     )
     fig.add_artist(
-        Line2D([0.06, 0.955], [0.902, 0.902], color=GRID, lw=1.25, transform=fig.transFigure)
+        Line2D([0.06, 0.955], [0.923, 0.923], color=GRID, lw=1.25, transform=fig.transFigure)
     )
-    header(fig, 0.061, 0.866, "A", "One possible orbit")
-    header(fig, 0.552, 0.866, "B", "Gaia caught a brief loss of light")
-    header(fig, 0.061, 0.592, "C", "The dips arrive early in Gaia")
-    header(fig, 0.552, 0.592, "D", "A second telescope saw the dips")
-    orbit(fig.add_axes([0.055, 0.645, 0.419, 0.203]))
-    folded(fig.add_axes([0.583, 0.666, 0.364, 0.168]))
-    timing(fig.add_axes([0.107, 0.39, 0.356, 0.174]))
-    ground(fig.add_axes([0.583, 0.39, 0.364, 0.174]))
-    header(fig, 0.061, 0.315, "E", "Where the star was in April 2023")
-    header(fig, 0.552, 0.315, "F", "One later exposure matters most")
-    field(fig.add_axes([0.06, 0.116, 0.413, 0.18]))
-    red(fig.add_axes([0.583, 0.122, 0.364, 0.168]))
+    header(fig, 0.061, 0.895, "A", "One possible orbit")
+    header(fig, 0.552, 0.895, "B", "Gaia caught a brief loss of light")
+    header(fig, 0.061, 0.461, "D", "The dips arrive early in Gaia")
+    header(fig, 0.552, 0.461, "E", "DECam also saw the dips")
+    orbit(fig.add_axes([0.055, 0.723, 0.419, 0.159]))
+    folded(fig.add_axes([0.583, 0.739, 0.364, 0.131]))
+    header(
+        fig,
+        0.061,
+        0.675,
+        "C",
+        "The eight faintest exposures were all among the ten flagged by Gaia",
+    )
+    fig.text(
+        0.087,
+        0.654,
+        "Green bands were chosen before measuring the star. Colored bars show the spread of each forecast.",
+        fontsize=11.3,
+        color=GREY,
+    )
+    la_silla(fig.add_axes([0.107, 0.517, 0.84, 0.12]))
+    timing(fig.add_axes([0.107, 0.304, 0.356, 0.136]))
+    ground(fig.add_axes([0.583, 0.304, 0.364, 0.136]))
+    header(fig, 0.061, 0.246, "F", "Where the star was in April 2023")
+    header(fig, 0.552, 0.246, "G", "The most telling red image")
+    field(fig.add_axes([0.06, 0.09, 0.413, 0.141]))
+    red(fig.add_axes([0.583, 0.095, 0.364, 0.131]))
     fig.add_artist(
-        Line2D([0.06, 0.955], [0.065, 0.065], color=GRID, lw=1.25, transform=fig.transFigure)
+        Line2D([0.06, 0.955], [0.051, 0.051], color=GRID, lw=1.25, transform=fig.transFigure)
     )
     fig.text(
         0.061,
-        0.038,
-        "The star was faint in April 2023. Two different changing periods predicted a dip that night.",
+        0.03,
+        "The 2010 images favor a changing interval. Both possible orbits predict the same prominent dips.",
         color=NAVY,
         fontsize=12.2,
         weight="bold",
     )
     fig.text(
         0.061,
-        0.016,
+        0.0125,
         "DECam’s original 23 measurements give 95 ± 19% of the predicted signal. Gaia’s combined color test failed. TESS was inconclusive.",
         color=GREY,
         fontsize=10.25,

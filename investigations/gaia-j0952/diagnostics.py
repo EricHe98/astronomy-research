@@ -485,6 +485,252 @@ def readable(obj, n=0):
     return compact(obj)
 
 
+def steady_grid(times, error=10.0, pmin=120.0, pmax=10800.0):
+    """All linear ephemerides within error seconds of every supplied center."""
+    t = np.sort(np.asarray(times))
+    t = t - t[0]
+    span = t[-1]
+    assert 4 * error < pmin and np.all(np.diff(t) > 2 * error)
+    # Each interior point of a clock deviates from the interpolation
+    # through the first/last measurements by at most twice the tolerance.
+    # At most one integer can do this per endpoint count for this span.
+    n = np.arange(
+        int(np.ceil((span - 2 * error) / pmax)), int(np.floor((span + 2 * error) / pmin)) + 1
+    )
+    first, last = int(n[0]), int(n[-1])
+    assert span / last > 4 * error
+    for center in t[1:-1]:
+        pos = n * (center / span)
+        n = n[np.abs(pos - np.rint(pos)) * span <= (2 * error + 1e-6) * n]
+        if not len(n):
+            break
+    candidates = []
+    for count in n:
+        m = np.rint(count * t / span)
+        # A common intercept exists iff all intercept intervals overlap
+        # pairwise. Intersect the resulting bounds on the period.
+        i, j = np.triu_indices(len(t), 1)
+        dm = m[j] - m[i]
+        if np.any(dm <= 0):
+            continue
+        diff = t[j] - t[i]
+        low = max(pmin, np.max((diff - 2 * error) / dm))
+        high = min(pmax, np.min((diff + 2 * error) / dm))
+        if low <= high + 1e-10:
+            candidates.append([int(count), float(low), float(high)])
+    return dict(ends=[first, last], n=last - first + 1, feasible=candidates)
+
+
+def clock_checks(table):
+    # Independent per-visit fits. Do not read the published cycle numbers.
+    c = pd.read_csv(P / "centres.csv", usecols=["t", "visit", "lo", "hi"]).sort_values("t")
+    t = c.t.to_numpy()
+    assert len(t) == 14
+    data = pd.DataFrame(table)
+    # For simultaneous tests allow 25 s for *all* centers. The WFI inputs
+    # are individual faint frame midpoints, with no cycle or phase input.
+    w = data[data.keep & (data.relative < 0.90)]
+    raw = w.t.to_numpy()
+    check = steady_grid(np.arange(15) * 381.859 + np.sin(np.arange(15)), 2)
+    assert [v[0] for v in check["feasible"]] == [14, 28, 42]
+    out = dict(gaia={}, deletions={}, simulated=check, frames=w.i.tolist())
+    for err in [5.0, 10.0, 15.0, 20.0, 25.0]:
+        out["gaia"][str(err)] = steady_grid(t, err)
+    for j in range(len(t)):
+        out["deletions"][str(int(c.visit.iloc[j]))] = steady_grid(np.delete(t, j), 10.0)
+    out["joint"] = steady_grid(np.r_[t, raw], 25.0)
+    out["joint_two"] = steady_grid(np.r_[t, data.nsmallest(2, "relative").t.values], 25.0)
+    out["long"] = steady_grid(t, 30.0, 180.0, 10800.0)
+    return out
+
+
+def wfi_joint(record):
+    """Conditional timing fits using a single WFI epoch, never 80 independent clocks."""
+    z = pd.read_csv(P / "centres.csv").sort_values("t")
+    b = pd.DataFrame(record["table"]).query("keep")
+    phase = record["phase_fit"]
+    point = (phase["center_bjd"] - 2459000.5) * DAY
+    k = int(distances(np.array([point]), E, PER, DP)[1][0])
+    assert k == int(b.cycle.iloc[len(b) // 2])
+    cycles = np.r_[k, z.k.values]
+    t = cycles * PER
+    y = np.r_[point - (E + k * PER), z.oc.values]
+    nominal = np.hypot(1.0, 0.5 * (z.hi - z.lo).values)
+    out = dict(k=k, oc=y[0], years=(t[-1] - t[0]) / 31557600, absolute_clock={})
+    for slack in [1.0, 5.0, 15.0]:
+        err = np.r_[np.hypot(max(phase["jack"], 2.0), slack), nominal]
+        w = 1 / err
+
+        def fit(keep):
+            a = np.polyfit(cycles[keep] / 1e5, y[keep], 2, w=w[keep])
+            return float(2 * a[0] / (1e10 * PER))
+
+        group = np.cumsum(np.r_[True, np.diff(t) > DAY])
+
+        def rms(delay):
+            model = np.polyval(np.polyfit(t / DAY, y - delay, 1, w=w), t / DAY)
+            r = y - delay - model
+            return dict(
+                wrms=np.sqrt(np.average(r * r, weights=w * w)),
+                chi2=np.sum((r * w) ** 2),
+                at_wfi=r[0],
+            )
+
+        full = 0.5 * DP / PER * t**2
+        body = []
+        for f in [0.5, 1.0]:
+            acc = f * c.value * abs(DP / PER)
+            for mass in [0.1, 0.5, 1.0]:
+                a = np.sqrt(GM_sun.value * mass / acc)
+                omega = np.sqrt(GM_sun.value * (1 + mass) / a**3)
+                delay = (1 - f) * full - 2 * acc / (omega**2 * c.value) * np.sin(
+                    0.5 * omega * t
+                ) ** 2
+                body.append(dict(fraction=f, mass=mass, au=a / au.value, **rms(delay)))
+        variants = []
+        for step in [-2, -1, 0, 1, 2]:
+            trial = cycles.copy()
+            trial[0] += step
+            r = y.copy()
+            r[0] -= step * PER
+            for deg in [1, 2]:
+                a = np.polyfit(trial / 1e5, r, deg, w=w)
+                variants.append(
+                    dict(
+                        shift=step,
+                        degree=deg,
+                        wrms=float(
+                            np.sqrt(
+                                np.average((r - np.polyval(a, trial / 1e5)) ** 2, weights=w * w)
+                            )
+                        ),
+                    )
+                )
+        out["absolute_clock"][str(slack)] = dict(
+            error=err[0],
+            dp=fit(group > 0),
+            neighbours=variants,
+            omit=[fit(group != g) for g in np.unique(group)],
+            linear=rms(0.0),
+            quadratic=rms(full),
+            body=body,
+        )
+    return out
+
+
+def wfi_alias_test(table, grid):
+    from validate import wfi_project
+
+    q = pd.DataFrame(table).query("keep")
+    t, y, dt, e = [q[k].to_numpy() for k in ["t", "relative", "dt", "err"]]
+    clean = wfi_project(t, e)
+    loss = clean(1 - y)
+
+    def gain(x):
+        v = clean(x)
+        return np.maximum(v @ loss, 0) ** 2 / np.maximum(np.sum(v * v, axis=-1), 1e-20)
+
+    def rival(p):
+        # Give each surviving steady alias a free phase, amplitude and a choice of widths.
+        d = (t - t[0] + p / 2) % p - p / 2
+        x = (d[None, :] - np.arange(0, p, 0.25)[:, None] + p / 2) % p - p / 2
+        return max(
+            float(np.max(gain((ndtr((x + dt / 2) / s) - ndtr((x - dt / 2) / s)) / dt)))
+            for s in [4.0, 7.3315, 12.0]
+        )
+
+    alias = [
+        dict(seconds=0.5 * (a + b), gain=rival(0.5 * (a + b)))
+        for n, a, b in grid["joint"]["feasible"]
+    ]
+
+    def nuisance(b):
+        coef = np.linalg.lstsq(b, loss, rcond=None)[0]
+        return float(loss @ loss - np.sum((loss - b @ coef) ** 2))
+
+    # Three independent offsets for the four successive frame numbers.
+    frame = (q.i.values - 1) % 4
+    b = clean(np.eye(4)[frame, :3].T).T
+    f = clean(q.pred.values)
+    fixed = gain(q.pred.values)
+    return dict(
+        steady_aliases=alias,
+        cadence=nuisance(b),
+        fixed=float(fixed),
+        additional=nuisance(np.column_stack([b, f])) - nuisance(b),
+        faintest=q.nsmallest(8, "relative").i.tolist(),
+        above=q[q.pred > 0.08].i.tolist(),
+    )
+
+
+def wfi_parity(record):
+    """Secondary shape test. Optimize a single phase under equal depths before splitting."""
+    q = pd.DataFrame(record["table"]).query("keep")
+    t, dt, y, e = [q[k].values for k in ["t", "dt", "relative", "err"]]
+    d, k = distances(t, E, PER, DP)
+    phase = record["phase_fit"]
+    group = np.floor((t - t[0]) / 960).astype(int)
+
+    def fit(use, lag):
+        a = fraction(t, dt, shift=lag, blur=False)
+        odd = (k % 2) == 1
+        X = np.column_stack([np.ones_like(t), (t - t.mean()) / 3600, -a * odd, -a * (~odd)])
+        x = X[use] / e[use, None]
+        r = y[use] / e[use]
+        b = np.linalg.lstsq(x, r, rcond=None)[0]
+        A = np.c_[x[:, :2], x[:, 2:].sum(1)]
+        h = np.linalg.lstsq(A, r, rcond=None)[0]
+        chi2 = np.sum((x @ b - r) ** 2)
+        diff = np.array([0.0, 0.0, 1.0, -1.0])
+        return dict(
+            odd=b[2],
+            even=b[3],
+            delta=b[2] - b[3],
+            formal=np.sqrt(diff @ np.linalg.inv(x.T @ x) @ diff)
+            * max(1, np.sqrt(chi2 / (len(x) - 4))),
+            equal=h[2],
+            error=np.sqrt(np.linalg.inv(A.T @ A)[2, 2]),
+            chi2=chi2,
+            extra=np.sum((A @ h - r) ** 2) - chi2,
+        )
+
+    best = fit(group >= 0, phase["lag"])
+    jk = [fit(group != g, r["lag"]) for g, r in zip(np.unique(group), phase["slices"])]
+    for param in ["equal", "delta"]:
+        best[param + "_jack"] = np.std([c[param] for c in jk]) * np.sqrt(len(jk) - 1)
+    return dict(fitted=best, fixed=fit(group >= 0, 0.0), omit=jk)
+
+
+def wfi_summary():
+    from archive import WFI
+    from rivals import wfi_predict
+
+    results = json.loads((WFI / "test.json").read_bytes())
+    primary = results["sky_primary"]
+    table = primary["table"]
+    grid = clock_checks(table)
+    tests = dict(
+        grid=grid,
+        fit=wfi_joint(primary),
+        cadence=wfi_alias_test(table, grid),
+        parity=wfi_parity(primary),
+    )
+    # The public evidence retains every family, case and covariance result
+    # for the largest run, and family-level scores for both smaller runs.
+    smaller = {}
+    for power, seed in [(9, 3837), (11, 798), (12, 3999)]:
+        z = wfi_predict(table, power, seed)
+        print(
+            power,
+            {k: round(float(v["score"]["0_1_1"]["gain"]), 3) for k, v in z.items()},
+            flush=True,
+        )
+        if power < 12:
+            smaller[str(power)] = {k: v["score"] for k, v in z.items()}
+    out = dict(photometry=results, checks=tests, forecast=z, convergence=smaller)
+    (P / "rats.json").write_text(json.dumps(out, allow_nan=False, indent=2))
+
+
 def summary():
     # Each section records a different test. The model weights are conditional
     # sensitivity analyses and must not be multiplied together.
@@ -503,6 +749,7 @@ def summary():
             "timetable",
             "ensembles",
             "image_scores",
+            "rats",
         )
     }
     q = pd.read_csv(P / "periods.csv")
@@ -538,7 +785,9 @@ def summary():
 if __name__ == "__main__":
     import sys
 
-    if "summary" in sys.argv:
+    if "wfi" in sys.argv:
+        wfi_summary()
+    elif "summary" in sys.argv:
         summary()
     else:
         evaluate()

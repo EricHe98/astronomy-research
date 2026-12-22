@@ -393,8 +393,8 @@ def calendar(families):
     return events
 
 
-def wfi_predict(table, power=14, seed=3837):
-    """Importance sample a wider distribution of 2010 arrival times, then undo the tilt."""
+def wfi_predict(table, power=11, seed=3837):
+    """Predict WFI fluxes with balanced, density-corrected importance sampling."""
     import json
 
     from scipy.special import logsumexp, ndtri
@@ -410,6 +410,7 @@ def wfi_predict(table, power=14, seed=3837):
     full = {}
     # Matched standardized residuals across the competing models.
     z = ndtri(qmc.Sobol(8, scramble=True, seed=seed).random_base2(power))
+    zi = ndtri(qmc.Sobol(8, scramble=True, seed=59847).random_base2(11))
     units = np.array([1.0, 1.0e-5, 1.0e-12, 1.0, 1.0, 1.0, 1.0])
     for f in families:
         shape = f["shape"]
@@ -423,22 +424,67 @@ def wfi_predict(table, power=14, seed=3837):
             L = (vec * np.sqrt(np.maximum(0.0, vals))) @ vec.T
             a = tangent @ L
             v = a / np.linalg.norm(a)
-            # Scale just one standard normal by 2.5. In likelihood ratios
-            # the proposal normalizing constant cancels within each cell.
-            h = z[:, :7] @ v
-            par = center + ((z[:, :7] + 1.5 * h[:, None] * v) @ L.T) * units
-            lp = -0.5 * (2.5**2 - 1) * h * h
-            ok = np.all((par > lo) & (par < hi), axis=1)
-            lp = lp[ok] - logsumexp(lp[ok])
             case = {}
             for jitter in [0.0, 15.0]:
-                coef = par[ok].T.copy()
-                coef[0] += jitter * z[ok, 7]
-                frac = pulse(t[None, :], dt[None, :], coef[:, :, None], shape)
-                frac = (frac - coef[5, :, None]) / (1 - coef[5, :, None])
-                pred = clean(frac)
-                twice = 2 * (pred @ loss)
-                square = np.sum(pred**2, axis=1)
+                # Use the held-out data only to allocate numerical integration effort.
+                # The predictive distribution is still the truncated Gaia fit.
+                def parameters(u):
+                    par = center + (u[..., :7] @ L.T) * units
+                    par[..., 0] += jitter * u[..., 7]
+                    return par
+
+                def signals(coef):
+                    v = coef.T[:, :, None]
+                    return (pulse(t[None, :], dt[None, :], v, shape) - v[5]) / (1 - v[5])
+
+                def metrics(u):
+                    b = parameters(u)
+                    ok = np.all((b > lo) & (b < hi), axis=1)
+                    frac = signals(b[ok])
+                    pred = clean(frac)
+                    return ok, frac, 2 * (pred @ loss), np.sum(pred**2, axis=1)
+
+                def mode(start, r, s):
+                    def residual(u):
+                        par = parameters(u)
+                        valid = np.clip(par, lo, hi)
+                        model = clean(signals(valid[None, :])[0])
+                        return np.r_[
+                            u, (loss - r * model) / s, (par - valid)[3:] * [200, 200, 200, 3]
+                        ]
+
+                    def deriv(u):
+                        return np.column_stack(
+                            [
+                                (residual(u + h) - residual(u - h)) / 0.0004
+                                for h in np.eye(8) * 0.0002
+                            ]
+                        )
+
+                    fit = least_squares(residual, start, jac=deriv, max_nfev=60, ftol=1e-6)
+                    chol = np.linalg.cholesky(np.linalg.inv(fit.jac.T @ fit.jac)) * 1.4
+                    return fit.x, chol
+
+                # A broad pilot finds modes. A new sample includes broad, central
+                # and localized proposals with exact multiple-importance weights.
+                boost = np.eye(8)
+                boost[:7, :7] += 1.5 * np.outer(v, v)
+                pilot = np.vstack([zi, zi @ boost.T])
+                keep, _, cross, quad = metrics(pilot)
+                pilot = pilot[keep]
+                props = [(np.zeros(8), np.eye(8)), (np.zeros(8), boost)]
+                for r, s in [(1.0, 1.0), (0.8, 1.0), (1.2, 1.0), (1.0, 2.0)]:
+                    top = np.argmax((r * cross - r * r * quad) / s**2 - np.sum(pilot**2, 1))
+                    props.append(mode(pilot[top], r, s))
+                u = np.vstack([avg + z @ chol.T for avg, chol in props])
+                ok, frac, twice, square = metrics(u)
+                u = u[ok]
+                den = []
+                for avg, chol in props:
+                    d = (u - avg) @ np.linalg.inv(chol).T
+                    den.append(-0.5 * np.sum(d * d, 1) - np.log(np.diag(chol)).sum())
+                lp = -0.5 * np.sum(u * u, 1) - logsumexp(den, axis=0)
+                lp -= logsumexp(lp)
                 if not jitter:
                     mu = np.exp(lp) @ frac
                     sd = np.sqrt(np.exp(lp) @ (frac - mu) ** 2)
@@ -449,7 +495,11 @@ def wfi_predict(table, power=14, seed=3837):
                         gain=2 * mass, ess=np.exp(-logsumexp(2 * (score - mass)))
                     )
             cells[shape + "_" + tag] = dict(
-                accepted=int(ok.sum()), phase_sigma=np.linalg.norm(a), mean=mu, sd=sd, case=case
+                accepted_jitter15=int(ok.sum()),
+                phase_sigma=np.linalg.norm(a),
+                mean=mu,
+                sd=sd,
+                case=case,
             )
     out = {}
     for name, cells in full.items():
