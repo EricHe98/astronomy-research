@@ -497,6 +497,7 @@ def summary():
             "convergence",
             "light",
             "ultraviolet",
+            "spin",
             "figure",
             "forecast",
             "timetable",

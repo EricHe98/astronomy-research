@@ -263,6 +263,7 @@ def prior_work():
     assert h >> 24 == 9 and [(h >> i) & 3 for i in [22, 20, 18]] == [1, 2, 3]
     rows = {}
     for name, digests in {
+        "XpSummary": ["b6de8a426a11f6a74ecf0c1f59085f667125ce14179715f0a056166749430ecf"],
         "VariSummary": ["ab81934e3002e8aa87dcec6cc8e7047b069af761bdc493f8554676b7297899e9"],
         "VariGvdClassifierFeature": [
             "b69090d357d7aa94b5c2e82544f9d2445577371b83a597b6f99e1b8163b12fad"
@@ -286,7 +287,7 @@ def prior_work():
     }.items():
         base = "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
         base += (
-            ("" if name == "GaiaSource" else "Variability/")
+            {"GaiaSource": "", "XpSummary": "Spectroscopy/"}.get(name, "Variability/")
             + name
             + "/data/region=9123/sector_001/"
         )
@@ -315,6 +316,71 @@ def prior_work():
     )
     print(rows["VariClassifierFeature"][["ls_frequency", "model_frequency"]])
     print(rows["GaiaSource"][["parallax", "parallax_error", "pmra", "pmdec", "ruwe"]])
+    print(rows["XpSummary"].filter(regex="n_transits|n_relevant_bases|spec_proc_flag"))
+
+
+def xray_file(tile, band, kind):
+    """eRASS1 German sky, pipeline 010, mirrored by NASA. Verify compressed bytes."""
+    hashes = {
+        ("150129", "024", "UpperLimitTab"): "eb4ad3d1d1721b5a3a7095b3403dac76eaae7cf65b83db2adcf0ba9b5e37be68",
+        ("150129", "023", "UpperLimitTab"): "14a0394adce49b98ebdb7498aa2d4f705f8f866a267d44a73e338263ddd2ee14",
+        ("194120", "024", "UpperLimitTab"): "caba125dd4e7ec304f47b8396665da22b0140ebf91d1e6843e9130910432a65d",
+        ("194120", "023", "UpperLimitTab"): "fc88d151f6c2faf2bfdaa6eea3f72be676b37389af7193631098e692d5e146bc",
+        ("150129", "024", "Image"): "d4a26970d6eb82531dcd79ca19da7d25fe3f15cbc58eb469eaa2842326d3af6e",
+        ("150129", "023", "Image"): "bd13b1fe56e0d8cc78971166f35c832b7a045de11d9f24f632ef89b809759a42",
+        ("150129", "024", "ExposureMap"): "cc7a053f0e47556fb4a19d28afc84fd8457228b928b3ab77219b4a9064ad024d",
+        ("150129", "023", "ExposureMap"): "f78b65ec2bab21e9a5177d9fbf1a7c59fd430f9883277b2be31857d01a5ae35f",
+    }
+    base = "https://heasarc.gsfc.nasa.gov/FTP/srg/data/erosita/erass1/obs/"
+    group = {"UpperLimitTab": "UPP", "Image": "EXP", "ExposureMap": "DET"}[kind]
+    path = P / f"em01_{tile}_{band}_{kind}_c010.fits.gz"
+    digest = hashes[tile, band, kind]
+    if not path.exists():
+        url = f"{base}{tile[3:]}/{tile[:3]}/{group}_010/{path.name}"
+        with requests.get(url, stream=True, timeout=(30, 240)) as r:
+            r.raise_for_status()
+            tmp = path.with_suffix(".partial")
+            with tmp.open("wb") as f:
+                for chunk in r.iter_content(524288):
+                    f.write(chunk)
+            assert sha256(tmp.read_bytes()).hexdigest() == digest
+            tmp.replace(path)
+    assert sha256(path.read_bytes()).hexdigest() == digest
+    return path
+
+
+def xray_cones(centers):
+    """Keep every source within two arcminutes of either position, including the control."""
+    from astropy.coordinates import SkyCoord
+    from astropy.table import Table
+
+    where = " OR ".join(
+        f"1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{s.ra.deg:.9f},{s.dec.deg:.9f},0.03333333333))"
+        for s in centers.values()
+    )
+    rows = []
+    for table in ("erass1main", "erass1hard"):
+        path = P / (table + "_field.xml")
+        if not path.exists():
+            url = "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync"
+            sql = f"SELECT * FROM {table} WHERE {where}"
+            args = dict(REQUEST="doQuery", LANG="ADQL", FORMAT="votable", QUERY=sql)
+            r = requests.get(url, params=args, timeout=(30, 150))
+            r.raise_for_status()
+            assert b'QUERY_STATUS" value="OK"' in r.content
+            Table.read(io.BytesIO(r.content), format="votable")
+            path.write_bytes(r.content)
+        t = Table.read(path, format="votable").to_pandas()
+        for row in t.sort_values("name").itertuples():
+            at = SkyCoord(row.ra, row.dec, unit="deg")
+            sep, key = min((at.separation(s).arcsec, k) for k, s in centers.items())
+            assert sep < 120.01
+            rows.append(dict(table=table, field=key, name=row.name, arcsec=sep,
+                             position_error_arcsec=row.error_radius,
+                             likelihood=row.b0_detect_likelihood))
+        assert any(d["table"] == table and d["field"] == "EX Hya" and d["arcsec"] < 10
+                   for d in rows)
+    return rows
 
 
 if __name__ == "__main__":

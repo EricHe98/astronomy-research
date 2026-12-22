@@ -93,6 +93,8 @@ The cool star can block much of the hot one. When it passes behind, almost no li
 
 The **observed** shortening is about **0.23 ms per year** for this dip sequence. The short-orbit example predicts five times as much. Refitting the stars to explain the drift still favors the longer orbit, but the short-period fit runs into a limit of the stellar models. Another body could also hide part of the shortening. [What the models miss and a failed check between dips](JOURNAL.md#brightness-and-orbital-motion)
 
+**Could the dips come from one spinning star?** Gas falling onto a magnetic white dwarf could make it spin faster. Across six passes in May 2020, the eROSITA telescope counted **zero X-ray photons** at the star’s position. For a white dwarf with 60% of the Sun’s mass, suppose a steady flow of gas explains the whole change in spin rate. If 1% of the available power reached us as soft X-rays, we would expect 36 or 92 counts in 111 seconds, depending on whether we see two dips per turn or one. Other masses and lower X-ray output can fit. Dark patches on a spinning star need no infalling gas at all. [The nearby X-ray source, limits and assumptions](JOURNAL.md#could-infalling-gas-spin-up-a-magnetic-white-dwarf)
+
 **The decisive observation would be a series of short spectra.** Look for two sets of lines moving in opposite directions and exchanging sides every 382 seconds. One prominent set making a complete return in that time would favor the shorter orbit.
 
 ## What would change the conclusion?

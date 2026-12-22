@@ -101,7 +101,7 @@ A common random phase per night across filters matched or exceeded the fixed gai
 
 **Gaia reserve.** The sky-mapper detector alone gives a fixed gain of 36.09, exceeded by 0/8,191 group shifts. Without the 14 discovery visits its scale is 1.00 ± 0.19. The planned joint test with 114 blue and 109 red readings fails, with gain −0.87 and 72/8,191 shifts at least as good. A blue outlier in visit 100 has flag 3712. Dropping six flagged readings after inspection yields 0.98 ± 0.16 overall but just 0.53 ± 0.59 for color alone. The joint failure stands. Gaia shares observing conditions across detectors.
 
-**Other telescopes.** Three of seven Australian SkyMapper measurements at 1099563616 pass the cuts. They miss the dips. The all-flags fit is unstable. No Rubin Fink match within 5″ or useful phase-resolved spectrum was identified. A single 109 s GALEX visit cannot test repetition. Infrared survey imaging was not used for timing.
+**Other telescopes.** Three of seven Australian SkyMapper measurements at 1099563616 pass the cuts. They miss the dips. The all-flags fit is unstable. The [Rubin Fink service](https://doc.lsst.fink-broker.org/services/api/conesearch/) returned no alert within 5″. A wider search on 22 December was empty even at 9′ and recovered the example object at 8.986275°, −42.709834°. This gives no useful constraint on fading. The [Gaia mean spectrum summary](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_spectroscopy/ssec_dm_xp_summary.html) lists 103 blue and 104 red transits with just two significant basis coefficients per band. These means cannot track line motion through an orbit. We found no useful phase-resolved spectrum. A single 109 s GALEX visit cannot test repetition. Infrared survey imaging was not used for timing.
 
 TESS used flight response functions with a sky plane, detrending data and prediction with the same daily quadratic, and spacecraft positions checked against the supplied time corrections. Of 42,159 quality-selected frames, 42,110 survived. A 200 s integration dilutes the expected loss to at most about 3.6%. Taking the largest error from measurement noise and deleting days, weeks or sectors gives 1.59 ± 1.79 electrons/s. Without timing blur the result is 1.31 ± 1.59. An expected rate of order 1.2 is illustrative. The signal cannot distinguish this position from neighbors at 10.82″, 15.02″ and 26.65″.
 
@@ -158,6 +158,39 @@ The 14-center check uses the assigned cycle number divided by 100,000 as its coo
 Of 957 windows, 34 lacked usable coordinates. The Gaia source table gives RUWE 1.025 and zero percent multiple peaks, weak checks on unresolved sources. An initial fit with the other 923 put 47 centers at the search boundary for the 50 mas template. Within eight visits the supplied coordinates moved by over 500 mas between detectors. Keeping them gave offsets of (+27 ± 32, +48 ± 53) mas east and north with visit levels. Excluding those visits **after inspection** left 862 windows, 45 with expected losses above 20%. The result became (−2.5 ± 3.9, −2.9 ± 3.2) mas. Allowing a linear trend gave (+8.1 ± 4.4, −2.4 ± 4.9) mas. A synthetic 60 mas equal-light blend returned offsets near the expected 30 mas in either direction. That tests the extraction. The sensitivity to coordinate cuts and visit motion prevents a secure exclusion of close blends.
 
 **Light travel time.** On the fixed cycles, remove the same best-fitting epoch and slope from each trial. The frozen curvature gives 1.47 s weighted RMS. A circular outer orbit with a 0.1 solar mass third body at 14.3 AU, seen edge-on near maximum acceleration, can contribute half the curvature with 1.46 s RMS. Even an extreme model assigning it all the drift at 10.1 AU gives 1.50 s. The latter neglects intrinsic decay and is a timing counterexample only. A longer baseline, velocities and independent masses are needed.
+
+### Could infalling gas spin up a magnetic white dwarf?
+
+**There are zero detected photons in the X-ray apertures at J0952.** This tests one way to speed up a spinning star. It does not measure the orbit. The [first eROSITA survey](https://heasarc.gsfc.nasa.gov/docs/srg/erosita/archive/) crossed this position six times over about 20 hours on 30–31 May 2020, within the Gaia baseline. These are brief scans, not continuous coverage. We could not reach the [deeper three-survey service](https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/UpperLimitServer_dr2/).
+
+| eRASS1 at the fixed sky position | 0.2–2.3 keV | 2.3–5.0 keV |
+|---|---:|---:|
+| Effective exposure | 111.35 s | 83.29 s |
+| Counts at J0952 / expected sky | 0 / 0.52 | 0 / 0.33 |
+| Counts in eight nearby apertures combined / expected sky | 4 / 4.16 | 5 / 2.62 |
+| Counts at EX Hya, a known magnetic accretor / expected sky | 5,423 / 1.03 | 305 / 0.48 |
+| Flux limit reaching us, erg cm⁻² s⁻¹ | 7.40 × 10⁻¹⁴ | 9.28 × 10⁻¹³ |
+| Isotropic equivalent at 768 pc, erg/s | 5.23 × 10³⁰ | 6.55 × 10³¹ |
+
+**A real warning.** The soft-band position is flagged. [1eRASS J095256.5−382802](https://heasarc.gsfc.nasa.gov/W3Browse/erosita/erass1main.html) is 61.7″ away with quoted positional error 5.1″. This is the only catalog source within 2′ in either band. Including catalog sources increases the expected soft background from 0.52 to 0.67. We checked the images. Neither band has an occupied pixel center within 40″. The nearest ones are 45.7″ and 47.7″ away. Within 40″ the exposure varies from 110.2 to 112.4 s and from 82.5 to 84.1 s. The empty apertures therefore have coverage. The eight comparison positions are 3′ away, spaced every 45° from north. The bright control checks the retrieval and counting, not sensitivity to every kind of magnetic star.
+
+Use the [Tubín-Arenas et al.](https://arxiv.org/abs/2401.17305) one-sided 99.87% limits separately in each band. For Poisson counts and a flat prior on nonnegative source intensity, zero events give a source limit of −ln(0.0013) = 6.65 counts independent of the assumed fixed background. Both archive background choices give the same result here. Divide by the 75% aperture fraction, exposure and energy conversion factor from the FITS header. The conversion assumes an absorbed power law with photon index 2 and hydrogen column 3 × 10²⁰ cm⁻². A 50 eV blackbody at that column would raise the soft limit by about 40% using their Table A.1. Neither limit bounds the intrinsic power hidden by absorption.
+
+**How much gas would it take?** Consider an efficient way to transfer angular momentum from a disk. Treat the measured drift as intrinsic, with one or two dips per turn, constant moment of inertia I = kMR² and steady flow. With angular speed Ω, the required torque is IΩ |Ṗ/P|. Give each kilogram the Keplerian specific angular momentum √(GM r<sub>co</sub>) at the [corotation radius](https://academic.oup.com/mnras/article/474/2/2750/4622972) r<sub>co</sub> = (GM/Ω²)<sup>1/3</sup>. Divide torque by this quantity to estimate the minimum inflow in this model. GMṀ/R is the available gravitational power scale. Some goes into rotation. We do not assume all of it escapes as light.
+
+| Example with 0.6 solar masses, k = 0.20 and a cold radius of 8,658 km | One dip per spin | Two dips per spin |
+|---|---:|---:|
+| Matter needed, solar masses per year | 1.24 × 10⁻⁹ | 4.93 × 10⁻¹⁰ |
+| Gravitational power scale, erg/s | 7.21 × 10³³ | 2.86 × 10³³ |
+| Rate of gain of rotational energy, erg/s | 9.38 × 10³² | 2.35 × 10³² |
+| Soft counts expected if 1% / 0.1% of the power reaches us in that band | 91.6 / 9.2 | 36.4 / 3.6 |
+| Maximum apparent soft fraction in this example | 0.073% | 0.183% |
+| Range of this bound across the grid | 0.031–0.50% | 0.078–1.25% |
+| Corresponding hard fraction in this example | 0.91% | 2.29% |
+
+The reference inflows are about 32 and 13 times [the quiescent plus outburst estimate for EX Hya](https://arxiv.org/abs/2412.13850). The two assumed efficiencies are scenarios. EX Hya need not share this star’s spectrum, distance, geometry or accretion state. The grid steps from 0.25 to 1.10 solar masses by 0.01. It uses k of 0.10 or 0.25 and the endpoints of the one-standard-error ranges for parallax and drift. It gives a sensitivity range, without assigning probabilities to these choices.
+
+**Verdict.** Steady disk spin-up with 1% visible in soft X-rays is hard to reconcile with either reference example. Even 1% survives at one end of the two-pulse range. The bound weakens if the spin contributes only part of the drift. Reprocessed light, beaming, intermittent flow, contraction or acceleration along our line of sight could all evade this test. A rotating magnetic spot need not be powered by accretion at all. The timing and orbit weights are unchanged.
 
 ### Can the two periods be separated physically?
 

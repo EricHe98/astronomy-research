@@ -776,10 +776,137 @@ def light():
     (P / "light.json").write_text(json.dumps(out, allow_nan=False, indent=2))
 
 
+def xray_apertures(tile, band, center):
+    """Read eRASS1 apertures and check both the published limits and the warning flag."""
+    from astropy import units as u
+    from astropy.io import fits
+    from astropy_healpix import HEALPix
+    from scipy.special import gammaincc, gammainccinv
+
+    from archive import xray_file
+
+    hp = HEALPix(nside=65536, order="nested", frame="icrs")
+    points = [center]
+    if tile == "150129":
+        points.extend(center.directional_offset_by(np.arange(8) * 45 * u.deg, 3 * u.arcmin))
+    ids = [int(hp.skycoord_to_healpix(s)) for s in points]
+    with fits.open(xray_file(tile, band, "UpperLimitTab")) as hd:
+        ecf = hd[1].header["ECF"]
+        data = hd[1].data
+        cells = data[np.isin(data["healpix"], ids)]
+        found = {int(c["healpix"]): {k: c[k].item() for k in data.names} for c in cells}
+    assert len(found) == len(cells) == len(ids)
+    rows = [found[k] for k in ids]
+    for row in rows:
+        # Flat nonnegative source intensity, fixed expected background.
+        # Integrate the Poisson posterior, conditioning the total mean to exceed b.
+        assert row["Exposure"] > 0
+        shape = row["Counts"] + 1
+        b = row["Bkg_counts"]
+        limit = gammainccinv(shape, 0.0013 * gammaincc(shape, b)) - b
+        expected = limit / (0.75 * row["Exposure"] * ecf)
+        assert np.isclose(row["UL_B"], expected, rtol=0.001, atol=0)
+        assert row["Flag_pos"] == int(b < 0.8 * row["Bkg_SourceMap"])
+    return dict(ecf=ecf, aperture=rows[0], offsets=rows[1:])
+
+
+def check_maps(band, target):
+    """Inspect the counts and exposure at the star, independently of the upper-limit table."""
+    from astropy.coordinates import SkyCoord
+    from astropy.io import fits
+    from astropy.wcs import WCS
+
+    from archive import xray_file
+
+    report = {}
+    for kind in ("Image", "ExposureMap"):
+        with fits.open(xray_file("150129", band, kind)) as h:
+            w = WCS(h[0].header).celestial
+            x, y = map(float, w.world_to_pixel(target))
+            j, i = round(x), round(y)
+            yy, xx = np.mgrid[i - 30 : i + 31, j - 30 : j + 31]
+            r = target.separation(w.pixel_to_world(xx, yy)).arcsec
+            z = h[0].data[yy, xx].astype(float)
+            if kind == "Image":
+                report["counts_20_30_40_50"] = [int(z[r < a].sum()) for a in (20, 30, 40, 50)]
+                report["nearest_occupied_pixel_arcsec"] = float(r[z > 0].min())
+                # Approximate visits only. Attitude samples are not exposure weights.
+                if band == "024":
+                    a = h["CORRATT1"].data
+                    pointing = SkyCoord(a["RA"], a["DEC"], unit="deg")
+                    t = a["TIME"][target.separation(pointing).deg < 0.5]
+                    groups = np.split(t, np.flatnonzero(np.diff(t) > 1000) + 1)
+                    ref = h[0].header["MJDREF"]
+                    assert h[0].header["TIMESYS"] == "TT"
+                    report["pointing_mjd_tt"] = [ref + np.mean(g) / DAY for g in groups]
+            else:
+                a = z[r < 40]
+                report["exposure_40_s"] = [a.min(), a.mean(), a.max()]
+    return report
+
+
+def spin_budget(n, mass, inertia, parallax, drift):
+    """Optimistic disk material torque at corotation. Fixed I, all drift intrinsic."""
+    from astropy.constants import M_sun
+
+    omega = 2 * np.pi / (n * PER)
+    r = radius(mass)
+    rc = (G * mass / omega**2) ** (1 / 3)
+    assert rc > r
+    torque = inertia * mass * M_sun.value * r**2 * omega * abs(drift / PER)
+    rate = torque / np.sqrt(G * mass * rc)
+    power = G * mass * rate / r
+    flux = 1e3 * power / (4 * np.pi * (1000 / parallax * pc.value) ** 2)
+    return dict(r_km=r / 1e3, corotation_km=rc / 1e3, mdot_solar_per_yr=rate * YEAR / M_sun.value,
+                spin_erg_s=torque * omega * 1e7, potential_erg_s=power * 1e7, flux_cgs=flux)
+
+
+def spin():
+    from itertools import product
+
+    from astropy.coordinates import SkyCoord
+
+    from archive import DEC, RA, xray_cones
+
+    target = SkyCoord(RA, DEC, unit="deg")
+    control = SkyCoord("12h52m24.22s -29d14m56.8s")
+    out = dict(neighbors=xray_cones({"EX Hya": control, "J0952": target}), bands={})
+    plx, err = 1.301927, 0.256579
+    for band in ("024", "023"):
+        ref = xray_apertures("194120", band, control)
+        assert ref["aperture"]["Counts"] > 100 + ref["aperture"]["Bkg_counts"]
+        sky = xray_apertures("150129", band, target)
+        maps = check_maps(band, target)
+        a = sky["aperture"]
+        assert maps["exposure_40_s"][0] > 0.9 * a["Exposure"]
+        assert a["Counts"] == 0 and maps["counts_20_30_40_50"][2] == 0
+        sky.update(control=ref["aperture"], maps=maps, models=[])
+        sky["luminosity_limit_erg_s"] = a["UL_B"] * 4 * np.pi * (1e5 * pc.value / plx)**2
+        for n in (1, 2):
+            model = spin_budget(n, 0.6, 0.2, plx, PDOT)
+            limits = []
+            # A sensitivity envelope, not posterior draws. Keep the extreme cases.
+            grid = product(np.linspace(0.25, 1.1, 86), (0.1, 0.25),
+                           (plx - err, plx + err), (PDOT - SD, PDOT + SD))
+            for m, k, par, dp in grid:
+                trial = spin_budget(n, m, k, par, dp)
+                limits.append((a["UL_B"] / trial["flux_cgs"], m, k, par, dp))
+            model["pulses_per_spin"] = n
+            model["fraction_limit"] = a["UL_B"] / model["flux_cgs"]
+            model["envelope"] = [min(limits), max(limits)]
+            scale = a["Exposure"] * 0.75 * sky["ecf"]
+            model["counts_1_and_0p1_percent"] = [scale * model["flux_cgs"] * x for x in (0.01, 0.001)]
+            sky["models"].append(model)
+        out["bands"][band] = sky
+    (P / "spin.json").write_text(json.dumps(out, allow_nan=False, indent=2))
+
+
 if __name__ == "__main__":
     import sys
 
-    if "uv" in sys.argv:
+    if "spin" in sys.argv:
+        spin()
+    elif "uv" in sys.argv:
         print(ultraviolet())
     elif "light" in sys.argv:
         light()
