@@ -251,7 +251,7 @@ source_id,n,groups,dm1,n_faint_groups,span,bright,bp_event,vsx,reason
 6217118886429978112,57.0,30.0,0.233,7.0,1481.0,-0.983,0.328,,comparable/larger brightening: CV/outburst-like
 6342228431903767296,90.0,56.0,0.058,0.0,0.0,-0.027,,Gaia DR3 6342227680286901120 ROT P=None 14.11 G/14.13 G,known variable (VSX)
 6353735473924276736,83.0,53.0,0.25,1.0,0.0,-0.039,1.157,,"single faint group: eclipse/artifact, not months-long"
-6354931811294512256,,,,,,,,,no DR4 visit photometry under this ID
+6354931811294512256,86.0,,0.19,,,,,,"ID unchanged in DR4; 86 visits, one +0.19 mag point: single-visit dip"
 6369338750810113792,98.0,53.0,0.113,1.0,0.0,-0.185,0.148,,"single faint group: eclipse/artifact, not months-long"
 6372243621874089728,95.0,56.0,0.038,0.0,0.0,-0.046,,,"single faint group: eclipse/artifact, not months-long"
 6385185354769089280,89.0,54.0,0.031,0.0,0.0,-0.073,,,"single faint group: eclipse/artifact, not months-long"

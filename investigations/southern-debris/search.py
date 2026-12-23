@@ -145,6 +145,8 @@ def visits():
         if os.path.exists(f"{CACHE}/{fn}"): ids |= set(pd.read_csv(f"{CACHE}/{fn}", dtype={"source_id": str}).source_id)
     x = pd.read_parquet(f"{CACHE}/sample.parquet"); x = x[x.dec < -30]
     controls = list(np.random.default_rng(7).choice(x.source_id.values, 120, replace=False))
+    mp = dr4_map(x); ids = {mp[i] for i in ids if i in mp}; controls = [mp[i] for i in controls if i in mp]
+    ids |= {"6497287888140606080","5266565971545776512","5411745108930577152"}  # figure neighbours
     open(f"{CACHE}/control_ids.txt", "w").write("\n".join(controls))
     with cf.ThreadPoolExecutor(max_workers=8) as ex: list(ex.map(visit, sorted(ids | set(controls))))
     print(len(ids), "candidates,", len(controls), "controls")
@@ -175,7 +177,8 @@ def injections():
             for _ in range(1500):
                 g=groups[rng.integers(len(groups))].copy(); start=rng.uniform(56700,59500-dur)
                 g["mag_psf"]=g.mag_psf+depth*shape_of(g.date.values,start,dur)
-                p_=1/(1+np.exp((g.mag_psf-19.9)/0.15)); g=g[rng.random(len(g))<p_]
+                orig=g.mag_psf-depth*shape_of(g.date.values,start,dur)
+                p_=np.minimum(1,(1/(1+np.exp((g.mag_psf-19.9)/0.15)))/(1/(1+np.exp((orig-19.9)/0.15)))); g=g[rng.random(len(g))<p_]
                 rec.append(cand_sm(g) if len(g) else False)
             print("skymapper screened",depth,dur,round(float(np.mean(rec)),3),"full-south",round(float(np.mean(rec))*len(groups)/35080,3))
     # Gaia: same experiment on randomly drawn southern controls
