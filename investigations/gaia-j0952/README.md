@@ -178,6 +178,11 @@ SIMBAD lists exactly the two Gentile Fusillo references. Priority remains provis
 
 ## Appendix B
 
+### Why did Gaia catch only 14 dips in 1,082 measurements?
+
+Gaia took those readings in **128 usable visits**, usually eight or nine 4.42-second readings in a row. One dip could dim several of them. Nine readings cover about 40 seconds of the 381.86-second cycle. With random start times, that gives a full visit a **10.5% chance** of catching a dip’s midpoint (40 ÷ 381.86). That works out to about 13.4 visits out of 128, close to the 14 dips seen in the images. The actual spacing and gaps matter. A partial dip can pass the checks while a poorly sampled midpoint can fail.
+
+How many *readings* fell within 10 seconds of a fitted midpoint? Uniform sampling suggests 1,082 × 20/381.86 ≈ 56.7. The [five central four-second bins](evidence.json) contain **62 readings across 18 visits**, of which 14 passed the image checks. We fitted the clock to these same Gaia data, so this rough comparison gives neither independent confirmation nor a false-alarm probability.
 
 ### Table B1. Dip-interval derivative error budget
 
