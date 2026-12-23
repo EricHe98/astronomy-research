@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+type: software
+title: astronomy-research
+message: >-
+  If you use this software, please cite it and identify the commit or release
+  you used. Please also credit the original observations and prior work listed
+  in the relevant investigation.
+authors:
+  - family-names: He
+    given-names: Eric
+repository-code: https://github.com/EricHe98/astronomy-research
+license: MIT
+abstract: >-
+  Python software for testing astronomical signals in public telescope
+  observations. The repository includes reproducible analyses of eclipsing
+  binaries, pulsar companions and exoplanet host stars, with measurements,
+  uncertainty estimates and checks against competing explanations.
+keywords:
+  - astronomy
+  - time-domain astronomy
+  - photometry
+  - eclipsing binaries
+  - white dwarfs
+  - exoplanets
