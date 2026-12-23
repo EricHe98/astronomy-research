@@ -145,7 +145,7 @@ def visits():
         if os.path.exists(f"{CACHE}/{fn}"): ids |= set(pd.read_csv(f"{CACHE}/{fn}", dtype={"source_id": str}).source_id)
     x = pd.read_parquet(f"{CACHE}/sample.parquet"); x = x[x.dec < -30]
     controls = list(np.random.default_rng(7).choice(x.source_id.values, 120, replace=False))
-    mp = dr4_map(x); ids = {mp[i] for i in ids if i in mp}; controls = [mp[i] for i in controls if i in mp]
+    mp = dr4_map(x); ids = {mp.get(i,i) for i in ids if i in mp or i in set(mp.values())}; controls = [mp[i] for i in controls if i in mp]
     ids |= {"6497287888140606080","5266565971545776512","5411745108930577152"}  # figure neighbours
     open(f"{CACHE}/control_ids.txt", "w").write("\n".join(controls))
     with cf.ThreadPoolExecutor(max_workers=8) as ex: list(ex.map(visit, sorted(ids | set(controls))))

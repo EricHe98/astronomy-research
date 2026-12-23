@@ -17,7 +17,7 @@ Nothing in the figure gets clipped by magnitude. Gaia's blue photometer is cut o
 | Mass, radius | 0.53±0.04 M☉, ~1.45 R⊕ | 0.68±0.07 M☉, ~1.27 R⊕ | 0.55±0.06 M☉, ~1.48 R⊕ |
 | Event | May–Aug 2018; again 2019 | Jul 2018–Jul 2019 | Dec 2016–Aug 2017 |
 | Deepest | 0.65 mag (SkyMapper) | 0.70 mag (Gaia) | 1.60 mag (DECam g) |
-| Debris probability | 84% / 46% | 61% / 21% | 40% / 10% |
+| Debris probability | 83% / 46% | 61% / 21% | 40% / 10% |
 
 Parameters come from Gaia DR4 and [Vincent and colleagues' XP classification](https://doi.org/10.1051/0004-6361/202347694); selection used the older Gentile Fusillo catalogue, and those columns aren't mixed into this table. Probabilities are nominal and skeptical, from the explicit odds model in `JOURNAL.md`.
 

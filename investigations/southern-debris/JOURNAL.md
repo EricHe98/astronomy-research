@@ -41,7 +41,7 @@ Priors per southern white dwarf over Gaia's baseline: debris 4.4×10⁻⁴ (van 
 
 | | Debris | CV | Blend | Artefact |
 |---|---|---|---|---|
-| J2352 nominal / skeptical | 84 / 46% | 15 / 50% | 1 / 3% | <2% |
+| J2352 nominal / skeptical | 83 / 46% | 15 / 50% | 1 / 3% | <2% |
 | J0954 nominal / skeptical | 61 / 21% | 35 / 71% | 3 / 7% | <2% |
 | J0646 nominal / skeptical | 40 / 10% | 45 / 67% | 15 / 22% | <1% |
 

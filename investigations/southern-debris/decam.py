@@ -51,7 +51,7 @@ if __name__ == "__main__":
     # cone searches saved as <source_id>_field.csv. Rewrites decam.csv.
     import sys, os
     H=os.path.dirname(os.path.abspath(__file__)); t=pd.read_csv(f"{H}/decam.csv",dtype={"source_id":str})
-    leads={"6497287883844626688":(358.013537,-54.983463,(58200,58700)),
+    leads={"6497287883844626688":(358.013537,-54.983463,(58200,58750)),
            "5266565932888683904":(101.644102,-71.131086,(57700,58000)),
            "5411745104625657344":(148.694838,-45.676872,(58300,58700))}
     out=[]

@@ -4,7 +4,6 @@ flux S/N, and SkyMapper filters without an out-of-event baseline are not self-su
 import os, pandas as pd, numpy as np
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes, mark_inset
 C=os.environ.get('CACHE','cache'); H=os.path.dirname(os.path.abspath(__file__))
 leads=[('6497287883844626688','WD J2352-5459 (DZ)',489698094,'6497287888140606080',(58200,58750),(58150,58450)),
 ('5266565932888683904','WD J0646-7107 (DA)',464185335,'5266565971545776512',(57700,58000),(57650,58050)),
