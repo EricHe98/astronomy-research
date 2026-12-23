@@ -1,72 +1,58 @@
-# Three southern white dwarfs that faded for months — likely dust from disintegrating rocky bodies
+# Southern white dwarfs that faded for months — one probable debris system, two weaker leads
 
-**Probable · A metal-polluted white dwarf at declination −55° lost about 45% of its light in May 2018 and took months to recover.** Two telescopes saw it independently. SkyMapper in Australia measured the star 0.37–0.65 mag faint on four nights from 4 to 19 May, and Gaia measured 0.44 mag faint on 6 May, then a slow recovery through August and a second, shallower dip in April 2019. The star had been steady to a few hundredths of a magnitude for the previous three years. A second search channel, described below, turned up two more southern white dwarfs with the same signature: one faded by 1.35 mag over the first half of 2017, and one stayed roughly 0.3 mag faint from July 2018 into 2019.
+**Probable · A metal-polluted white dwarf at declination −55° lost about 45% of its light in May 2018, and two telescopes saw it.** SkyMapper measured WD J2352−5459 0.37–0.65 mag faint over four nights, Gaia saw 0.44 mag on 6 May with a slow recovery and a shallower repeat in 2019, and archival DECam pins a flat baseline from 2013 through 2017 and a recovered star by November 2018. A second white dwarf, J0954−4540, stayed faint for a year in Gaia, SkyMapper, and DECam. A third, J0646−7107, really did fade by about 1.5 mag — DECam settles that — but its infrared excess and noisy baseline mean I no longer call it probable debris.
 
-These are candidates, not confirmed discoveries. Nobody has taken a spectrum during a fade, and nobody has resolved minute-scale transits that would prove debris is crossing the star. What the archives do establish is that the fades are real, they lasted months, and the usual impostors fit poorly. The September 2026 ZTF paper by [van Roestel and colleagues](https://arxiv.org/abs/2609.08923) brought confirmed debris-transit white dwarfs to 20, but ZTF stops around declination −30°, so none of these three could have appeared in it.
+These aren't confirmed discoveries. Nobody has resolved minute-scale transits or taken a spectrum during a fade. ZTF's September 2026 paper ([van Roestel and colleagues](https://arxiv.org/abs/2609.08923)) brought confirmed debris-transit white dwarfs to 20, but ZTF stops around −30°, so it couldn't have seen any of these.
 
-![Gaia and SkyMapper light curves for the three candidates, with a bright neighbour on the same axes](debris.png)
+![Gaia, SkyMapper, and DECam light curves, with event insets and a Gaia neighbour](debris.png)
 
-Dark points are Gaia DR4 visit photometry, pale squares its blue photometer, and red diamonds SkyMapper. The grey points are a bright neighbour measured in the very same Gaia transits, shifted for legibility. That neighbour never moves while the target fades, which is the single most useful check in the figure. SkyMapper blue points with wild outliers aren't plotted; Gaia's blue and red photometry is noisy at these magnitudes and occasionally contaminated, so we use it only to ask whether the fade is present at all.
+Nothing in the figure gets clipped by magnitude. Gaia's blue photometer is cut only on signal-to-noise, SkyMapper bands without a baseline aren't self-subtracted, and DECam stars are forced photometry calibrated on the same detector in each frame. The grey neighbour, measured in the same Gaia transits, doesn't move while the targets fade. A narrow eclipse would look like one faint visit between normal ones; these events deepen and recover over months, which is the comparison the insets are there to make.
 
-## The three candidates
-
-| | WD J2352−5459 | WD J0646−7107 | WD J0954−4540 |
+| | J2352−5459 | J0954−4540 | J0646−7107 |
 |---|---|---|---|
-| Gaia DR3/DR4 | 6497287883844626688 | 5266565932888683904 | 5411745104625657344 |
-| Position (ICRS) | 358.01354, −54.98346 | 101.64410, −71.13109 | 148.69484, −45.67687 |
-| G, absolute G | 18.47, 12.3 | 18.83, 12.0 | 19.27, 13.1 |
-| Distance | ~175 pc (570 ly) | ~235 pc (770 ly) | ~170 pc (550 ly) |
-| Atmosphere (Gaia XP) | **DZ, metal-polluted**, ~9,800 K | DA, ~10,000 K | DA, ~8,000 K |
-| Deepest fade | 0.65 mag SkyMapper, 0.44 mag Gaia | 1.35 mag Gaia | 0.70 mag Gaia |
-| Event | May–Aug 2018, again Apr 2019 | Jan–Aug 2017 | Jul 2018–mid 2019 |
-| Independent check | SkyMapper caught the same event | SkyMapper only brackets it | SkyMapper 0.31 mag faint during the tail |
-| Debris probability, nominal / skeptical | 90% / 75% | 85% / 65% | 85% / 70% |
+| Gaia DR4 | 6497287883844626688 | 5411745104625657344 | 5266565932888683904 |
+| Position | 358.01354, −54.98346 | 148.69484, −45.67687 | 101.64410, −71.13109 |
+| G (DR4), distance | 18.52, ~175 pc (570 ly) | 19.32, ~170 pc (550 ly) | 18.87, ~235 pc (770 ly) |
+| Type, temperature | **DZ**, ~9,800 K | DA, ~8,000 K | DA, ~10,000 K |
+| Mass, radius | 0.53±0.04 M☉, ~1.45 R⊕ | 0.68±0.07 M☉, ~1.27 R⊕ | 0.55±0.06 M☉, ~1.48 R⊕ |
+| Event | May–Aug 2018; again 2019 | Jul 2018–Jul 2019 | Dec 2016–Aug 2017 |
+| Deepest | 0.65 mag (SkyMapper) | 0.70 mag (Gaia) | 1.60 mag (DECam g) |
+| Debris probability | 90% / 61% | 74% / 32% | 47% / 13% |
 
-Distances invert the Gaia DR4 parallax, so they're approximate. Temperatures and spectral types come from [Vincent and colleagues' XP classification](https://doi.org/10.1051/0004-6361/202347694); the DZ call for J2352−5459 carries probability 0.95 in that catalogue, with log Ca/He = −9.5. Probabilities in the last row are calibrated judgments from the impostor analysis below, not fitted posteriors, and we've rounded them hard on purpose.
+Parameters come from Gaia DR4 and [Vincent and colleagues' XP classification](https://doi.org/10.1051/0004-6361/202347694); selection used the older Gentile Fusillo catalogue, and those columns aren't mixed into this table. Probabilities are nominal and skeptical, from the explicit odds model in `JOURNAL.md`.
 
-**J2352−5459 is the strongest case** because it's metal-polluted and two instruments caught the event. Calcium in a helium atmosphere at 9,800 K doesn't survive long without supply, so something rocky has been accreting onto this star in the recent past by geological standards. SkyMapper's four faint nights sit in different images and mostly on one detector, but the other stars on that detector are normal to 0.01–0.02 mag, and the bright neighbour 20″ away is unchanged in both SkyMapper and Gaia. The fade isn't grey or strongly reddened at our precision: Gaia's blue photometer dropped 0.42 mag when G dropped 0.44.
+## What each star actually shows
 
-**J0646−7107 faded deepest.** Gaia watched it slide from baseline in December 2016 to 0.27 mag faint in January, 0.72 in February, 1.35 mag — 71% of the light gone — on 27 February 2017, still 1.05–1.17 mag faint in May, then back to baseline by October. Eleven visits sit more than 0.1 mag below baseline, and the blue photometer tracks the fade, reaching 1.2 mag faint. The weakness is honest and simple: SkyMapper didn't observe it between 2015 and 2019, ASAS-SN doesn't carry it, and WISE can't separate it from neighbours. One instrument, however well behaved its controls, is one instrument.
+**J2352−5459 carries the case.** It's metal-polluted, with a DZ probability of 0.95 and strong ultraviolet blanketing in GALEX (FUV 21.05, NUV 20.14). Calcium settling in a 9,800 K helium atmosphere takes roughly 0.3–1 Myr, so the metals prove accretion within the last million years or so, not dust in orbit today. The fade supplies the second, separate piece. It's consistent with grey extinction: on 13 May 2018 SkyMapper gave Δg = +0.65±0.02 and Δr = +0.66±0.04, while Gaia's blue band tracked G almost exactly. Two hour-scale jumps during the event (7.5σ and 9.3σ in 1.8–4.2 hours) suggest clumpy structure rather than a smooth veil. Outside the event the star is quiet (χ²/dof 1.5), and 72 usable DECam frames from 2013 to 2021 show baseline scatter of 0.02–0.04 mag per band.
 
-**J0954−4540 stayed faint longest.** After four steady years it dropped in July 2018 and remained 0.17–0.50 mag faint at essentially every visit until mid-2019, with one visit at 0.70 mag. SkyMapper caught the tail: g = 19.72 on two nights in May 2019 against 19.41 the following January. That's a thin independent check — two nights against one — but it points the right way with the right size.
+**J0954−4540 is now well covered, not thinly checked.** DECam caught it 0.25 mag faint in r in January 2019, 0.13–0.34 mag faint across r/i/z/Y in April and May, and back at baseline in July, against flat 2016 and 2018 frames calibrated the same way. SkyMapper agrees: g = 19.72 on two May 2019 nights against 19.41 on 20 December 2019, plus an r point 0.33 mag below its synthetic XP baseline. Five intra-day jumps occur only during the fade, and one visit briefly returned near baseline before dropping again within hours. That behaviour fits clumpy debris, though flickering remains the honest alternative. The star sits at Galactic latitude +6.9° with line-of-sight E(B−V) = 0.17, so its temperature carries extra uncertainty, and VHS classifies it as extended, as it often does for faint crowded stars.
 
-## How we searched
+**J0646−7107 faded, but I can't cleanly say why.** Gaia watched ten visits — not eleven; an eleventh faint point in 2015 is a common-mode glitch shared with its neighbour — run from +0.27 mag on 2 December 2016 to +1.35 mag on 27 February 2017, recovering by August. DECam removes any doubt about the event itself: 1.37–1.60 mag faint in g and r on 21 and 23 February 2017, 0.73 mag faint in i that May, flat in 2015, 2016, and 2019–2021. The centroid doesn't shift in the faint frames and no neighbour appears within 5″, so the fading source is the target. The problems sit elsewhere. Its baseline scatter gives χ²/dof = 10.3 with five intra-day jumps, most Gaia transits carry crowding flags, CatWISE detects a W1 excess at 1.1″ with a colour that favours a cool star or galaxy over warm dust, and VHS calls it extended. At ~10,000 K it also sits near the cool edge of the DAV instability strip, which could explain baseline scatter without explaining a 1.5 mag fade. A faint red companion, and therefore a low-state cataclysmic variable, can't be excluded. It's a lead worth a spectrum, not a probable debris system.
 
-The sample is every [Gentile Fusillo et al. (2021)](https://doi.org/10.1093/mnras/stab2672) white dwarf with probability above 0.75, G < 19.5, and declination below +5°: 69,496 stars, of which 35,080 lie south of −30°, where ZTF couldn't look. We ran two channels over that southern sample and treated each as the other's reserved check.
+## Search, benchmarks, and completeness
 
-1. **SkyMapper DR4.** We downloaded all photometry for 62,052 matched stars (1.55 million rows), kept clean g/r/i/v points, subtracted each star's median in each filter, and ranked nightly means by the deepest 30-day window and the second-deepest night. The screened denominator is 15,707 southern stars with at least five usable nights, not the full 35,080, and any sensitivity claim has to use that smaller number.
-2. **Gaia DR4 variability summaries.** We queried `vari_summary` for all 35,080 southern stars; 7,806 are catalogued variables. Deep fades against a quiet baseline — maximum minus median above 0.25 mag, small median absolute deviation, no comparable brightening — left 56 candidates whose visit photometry we then inspected.
+The sample is every Gentile Fusillo white dwarf with probability above 0.75, G < 19.5, and declination below +5°: 69,496 stars, 35,080 of them south of −30°. SkyMapper DR4 screened 15,911 southern stars with at least five usable nights and gave 74 candidates. Gaia DR4 variability summaries held 7,806 southern variables and gave 56, with relaxed thresholds, recovered identifier changes, and controls taking the documented triage to 308 rows in `triage.csv`. Every multi-visit lead has a reason there; shallow recurrent faders stay listed as a lower tier instead of disappearing.
 
-J2352−5459 came from the first channel and Gaia confirmed it. The other two came from the second, which is why SkyMapper's role for them is a check rather than the discovery. We didn't screen Gaia per-detector photometry or look for binaries; another investigation owns that ground, and narrow eclipsing systems that surfaced here were set aside as impostors rather than pursued.
+Gaia's cuts pass WD 1145+017, ZTF J0328−1219, ZTF J0923+4236, and ZTF J0347−1802. They miss SBSS 1232+563 by 0.003 mag, miss WD J1013−0427 on baseline scatter, and miss WD 1054−226 because its Gaia fade is only 0.07 mag. SkyMapper ranked ZTF J0347−1802 11th and J0328−1219 220th, and saw little of the rest. Corrected injections — per-exposure, medians re-subtracted, events drawn over the full survey, with detection-limit dropout — recover a 0.6 mag SkyMapper event 6%, 18%, and 38% of the time at 30, 100, and 300 days among screened stars, roughly half that across the full south. Gaia recovers 90% of 100-day and 97% of 300-day events at that depth, but only conditional on a star entering `vari_summary`, which holds 22% of the south and 18% at the faint end. I don't quote that as survey completeness.
 
-### Benchmarks, injections, and what we can't claim
-
-SkyMapper's cadence is sparse, and the benchmarks say so plainly. Of known debris systems in its footprint, ZTF J0347−1802 ranked 11th of 34,322 screened stars by 30-day dimming and ZTF J0328−1219 ranked 220th, while WD 1145+017, WD 1054−226, and WD J1013−0427 were unremarkable, and ZTF J1944−2451's event happened in 2024, after SkyMapper DR4 ends. [SBSS 1232+563](https://arxiv.org/abs/2501.02050) and ZTF J0923+4236 are too far north. So the SkyMapper channel recovers deep, long events and misses most shallow or brief activity.
-
-Injections put numbers on that. Adding trapezoidal fades to real southern SkyMapper light curves, a 0.6 mag event is recovered 10% of the time at 30 days, 24% at 100 days, and 55% at 300 days; the median 100-day event contains no SkyMapper night at all. Gaia does far better: the same experiment on 117 randomly drawn southern controls recovers 85–91% of 100-day events deeper than 0.3 mag and about 98% at 300 days, while none of the 117 controls passed the candidate cuts on its own. That control result bounds the false-alarm rate from ordinary noise at roughly 1 in 120, which is a weak bound in absolute terms — the real filter is the astrophysical vetting below, not the cuts.
-
-For scale, van Roestel and colleagues estimate events deeper than 25% at about 8×10⁻⁵ per white dwarf per year. Over Gaia's baseline and 35,080 southern stars that's of order ten deep events, of which our cuts and vetting would keep a handful. Finding three strong ones is unremarkable under that rate, which cuts both ways: the candidates don't need an exotic explanation, and we haven't exhausted the south.
+At van Roestel's rate of about 8×10⁻⁵ deep events per white dwarf per year, the southern sample and Gaia's baseline expect roughly 15 events before completeness. Finding one probable system and two weaker leads is consistent with that rate and with much of the south still unexamined.
 
 ## Impostors
 
-- **Cataclysmic variables in a low state** are the serious rival, and the funnel was full of them — ASASSN-19ct, ASASSN-17ma, BW Scl, CP Tuc and others ranked alongside our candidates. The three survivors look different. Their absolute magnitudes (12.0–13.1) sit on the white dwarf cooling sequence rather than with accretion discs, their XP spectra classify as DA or DZ, and neither Gaia nor SkyMapper ever caught an outburst; the brightest excursions are 0.09–0.14 mag. A VY Scl-style low state also usually recovers to a flickering high state, not to years of millimagnitude quiet. We can't exclude a very low accretion-rate system without a spectrum, and that's most of the gap between our nominal and skeptical probabilities.
-- **Eclipsing binaries** can't produce a fade that deepens over two months and recovers over five. The funnel contained genuine narrow eclipses — one star dropped 2.27 mag in a single Gaia visit and 0.89 mag on one SkyMapper night, with normal nights either side — and they look nothing like these events.
-- **Instrumental artefacts** killed several otherwise good leads, which is why we trust the check. In three rejected cases Gaia's G band faded repeatedly while its blue photometer, measuring the same star seconds apart, stayed flat. Our three candidates fade in blue as well, and a bright neighbour in the same transits stays constant to a few millimagnitudes.
-- **Blends and neighbours.** J2352−5459 has a G = 13.4 star 20″ away, which ruins ASAS-SN, TESS, and WISE for it but sits well outside Gaia's window and SkyMapper's PSF fit; both instruments measure that neighbour as constant during the event. The other two have no comparably bright close neighbour, and their RUWE values (1.00 and 1.03) show no astrometric trouble.
-- **Spots, pulsation, and rotation** don't reach 0.7–1.35 mag for months in a cool white dwarf, and none of the three shows a period in the visit photometry.
+- **Low-state cataclysmic variables** dominate the skeptical probabilities. All three stars sit on the cooling sequence, show Balmer absorption and no emission in Gaia XP, and never outburst, but a very low accretion rate can't be ruled out without a spectrum. The funnel contained at least 18 known variables among 308 triaged leads, so the odds model anchors the CV prior to that experience rather than to optimism.
+- **Eclipses** can't deepen over two months and recover over five. The triage contains genuine isolated dips, and they look different.
+- **Artefacts** would need to fool Gaia and DECam, and for two stars SkyMapper as well, while sparing same-transit neighbours and same-detector faint check stars, whose median frame-to-frame scatter runs 0.01–0.04 mag.
+- **Blends** remain real for J0646−7107, possible for J0954−4540, and unlikely for J2352−5459, whose VHS colours show no red excess and rule out an M-dwarf donor down to late type.
+- **Pulsation, spots, and rotation** don't reach these depths for months, although DAV pulsation may well add J0646−7107's baseline scatter. Scan-angle proxies at 63 and 182.6 days show no meaningful correlation for any of the three.
 
-Prior work is thin for all three, in a helpful way. SIMBAD lists only white dwarf catalogue papers for each, VSX has no entry at any of the three positions, and exact-identifier literature searches found nothing about variability or debris. Gaia DR4 does flag J2352−5459 as a variable white dwarf, which isn't surprising given the light curve. Priority is provisional, as always; catalogues can miss things.
+No archival spectrum exists for any of them in the ESO archive, CRTS has no counterpart, and SIMBAD and VSX list nothing about variability. ATLAS forced photometry wasn't checked because it needs an account.
 
-## What would settle it
-
-A single optical spectrum of each star would do most of the work: metal lines and the absence of emission would confirm the debris picture and kill the cataclysmic-variable alternative, while emission would kill ours. High-speed photometry is the other decisive test, but only if a star fades again — the known systems show minute-scale structure during events and often nothing between them. Cheap monitoring to catch the next event is therefore worth more than one deep look now. J0646−7107 additionally needs any independent photometry of its 2017 event; DECam archival frames may hold it, and NOIRLab's data lab was unreachable during this work, so that check remains open.
-
-We aren't claiming composition, dust temperature, or an orbital scale for any of the three. WISE can't isolate these stars from their neighbours, so we have no infrared measurement worth quoting, and a fade depth by itself constrains almost nothing about the dust.
+A classification spectrum of each star is the cheapest decisive step: metal lines without emission would strengthen the debris case, while emission would kill it. Cheap monitoring matters next, because high-speed photometry only pays off during another fade.
 
 ## External handoff
 
 Send the three positions and this figure to the ZTF debris-transit team (van Roestel and colleagues, Caltech), whose southern boundary these stars sit below.
-The Warwick white dwarf group (Gänsicke and colleagues) is the natural home for the spectroscopy, given their metal-polluted samples.
-Ask first for one classification spectrum each; that's the cheapest decisive observation.
-Mention that J0646−7107's 2017 event still lacks independent photometry and may sit in DECam frames.
-We haven't contacted anyone, and nothing here should be read as a confirmed discovery.
+The Warwick white dwarf group (Gänsicke and colleagues) is the natural home for the spectroscopy.
+Ask first for one classification spectrum each, starting with J2352−5459.
+Flag J0646−7107's infrared excess explicitly; it may be a companion rather than dust.
+I haven't contacted anyone, and nothing here is a confirmed discovery.

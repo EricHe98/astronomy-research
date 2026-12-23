@@ -12,7 +12,9 @@ GAIA = "https://gea.esac.esa.int/tap-server/tap/sync"
 
 def tap(sql, url=GAIA, timeout=600):
     r = requests.post(url, data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=sql), timeout=timeout)
-    r.raise_for_status(); return r.content.decode()
+    r.raise_for_status(); t=r.content.decode()
+    if t.lstrip().startswith(("<","{")) or "," not in t.splitlines()[0]: raise ValueError("TAP error page: "+t[:300])
+    return t
 
 def batches(ids, n, fn, workers=6):
     chunks = [(i, ids[i:i+n]) for i in range(0, len(ids), n)]
@@ -100,8 +102,21 @@ def screen(nf=3, minnights=5):
     q.to_csv(f"{CACHE}/candidates_sm.csv", index=False)
     print(s.shape, "southern screened", len(s[s.dec < -30]), "candidates", len(q))
 
+def dr4_map(x):
+    """EDR3 ids absent from DR4, recovered via dr3_neighbourhood probable matches."""
+    ids=list(x.source_id); present=set()
+    for i in range(0,len(ids),1000):
+        s=tap("SELECT source_id FROM gaiadr4.gaia_source WHERE source_id IN ("+",".join(ids[i:i+1000])+")")
+        present|=set(pd.read_csv(io.StringIO(s),dtype={"source_id":str}).source_id)
+    miss=[i for i in ids if i not in present]; mp={i:i for i in present}
+    if miss:
+        s=tap("SELECT source_id,dr3_source_id FROM gaiadr4.dr3_neighbourhood WHERE probable_match='true' AND dr3_source_id IN ("+",".join(miss)+")")
+        n=pd.read_csv(io.StringIO(s),dtype=str); mp.update(dict(zip(n.dr3_source_id,n.source_id)))
+    print("DR4 map",len(mp),"of",len(ids),len(miss),"churned"); return mp
+
 def gaia():
-    x = pd.read_parquet(f"{CACHE}/sample.parquet"); x = x[x.dec < -30]
+    x = pd.read_parquet(f"{CACHE}/sample.parquet"); x = x[x.dec < -30].copy()
+    mp=dr4_map(x); x["dr3_id"]=x.source_id; x=x[x.source_id.isin(mp)]; x["source_id"]=x.dr3_id.map(mp)
     def batch(i, c):
         fn = f"{CACHE}/vari_{i}.csv"
         if os.path.exists(fn): return pd.read_csv(fn, dtype={"source_id": str})
@@ -120,7 +135,8 @@ def visit(sid):
         r = requests.get("https://gea.esac.esa.int/data-server/data", timeout=300, params=dict(
             RETRIEVAL_TYPE="EPOCH_PHOTOMETRY", ID=sid, RELEASE="Gaia DR4",
             DATA_STRUCTURE="DATAMODEL_GAIA", FORMAT="csv", VALID_DATA="false"))
-        r.raise_for_status(); open(fn, "wb").write(r.content)
+        if r.status_code != 200 or len(r.content) < 100: open(fn, "wb").write(b""); return fn
+        open(fn, "wb").write(r.content)
     return fn
 
 def visits():
@@ -134,28 +150,34 @@ def visits():
     print(len(ids), "candidates,", len(controls), "controls")
 
 def injections():
-    # SkyMapper: trapezoidal fades added to real southern nightly light curves
-    s = pd.read_parquet(f"{CACHE}/sm_screen.parquet"); n = pd.read_parquet(f"{CACHE}/sm_nights.parquet")
-    n = n[n.object_id.isin(set(s[s.dec < -30].object_id))]
-    groups = [g.sort_values("date") for _, g in n.groupby("object_id") if len(g) >= 5]
-    def metrics(t, dm, e):
-        best = -9
+    # SkyMapper: per-exposure injection, medians re-subtracted, full DR4 span,
+    # logistic detection dropout above ~19.9 mag. See JOURNAL for the vari_summary gate.
+    d=pd.read_parquet(f"{CACHE}/sm_phot_all.parquet"); im=pd.read_parquet(f"{CACHE}/sm_images.parquet")
+    d=d.merge(im[["image_id","night_mjd","date"]],on="image_id",how="left")
+    d=d[(d["flags"]==0)&(d.imaflags==0)&(d.e_mag_psf<0.20)&(d.e_mag_psf>0)&(d.chi2_psf<10)&d.mag_psf.notna()&d["filter"].isin(list("griv"))]
+    s=pd.read_parquet(f"{CACHE}/sm_screen.parquet"); south=set(s[s.dec<-30].object_id)
+    groups=[g for _,g in d[d.object_id.isin(south)].groupby("object_id") if g.night_mjd.nunique()>=5]
+    def cand_sm(g):
+        g=g.copy(); g["n_f"]=g.groupby("filter").mag_psf.transform("size"); g=g[g.n_f>=3]
+        if g.night_mjd.nunique()<5: return False
+        g["dm"]=g.mag_psf-g.groupby("filter").mag_psf.transform("median"); g["err"]=np.hypot(g.e_mag_psf,0.02); g["w"]=1/g.err**2
+        n=g.groupby("night_mjd").apply(lambda q: pd.Series({"date":q.date.median(),"dm":np.average(q.dm,weights=q.w),"err":np.sqrt(1/q.w.sum())}),include_groups=False)
+        t,dm,e=n.date.values,n.dm.values,n.err.values; best=-9
         for i in range(len(t)):
-            z = (t >= t[i]) & (t < t[i]+30)
-            if z.sum() >= 2: best = max(best, np.average(dm[z], weights=1/e[z]**2))
-        v = np.sort(dm)[::-1]; return v[0], v[1], best
-    cand = lambda m: m[2] > 0.17 or m[0] > 0.32 or m[1] > 0.17
-    shape_of = lambda t, start, dur: np.where(((t-start)/dur >= 0) & ((t-start)/dur <= 1),
-        np.clip(np.minimum(((t-start)/dur)/0.2, (1-(t-start)/dur)/0.2), 0, 1), 0)
-    rng = np.random.default_rng(11)
-    for depth in (0.3, 0.6, 1.0):
-        for dur in (30, 100, 300):
-            rec = []
-            for _ in range(3000):
-                g = groups[rng.integers(len(groups))]; t = g.date.values
-                start = rng.uniform(t.min()-dur/2, t.max()-dur/2) if t.max()-t.min() > dur else t.min()
-                rec.append(cand(metrics(t, g.dm.values + depth*shape_of(t, start, dur), g.err.values)))
-            print("skymapper", depth, dur, round(float(np.mean(rec)), 3))
+            z=(t>=t[i])&(t<t[i]+30)
+            if z.sum()>=2: best=max(best,np.average(dm[z],weights=1/e[z]**2))
+        v=np.sort(dm)[::-1]; return best>0.17 or v[0]>0.32 or v[1]>0.17
+    shape_of=lambda t,start,dur: np.where(((t-start)/dur>=0)&((t-start)/dur<=1),np.clip(np.minimum(((t-start)/dur)/0.2,(1-(t-start)/dur)/0.2),0,1),0)
+    rng=np.random.default_rng(11)
+    for depth in (0.3,0.6,1.0):
+        for dur in (30,100,300):
+            rec=[]
+            for _ in range(1500):
+                g=groups[rng.integers(len(groups))].copy(); start=rng.uniform(56700,59500-dur)
+                g["mag_psf"]=g.mag_psf+depth*shape_of(g.date.values,start,dur)
+                p_=1/(1+np.exp((g.mag_psf-19.9)/0.15)); g=g[rng.random(len(g))<p_]
+                rec.append(cand_sm(g) if len(g) else False)
+            print("skymapper screened",depth,dur,round(float(np.mean(rec)),3),"full-south",round(float(np.mean(rec))*len(groups)/35080,3))
     # Gaia: same experiment on randomly drawn southern controls
     curves = []
     for sid in open(f"{CACHE}/control_ids.txt").read().split():
@@ -165,7 +187,7 @@ def injections():
         d = d.dropna(subset=["g_mag"]).sort_values("mjd"); curves.append((d.mjd.values, d.g_mag.values))
     def gcand(m):
         med = np.median(m); dim, br = m.max()-med, med-m.min()
-        mad = np.median(abs(m-med)); tr = np.quantile(m, .95)-np.quantile(m, .05)
+        mad = 1.4826*np.median(abs(m-med)); tr = np.quantile(m, .95)-np.quantile(m, .05)
         return (dim > 0.25 and mad < 0.08 and br < 0.3) or (tr > 0.15 and mad < 0.08 and br < 0.25 and dim > 0.18)
     print("gaia controls", len(curves), "candidate rate", float(np.mean([gcand(m) for _, m in curves])))
     rng = np.random.default_rng(13)

@@ -1,35 +1,52 @@
 # Journal
 
-## Boundaries and choices
+## Boundaries and review history
 
-The expanded Gaia search for white dwarf binaries belongs to another investigation, so this work never screened per-detector Gaia photometry and never claimed a binary candidate. Narrow eclipsing systems that surfaced in visit photometry were recorded as impostors and left alone. The niche chose itself once we read the recent literature: [Bhattacharjee et al. (2025)](https://arxiv.org/abs/2502.05502) and [van Roestel et al. (2026)](https://arxiv.org/abs/2609.08923) both used ZTF, which covers declination above about −30°, so a southern search with SkyMapper and Gaia wasn't repeating anyone.
+The expanded Gaia white-dwarf binary search belongs to another investigation, so this work never screened per-detector Gaia photometry and never claimed a binary. Thresholds weren't pre-registered. An independent review of the first version found shifted dates, silent data loss, a clipped figure, flawed injections, and unexamined red flags on J0646−7107; this version fixes what the data can fix and demotes that star where it can't.
 
-Thresholds weren't pre-registered. The SkyMapper ranking came first and its cuts were adjusted once, from a stricter version that screened only 11,199 southern stars to the version that screens 15,707; J2352−5459 led the non-variable ranking in both. Gaia visit photometry hadn't been opened for any candidate before that ranking existed, and SkyMapper photometry for the Gaia-channel candidates wasn't examined until their Gaia events were in hand. That's the sense in which each channel checked the other, and it's weaker than a frozen protocol.
+## Repairs to the search
 
-## Funnel
+Three SkyMapper master batches (1,200 stars, 608 southern) had returned XML error pages with HTTP 200 and vanished into a column named after the XML declaration. `search.py` now validates every TAP response, and the rerun gives 63,153 matches, 1.57 million photometry rows, and 15,911 screened southern stars. The one new candidate is a cataclysmic variable with clear outbursts. Gaia identifier churn dropped 768 southern EDR3 IDs; `dr3_neighbourhood` probable matches recovered 754, of which 429 are variables and 38 passed relaxed cuts. None produced a strong lead, and the two uninspected SkyMapper candidates turned out flat and nearly unobserved respectively.
 
-| Stage | SkyMapper channel | Gaia summary channel |
+| Stage | SkyMapper | Gaia |
 |---|---|---|
 | Southern sample | 35,080 | 35,080 |
-| With usable data | 15,707 screened (≥5 nights) | 7,806 catalogued variables |
-| Candidates inspected | 73 | 56 |
-| Visit photometry fetched | all 73 | all 56 |
-| Survivors | 1 | 2 |
+| Usable | 15,911 screened | 7,806 variables (22%) |
+| Candidates | 74 | 56, plus 143 relaxed and 38 recovered |
+| Documented triage | 308 rows in `triage.csv`, shared across channels | |
 
-Known cataclysmic variables dominated the top of the SkyMapper ranking, as expected. VSX identified most of them, and Gaia's classifier caught others. Three Gaia-channel leads with repeated G-band fades (6505553879119892352, 4658683444691395328, 5635270286631842560) died when their blue photometry turned out to be flat during the fades; one of them is a high-proper-motion star, which may explain lost G flux. One long-fading lead (5421775884784078976) isn't a white dwarf at all on closer inspection — absolute G of 7.4 and a white dwarf probability of 0.76 — and another (6067949385138664832) carries a cataclysmic-variable classifier probability of 0.91, so we didn't carry it forward despite a DZ-leaning XP type.
+Threshold sensitivity is unremarkable. Gaia candidates run 94/106/113 at dim > 0.20 for MAD cuts of 0.06/0.08/0.10, against 44/56/63 at 0.25 and 27/38/45 at 0.30; relaxing to 0.20 would recover SBSS 1232+563 and produced no new strong southern lead among the 143 inspected. SkyMapper gives 94/74/64 candidates at 30-day thresholds of 0.15/0.17/0.20. No survivor sits near a boundary.
 
-## Checks that didn't work
+## DECam forced photometry
 
-- ASAS-SN Sky Patrol V3 doesn't carry J0646−7107 or J0954−4540, and its J2352−5459 light curve is dominated by the G = 13.4 neighbour 20″ away; nightly scatter reaches a factor of two in flux.
-- TESS is 99% contaminated at J2352−5459 and has no indexed source within 10″ of the other two.
-- NEOWISE single exposures at all three positions return neighbour-dominated detections around W1 = 16, several magnitudes brighter than the white dwarfs. We quote no infrared result.
-- NOIRLab's Astro Data Lab TAP and SIA services returned database connection errors throughout, so NSC/DECam photometry — the obvious independent check for J0646−7107's 2017 event — remains open. The Astro Data Archive shows Legacy Survey coadds at two positions but no calibrated single exposures in a simple cone search.
-- Gaia XP sampled spectra wouldn't download through DataLink (server errors on every attempt), so spectral types rest on the published Vincent et al. classification rather than our own look at the spectra.
+`decam.csv` lists all 145 frames, including 15 rejected for fewer than 20 reference stars, errors above 0.2 mag, or failure. Calibration uses a robust colour fit to same-detector Gaia stars at G 15–18.5 — typically 150–1,000 references for the two crowded fields, 24–47 for J2352−5459 — never the header zero point. Coordinates carry proper motions to each frame, and faint check stars at G 18.3–19.6 measured identically show median per-star scatter of 0.01–0.04 mag by band. Cutout inspection found point-like targets, no cosmic-ray or bleed contamination, and no centroid shift between baseline and fade for J0646−7107. Data-quality masks weren't retrieved separately; rejected frames and stamp inspection carry that risk, and it's the main remaining weakness of the DECam check.
 
-## Benchmarks in detail
+Multi-band colour during the fades is near-grey within errors. J0646−7107 gives Δg − Δr of −0.09 and +0.20 mag on the two February nights, J0954−4540 stays within 0.1 mag across r/i/z, and J2352−5459's SkyMapper Δ(g−r) is −0.003±0.045.
 
-SkyMapper 30-day dimming ranks among 34,322 screened stars south of +5°: ZTF J0347−1802 11th (0.31 mag), ZTF J0328−1219 220th (0.13), WD J1013−0427 501st (0.11), WD 1145+017 and WD 1054−226 unremarkable, ZTF J1944−2451 flat because its event postdates the data. ASAS-SN benchmark light curves for WD 1054−226, ZTF J0328−1219, and WD 1145+017 showed the expected modest windowed dimming, with formal errors that are clearly optimistic; we didn't build a search channel on it because anonymous access allows 500 source requests a day.
+## Spectral energy distributions and archival checks
+
+| | GALEX | VHS | CatWISE | E(B−V) |
+|---|---|---|---|---|
+| J2352 | FUV 21.05, NUV 20.14 | J 18.64, H 18.91, Ks 18.61, stellar | W1 17.81 at 2.6″, likely contaminated | 0.009 |
+| J0954 | none | J 19.90±0.63, extended class | none | 0.174 |
+| J0646 | none | J 18.72, extended, pGal 0.90 | W1 18.135±0.066 at 1.1″, W1−W2 = −0.83 | 0.120 |
+
+Gaia XP mean and epoch spectra downloaded correctly once I used `MEAN_SPECTRUM_XP`; the earlier journal entry blaming server errors was wrong, because sampled XP simply doesn't exist at these magnitudes. The calibrated spectra show Hα in absorption for all three and no emission. ESO holds no spectrum or cube within 10″, CRTS has no source, ASAS-SN is absent or neighbour-dominated, TESS is contaminated or unindexed, and NEOWISE single exposures are noise near the frame limit rather than measurements. DES DR2 gives J2352−5459 clean g–Y photometry with only faint galaxies beyond 5″.
+
+Baseline diagnostics separate the stars. Out-of-event χ²/dof runs 1.5, 1.0, and 10.3 for J2352, J0954, and J0646; crowding flags touch 14%, 11%, and 94% of blue/red transits. Intra-day jumps occur only during fades for the first two and throughout for the third.
+
+## Odds model
+
+Priors per southern white dwarf over Gaia's baseline: debris 4.4×10⁻⁴ (van Roestel's rate), low-state CV 10⁻³ (at least 18 known variables entered a 308-lead funnel, so this isn't generous), blend 5×10⁻⁴, artefact 10⁻³, months-long eclipse 10⁻⁴. Likelihoods of the observed pattern reflect cooling-sequence position, XP absorption, no outburst, baseline χ², infrared excess, and multi-telescope confirmation; for example the CV likelihood runs 0.02, 0.05, and 0.10 across the three stars, while blend runs 0.005, 0.02, and 0.10. The skeptical case halves the debris prior and triples every rival. Posteriors:
+
+| | Debris | CV | Blend | Artefact |
+|---|---|---|---|---|
+| J2352 nominal / skeptical | 90 / 61% | 8 / 33% | 1 / 4% | <2% |
+| J0954 nominal / skeptical | 74 / 32% | 21 / 55% | 4 / 11% | <3% |
+| J0646 nominal / skeptical | 47 / 13% | 35 / 57% | 18 / 29% | <2% |
+
+The spread is the honest message. J2352−5459 survives skeptical priors, J0954−4540 doesn't, and J0646−7107 is more likely something else under either set once its infrared excess counts.
 
 ## Dates
 
-Literature and catalogue checks (SIMBAD TAP at IDIA, VSX, VizieR XP classification, exact-identifier web searches) were run on 23 December 2026. SkyMapper DR4, Gaia DR4, ASAS-SN V3, and NEOWISE data were downloaded the same day.
+All catalogue, archive, and literature checks ran on 23 December 2026. SkyMapper DR4, Gaia DR4, NOIRLab DECam InstCal, GALEX, VHS DR5, DES DR2, CatWISE2020, ESO, CRTS, SIMBAD, and VSX were the sources.
