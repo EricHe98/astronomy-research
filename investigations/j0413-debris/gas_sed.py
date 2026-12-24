@@ -49,7 +49,7 @@ def wd(kind):
 ext = np.array([3.61, 2.59, 1.91, 1.50, 1.25, 2.76, 3.29, 2.02, 0.35, 0.19, 0.15])
 
 
-def fit(kind, tfix=None):
+def fit(kind, tfix=None, par=4.7544, sigma=0.1776):
     model = wd(kind)
     mag, err = phot()
 
@@ -58,7 +58,7 @@ def fit(kind, tfix=None):
         return model([[g, t if tfix is None else tfix]])[0, 1:] + 10 - 5 * np.log10(p) + ext * e
 
     def res(x):
-        return np.r_[((mag - predict(x)) / np.hypot(err, 0.045))[:8], (x[2] - 4.7544) / 0.1776]
+        return np.r_[((mag - predict(x)) / np.hypot(err, 0.045))[:8], (x[2] - par) / sigma]
 
     q = least_squares(
         res,
@@ -160,8 +160,8 @@ def wd_spectrum(kind, x, wl):
     return np.exp(np.interp(np.log(wl), np.log(np.r_[wave, 5.2]), np.log(val)))
 
 
-def evaluate(kind, tfix=None, floor=0.10):
-    x, chi, m, pred = fit(kind, tfix)
+def evaluate(kind, tfix=None, floor=0.10, **kwargs):
+    x, chi, m, pred = fit(kind, tfix, **kwargs)
     g, t, p, e = x
     d = 1000 / p
     r = np.sqrt(1.3271244e20 * m / (10**g * 0.01)) / RS
@@ -237,3 +237,136 @@ def grid():
         for f in [0.10, 0.20]
         for k, t in [("DB", None), ("DB", 12370), ("DA", None), ("DA", 19510)]
     ]
+
+
+def predictive(s, star, floor):
+    """Marginalize the older-data temperature/area ridge before looking at SPHEREx."""
+    _, _, p, ebv = star["x"]
+    temp = np.geomspace(500, 2500, 201)
+    rad = np.geomspace(0.03, 1.5, 221)
+    prior = (
+        bands(temp, 1000 / p)[:, None, :] * 10 ** (-0.4 * ext[-3:] * ebv) * rad[None, :, None] ** 2
+    )
+    chi = np.sum(((prior - star["excess"]) / star["error"]) ** 2, axis=-1)
+    weight = np.exp(-chi / 2 - logsumexp(-chi / 2)).ravel()
+    w = np.array([v["wl"] for v in s["bins"]])
+    sp = wd_spectrum(star["kind"], star["x"], w)
+    trans = 10 ** (
+        -0.4
+        * ebv
+        * np.interp(w, [0.8, 1.25, 1.65, 2.2, 3.35, 4.6], [1.86, 0.89, 0.56, 0.35, 0.19, 0.15])
+    )
+    grid = blackbody(temp[:, None], 1, 1000 / p, w) * trans
+    grid = (grid[:, None, :] * rad[None, :, None] ** 2).reshape(-1, len(w))
+    mean = weight @ grid
+    delta = grid - mean
+    template = (delta.T * weight) @ delta
+    observed = np.array([v["mean"] for v in s["bins"]])
+    noise = np.array([v["noise"] for v in s["bins"]])
+    sys = np.array([v["scale"] for v in s["bins"]])
+    data_cov = np.diag(noise**2) + np.outer(sys, sys) + 0.07**2 * np.outer(sp, sp)
+    red = w > 2.45
+    cov = data_cov + template
+    W = np.linalg.inv(cov[red][:, red])
+    # Local linearization of the scale error. Also report the full posterior
+    # predictive mixture over old-data templates, including measurement noise.
+    a = mean[red]
+    y = (observed - sp)[red]
+    amp = (a @ W @ y) / (a @ W @ a)
+    W0 = np.linalg.inv(data_cov[red][:, red])
+    A = grid[:, red]
+    prec = np.einsum("ij,ij->i", A @ W0, A)
+    pred = A @ W0 @ y / prec
+    from scipy.optimize import brentq
+    from scipy.special import ndtr
+
+    def prob(x):
+        return weight @ ndtr((x - pred) * np.sqrt(prec))
+
+    quantiles = [brentq(lambda x: prob(x) - pr, -5, 15) for pr in [0.025, 0.16, 0.5, 0.84, 0.975]]
+    return dict(
+        floor=floor,
+        mean=mean,
+        template_cov=template,
+        star=sp,
+        measurement_cov=data_cov,
+        amp=amp,
+        width=(a @ W @ a) ** -0.5,
+        chi_prediction=(y - a) @ W @ (y - a),
+        scale_quantiles=quantiles,
+    )
+
+
+def geometry(s, star, annulus, forecast):
+    # Joint fit only for interpretation. The independent forecast above never
+    # uses SPHEREx to select a temperature, gravity, extinction or inclination.
+    from scipy.linalg import block_diag
+
+    _, temp, p, ebv = star["x"]
+    radius = star["Rsun"]
+    w = np.array([b["wl"] for b in s["bins"]])
+    red = w > 2.45
+    y = np.r_[star["excess"], (np.array([b["mean"] for b in s["bins"]]) - forecast["star"])[red]]
+    V = block_diag(np.diag(star["error"] ** 2), forecast["measurement_cov"][red][:, red])
+    W = np.linalg.inv(V)
+    x = np.geomspace(0.035, 1.0, 1000)
+    law = temp * (2 / (3 * np.pi)) ** 0.25 * (radius / x) ** 0.75
+    trans = 10 ** (-0.4 * ebv * np.interp(w[red], [2.2, 3.35, 4.6], [0.35, 0.19, 0.15]))
+
+    def spectrum(T):
+        return np.column_stack(
+            [
+                bands(T, 1000 / p) * 10 ** (-0.4 * ext[-3:] * ebv),
+                blackbody(T[:, None], 1, 1000 / p, w[red]) * trans,
+            ]
+        )
+
+    b = spectrum(law)
+    pred = np.cumsum(((b[1:] + b[:-1]) * 0.5 * np.diff(x * x)[:, None])[::-1], axis=0)[::-1]
+
+    def score(grid):
+        return np.einsum("ij,ij->i", (grid - y) @ W, grid - y)
+
+    temps = np.geomspace(500, 2500, 401)
+    free = spectrum(temps)
+    area = free @ W @ y / np.einsum("ij,ij->i", free @ W, free)
+    chi = score(free * area[:, None])
+    i = np.argmin(chi)
+    rows = []
+    for deg in range(0, 91, 5):
+        flux = pred * np.cos(np.deg2rad(deg))
+        val = score(flux)
+        keep = np.flatnonzero(law[:-1] <= 1800)
+        k = keep[val[keep].argmin()]
+        factor = 1.3271244e11 * star["mass"] / 695700 * np.sin(np.deg2rad(deg)) ** 2
+        rin, rout = [factor / annulus[name][2] ** 2 for name in ["inner", "outer"]]
+        rows.append(
+            dict(
+                deg=deg,
+                chi2=val[k],
+                dust_in=x[k],
+                T_in=law[k],
+                gas_in=rin,
+                gas_out=rout,
+                gas_clear=rin > radius,
+                overlap=bool(rin > radius and rout > x[k] and rin < 1),
+            )
+        )
+    return dict(flux=y, cov=V, free=dict(chi2=chi[i], T=temps[i], R=np.sqrt(area[i])), passive=rows)
+
+
+def review(s, annulus, meta):
+    out = []
+    for floor in [0.10, 0.20]:
+        for kind, T in [("DB", None), ("DB", 12370), ("DA", None), ("DA", 19510)]:
+            # Keep DR3 passbands. Replace, rather than multiply, the parallax likelihood.
+            star = evaluate(
+                kind,
+                T,
+                floor,
+                par=meta["parallax"],
+                sigma=np.hypot(meta["parallax_error"], meta["tentative_parallax_bias"]),
+            )
+            f = predictive(s, star, floor)
+            out.append(dict(solution=star, prediction=f, geometry=geometry(s, star, annulus, f)))
+    return out

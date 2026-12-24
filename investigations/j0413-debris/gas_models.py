@@ -41,6 +41,8 @@ def profiles(u, r, model, inst):
         v = C * (r["w"] / np.r_[H, P14][j] - 1.0)
     origin = (a - 0.5) * 240.0
     sm = np.hypot(inst, r["step"] / 8544 * C / np.sqrt(12))
+    if model == "magnetic":
+        return magnetic(u, r, sm, r.get("field_step", 0.25))
     # Generate intrinsic line profiles on a finer common velocity grid.
     grid = np.arange(-1750.0, 1751.0, 10.0)
     if model in ("annulus", "paschen"):
@@ -124,7 +126,12 @@ def compare(r, inst, draws, model, amplitude=12.0, error_factor=1.0, predict=Fal
         return (amp @ p) / len(amp)
     result = dict(log_evidence=norm - np.log(len(logs)), ess=1 / (wt @ wt))
     if parameters:
-        for key, v in zip(["outer", "inner", "center"], np.concatenate(parameters).T):
+        keys = (
+            ["field_T", "cos_angle", "sigma", "center"]
+            if model == "magnetic"
+            else ["outer", "inner", "center"]
+        )
+        for key, v in zip(keys, np.concatenate(parameters).T):
             order = np.argsort(v)
             result[key] = np.interp([0.025, 0.16, 0.5, 0.84, 0.975], np.cumsum(wt[order]), v[order])
     return result
@@ -171,3 +178,209 @@ def linefits(data, power=17):
             output[label]["axis"] = {k: r[k] for k in ["v", "w", "j", "y", "cov"]}
         print(label, delta.round(3), [round(v.get("ess", -1)) for v in fits.values()], flush=True)
     return output
+
+
+# Retrospective magnetic alternative. NIST Ca II term energies in cm^-1.
+# Work in the uncoupled |m_L,m_S> basis, conserving total M in each block.
+# Field in tesla. Linear magnetic Hamiltonian, exact mixing within each term.
+from functools import lru_cache
+
+
+def term(L, low, high, B):
+    A = (high - low) / (L + 0.5)
+    states = []
+    for M in np.arange(-L - 0.5, L + 1):
+        spin = np.array([s for s in [0.5, -0.5] if abs(M - s) <= L])
+        ml = M - spin
+        energy = (
+            high - A * L / 2 + A * ml * spin + 0.46686448 * B[:, None] * (ml + 2.0023193 * spin)
+        )
+        h = energy[:, :, None] * np.eye(len(spin))
+        if len(spin) == 2:
+            h[:, 0, 1] = h[:, 1, 0] = A * 0.5 * np.sqrt(L * (L + 1) - ml[0] * (ml[0] + 1))
+        E, U = np.linalg.eigh(h)
+        for i in range(len(spin)):
+            states.append((M, i == len(spin) - 1, E[:, i], dict(zip(spin, U[:, :, i].T))))
+    return states
+
+
+@lru_cache(None)
+def patterns(step=0.25):
+    B = np.arange(0, 60 + step / 2, step)
+    p = term(1, 25191.518, 25414.414, B)
+    d = term(2, 13650.20, 13710.89, B)
+    out = [[], [], [], []]
+    for M, upper, E, u in p:
+        for N, lower, F, v in d:
+            q = N - M
+            if abs(q) > 1 or (not upper and lower):
+                continue  # Omit the weak field-induced forbidden fourth line outside the windows.
+            j = 2 if not upper else int(lower)
+            amp = np.zeros_like(B)
+            for spin in u.keys() & v.keys():
+                m = abs(N - spin)
+                cg = (
+                    1
+                    if m == 2
+                    else 1 / np.sqrt(2)
+                    if m == 1
+                    else np.sqrt(2 / 3)
+                    if M == spin
+                    else 1 / np.sqrt(6)
+                )
+                amp += u[spin] * v[spin] * cg
+            out[j].append((abs(q), 1e8 / (E - F), amp**2))
+        if upper:
+            for spin, vec in u.items():
+                out[3].append(
+                    (abs(M - spin), 1e8 / (E - 0.46686448 * B * 2.0023193 * spin), vec**2)
+                )
+    ratio = np.array([sum(a[2][0] for a in group) for group in out[:3]])
+    assert np.allclose(ratio / ratio[0], [1, 9, 5])
+    assert np.allclose([group[0][1][0] for group in out[:3]], CA, atol=0.05, rtol=0)
+    return out
+
+
+def components(j, field, mu, step=0.25):
+    # Linear interpolation in B. Stokes I pi and sigma angle factors.
+    n = np.minimum((field / step).astype(int), int(60 / step) - 1)
+    r = field / step - n
+
+    def sample(z):
+        return (1 - r) * z[n] + r * z[n + 1]
+
+    lines = patterns(step)[j]
+    lam = np.stack([sample(x) for _, x, _ in lines])
+    weights = np.stack([sample(a) * ((1 + mu**2) / 2 if q else 1 - mu**2) for q, _, a in lines])
+    return lam, weights / weights.sum(0)
+
+
+def magnetic(u, r, sm, step):
+    a, b, c, d, e, f, g = u.T
+    origin = (a - 0.5) * 240.0
+    field = b * 60.0
+    width = 10 + 145 * c
+    sig = np.hypot(sm, width)[:, None]
+    ratio = np.stack([2 ** (2 * f - 1), np.ones_like(a), 2 ** (2 * g - 1)])
+    ratio /= ratio.mean(0)
+    wave = r["w"]
+    model = np.zeros((len(u), len(wave)))
+    for j in range(3):
+        lam, wt = components(j, field, d, step)
+        # Include spill into adjacent windows, retaining the full line normalization.
+        region = np.abs(wave - CA[j]) < 65
+        v = C * (wave[region] / CA[j] - 1) - origin[:, None]
+        block = np.zeros_like(v)
+        for shift, strength in zip(C * (lam / CA[j] - 1), wt):
+            block += strength[:, None] * np.exp(-0.5 * ((v - shift[:, None]) / sig) ** 2)
+        model[:, region] += block * ratio[j, :, None] * C / (CA[j] * sig * np.sqrt(2 * np.pi))
+    return model, [field, d, width, origin]
+
+
+def absorption_test(data, full=True):
+    # Profile likelihood, independent absorption velocity and intrinsic broadening.
+    # Deliberately allow the angular dependence to differ from the emission region.
+    from scipy.optimize import least_squares
+
+    w, y, iv, _ = data
+    out = {}
+    for label, center, window, lsf in [
+        ("K", 3934.78, 21, 0.94),
+        ("Ha", 6564.61, 30, 1.48),
+        ("Hb", 4862.68, 26, 1.1),
+    ]:
+        ok = (abs(w - center) < window) & (iv > 0)
+        z = w[ok] - center
+        f = y[ok]
+        side = abs(z) > window * 0.6
+        slope = np.polyfit(z[side], f[side], 1, w=np.sqrt(iv[ok][side]))
+        scale = max(
+            1,
+            np.sqrt(
+                np.sum((np.polyval(slope, z[side]) - f[side]) ** 2 * iv[ok][side])
+                / (side.sum() - 2)
+            ),
+        )
+        weight = np.sqrt(iv[ok]) / scale
+        base = np.polyval(slope, z)
+
+        def best(B, mu=None, wings=False):
+            if label == "K":
+                lam, a = components(3, np.array([B]), np.array([0.0]))
+                b = components(3, np.array([B]), np.array([1.0]))[1]
+                offset = lam[:, 0] - center
+            else:
+                offset = np.arange(-1, 2) * 0.46686448 * B * center**2 / 1e8
+                a, b = np.array([[0.25, 0.5, 0.25], [0.5, 0, 0.5]])[:, :, None]
+
+            def loss(x):
+                pos, width, depth, ang, level, tilt = x[:6]
+                if mu is not None:
+                    ang = mu**2
+                profile = np.exp(-0.5 * ((z[None, :] - pos - offset[:, None]) / width) ** 2)
+                core = depth * (((1 - ang) * a + ang * b).ravel() @ profile)
+                wing = x[6] / (1 + ((z - pos) / x[7]) ** 2) if wings else 0.0
+                return weight * (f - base - level - tilt * z + core + wing)
+
+            fits = [
+                least_squares(
+                    loss,
+                    [s, 3.0, max(0, base.mean() - f.min()), 0.3, 0, 0] + ([1, 7] if wings else []),
+                    bounds=(
+                        [-4, lsf, 0, 0, -np.inf, -np.inf] + ([0, 3] if wings else []),
+                        [4, 14, 2 * base.mean(), 1, np.inf, np.inf]
+                        + ([2 * base.mean(), 18] if wings else []),
+                    ),
+                )
+                for s in ((-3.0, 0.0, 3.0) if B and full else [0.0])
+            ]
+            res = min(fits, key=lambda v: v.cost)
+            if mu is not None:
+                res.x[3] = mu**2
+            return [B, 2 * res.cost, *res.x]
+
+        rows = np.array([best(B) for B in (np.arange(0, 61, 2) if full else [0, 32])])
+        out[label] = dict(
+            scale=scale,
+            lsf=lsf,
+            columns="T chi2 shift_A sigma_A depth angle_mix intercept slope",
+            grid=rows,
+            aligned=best(32, 0.95),
+            with_wings=[best(0, wings=True), best(32, wings=True), best(32, 0.95, True)],
+        )
+    return out
+
+
+def stress(data, profiles, power=18):
+    out = {}
+    for name, seed, degree, factor, step in [
+        ("main", 441, 2, 1, 0.25),
+        ("scramble", 3894, 2, 1, 0.125),
+        ("linear", 441, 1, 1, 0.25),
+        ("noise", 441, 2, 1.5, 0.25),
+    ]:
+        r = windows(data, degree)
+        n = power if name in ("main", "scramble") else power - 2
+        u = qmc.Sobol(7, scramble=True, seed=seed).random_base2(n)
+        r["field_step"] = step
+        fit = compare(r, 54, u, "magnetic", error_factor=factor)
+        logs = np.r_[
+            [profiles[name]["fits"][k]["log_evidence"] for k in MODELS], fit["log_evidence"]
+        ]
+        priors = np.array([0.2, 0.01])
+        odds = np.log(priors / (1 - priors)) + np.log(6) + logs[0] - logsumexp(logs[1:])
+        out[name] = dict(
+            fit=fit, power=n, seed=seed, step=step, ring_weights=1 / (1 + np.exp(-odds))
+        )
+        if name == "main":
+            out[name]["pred"] = compare(r, 54, u, "magnetic", predict=True)
+    out["absorption"] = absorption_test(data)
+    r = region(data)
+    for j in range(3):
+        take = r["j"] != j
+        sub = {k: r[k][take] for k in ["v", "j", "y", "dl"]}
+        sub["cov"] = r["cov"][take][:, take]
+        pred = np.exp(-0.5 * ((sub["v"][:, None] - [-450, 450]) / 155) ** 2).sum(1)
+        wt = pred / np.diag(sub["cov"])
+        out["without_" + str(j)] = (wt @ sub["y"]) / np.sqrt(wt @ sub["cov"] @ wt)
+    return out

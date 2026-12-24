@@ -56,3 +56,57 @@ The Sloan and infrared signals above are known. All new work is retrospective. N
 - A normal magnetic interpretation needs the splitting of the emission lines to agree with the behaviour of other lines. Test that constraint and common night-sky errors, individual line leverage, continuum placement and independent spectral resolution. An orbiting model should be compared to line and continuum alternatives with comparable flexibility. Check whether the inferred emitting areas can fit the same physical geometry.
 - Look for accretion outbursts, periodicity or changing dust emission in data not used for selection. Model the actual observing window and use comparison stars or epoch groups to estimate the noise. A null result cannot establish a non-interacting system. Downgrade any claim that depends on a specific reduction, temperature, prior or choice of counterpart.
 - Recheck priority by identifiers and positions. Preserve the old numerical results for comparison. Record negative tests and re-run from public inputs where practical. Retain the 20-file cap, one figure and this journal.
+
+## What survived the flagship review
+
+All tests below are **retrospective**. Earlier entries and the original outputs in [evidence.json](evidence.json) describe the first pass. Use its `retrospective` section for the updated analysis. The search, its denominator and all 17 triggers are unchanged.
+
+### Is the split calcium line real?
+
+The weakest part of the case is the red peak of the middle line. In fibre 234, red-camera sample 2439 (zero based) records 140 and 562 sky-subtracted counts in the two extractions. In exposure 375521 it is the first clean sample after a stretch with [nearby bad pixels and partial or full rejections](https://www.sdss.org/dr19/data_access/bitmasks). The next pixel is also high. This is visible in the individual **spFrame extractions** before coaddition. Raw two-dimensional frames were unavailable at the checked DR20 mirror. A cosmic ray is possible. The adjacent fibre switched from a position without an SDSS ID to another star between configurations 16922 and 16923. Its changed count level is not a repeat detection. J0413 kept its own fibre and source ID.
+
+| Exclusion from the daily spectrum | Area remaining (Å, statistical error) | Coadd score | First / second exposure scores |
+|---|---|---|---|
+| None | 20.62 ± 3.48 | 7.60 | 5.12 / 5.94 |
+| One pixel at 8554.6 Å | 19.06 ± 3.44 | 7.13 | 5.01 / 5.17 |
+| That pixel and its two neighbours | 17.58 ± 3.34 | 6.79 | 4.87 / 4.91 |
+| 8543–8557.6 Å including the gap | 17.58 ± 3.16 | 6.82 | 4.85 / 4.91 |
+
+The last three areas exclude the missing wavelength span. Filling the widest interval only from the first exposure, rescaled to the local continuum, gives 20.57 ± 6.45 Å including continuum sensitivity. With the interval excluded, the coadd scores of individual members are 4.13, 5.36 and 4.01, in increasing wavelength order. Separately, removing each **whole** line leaves 7.37, 5.32 and 7.03 on the other two. These are fixed filter contrasts divided by propagated noise, after selection.
+
+The high-scoring field control is informative. The strongest peak of fibre 102 above 4000 Å is at 8596.1 Å, between the calcium lines. Identifying it with Hα at redshift 0.30946 predicts Hβ and the two [O III] lines at 6367.5, 6495.3 and 6558.1 Å. Peaks occur at 6369.4, 6495.3 and 6558.4 Å. A broad unrelated feature can fool this filter.
+
+### Could a magnetic white dwarf mimic orbiting gas?
+
+Yes. A [partial Paschen–Back](https://arxiv.org/abs/2311.07937) calculation allows the individual calcium components to shift and change strength differently. The emission favours a magnetic field of 0.314 million gauss (central 68% 0.294–0.337) **if this model is true**. It also needs a nearly line-of-sight field and considerable extra broadening. Those are predictions for spectroscopy, not a field detection.
+
+| Predictive comparison within the selected windows | Ring | Symmetric split | Magnetic calcium | Hydrogen | Ring weight, 20% / 1% prior |
+|---|---|---|---|---|---|
+| Full coadd | 18.88 | 17.57 | 17.00 | 8.80 | 78% / 12% |
+| Omit 8543–8557.6 Å | 15.05 | 12.23 | 10.48 | 6.56 | 95% / 46% |
+
+Numbers are natural logs of the prior-averaged likelihood relative to no emission. Compare models **within** each row. Weights include single and paired lines and the zero model. The seven-way comparison retains the earlier three-component proxy to show how much the result depends on the model set. The alternatives overlap. Do not read a larger weight after removing data as independent evidence.
+
+Hα initially seemed to support the same field strength. At 32 tesla the fit improves by 8.8 in χ² against one Gaussian, with field angle free. Adding a broad wing to both fits reduces the improvement to 2.3. The two exposures separately give +1.8 and −4.1 with that wing. Hβ and calcium K favour zero field in this comparison. Enforcing a common nearly longitudinal field (cosine 0.95) at 32 T increases the K-line χ² by about 48 without wings and 5 with them. The best magnetic emission and absorption geometries disagree. Real stars can have different fields where gas emits and where light is absorbed. These simple line shapes omit atmospheric transfer, pressure shifts and a field distribution. Only spectropolarimetry and higher resolution can settle the issue.
+
+### Is there a second spectrum?
+
+No comparable second triplet observation was located. Gaia DR4 provided 59 earlier low-resolution spectra, 46 usable red windows in 27 groups. After subtraction of the median of 24 matched controls, the local contrast is about −8 Å on an approximate equivalent-width scale. The formal error is 15 Å. The empirical uncertainty is 40 Å, dominated by comparison 3280132563372462720 (−168 ± 165 Å). Removing it would reduce the field scatter from 39 to 19 Å. Even then a 21 Å signal would be marginal. A linear continuum changes the raw contrast from −9 to +37 Å. Neither persistence nor disappearance follows.
+
+A local score above three times the larger of formal and group errors recovered 4/21 known systems (J0611−6931, J0846+5703, J1228+1040 and J2133+2428) and 0/24 controls. The known sources differ in brightness and the gas can change. These benchmarks test feasibility, not survey completeness. No useful Gaia radial-velocity spectrum was returned.
+
+The renewed position search found only guide-catalogue rows at ESO, imaging products in the CADC footprint and no spectra in nine Keck instrument cones. MAST returned no targeted HST, JWST or GALEX observation in the small cone. A Gemini query failed, so that archive remains unchecked. Images in a footprint do not guarantee useful flux measurements. A new search by Gaia number, both WD names and coordinates did not establish priority. Unindexed work may exist.
+
+### Does the glow follow the star or change with time?
+
+Two Gaia stars excluded from the SPHEREx registration have red offsets (+0.046″, +0.220″) and (+0.068″, +0.087″). Both enter the error budget. Fitting five wavelength groups instead of detector means puts J0413 at (−0.017″, +0.046″) relative to the moving star. With the absolute WISE positions added, shared motion gives χ² 2.79 versus 13.41 for a fixed blend. With larger floors the comparison is 0.71 versus 6.11. Two held-out stars are a weak basis for estimating systematic errors. Multiple unrelated contaminants or a bound cool companion could move the fitted centre differently.
+
+In the 16 unTimely epochs, W1 brightens by 0.0131 ± 0.0077 mag/year. Two of 30 comparison stars have at least as large an absolute slope. The W2 slope is −0.005 ± 0.016 mag/year including the last faint observation. The original motion fit had excluded it for low signal. A separate extraction at fixed sky positions from 582 NEOWISE cutouts retains 281 per band. The final seven passes (2021–24) relative to the first fourteen (2014–20) give **+6.5 ± 6.1%** in W1 and **+18.5 ± 14.6%** in W2, in units of the typical flux. One of ten local controls changes at least as much in each band. Only the late passes add new epochs relative to unTimely. Neither change is compelling.
+
+The single-temperature joint fit to the eight longer-wave measurements gives 1,078 K and an equivalent radius of 0.41 solar radii for the helium solution. The older bands alone give 1,136 K and 0.36. Panel F shows why inclination and heating cannot be separated. The 30° example only just puts the dusty inner edge within the gas, while the best nearly face-on dust fit would project the gas inside the star at zero tilt. Gas and dust need not overlap or share a plane. A warped or vertically extended distribution could evade the flat-disk test.
+
+### Can a quiet interacting binary survive?
+
+Yes. The 59 Gaia visits contribute 500 unflagged CCD readings. The brightest catalogue visit (G 18.152) contains a flagged last reading at 17.378. Its median is 18.254. Unflagged visit means have 0.0107 mag scatter. Fitting the ZTF trial at 134.7193286 cycles/day gives only 0.00174 mag semi-amplitude, exceeded in 8,637 of 16,384 grouped sign flips. All injected 0.01177 mag sinusoids at that frequency exceeded the 95% threshold (0.00363 mag). This challenges a stable modulation in both bands at exactly that frequency. A different colour response, an alias or evolving variability can escape it. The injections test sensitivity on these same data.
+
+[eROSITA’s first survey](https://www.aanda.org/articles/aa/pdf/2024/02/aa46773-23.pdf) in March 2020 recorded 0 soft and 1 hard count against backgrounds 0.51 and 0.37. The 95% rate limits are 0.0316 and 0.0622 counts/s. Under the catalogue spectrum these correspond to apparent luminosities of 1.59 × 10²⁹ and 2.94 × 10³⁰ erg/s at 213 pc. Absorption, spectrum and accretion state are uncertain. The observation lasted only 126 and 95 effective seconds per band and preceded Sloan by four years. A low-state or intermittently accreting binary survives. There is no model-independent mass-transfer limit.

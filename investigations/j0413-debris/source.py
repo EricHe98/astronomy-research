@@ -21,21 +21,31 @@ IRSA = "https://irsa.ipac.caltech.edu/"
 GAIA = "https://gea.esac.esa.int/tap-server/tap/sync"
 
 
-def retrieve(path, url, params=None, headers=None):
+def retrieve(path, url, params=None, headers=None, post=False):
     if path.exists():
         return
     path.parent.mkdir(exist_ok=True, parents=True)
     for retry in range(4):
         try:
-            r = requests.get(url, params=params, headers=headers, timeout=(30, 250))
+            r = (
+                requests.post(url, data=params, timeout=(30, 250))
+                if post
+                else requests.get(url, params=params, headers=headers, timeout=(30, 250))
+            )
             r.raise_for_status()
             v = r.content
+            if (post or path.parent.name == "neo") and v[:2] == b"\x1f\x8b":
+                v = gzip.decompress(v)
             if path.name.endswith((".fits", ".fits.gz")):
                 # Astropy cannot infer gzip compression from an anonymous BytesIO.
                 payload = gzip.decompress(v) if v[:2] == b"\x1f\x8b" else v
                 with fits.open(io.BytesIO(payload)) as h:
-                    assert len(h) >= 2
+                    assert len(h) >= (
+                        1 if path.name.startswith("em01_") or path.parent.name == "neo" else 2
+                    )
                     _ = h[-1].data
+                    if path.name.startswith("spFrame"):
+                        assert h[0].data.shape == (500, 4128)
             if path.suffix == ".csv":
                 assert (
                     v[:1] != b"<"
@@ -172,6 +182,109 @@ def images():
         list(pool.map(fetch, cutouts()))
 
 
+F = P / "review"
+TARGET = "3297624010960666624"
+# Frozen nearest 24 eligible, unflagged survey comparisons by G and BP-RP.
+# Retain the IDs for a target-only replay. Validate them again in the full build.
+CONTROL = """603166652792073088 5825159483807143808 3836338421707173504 1794889510426228864 5760205250276122880 3280132563372462720
+2354250932772185216 2289001755252266112 1958457395660543232 4521195940900323456 6242357080640089344 4201626558471435008
+1761104992733063424 5811624499967823104 676065476304145920 1629078484036598656 352991095637208704 944229799608599552
+4299421387544213376 6675548302442400768 4393990447070755328 3369179742363519744 2623305207660181760 6403541636972136832""".split()
+
+
+def check_controls(s):
+    import numpy as np
+
+    t = s[s.sdss_id == 76299650].iloc[0]
+    b = s[s.eligible & ~s.flag & (s.ruwe < 1.3) & (s.source_id != int(TARGET))].copy()
+    b["distance"] = np.hypot(
+        (b.phot_g_mean_mag - t.phot_g_mean_mag) / 0.35, (b.bp_rp - t.bp_rp) / 0.07
+    )
+    assert (
+        list(map(str, b.sort_values(["distance", "source_id"]).head(len(CONTROL)).source_id))
+        == CONTROL
+    )
+
+
+def review_inputs(fetch=False):
+    from gas_sample import STANDARDS
+
+    F.mkdir(exist_ok=True)
+    paths = []
+
+    def add(name):
+        paths.append(F / name)
+        return paths[-1]
+
+    for name in ["spFrame-r1-00375520.fits.gz", "spFrame-r1-00375521.fits.gz"]:
+        path = add(name)
+        if fetch:
+            retrieve(path, SDSS + "fields/103XXX/103932/" + name)
+    path = add("gaia4.csv")
+    if fetch:
+        query = f"select top 50 * from gaiadr4.gaia_source where 1=contains(point('ICRS',ra,dec),circle('ICRS',{POS},{25 / 3600.0}))"
+        retrieve(path, GAIA, dict(REQUEST="doQuery", QUERY=query, LANG="ADQL", FORMAT="csv"))
+    for band in ["024", "023"]:
+        for kind, group in [("Image", "EXP"), ("ExposureMap", "DET"), ("UpperLimitTab", "UPP")]:
+            path = add(f"em01_065084_{band}_{kind}_c010.fits.gz")
+            if fetch:
+                retrieve(
+                    path,
+                    "https://heasarc.gsfc.nasa.gov/FTP/srg/data/erosita/erass1/obs/084/065/"
+                    + group
+                    + "_010/"
+                    + path.name,
+                )
+    for sid in [TARGET, *CONTROL, *map(str, STANDARDS.values())]:
+        products = ["EPOCH_SPECTRUM_XP"]
+        if sid == TARGET:
+            products += ["EPOCH_PHOTOMETRY", "EPOCH_PHOTOMETRY_CCD"]
+        for product in products:
+            path = add((product if sid == TARGET else sid) + ".csv")
+            if fetch and not path.exists():
+                retrieve(
+                    path,
+                    "https://gea.esac.esa.int/data-server/data",
+                    dict(
+                        RETRIEVAL_TYPE=product,
+                        ID=sid,
+                        RELEASE="Gaia DR4",
+                        DATA_STRUCTURE="DATAMODEL_GAIA",
+                        FORMAT="csv",
+                        VALID_DATA="false",
+                    ),
+                    post=True,
+                )
+    return paths
+
+
+def neo_files(fetch=False):
+    path = F / "wiseibe.csv"
+    if fetch:
+        retrieve(
+            path,
+            IRSA + "ibe/search/wise/neowiser/p1bm_frm",
+            dict(POS=POS, INTERSECT="CENTER", ct="csv"),
+        )
+    table = pd.read_csv(path)
+    assert len(table) == 582 and not table.duplicated(["scan_id", "frame_num", "band"]).any()
+    paths = {}
+    for r in table.itertuples():
+        n = f"{r.frame_num:03d}"
+        stem = f"{r.scan_id}{n}-w{r.band}-int-1b.fits"
+        paths[F / "neo" / stem] = (
+            IRSA + f"ibe/data/wise/neowiser/p1bm_frm/{r.scangrp}/{r.scan_id}/{n}/{stem}"
+        )
+    if fetch:
+
+        def one(dst):
+            retrieve(dst, paths[dst], dict(center=POS, size=0.08))
+
+        with ThreadPoolExecutor(2) as pool:
+            list(pool.map(one, paths))
+    return table, list(paths)
+
+
 def hashes():
     files = [BOSS, PLATE, P / BOSS.name] + [
         P / k
@@ -184,10 +297,14 @@ def hashes():
         ("untimely", sorted((P / "untimely").glob("0640p075_w?_e???.cat.fits.gz"))),
     ]:
         out[key] = {f.name: sha(f) for f in paths}
+    out["review"] = {f.name: sha(f) for f in review_inputs() + [F / "wiseibe.csv"]}
+    out["neo"] = {f.name: sha(f) for f in neo_files()[1]}
     return out
 
 
 if __name__ == "__main__":
     catalogs()
     images()
+    review_inputs(True)
+    neo_files(True)
     print("Complete", len(cutouts()), sha(BOSS), sha(PLATE))

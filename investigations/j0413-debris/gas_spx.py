@@ -154,7 +154,21 @@ def extract(fname, scene):
         q = np.column_stack((a[keep, 0], deriv[keep], b[keep]))
         q -= nuisance @ np.linalg.lstsq(nuisance, q, rcond=1e-6)[0]
         H = q.T @ q
+        # Two more Gaia stars inside 64 arcsec, neither used for frame shifts.
+        # As for J0413, do not clip their own cores when fitting their centers.
+        checks = {}
+        for i in np.flatnonzero(
+            (np.arange(len(off)) > 3) & (np.linalg.norm(off, axis=1) < 64) & np.any(pm != 0, axis=1)
+        ):
+            if (a0[ok.ravel(), i] ** 2).sum() < 0.65 * (a0[:, i] ** 2).sum():
+                continue
+            use = keep | (np.hypot(xx - xy[i, 0], yy - xy[i, 1])[ok] < 3)
+            q = np.column_stack((a[use, i], shifts(xy[i : i + 1])[use], b[use]))
+            nuisance = np.delete(a[use], i, axis=1)
+            q -= nuisance @ np.linalg.lstsq(nuisance, q, rcond=1e-6)[0]
+            checks[str(i)] = q.T @ q
         record.update(
+            check_H=checks,
             status="ok",
             fraction=frac[0],
             nref=int(good.sum()),
@@ -311,6 +325,36 @@ def spectrum(a):
         controls=field()[2][["flux_w1", "flux_w2"]].to_numpy() * 3.631,
         blanks=field()[0][-8:],
     )
+
+
+def astrometry(a):
+    red = a[(a.status == "ok") & (a.wl > 2.45)].copy()
+    off, pm, _ = field()
+    out = {}
+    for key in ["0"] + sorted(set.union(*(set(v) for v in red.check_H))):
+        q = red.copy()
+        if key != "0":
+            q = q[q.check_H.map(lambda x: key in x)].copy()
+            q["H"] = q.check_H.map(lambda x: x[key])
+
+        def stats(df):
+            r = centroid(df)
+            r["pass_offsets"] = np.stack([centroid(g)["offset"] for _, g in df.groupby("season")])
+            loo = [centroid(df[df.season != s])["offset"] for s in sorted(df.season.unique())]
+            r["jack_cov"] = np.cov(loo, rowvar=False, ddof=0) * (len(loo) - 1)
+            return r
+
+        by_detector = stats(q)
+        q["det"] = np.searchsorted([2.85, 3.27, 3.82, 4.42], q.wl)
+        out[key] = dict(
+            offset_2016=off[int(key)],
+            motion=pm[int(key)],
+            detector=by_detector,
+            channels=stats(q),
+            with_reference=centroid(q[q.nref > 0]),
+            mean_year=2016 + (q.mjd.mean() - 57388.5) / 365.25,
+        )
+    return out
 
 
 if __name__ == "__main__":

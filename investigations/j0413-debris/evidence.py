@@ -193,6 +193,9 @@ def survey():
 
     t, a, old, current, inj = pilot()
     s = result("survey")
+    from source import check_controls
+
+    check_controls(s)
     candidates = s[s.flag].sort_values("score", ascending=False).copy()
     for c in ["source_id", "sdss_id"]:
         candidates[c] = candidates[c].astype(str)
@@ -332,6 +335,133 @@ def independent(s, models):
     return result
 
 
+def inspect_fiber():
+    from source import PLATE
+
+    with fits.open(PLATE) as h:
+        from scipy.ndimage import gaussian_filter1d, median_filter
+        from scipy.signal import find_peaks
+
+        t = h[5].data
+        w = 10 ** (h[0].header["COEFF0"] + np.arange(h[0].data.shape[1]) * h[0].header["COEFF1"])
+        i = np.flatnonzero(t["CONFFIBERID"] == 102)[0]
+        y = h[0].data[i].astype(float)
+        iv = h[1].data[i].astype(float)
+        z = gaussian_filter1d((y - median_filter(y, 79)) * np.sqrt(iv), 1.5)
+        j = find_peaks(z, distance=5)[0]
+        j = j[(w[j] > 4000) & (w[j] < 9500)]
+        j = j[np.argsort(z[j])[-12:]]
+        redshift = w[j[-1]] / 6564.61 - 1
+        predicted = (1 + redshift) * np.array([4862.68, 4960.30, 5008.24, 6564.61])
+        return dict(
+            id=str(t["SDSS_ID"][i]),
+            trial_z=redshift,
+            Hb_OIII_Ha=predicted,
+            peaks=np.stack([w[j], z[j]], 1),
+        )
+
+
+def spike_check():
+    from gas_measure import measures, region
+    from scipy.special import logsumexp
+    from scipy.stats import qmc
+
+    with fits.open(P / BOSS.name) as h:
+        spectra = [unpack(h[i]) for i in [1, 5, 6]]
+    out = {}
+    for key, data in zip(["coadd", "first", "second"], spectra):
+        w, y, iv, mask = data
+        take = (w > 8540) & (w < 8562)
+        results = {}
+        for label, width in [("one", 0.99), ("three", 3.0), ("edge", 6.9)]:
+            # Widen the suspect region toward the adjacent masked gap in the second frame.
+            bad = abs(w - 8554.605) < width if label != "edge" else (w > 8543) & (w < 8557.6)
+            altered = (w, y, np.where(bad, 0, iv), mask)
+            r = region(altered)
+            results[label] = measures(r)
+        out[key] = dict(w=w[take], flux=y[take], ivar=iv[take], mask=mask[take], deletions=results)
+    w, y, iv, m = spectra[0]
+    use = (w > 8543) & (w < 8557.6)
+    # Replace the suspect interval with exposure 1 on its local continuum scale.
+    base = []
+    for data in spectra[:2]:
+        r = region(data)
+        base.append(np.interp(w[use], r["w"], r["base"]))
+    scale = base[0] / base[1]
+    y2, iv2 = y.copy(), iv.copy()
+    y2[use] = spectra[1][1][use] * scale
+    iv2[use] = spectra[1][2][use] / scale**2
+    out["first_only_patch"] = summary((w, y2, iv2, m))
+    for key, seed in [("masked", 5917), ("repeat", 40681)]:
+        r = gas_models.windows((w, y, np.where(use, 0, iv), m))
+        model = {}
+        for name in gas_models.MODELS + ["magnetic"]:
+            power = 19 if name in ["pair", "triplet"] else 17
+            draws = qmc.Sobol(7, scramble=True, seed=seed).random_base2(power)
+            model[name] = gas_models.compare(r, 54, draws, name)
+        logs = np.array([v["log_evidence"] for v in model.values()])
+        odds = logs[0] - logsumexp(logs[1:]) + np.log(6) + np.log([0.25, 1 / 99])
+        out[key] = dict(fits=model, ring_weights=expit(odds), seed=seed)
+    return out
+
+
+def detector():
+    from source import F
+
+    out = {}
+    for name in ["spFrame-r1-00375520.fits.gz", "spFrame-r1-00375521.fits.gz"]:
+        with fits.open(F / name) as h:
+            t = h[5].data
+            i = np.flatnonzero(t["SDSS_ID"] == 76299650).item()
+            r = h[3].data[0]
+            x = np.arange(h[0].data.shape[1])
+
+            assert r["FUNC"].strip() == "legendre" and t["CONFFIBERID"][i] == 234
+            w = 10 ** np.polynomial.legendre.legval(
+                2 * (x - r["XMIN"]) / (r["XMAX"] - r["XMIN"]) - 1, r["COEFF"][i]
+            )
+            use = (w > 8540) & (w < 8562)
+            # Extracted, sky-subtracted detector samples before coaddition.
+            # Do not infer a cosmic ray from a single bad-pixel flag.
+            out[name] = dict(
+                index=x[use],
+                w=w[use],
+                trace=h[7].data[i, use],
+                counts=h[0].data[i, use],
+                ivar=h[1].data[i, use],
+                mask=h[2].data[i, use],
+                sky=h[6].data[i, use],
+                adjacent_counts=h[0].data[[i - 1, i + 1]][:, use],
+            )
+    return out
+
+
+def review(data, profiles, ztf, motion, rawmotion, a, s, uk):
+    # These checks were defined only after inspecting the original target.
+    g = gas_time.gaia_epoch(ztf["frequency_per_day"], ztf["semiamplitude"])
+    files = ["gas_models.py", "gas_measure.py", "gas_lines.py", BOSS]
+    mag = cached("magnetic", files, lambda: gas_models.stress(data, profiles))
+    with fits.open(P / BOSS.name) as h:
+        mag["subexposures"] = [gas_models.absorption_test(unpack(ext), False) for ext in h[5:]]
+    ir = gas_sed.review(s, profiles["main"]["fits"]["annulus"], g["source"])
+    checks = gas_spx.astrometry(a)
+    return dict(
+        after="51cdad3538331575ad5be3da7a742a81f27eab72",
+        gaia4=g,
+        xp=gas_time.earlier(summary(data)["total"]),
+        erass=gas_time.xray(),
+        magnetic=mag,
+        fiber102=inspect_fiber(),
+        detector=detector(),
+        spike=cached("spike", files + ["evidence.py", P / BOSS.name], spike_check),
+        ir=ir,
+        checks=checks,
+        tracking=gas_motion.absolute(motion, uk, checks, ir[0]["solution"]),
+        untime_history=gas_motion.wise_history(rawmotion),
+        neowise=gas_motion.forced_epochs(),
+    )
+
+
 def build(full):
     raw = hashes()
     assert len(raw["spx"]) == 382 and len(raw["untimely"]) == 32
@@ -439,6 +569,7 @@ def build(full):
         units="vacuum Angstrom, km/s, EW in Angstrom positive in named direction, normalized optical flux minus 1 for profiles, IR microJy, micrometres, arcsec east/north, proper motions mas/yr, parallax mas, time MJD, distances pc or ly, masses and radii solar, temperatures K",
         sha256=raw,
     )
+    out["retrospective"] = review(data, profiles, ztf, motion, rawmotion, a, s, uk)
     if full:
         out["survey"] = survey()
         links = pd.read_csv(D / "same_field.csv")

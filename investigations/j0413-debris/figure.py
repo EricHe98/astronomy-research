@@ -15,6 +15,15 @@ from matplotlib.ticker import MultipleLocator
 HERE = Path(__file__).resolve().parent
 d = json.loads((HERE / "evidence.json").read_text(encoding="utf-8"))
 o = d["optical"]
+review = d["retrospective"]
+height = 14.55
+scale = 10.15 / height
+
+
+def Y(x):
+    return 1 - (1 - x) * scale
+
+
 ink = "#122F45"
 muted = "#496275"
 teal = "#007977"
@@ -38,15 +47,17 @@ plt.rcParams.update(
         "axes.labelpad": 6,
     }
 )
-fig = plt.figure(figsize=(14, 10.15), facecolor="white")
+fig = plt.figure(figsize=(14, height), facecolor="white")
 
 
 def rule(y):
-    fig.add_artist(Line2D([0.054, 0.961], [y, y], transform=fig.transFigure, color=grid, lw=1.0))
+    fig.add_artist(
+        Line2D([0.054, 0.961], [Y(y), Y(y)], transform=fig.transFigure, color=grid, lw=1.0)
+    )
 
 
 def text(x, y, t, sz=10, c=ink, weight="normal"):
-    fig.text(x, y, t, fontsize=sz, color=c, fontweight=weight, va="center")
+    fig.text(x, Y(y), t, fontsize=sz, color=c, fontweight=weight, va="center")
 
 
 def title(x, y, l, t, sub):
@@ -56,7 +67,7 @@ def title(x, y, l, t, sub):
 
 
 def axes(x, y, w, h):
-    a = fig.add_axes([x, y, w, h])
+    a = fig.add_axes([x, Y(y), w, h * scale])
     a.grid(axis="y", color=grid, lw=0.7)
     a.set_axisbelow(True)
     return a
@@ -70,7 +81,7 @@ text(
     11.6,
     muted,
 )
-cart = fig.add_axes([0.813, 0.915, 0.145, 0.08])
+cart = fig.add_axes([0.813, Y(0.915), 0.145, 0.08 * scale])
 cart.set(xlim=(-3, 3), ylim=(-1.5, 1.5))
 cart.set_axis_off()
 for i in np.linspace(1.05, 2.45, 13):
@@ -94,7 +105,7 @@ title(
     0.869,
     "A",
     "Metals absorb starlight",
-    "Sloan, 1 November 2024. The broad calcium trough is resolved.",
+    "Sloan, 1 November 2024. Calcium absorption is resolved.",
 )
 for ix, (key, label) in enumerate([("CaK", "Calcium K"), ("Mg4482", "Magnesium II region")]):
     v = o["absorption"][key]
@@ -115,7 +126,7 @@ for ix, (key, label) in enumerate([("CaK", "Calcium K"), ("Mg4482", "Magnesium I
         elinewidth=1,
         capsize=1.8,
     )
-    a.set_ylim(0.27, 1.29)
+    a.set_ylim(0.27, 1.37)
     a.set_xlim(w.min() - 0.45, w.max() + 0.45)
     a.set_xlabel("Wavelength (Å)")
     a.xaxis.set_major_locator(MultipleLocator([8, 3][ix]))
@@ -132,7 +143,7 @@ title(
     0.869,
     "B",
     "Broad emission at three calcium lines",
-    "One Sloan night. Other split-line shapes also fit the peaks.",
+    "Both orbiting gas and magnetic splitting can produce these peaks.",
 )
 b = axes(0.587, 0.591, 0.369, 0.207)
 model = o["profiles"]["main"]
@@ -165,10 +176,18 @@ b.errorbar(
 )
 for k, c, style, label in [
     ("annulus", teal, "-", "Orbiting ring"),
-    ("triplet", gold, "--", "Symmetric split"),
+    ("magnetic", gold, "--", "Magnetic calcium"),
     ("paschen", violet, ":", "Hydrogen"),
 ]:
-    b.plot(vx, 1 + L @ np.array(model["pred"][k]), ls=style, c=c, lw=2, label=label)
+    b.plot(
+        vx,
+        1
+        + L @ np.array(review["magnetic"]["main"]["pred"] if k == "magnetic" else model["pred"][k]),
+        ls=style,
+        c=c,
+        lw=2,
+        label=label,
+    )
 b.set(xlim=(-740, 740), xlabel="Line-of-sight velocity (km/s)", ylabel="Flux / local continuum")
 b.set_ylim(min(0.89, b.get_ylim()[0] - 0.015), b.get_ylim()[1] + 0.17)
 b.legend(ncol=2, loc="upper center", columnspacing=1.4, handlelength=2.3, borderpad=0.19)
@@ -178,16 +197,19 @@ title(
     0.476,
     "C",
     "A second telescope sees the infrared rise",
-    "SPHEREx, three sky passes in 2025–26. Models use older data.",
+    "Models use older infrared data. Shading shows prediction uncertainty.",
 )
 a = axes(0.096, 0.168, 0.38, 0.237)
 q = d["spherex"]["bins"]
 wave = np.array([z["wl"] for z in q])
 obs = np.array([z["mean"] for z in q])
 err = np.array([z["total"] for z in q])
-s = d["photometry"]["solutions"][0]
-star = np.array(d["forecast"][0]["star"])
-warm = np.array(d["forecast"][0]["warm"])
+s = review["ir"][0]["solution"]
+pr = review["ir"][0]["prediction"]
+star = np.array(pr["star"])
+warm = np.array(pr["mean"])
+width = np.sqrt(np.diag(pr["template_cov"]))
+a.fill_between(wave, star + warm - width, star + warm + width, color=teal, alpha=0.14, lw=0)
 ir = np.array([2.201, 3.353, 4.603])
 a.plot(wave, star, color=muted, ls=":", lw=2, label="Star alone")
 a.plot(wave, star + warm, color=teal, lw=2.4, label="Star + warm continuum")
@@ -237,23 +259,48 @@ title(
     0.476,
     "D",
     "Does the glow move with the star?",
-    "Two decades of motion favor a shared source. A blend remains possible.",
+    "A fixed contaminant fits worse. The last sky pass is offset.",
 )
 a = axes(0.588, 0.168, 0.363, 0.237)
-uk = d["ukidss"]
-sp = d["spherex"]["centroid"]["red"]
-test = d["position_test"]
-pm = np.array([uk["propagated"], test["propagated_red"]])
-observed = pm + np.array([uk["offset"], sp["offset"]])
-blend = pm + np.array([0.67, 0.87])[:, None] * (np.array(test["reference"]["best_static"]) - pm)
-errors = np.sqrt(
-    [np.diag(uk["cov"]) + 0.06**2, np.diag(sp["cov"]) + np.array(sp["jack"]) ** 2 + 0.12**2]
+test = review["tracking"]
+pm = np.array(test["star"])
+observed = pm + np.array(test["offset"])
+blend = pm + np.array(test["reference"]["frac"])[:, None] * (
+    np.array(test["reference"]["best_position"]) - pm
 )
-for i, (pt, txt) in enumerate(zip(observed, ["UKIDSS  2005", "SPHEREx  2025–26"])):
+errors = np.sqrt(
+    np.diag(test["base_cov"]).reshape(4, 2) + np.array(test["reference"]["floors"])[:, None] ** 2
+)
+last = d["spherex"]["centroid"]["red"]["passes"][2]["offset"]
+a.errorbar(
+    *(pm[-1] + last),
+    xerr=np.sqrt(d["spherex"]["centroid"]["red"]["passes"][2]["cov"][0][0] + 0.12**2),
+    yerr=np.sqrt(d["spherex"]["centroid"]["red"]["passes"][2]["cov"][1][1] + 0.12**2),
+    ecolor="#C88B62",
+    lw=0.85,
+    marker="x",
+    linestyle="none",
+    ms=6,
+    mew=1.6,
+    color="#B95018",
+    label="Last pass only",
+)
+a.scatter(*observed[1:3].T, color=violet, s=17, zorder=5, label="WISE means")
+for i in [1, 2]:
     a.errorbar(
-        *pt,
+        *observed[i],
         xerr=errors[i, 0],
         yerr=errors[i, 1],
+        color=violet,
+        fmt="none",
+        capsize=2,
+        zorder=3,
+    )
+for i, (pt, txt) in enumerate(zip(observed[[0, 3]], ["UKIDSS  2005", "SPHEREx  2025–26"])):
+    a.errorbar(
+        *pt,
+        xerr=errors[3 * i, 0],
+        yerr=errors[3 * i, 1],
         fmt="o",
         ms=5.7,
         color=ink,
@@ -261,9 +308,9 @@ for i, (pt, txt) in enumerate(zip(observed, ["UKIDSS  2005", "SPHEREx  2025–26
         zorder=4,
         label="Infrared position" if i == 0 else None,
     )
-    a.text(pt[0] + [0.02, 0.07][i], pt[1] + [0.18, -0.27][i], txt, fontsize=9.6, fontweight="bold")
+    a.text(pt[0] + [0.02, -0.97][i], pt[1] + [0.18, -0.50][i], txt, fontsize=9.6, fontweight="bold")
 a.plot(*pm.T, "o-", color=teal, mfc="white", mew=1.9, lw=1.9, label="Gaia motion")
-a.plot(*blend.T, "s--", color=gold, mfc="white", mew=1.5, lw=1.6, label="Best fixed blend")
+a.plot(*blend.T, "s", color=gold, mfc="white", mew=1.5, lw=1.6, label="Best fixed blend")
 a.set(
     xlim=(-1.56, 1.56),
     ylim=(-0.97, 0.97),
@@ -272,19 +319,93 @@ a.set(
 )
 a.set_aspect("equal", adjustable="box")
 a.xaxis.set_major_locator(MultipleLocator(0.5))
-a.legend(loc="upper left", fontsize=9.1, borderpad=0.15)
+a.legend(loc="lower right", fontsize=8.6, borderpad=0.15)
 rule(0.092)
-text(0.055, 0.062, "What would settle it?", 11.7, ink, "bold")
+
+title(
+    0.054,
+    0.060,
+    "E",
+    "What each calcium line contributes",
+    "Shading marks the suspect interval omitted in a separate fit.",
+)
+for i, lab in enumerate(["8500 Å", "8544 Å", "8665 Å"]):
+    ax = axes(0.096 + i * 0.136, -0.238, 0.124, 0.218)
+    keep = np.array(r["j"]) == i
+    if i == 1:
+        ax.axvspan(
+            *((np.array([8543, 8557.6]) / 8544.44 - 1) * 299792.458), color=gold, alpha=0.12, lw=0
+        )
+        ax.text(0.95, 0.06, "Mask test", fontsize=8, color=gold, ha="right", transform=ax.transAxes)
+    ax.axhline(1, ls=":", lw=1, color=muted)
+    ax.errorbar(
+        v[keep],
+        1 + y[keep],
+        np.sqrt(np.diag(cov))[keep],
+        fmt="o",
+        color=ink,
+        ms=3,
+        ecolor="#7995A7",
+        lw=1,
+        capsize=1.3,
+    )
+    for prediction, col, style in [
+        (model["pred"]["annulus"], teal, "-"),
+        (review["magnetic"]["main"]["pred"], gold, "--"),
+    ]:
+        ax.plot(v[keep], 1 + np.array(prediction)[keep], c=col, ls=style, lw=1.6)
+    ax.set(xlim=(-750, 750), xticks=[-500, 0, 500], ylim=(0.39, 2.14))
+    ax.text(0.5, 0.96, lab, transform=ax.transAxes, ha="center", va="top", weight="bold")
+    if i:
+        ax.tick_params(axis="y", labelleft=False)
+    else:
+        ax.set_ylabel("Flux / local continuum")
+    if i == 1:
+        ax.set_xlabel("Line-of-sight velocity (km/s)")
+title(
+    0.542,
+    0.060,
+    "F",
+    "Can one flat disk explain the glow?",
+    "A hotter star permits a steeper tilt. The gas inclination is unknown.",
+)
+ax = axes(0.588, -0.238, 0.363, 0.218)
+for ix, color, style, label in [(0, teal, "-", "14,000 K star"), (3, gold, "--", "19,510 K star")]:
+    curve = review["ir"][ix]["geometry"]["passive"]
+    ax.plot(
+        [q["deg"] for q in curve],
+        [q["chi2"] for q in curve],
+        color=color,
+        ls=style,
+        lw=2,
+        label=label,
+    )
+ax.axhline(
+    review["ir"][0]["geometry"]["free"]["chi2"], ls=":", lw=1.6, c=violet, label="Free warm source"
+)
+ax.set(
+    yscale="log",
+    ylim=(0.63, 360),
+    xlim=(0, 90),
+    xticks=np.arange(0, 91, 15),
+    yticks=[1, 3, 10, 30, 100, 300],
+    yticklabels=["1", "3", "10", "30", "100", "300"],
+    xlabel="Tilt from face-on (degrees)",
+    ylabel="Fit error  χ²  (lower is better)",
+)
+ax.legend(loc="upper left", fontsize=8.9)
+rule(-0.323)
+text(0.055, -0.353, "What would settle it?", 11.7, ink, "bold")
 text(
     0.20,
-    0.062,
+    -0.353,
     "Repeat the calcium spectrum and resolve the infrared source. One night cannot establish a stable gas disk.",
     10.6,
 )
 text(
     0.055,
-    0.031,
-    "Errors show one noise scale. Optical panels share the discovery spectrum. The 2024 infrared selection was published by Madurga Favieres and colleagues.",
+    -0.385,
+    "Bars show one error scale. Panels A, B and E share one Sloan visit. Madurga Favieres and colleagues first flagged the infrared excess in 2024.",
     9.4,
     muted,
 )
