@@ -81,7 +81,25 @@ def frames():
     )
 
 
+DAILY = [
+    (
+        "spec-104616-59847-27021597929651403.fits",
+        391680,
+        "54df87b5ddf399214420a8c662299152539c7e9c3d9ac9044da6ab857dc3c497",
+    ),
+    (
+        "spec-104616-60612-63050395069345947.fits",
+        385920,
+        "ceef41fab25010525a8353cca61332229315c8592acc9cf94c36c73cfb639f6e",
+    ),
+]
+
+
 def acquire():
+    for name, size, digest in DAILY:
+        mjd = name.split("-")[2]
+        tail = f"dr20/spectro/boss/redux/v6_2_1/spectra/daily/lite/104XXX/104616/{mjd}/{name}"
+        fetch(P / name, [u + tail for u in reversed(SDSS)], size, digest)
     frames()
     fetch(
         D.parent / "desi.csv.gz",
@@ -135,6 +153,7 @@ def hashes():
             P / BOSS_PLATE,
             D.parent / "desi.csv.gz",
             P / VISIT,
+            *[P / k for k, _, _ in DAILY],
             P / "lamost.fits",
             *[S / sources(k)[0] for k in OLD + ["70865248"]],
             *[P / (n + ".csv") for n in META],
@@ -180,6 +199,23 @@ def spectra():
             sel = (a[0] >= l) & (a[0] < r)
             parts.append(tuple(x[sel] for x in a))
         yield tuple(np.concatenate(k) for k in zip(*parts))
+    # Use the BOSS daily wavelength solution. The Astra visit product can be
+    # shifted by hundreds of km/s. It remains a reduction comparison only.
+    for name, _, _ in DAILY:
+        with fits.open(P / name) as h:
+            d = h[1].data
+            meta = h[2].data[0]
+            assert meta["SDSS_ID"] == 70865248
+            assert name == f"spec-104616-{meta['MJD']}-{meta['CATALOGID']}.fits"
+            yield (
+                10 ** d["loglam"].astype(float),
+                d["flux"].astype(float),
+                d["ivar"].astype(float),
+                d["or_mask"],
+            )
+
+
+def astra_visits():
     with fits.open(P / VISIT) as h:
         e = h[1]
         wave = 10.0 ** (

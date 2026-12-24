@@ -181,11 +181,25 @@ def ensemble(power=16, seed=2123, factor=1.0, degree=2, lsf=1.0, pa=1.0, refine=
     return out
 
 
-def sensitivity():
-    import json
+def source_hash():
+    """Bind integrations to the actual analysis code and the input spectra."""
+    import hashlib
     from pathlib import Path
 
-    from gas_sample import sha
+    from gas_source import hashes
+
+    key = hashlib.sha256()
+    for file in ["gas_models.py", "gas_source.py", "gas_measure.py", "gas_lines.py"]:
+        key.update(Path(__file__).with_name(file).read_text(encoding="utf-8").encode())
+    for name, value in sorted(hashes().items()):
+        if name.endswith((".fits", ".fits.gz")):
+            key.update(value.encode())
+    return key.hexdigest()
+
+
+def sensitivity():
+    import json
+
     from gas_source import P
 
     checks = {
@@ -197,6 +211,7 @@ def sensitivity():
         "linear_continuum": dict(degree=1),
         "LSF_x1.35": dict(lsf=1.35),
     }
+    digest = source_hash()
     for name, opt in checks.items():
         if name not in ("main", "scramble"):
             opt.update(power=15, refine=False)
@@ -206,7 +221,7 @@ def sensitivity():
             epochs=visits,
             all_six=pool(visits),
             without_selection=pool({k: v for k, v in visits.items() if "SDSS-V" not in k}),
-            source_sha=sha(Path(__file__)),
+            source_sha=digest,
         )
         (P / ("fit_" + name + ".json")).write_text(
             json.dumps(result, default=lambda x: x.tolist(), allow_nan=False)

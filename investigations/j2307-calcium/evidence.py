@@ -214,10 +214,45 @@ def survey():
     )
 
 
+def alignment():
+    """Register each Astra visit to its BOSS daily spectrum without using the triplet."""
+    from gas_source import astra_visits
+
+    result = {}
+    for name, daily, visit_data in zip(
+        LABELS[-2:], list(spectra())[-2:], astra_visits(), strict=True
+    ):
+        w, y, iv, _ = daily
+        W, Y, I, m = visit_data
+        shifts = {}
+        for lo, hi in [(4000, 5500), (6400, 6720), (8450, 8740)]:
+            ok = np.isfinite(I + Y) & (I > 0) & (W > lo) & (W < hi)
+            # Match even noise features. These reductions share photons.
+            speeds = np.arange(-850, 851)
+
+            def cost(v):
+                x = W[ok] * (1.0 + v / C)
+                a = np.interp(x, w, iv) > 0
+                return np.nanmedian(np.abs((np.interp(x, w, y) - Y[ok]) * np.sqrt(I[ok]))[a])
+
+            errors = np.array([cost(v) for v in speeds])
+            k = np.argmin(errors)
+            shifts[str(lo)] = [int(speeds[k]), errors[k], errors[850]]
+        corrected = (W * (1.0 + shifts["4000"][0] / C), Y, I, m)
+        result[name] = dict(
+            speeds_and_costs=shifts,
+            astra_unshifted_grid=summary(visit_data)["total"],
+            astra_registered_blue=summary(corrected)["total"],
+            native=summary(daily)["total"],
+        )
+    return result
+
+
 def build(full):
     t = location()
     checks = {key: json.loads((P / ("fit_" + key + ".json")).read_text()) for key in CASES}
-    assert all(c.pop("source_sha") == sha(Path(gas_models.__file__)) for c in checks.values())
+    analysis_sha = gas_models.source_hash()
+    assert all(c.pop("source_sha") == analysis_sha for c in checks.values())
     epochs = {}
     for mjd, key, data in zip(MJD, LABELS, spectra(), strict=True):
         models = checks["main"]["epochs"][key]
@@ -252,7 +287,9 @@ def build(full):
         files[f.name] = sha(f)
     s = test(*extract("70865248", "apo25m")[:3])
     record = dict(
-        schema=1,
+        schema=2,
+        analysis_sha=analysis_sha,
+        alignment=alignment(),
         selection_spectrum=s,
         input_sha256=files,
         astrometry_and_prior=t,

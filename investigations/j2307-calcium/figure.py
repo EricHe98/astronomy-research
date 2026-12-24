@@ -114,7 +114,7 @@ def draw():
     text(
         0.46,
         0.715,
-        "Open circles mark weak spectra. The apparent fading in 2024 is inconclusive.",
+        "Open circles mark weaker evidence. No significant fading is seen in 2024.",
         10,
         MUTE,
     )
