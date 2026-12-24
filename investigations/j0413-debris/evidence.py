@@ -1,0 +1,478 @@
+"""Recompute the J0413 evidence and retain the survey selection separately."""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import gas_models
+import gas_motion
+import gas_sed
+import gas_spx
+import gas_time
+import numpy as np
+import pandas as pd
+from astropy.io import fits
+from gas_measure import fixed_control, summary
+from gas_sample import D, sha
+from gas_spx import P
+from scipy.special import expit
+from source import BOSS, hashes
+
+OUT = Path(__file__).with_name("evidence.json")
+
+
+def compact(a):
+    if isinstance(a, (np.ndarray, np.generic)):
+        return compact(a.tolist())
+    if isinstance(a, dict):
+        return {str(k): compact(v) for k, v in a.items()}
+    if isinstance(a, (list, tuple)):
+        return [compact(v) for v in a]
+    if isinstance(a, float):
+        if not np.isfinite(a):
+            raise ValueError("nonfinite result")
+        return float(f"{a:.10g}")
+    return a
+
+
+def cached(name, files, fn):
+    key = hashlib.sha256()
+    for file in files:
+        path = Path(__file__).with_name(file) if isinstance(file, str) else file
+        key.update(
+            path.read_text(encoding="utf-8").encode()
+            if path.suffix == ".py"
+            else sha(path).encode()
+        )
+    path = P / f"{name}_{key.hexdigest()[:18]}.json"
+    if not path.exists():
+        path.write_text(json.dumps(compact(fn()), allow_nan=False))
+    return json.loads(path.read_text())
+
+
+def unpack(h):
+    d = h.data
+    return (
+        10 ** d["loglam"].astype(float),
+        d["flux"].astype(float),
+        d["ivar"].astype(float),
+        d["or_mask"],
+    )
+
+
+def lines(data):
+    from scipy.optimize import least_squares
+
+    w, y, iv, _ = data
+    out = {}
+    # Local continuum only. Positive EW denotes absorption here.
+    for kind, center, core, window in [
+        ("CaK", 3934.78, 7, 23),
+        ("CaH_He_H", 3969.59, 7, 21),
+        ("He4472", 4472.74, 3.8, 23),
+        ("Mg4482", 4482.4, 3.6, 22),
+        ("He4714", 4714.5, 4, 20),
+        ("HeII4687", 4687.0, 7.0, 23),
+        ("He4923", 4923.3, 7, 23),
+        ("He5017", 5017.0, 7.0, 23),
+        ("Hb", 4862.68, 7, 23),
+        ("Ha", 6564.61, 9, 28),
+        ("He5877", 5877.25, 9, 27),
+        ("He6679", 6679.99, 7, 23),
+    ]:
+        results = []
+        for span in [window, window * 0.8, window * 1.27]:
+            m = (abs(w - center) < span) & (iv > 0)
+            v, f, wt = w[m] - center, y[m], iv[m]
+            a = abs(v) < core
+            side = abs(v) > 1.4 * core
+            if kind == "Mg4482":
+                side &= (v < -17) | (v > 1.4 * core)
+            if kind == "He4472":
+                side &= (v > 16) | (v < -1.4 * core)
+            if kind == "He5877":
+                side &= (v < 0) | (v > 18)
+            x = np.column_stack([np.ones(len(v)), v])
+            cov = np.linalg.inv((x[side].T * wt[side]) @ x[side])
+            model = x @ cov @ (x[side].T @ (wt[side] * f[side]))
+            scale = max(
+                1.0, np.sqrt(np.sum(wt[side] * (f[side] - model[side]) ** 2) / (side.sum() - 2))
+            )
+            dy = 1 - f / model
+            dl = np.gradient(w)[m] * a
+            ew = dl @ dy
+            grad = (dl * f / model**2) @ x
+            noise = scale * np.sqrt((dl / model) ** 2 @ (1 / wt) + grad @ cov @ grad)
+            results.append([ew, noise])
+        r = np.array(results)
+        out[kind] = dict(
+            center=center,
+            half_window=core,
+            ew=r[0, 0],
+            sigma=np.hypot(r[:, 1].max(), max(abs(r[:, 0] - r[0, 0]))),
+            variants=r,
+        )
+        if kind in ["CaK", "Mg4482", "Ha", "He4472"]:
+            # Store native pixels used in the display, normalized to the wide sideband fit.
+            a = abs(v) < (13 if kind != "Mg4482" else 5)
+            out[kind].update(
+                w=v[a] + center, flux=1 - dy[a], error=scale / (np.sqrt(wt[a]) * model[a])
+            )
+        if kind == "CaK":
+
+            def loss(x, free):
+                b, s, A, t = x[:4]
+                width = x[-1] if free else 1.35
+                return (
+                    (f - b - s * v + A * np.exp(-0.5 * ((v - t) / width) ** 2))
+                    * np.sqrt(wt)
+                    / scale
+                )
+
+            # 1.35 A is deliberately broader than either tabulated instrumental estimate.
+            fix = least_squares(loss, [38.0, 0.0, 18.0, 0], args=(False,))
+            free = least_squares(loss, [38.0, 0.0, 18.0, 0, 2.0], args=(True,))
+            out[kind].update(
+                delta_narrow=2 * (fix.cost - free.cost),
+                sigma_A=abs(free.x[-1]),
+                mu=free.x[-2] + center,
+                scale=scale,
+            )
+    return out
+
+
+def plate():
+    with fits.open(P / "spField-103932-60615.fits") as h:
+        table = h[5].data
+        y = h[0].data
+        iv = h[1].data
+        mask = h[3].data
+        w = 10 ** (h[0].header["COEFF0"] + np.arange(y.shape[1]) * h[0].header["COEFF1"])
+        i = np.flatnonzero(table["SDSS_ID"] == 76299650).item()
+        result = dict(
+            n=len(y),
+            fiber=int(table["CONFFIBERID"][i]),
+            target=fixed_control((w, y[i], iv[i], mask[i])),
+        )
+        for key, keep in [
+            ("sky", table["OBJTYPE"] == "SKY"),
+            ("others", (table["OBJTYPE"] != "SKY") & (np.arange(len(y)) != i)),
+        ]:
+            ids = np.flatnonzero(keep)
+            q = [fixed_control((w, y[k], iv[k], mask[k]), sky=key == "sky") for k in ids]
+            pairs = [(n, r) for n, r in zip(ids, q) if r is not None]
+            a = np.array([v for n, v in pairs])
+            winner = pairs[np.argmax(a[:, 0])][0]
+            result[key] = dict(
+                total=len(ids),
+                usable=len(a),
+                z_quantiles=np.percentile(a[:, 0], [0, 5, 50, 95, 100]),
+                rms=np.std(a[:, 0]),
+                above=int(sum(a[:, 0] >= result["target"][0])),
+                best_fiber=int(table["CONFFIBERID"][winner]),
+                best_selection=str(table["CARTONNAME"][winner]),
+                best_control=pairs[np.argmax(a[:, 0])][1],
+            )
+        return result
+
+
+def parameters(annulus, mass):
+    # Inclination unknown. Show r/sin^2(i), P/sin^3(i) at the adopted mass.
+    return {
+        k: dict(
+            solar_radii=1.3271244e11 * mass / (695700 * np.array(annulus[k])[::-1] ** 2),
+            minutes=2 * np.pi * 1.3271244e11 * mass / (60 * np.array(annulus[k])[::-1] ** 3),
+        )
+        for k in ["outer", "inner"]
+    }
+
+
+def survey():
+    from gas_results import calibrated, pilot, result
+
+    t, a, old, current, inj = pilot()
+    s = result("survey")
+    candidates = s[s.flag].sort_values("score", ascending=False).copy()
+    for c in ["source_id", "sdss_id"]:
+        candidates[c] = candidates[c].astype(str)
+    cols = "tag source_id sdss_id score wing sum_ew strict".split()
+    standards = t[t["sample"] != "comparison"][
+        ["known", "key", "eligible", "score", "flag", "strict"]
+    ].sort_values("key")
+    from gas_lines import OFFSETS
+
+    return dict(
+        calibrated=calibrated(),
+        spectra=len(s),
+        usable=int(s.eligible.sum()),
+        flags=candidates[cols].to_dict("records"),
+        known=standards.to_dict("records"),
+        control_n=len(a),
+        control_hits=int(a.flag.sum()),
+        shifted={
+            str(d): [int(s[f"offset{d:+.0f}_eligible"].sum()), int(s[f"offset{d:+.0f}_flag"].sum())]
+            for d in OFFSETS
+            if d
+        },
+        injected=[
+            dict(ew=ew, bright=b, n=len(g), recovered=int(g.hit.sum()))
+            for (ew, b), g in inj.groupby(["ew", "bright"])
+        ],
+        sha256={
+            x: sha(D / x)
+            for x in (
+                "legacy_spectra.tsv",
+                "pilot_spectra.tsv",
+                "pilot_scores.csv",
+                "pilot_injections.csv",
+                "survey_spectra.tsv",
+                "survey_scores.csv",
+            )
+        },
+    )
+
+
+def ring(star):
+    """Illustrative flat passive ring. Integrate blackbody annuli out to one solar radius."""
+    from gas_sed import bands, ext
+
+    _, temp, p, ebv = star["x"]
+    r = star["Rsun"]
+    x = np.geomspace(0.035, 1.0, 1400)
+    law = temp * (2 / (3 * np.pi)) ** 0.25 * (r / x) ** 0.75
+    b = bands(law, 1000 / p) * 10 ** (-0.4 * ext[-3:] * ebv)
+    area = np.pi * np.diff(x * x) / np.pi
+    pred = np.cumsum(((b[1:] + b[:-1]) * 0.5 * area[:, None])[::-1], axis=0)[::-1]
+    out = []
+    for deg in [0, 30, 60, 75]:
+        field = pred * np.cos(np.deg2rad(deg))
+        chi = (((field - star["excess"]) / star["error"]) ** 2).sum(axis=1)
+        ix = np.flatnonzero(law[:-1] <= 1800.0)
+        k = ix[chi[ix].argmin()]
+        out.append(dict(inclination=deg, chi2=chi[k], rin=x[k], temperature=law[k], flux=field[k]))
+    return out
+
+
+def positions(s, uk):
+    # Linearized blend model. A stationary sky position is common to K and SPHEREx.
+    # Actual displacement measured from epoch-2016 Gaia, in arcsec in the tangent plane.
+    r = s["centroid"]["red"]
+    mu = pd.read_csv(P / "field.csv")
+    m = mu[mu.source_id == 3297624010960666624].iloc[0]
+    red = np.array([m.pmra, m.pmdec]) * 0.010
+    ukpos = uk["propagated"]
+
+    def run(floor):
+        ukcov = uk["cov"] + np.eye(2) * floor[0] ** 2
+        rcov = r["cov"] + np.diag(r["jack"] ** 2) + np.eye(2) * floor[1] ** 2
+        # Conditional positions. Stationary object contributes 2/3 in K and 87% in red.
+        W1 = np.linalg.inv(ukcov)
+        W2 = np.linalg.inv(rcov)
+        o1 = uk["offset"]
+        o2 = r["offset"]
+        a, b = 0.67, 0.87
+        z = np.linalg.solve(
+            a * a * W1 + b * b * W2, a * W1 @ (o1 + a * ukpos) + b * W2 @ (o2 + b * red)
+        )
+        du = o1 - a * (z - ukpos)
+        dr = o2 - b * (z - red)
+        attached = o1 @ W1 @ o1 + o2 @ W2 @ o2
+        blend = du @ W1 @ du + dr @ W2 @ dr
+        return dict(
+            floors=floor,
+            moving=attached,
+            static_blend=blend,
+            best_static=z,
+            # Profile likelihood odds only. Give the blend its optimal location for free.
+            weight=expit(0.5 * (blend - attached) + np.log([1.0, 1 / 99])),
+        )
+
+    return dict(reference=run([0.06, 0.12]), stress=run([0.15, 0.3]), propagated_red=red)
+
+
+def independent(s, models):
+    # Forecast SPHEREx from older data only. Do not refit the infrared spectrum.
+    from gas_sed import blackbody, wd_spectrum
+
+    result = []
+    for b in models[:4]:
+        g, t, p, e = b["x"]
+        w = np.array([d["wl"] for d in s["bins"]])
+        star = wd_spectrum(b["kind"], b["x"], w)
+        color, rad = b["dust"]["best"]
+        thermal = blackbody(color, rad, 1000 / p, w) * 10 ** (
+            -0.4
+            * e
+            * np.interp(w, [0.8, 1.25, 1.65, 2.2, 3.35, 4.6], [1.86, 0.89, 0.56, 0.35, 0.19, 0.15])
+        )
+        measured = np.array([d["mean"] for d in s["bins"]])
+        noise = np.array([d["noise"] for d in s["bins"]])
+        change = np.array([d["scale"] for d in s["bins"]])
+        covariance = np.diag(noise**2) + np.outer(change, change) + 0.07**2 * np.outer(star, star)
+
+        def fit(wmin):
+            ok = w > wmin
+            precision = np.linalg.inv(covariance[ok][:, ok])
+            a = thermal[ok]
+            y = (measured - star)[ok]
+            width = 1 / np.sqrt(a @ precision @ a)
+            amp = (a @ precision @ y) * width**2
+            return dict(
+                amp=amp,
+                noise=width,
+                chi_wd=y @ precision @ y,
+                chi_pred=(y - a) @ precision @ (y - a),
+                n=ok.sum(),
+            )
+
+        result.append(
+            dict(star=star, warm=thermal, red=fit(2.45), all_channels=fit(0.0), cov=covariance)
+        )
+    return result
+
+
+def build(full):
+    raw = hashes()
+    assert len(raw["spx"]) == 382 and len(raw["untimely"]) == 32
+    with fits.open(BOSS) as h:
+        data = unpack(h[1])
+        classification = h[2].data["SUBCLASS"][0].strip()
+        exposure = h[0].header["EXPTIME"]
+    with fits.open(P / BOSS.name) as h:
+        assert all(np.array_equal(x, y, equal_nan=True) for x, y in zip(data, unpack(h[1])))
+        sub = [dict(sec=ext.header["EXPTIME"], measure=summary(unpack(ext))) for ext in h[5:]]
+    assert len(sub) == 2
+    profiles = cached(
+        "gas",
+        ["gas_models.py", "gas_measure.py", "gas_lines.py", BOSS],
+        lambda: gas_models.linefits(data),
+    )
+    ztf = cached("period", ["gas_time.py", P / "ztf.csv"], gas_time.optical)
+    # Conditional mass-transfer check only. Poisson thinning for 10-day rectangular
+    # one-mag eruptions, with starts wholly inside this observed interval.
+    ztf["outburst_scenarios"] = {}
+    for cycle in [1.0, 10.0]:
+        mu = (np.ptp(ztf["mjd"]) - 10) / 365.25 / cycle * ztf["hit_10d"]
+        ztf["outburst_scenarios"][cycle] = dict(
+            expected_seen=mu, zero=np.exp(-mu), quiet_weight=expit(mu + np.log([1.0, 1 / 99]))
+        )
+    gaia = pd.read_csv(P / "gdr3.csv")
+    assert len(gaia) == 1 and gaia.source_id.iloc[0] == 3297624010960666624
+    g = gaia.iloc[0]
+    dist = 1000 / (g.parallax + np.array([1, 0, -1]) * g.parallax_error)
+    rawmotion = gas_motion.raw()
+    motion = gas_motion.register(rawmotion)
+    uk = gas_motion.ukframe()
+    a = gas_spx.rows()
+    assert sorted(a.file) == sorted(raw["spx"])
+    assert not a.duplicated(["mjd", "det"]).any()
+    s = gas_spx.spectrum(a)
+    s["images"] = [
+        dict(
+            file=r.file,
+            mjd=r.mjd,
+            det=r.det,
+            status=r.status,
+            **(
+                dict(wl=r.wl, bw=r.bw, flux=r.flux, error=r.error, refs=r.nref, shift=r.shift)
+                if r.status == "ok"
+                else {}
+            ),
+        )
+        for r in a.sort_values("file").itertuples()
+    ]
+    # Background sensitivity to neighbour positions and a second, wider PSF.
+    s["field_offsets_arcsec"] = gas_spx.field()[0][:-8]
+    ir = gas_sed.grid()
+    registered = gas_spx.spectrum(a[(a.status == "ok") & (a.nref > 0)])
+    for k in ir[:4]:
+        k["ring"] = ring(k)
+    mag, err = gas_sed.phot()
+    prior = (P / "vizier.cfa.harvard.edu.tsv").read_text(encoding="utf-8")
+    prior = prior.split("J_A_A_688_A168_table3:")[1].split("#Table")[0]
+    prior = next(l for l in prior.splitlines() if "Color+Mag" in l and "063.360476" in l)
+    assert len(pd.read_csv(P / "specall.csv", comment="#")) == 0
+    out = dict(
+        gaia=dict(
+            id=str(gaia.source_id.iloc[0]),
+            position=gas_spx.POS,
+            pm=[g.pmra, g.pmdec],
+            plx=g.parallax,
+            error=g.parallax_error,
+            pc=dist,
+            ly=dist * 3.26156,
+            MG=g.phot_g_mean_mag - 5 * np.log10(dist / 10),
+            ruwe=g.ruwe,
+            multi=g.ipd_frac_multi_peak,
+        ),
+        prior_A168_table3=prior,
+        optical=dict(
+            sloan_class=classification,
+            seconds=exposure,
+            emission=summary(data),
+            subexposures=sub,
+            absorption=lines(data),
+            plate=plate(),
+            families=gas_models.MODELS,
+            profiles=profiles,
+            edge_on_mass054=parameters(profiles["main"]["fits"]["annulus"], 0.54),
+        ),
+        ztf=ztf,
+        ukidss=uk,
+        untimely={str(b): gas_motion.fit(motion, b) for b in (0, 1, 2)},
+        photometry=dict(
+            order="PS1 grizy Gaia G BP RP UKIDSS K AllWISE W1 W2",
+            mag=mag,
+            error=err,
+            model_order="DB, DB fixed 12370, DA, DA fixed 19510. Repeat at 20 percent floor. x = logg Teff plx EBV. Dust p05/50/95.",
+            solutions=ir,
+        ),
+        spherex=s,
+        forecast=independent(s, ir),
+        require_bright_reference=dict(
+            bins=registered["bins"],
+            red=independent(registered, ir)[0]["red"],
+            position=registered["centroid"]["red"],
+        ),
+        position_test=positions(s, uk),
+        units="vacuum Angstrom, km/s, EW in Angstrom positive in named direction, normalized optical flux minus 1 for profiles, IR microJy, micrometres, arcsec east/north, proper motions mas/yr, parallax mas, time MJD, distances pc or ly, masses and radii solar, temperatures K",
+        sha256=raw,
+    )
+    if full:
+        out["survey"] = survey()
+        links = pd.read_csv(D / "same_field.csv")
+        w = links[links.tag_star == "cb129aec29c42b8178"].drop_duplicates("tag")
+        out["survey"]["same_plate"] = w[["tag", "score", "flag"]].to_dict("records")
+    return compact(out)
+
+
+def readable(x, level=0):
+    """Keep each control fibre and each plotted bin on one reviewable line."""
+    short = json.dumps(x, ensure_ascii=False, allow_nan=False)
+    if isinstance(x, list) and all(isinstance(v, (float, int)) for v in x):
+        return short  # one covariance row or numerical series per line
+    if len(short) <= 350 or not isinstance(x, (dict, list)):
+        return short
+    if isinstance(x, dict):
+        left, right = "{", "}"
+        parts = [
+            json.dumps(k, ensure_ascii=False) + ": " + readable(v, level + 1) for k, v in x.items()
+        ]
+    else:
+        left, right = "[", "]"
+        parts = [readable(v, level + 1) for v in x]
+    pad = "  " * level
+    return left + "\n" + ",\n".join(pad + "  " + v for v in parts) + "\n" + pad + right
+
+
+if __name__ == "__main__":
+    full = "--full" in sys.argv
+    a = build(full)
+    path = OUT if full else P / "target.json"
+    path.write_text(
+        readable(a) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    print(path, sha(path))
