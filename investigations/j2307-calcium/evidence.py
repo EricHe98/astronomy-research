@@ -270,12 +270,29 @@ def build(full):
     return compact(record)
 
 
+def readable(x, level=0):
+    """Keep each control fibre and each plotted bin on one reviewable line."""
+    short = json.dumps(x, ensure_ascii=False, allow_nan=False)
+    if len(short) <= 150 or not isinstance(x, (dict, list)):
+        return short
+    if isinstance(x, dict):
+        left, right = "{", "}"
+        parts = [
+            json.dumps(k, ensure_ascii=False) + ": " + readable(v, level + 1) for k, v in x.items()
+        ]
+    else:
+        left, right = "[", "]"
+        parts = [readable(v, level + 1) for v in x]
+    pad = "  " * level
+    return left + "\n" + ",\n".join(pad + "  " + v for v in parts) + "\n" + pad + right
+
+
 if __name__ == "__main__":
     full = "--full" in sys.argv
     a = build(full)
     path = OUT if full else P / "target.json"
     path.write_text(
-        json.dumps(a, indent=1, allow_nan=False, ensure_ascii=False) + "\n",
+        readable(a) + "\n",
         encoding="utf-8",
         newline="\n",
     )
