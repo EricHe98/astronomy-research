@@ -1,4 +1,6 @@
 """Calibration first. A discovery solution is immutable after its prospective commit."""
+import hashlib
+import csv
 import json
 import sys
 import numpy as np
@@ -7,8 +9,14 @@ from pulse import scan, Curve, decide, grid
 from light import fetch
 
 def plan():
- assert digest(HERE/"split.csv")=="e1907e7c9d06e953948212e66131c5b8d57e5ed07da1db92ea2ca8bcbccacf7a"
- return json.loads((P/"plan.json").read_text())
+ assert hashlib.sha256((HERE/"split.csv").read_text().encode()).hexdigest()=="e1907e7c9d06e953948212e66131c5b8d57e5ed07da1db92ea2ca8bcbccacf7a"
+ roster=json.loads((P/"plan.json").read_text())
+ with (HERE/"split.csv").open() as stream:
+  split={r['source_id']:r['assigned'] for r in csv.DictReader(stream) if r['status']=='split'}
+ assert set(split)==set(roster)
+ for sid,o in roster.items():
+  assert str(o["id"])==sid and " ".join(f"{w}{s}.{k}" for s,k,w in o["events"])==split[sid]
+ return roster
 
 def load(o,part,tic):
  result={}

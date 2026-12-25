@@ -42,16 +42,17 @@ def readcurve(f,tic,sec,kind):
   assert np.all(np.diff(t[ok])>0)
   return t[ok],y[ok],dt,dict(tic=tic,sector=sec,kind=kind,key=key,science=digest0.hexdigest(),n=int(ok.sum()),total=len(t),dt=dt)
 
-def fetch(tic,sec):
+def fetch(tic,sec,required=None):
  if not hasattr(SESSION,"s"):SESSION.s=requests.Session()
  errors=[]
  for kind,uri in paths(tic,sec).items():
-  if kind=="spoc" and sec>86 and sec!=1751:continue
-  if kind=="qlp" and sec>104:continue
+  if required and kind!=required:continue
+  if not required and kind=="spoc" and sec>86 and sec!=1751:continue
+  if not required and kind=="qlp" and sec>104:continue
   f=F/Path(uri).name
   absent=f.with_suffix(".absent")
   if f.exists():return readcurve(f,tic,sec,kind)
-  if absent.exists():continue
+  if absent.exists() and not required:continue
   hard=0
   for u in ("https://archive.stsci.edu/hlsps/"+uri,"https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:HLSP/"+uri):
    try:

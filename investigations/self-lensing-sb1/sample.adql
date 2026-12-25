@@ -44,3 +44,8 @@ AND g.parallax>0 AND g.parallax_error>0 AND g.parallax_over_error>10
 AND (n.eccentricity<0.5 OR (n.eccentricity IS NULL AND n.subtype='Circular'))
 AND ((g.phot_g_mean_mag<13 AND n.period>=10 AND n.period<20)
 OR (g.phot_g_mean_mag>=13 AND g.phot_g_mean_mag<14 AND n.period BETWEEN 10 AND 400))
+-- flame
+SELECT x.source_id,x.radius_flame,x.radius_flame_lower,x.radius_flame_upper,
+x.mass_flame,x.mass_flame_lower,x.mass_flame_upper,x.flags_flame,
+x.ag_gspphot,x.ag_gspphot_lower,x.ag_gspphot_upper
+FROM gaiadr4.ap_xp AS x WHERE x.source_id IN ({ids})

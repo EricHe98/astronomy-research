@@ -98,7 +98,7 @@ def freeze():
  table=pd.DataFrame(log,columns=["source_id","group","status","sectors","assigned"])
  target=HERE/"split.csv"
  data=table.to_csv(index=False,lineterminator="\n").encode()
- if target.exists():assert target.read_bytes()==data,"Changed sample or coverage. Do not reassign."
+ if target.exists():assert target.read_text().encode()==data,"Changed sample or coverage. Do not reassign."
  else:target.write_bytes(data)
  print(pd.crosstab(table.group,table.status))
  print("manifest",digest(target))

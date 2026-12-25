@@ -29,10 +29,11 @@ C=299792.458
 def digest(path):
  return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def tap(name):
- path=P/(name+".csv")
+def tap(name,ids=None,cache=None):
+ path=P/((cache or name)+".csv")
  if not path.exists():
   sql=(HERE/"sample.adql").read_text().split("-- "+name+"\n")[1].split("-- ")[0].strip()
+  if ids is not None:sql=sql.replace("{ids}",",".join(map(str,ids)))
   r=requests.post(TAP+"async",data=dict(REQUEST="doQuery",LANG="ADQL",FORMAT="csv",QUERY=sql,PHASE="RUN",MAXREC=2000000),allow_redirects=False,timeout=55)
   r.raise_for_status()
   job=urljoin(TAP,r.headers["Location"])
