@@ -1,0 +1,73 @@
+# White dwarfs as magnifying glasses · no convincing new lens in the primary search
+
+A white dwarf passing in front of a star can bend extra light toward us. We used the stars’ motion to predict when to look. **TESS recovered both known lenses. Among 6,835 other binaries with two or more predicted events, 48 brightenings repeated, but none fit the expected lens.** The most instructive impostor was a star returning to normal after an eclipse.
+
+**What this rules out is narrower than it sounds.** For pulses that would add one part in a thousand to the light, the original test gives a conservative, model-dependent 95% upper bound of **6.23%** on their incidence in this selected sample. Treating four more symmetric signals as possible lenses instead of all 48 gives **1.14%** in a retrospective test. Neither number measures how many stars have a white dwarf. Most such companions would miss the face of the star or produce a much smaller signal.
+
+![Two known lenses, a false pulse exposed by aperture photometry, and recovery versus brightness](pulses.png)
+
+Blue circles and green diamonds come from different discovery and reserved observations. The shaded interval is the prediction fixed from discovery. In C, compare open and filled points from the **same** exposures. Removing slow changes nearly erases the dip and leaves a peak where it ends. D shows the stricter, retrospective test. The two types of star are plotted separately because a large bright star dilutes a lensing signal.
+
+## What changed
+
+| Earlier work | Previous result | Here |
+|---|---|---|
+| [Kawahara et al.](https://arxiv.org/abs/2612.16695) | Two lenses in a 14,344-target search. The spectroscopic selection required a mass function above 0.15 solar masses. | Require a stand-alone single-lined orbit without an Orbital or AstroSpectroSB1 solution, at 0.02–0.15 solar masses. No priority claim for individual targets. |
+| [Rowan](https://arxiv.org/abs/2612.19298) | Independently found the 79.6-day lens TIC 272090787 through astrometry. | Count this star once as a control. Predict its pulse using only the spectroscopic orbit. |
+| [Yamaguchi et al.](https://arxiv.org/abs/2410.13939) | Five Kepler lenses imply 1.1 ± 0.6% of solar-type stars have white dwarfs at 100–1,000 days. The inferred density is 20–100 times the astrometric estimate. | Only 927 tested systems reach 100 days, all at ≤400 days. At 1 ppt only 7/336 long-period injections recovered the right clock, versus 505/1,968 at shorter periods. |
+
+The mass function is what the visible star’s speed and orbital period tell us about the hidden mass. A 0.6-solar-mass white dwarf seen edge-on around a solar twin gives 0.084 solar masses. This search reaches that regime. It does **not** settle the population discrepancy. In a physical injection experiment, only 9/2,304 trials recovered the right clock even with a crossing guaranteed. After weighting by the chance of a crossing we would expect only **0.28 recoveries** if every selected system followed that illustrative companion model. Inclination also affects selection as a spectroscopic binary, so this is a sensitivity illustration, not a field rate.
+
+## Where the 48 repeats went
+
+The most favorable simple profile was a shifted dip in 44 cases, a sharp rise with a fading tail in two, a smooth variation in one and a centered pulse in one. These comparisons describe shapes. They do not identify every cause. **All 48** exceed a generous lensing brightness estimate even after subtracting three formal amplitude errors.
+
+| TIC | Period (days) | Primary mass / radius (solar) | Edge-on companion mass (solar) | Expected / measured height (ppt) | Deciding evidence |
+|---|---:|---:|---:|---:|---|
+| 264171075 | 23.464 | 1.82 / 4.26 | 0.61 | 0.023 / 0.583 ± 0.042 | A roughly 1% dip in 32/32 usable aperture comparisons and five separate image cutouts. |
+| 435309638 | 25.865 | 1.66 / 4.25 | 0.61 | 0.020 / 1.18 ± 0.18 | The same aperture check finds a 1.2% dip in five of five sectors. |
+| 230052716 | 21.570 | 1.87 / 4.38 | 0.59 | 0.022 / 0.557 ± 0.072 | The only centered fit ranked first by shape. A fading pulse costs just 2.1 more in the descriptive fit. It fails the two-sided test. |
+| 101574066 | 43.456 | 0.92 / 0.93 | 0.59 | 0.435 / 5.37 ± 0.46 | Closest to the generous ceiling. One baseline is in a roughly 1.5% eclipse in both epochs. |
+
+For TIC 264171075 the 21 discovery and 18 validation events give a compelling-looking formal signal. Across the 17 and 15 usable public aperture comparisons the median central excess was actually **−0.42 and −0.48 ppt**. The processed flux gives +0.54 and +0.36 ppt. In the other five sectors, the image losing light is 0.03–0.46 TESS pixels from the target position. No Gaia source brighter than G = 20 lies within 27 arcsec of it. The location is consistent with the target, though it cannot exclude an unresolved neighbor. A fit to 46 individual Gaia velocities recovers 23.4636 days. An accurate orbital clock can predict an eclipse just as well as a lens.
+
+## Methods and limits
+
+**Sample.** [Frozen selection](sample.adql) and [assignments](split.csv) precede target light curves. Gaia DR4 supplied 31,427 rows before the mass cut. Require G < 13, period 20–400 days, significance >10, goodness of fit <5, positive parallax at >10 times its uncertainty and eccentricity <0.5. Of 14,933 unique binaries, 4,440 had no nominal conjunction in the footprint and 3,658 had only one. For 35 targets with two or more events in a single sector the test separates cycles only. No timing cycle occurs in both partitions.
+
+| Primary stratum | Selected | ≥2 nominal events | Scorable discovery | Sent to validation | Scorable validation | Joint passes | Balanced |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| log g ≥3.5, falling back to absolute G >2 if missing | 7,658 | 4,243 | 4,130 | 859 | 790 | 41 | 1 |
+| Remaining stars | 7,275 | 2,592 | 2,457 | 159 | 131 | 7 | 3 |
+
+**Timing.** Front conjunction is ν + ω = π/2 for the visible star, with velocity falling through the eccentricity-adjusted midpoint. Propagate Gaia’s correlated period, eccentricity, argument and periastron time into the conjunction and period covariance. For SLB5 a 17.16-day periastron error shrinks to 0.302 days near the reference epoch. The median final-event error across targets is still 28.6 hours. Use barycentric TDB times. Search only the 2.5σ ellipse, with endpoint shifts capped at the smaller of two days and 5% of a period. These caps lose sensitivity. [Journal](JOURNAL.md) records the grid, timing conversion and sector exceptions.
+
+**Light.** Fit an exposure-integrated box at five durations from 0.5 to 1.5 times an estimated central crossing, clipped to 1.5–24 hours. Fit straight baselines 0.75–2.5 widths from center, requiring both sides and at least half the pulse. Use the larger of propagated point noise and the sector’s empirical scatter of same-width contrasts. These are screening errors. Stellar variability and an eclipse in a baseline can dwarf them. Require discovery significance ≥4, then ≥3 at the frozen time, period and width in reserved data, combined ≥6, heights within three combined errors. Missing data never change the split. The extra balance check requires the central median to clear **each** side by at least one third of the fitted height in both partitions.
+
+**Controls.** IDs and approximate periods were known. No literature pulse times, inclinations or astrometric orbit parameters set either prediction. SLB5’s stand-alone SB1 yielded 1.025 ± 0.108 and 0.794 ± 0.064 ppt in discovery and validation. **SLB6 has no stand-alone SB1.** A blind period search of 31 Gaia velocities yielded 21.7058 days and TESS gave 0.251 ± 0.024 and 0.253 ± 0.022 ppt. This second recovery checks the sign and RV fit, not the catalogue covariance.
+
+**Physics.** Solve the mass function at 90° using Gaia FLAME primary masses and radii, with photometric proxies where absent. At conjunction separation r, use R_E² = 4GM₂r/c² and [Agol’s large-source approximation](https://arxiv.org/abs/astro-ph/0303457), (2R_E² − R_WD²)/R₁², with a cold white dwarf mass–radius relation. For the generous comparison raise the primary mass by 50%, reduce its radius by 35%, remove occultation and allow a central brightness 1.5 times the disk average. This stress test is not a universal upper bound. No candidate reaches a credible mass and duration match. No white dwarf temperature or secondary eclipse is inferred.
+
+### How often could we have seen one?
+
+Inject a limb-darkened crossing into the observed flux of 512 randomly chosen higher-gravity systems and 256 others, three draws each. Vary impact parameter, correlated timing, stellar size and mass. Count only recoveries within half the injected chord. A phase scramble produced seven repeats and zero balanced repeats in 2,304 trials, of which 1,232 had scores in both subsets. Repeated trials share stars. Eclipses preferentially occur near the actual conjunction, so random phases underestimate this specific contaminant.
+
+| Injected height before limb darkening | Correct clocks / 2,304 | Effective targets, original test | Conservative 95% upper bound | With retrospective balance check |
+|---|---:|---:|---:|---:|
+| 0.2 ppt | 14 | 44 | Unconstrained | Unconstrained |
+| 0.4 ppt | 123 | 371 | 38.5% | 7.29% |
+| 0.7 ppt | 336 | 998 | 10.4% | 1.85% |
+| 1.0 ppt | 512 | 1,507 | 6.23% | 1.14% |
+| 1.5 ppt | 673 | 1,977 | 4.51% | 0.83% |
+
+Each column assumes the stated apparent height and the same incidence across the selected binaries. Multiply each stratum’s mean recovery by its two-event population and sum. The upper bounds use a lower recovery allowance at the **star** level and an upper count allowance, with no background subtraction. They count all 48 or all four possible positives respectively. At 1 ppt, restricting the balance test to ≥4 scheduled events gives 1.54%. The bounds apply separately at each height. They assume independent underlying systems conditional on these light curves. They cannot protect against a wrong physical population model. [Reproduction instructions](REPRODUCE.md) cover the offline verifier, per-source evidence and input hashes.
+
+**What could change the conclusion?** A much smaller luminous star, an unresolved source supplying the variation, or a second instrument showing a genuine positive pulse could reopen a target. The larger limitation is sensitivity. A field abundance estimate would require a selection model for Gaia spectroscopy, inclination and stellar evolution, plus independent timing and much longer photometric coverage.
+
+## External Handoff
+
+- For the search and control recoveries, Hajime Kawahara’s Gaia–TESS self-lensing team.
+- For the occurrence comparison, Na'ama Hallakoun and the Gaia white dwarf binary population community.
+- Share the selection, assignment table, recovery ledger and figure together.
+- Request independent aperture photometry before prioritizing any apparent lens.
+- No candidate is recommended for registration or follow-up from the primary test.

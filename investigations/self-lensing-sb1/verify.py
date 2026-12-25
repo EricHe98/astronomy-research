@@ -85,6 +85,13 @@ def rates(stars,groups=PRIMARY,balanced=False):
  return dict(count=k,count_upper=mu,strata=stats,
    sensitivity={h:dict(eff=exposure[i],lower=low[i],upper_fraction=mu/low[i] if low[i]>mu else None) for i,h in enumerate(LEVELS)})
 
+def sensitivity_tables(stars,groups=PRIMARY):
+ # >=4 nominal events keeps the design examples (two- and three-event systems)
+ # outside this sensitivity analysis. It is still a retrospective subset choice.
+ late={k:r for k,r in stars.items() if len(r["orbit"]["events"])>=4}
+ return {"original":rates(stars,groups,False),"balanced":rates(stars,groups,True),
+         "four_or_more":rates(late,groups,True)}
+
 def checkfit(o,r,part):
  events={(s,k) for s,k,w in o["events"] if w==part}
  sectors={s for s,k in events}
@@ -137,6 +144,12 @@ def checkstar(r,entry):
   if v["joint"]["passed"]:
    c=r["audit"]["symmetry"]
    assert c["balanced"]==(all(z is not None and z>0 for z in c["contrasts"]) and min(c["contrasts"][:2])>=d["fit"]["ppt"]/3 and min(c["contrasts"][2:])>=v["fit"]["ppt"]/3)
+ if "inspection" in r:
+  c=r["inspection"];assert c["rv"]["n"]>15
+  assert all(re.fullmatch("[0-9a-f]{64}",item["sap_sha"])for item in c["public"])
+  if d["tic"] in (264171075,435309638):
+   assert all(x["sap"]["dip"]<0 for x in c["public"] if x["sap"] and x["sap"]["dip"] is not None)
+   assert all(x["loss"]>0 for x in c["pixels"])
  if "simulation" in r:
   s=r["simulation"];assert s['id']==o['id']
   assert s["errors"][0]==d["failed"]
@@ -198,8 +211,12 @@ def collect(groups=("dwarf","other"),partial=False):
  if partial:
   print("Intermediate checks passed for",len(result["stars"]),"rows")
   return result
- for name in ("original","balanced"):
-  result["rates"][name]=rates(result["stars"],groups,balanced=name=="balanced")
+ result["rates"]=sensitivity_tables(result["stars"],groups)
+ from vet import eclipse_test
+ for sid in ("2248869688214678272","41439601115709056","2242646452402754688"):
+  if sid not in result["stars"]:continue
+  r=result["stars"][sid]
+  r["inspection"]=eclipse_test(r["orbit"],r["D"],r["V"])
  if FILE.exists():
   old=json.loads(gzip.decompress(FILE.read_bytes()))
   assert set(old["stars"])==set(result["stars"])
@@ -211,6 +228,8 @@ def collect(groups=("dwarf","other"),partial=False):
      assert star[part]["inputs"]==original[part]["inputs"],(sid,part,"archive product changed")
    if "V" in star:
     assert star["V"]["joint"]["passed"]==original["V"]["joint"]["passed"],sid
+   if "inspection" in star:
+    assert [x["sap_sha"] for x in star["inspection"]["public"]]==[x["sap_sha"] for x in original["inspection"]["public"]]
   for tic,c in b.items():
    for key in ("D_inputs","V_inputs"):assert c[key]==old["benchmarks"][tic][key]
   assert [c["inputs"] for c in result["calibration"]]==[c["inputs"] for c in old["calibration"]]
@@ -229,8 +248,8 @@ def verify():
  assert sum('simulation' in r for r in stars.values())==768
  controls(z)
  for sid,r in stars.items():checkstar(r,split[sid])
- for name in ("original","balanced"):
-  m=rates(stars,balanced=name=="balanced");assert m==z["rates"][name]
+ for name,m in sensitivity_tables(stars).items():
+  assert m==z["rates"][name]
   print(name,m["count"],{h:round(b["eff"],2) for h,b in m["sensitivity"].items()})
  print("Verified",len(entries)-2,"primary systems,",len(stars),"assignments, both controls, all scored events and injection accounting.")
 

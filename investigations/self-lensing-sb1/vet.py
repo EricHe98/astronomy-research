@@ -1,4 +1,5 @@
 """Retrospective tests on every joint trigger. No clock search or template adjustment in V."""
+from pathlib import Path
 import json
 import sys
 import numpy as np
@@ -86,6 +87,70 @@ def audit(o,d,v,tab):
   symmetry=polarity(a,b,data,val),D=dp,V=vp,models=tests,
   forecasts=[[r['sector'],r['cycle'],r['t'],timing(o,r['cycle'])] for r in a['events']+b['events']])
 
+def eclipse_test(o,d,v):
+ # Retrospective stress test only. Compare unfiltered SAP and processed data
+ # on identical timestamps, preserving the original D/V assignment.
+ from astropy.io import fits
+ from light import F,paths
+ from orbits import tap
+ from astropy.wcs import WCS
+ from astropy.coordinates import get_body_barycentric,SkyCoord
+ from astropy.time import Time
+ import hashlib
+ sid=o['id'];tic=d["tic"];fit=d['fit']
+ period=o["period"]+fit["dp"];w=fit["width"]
+ ref=o["tc"]+fit["dt"]
+ rv=rvfit(sid)
+ field=tap("field",[o['ra'],o['dec'],.03],f"field{sid}")
+ delta=np.hypot((field.ra-o["ra"])*np.cos(np.deg2rad(o["dec"])),field.dec-o["dec"])*3600
+ neighbors=[[str(int(row.source_id)),sep,row.phot_g_mean_mag] for row,sep in zip(field.itertuples(),delta) if 0.1<sep<63]
+ data=[];pixels=[];grid=np.arange(-5,5.01,.25)
+ for part,rec in zip("DV",(d,v)):
+  for evt in rec["fit"]["events"]:
+   s=evt["sector"];m=next(a for a in rec["inputs"]if a["sector"]==s)
+   if m["kind"]=="qlp":
+    f=F/Path(paths(tic,s)["qlp"]).name
+    with fits.open(f,memmap=False)as h:
+     z=h[1].data
+     a=z["SAP_FLUX"].astype("<f8");a[np.isnan(a)]=np.nan
+     b=z[m["key"]].astype(float)
+     ok=(z["QUALITY"]==0)&np.isfinite(z["TIME"]+a+b)&(a>0)&(b>0)
+     t=z["TIME"][ok].astype(float)
+     x=(t-evt["t"])/w
+     def summarize(y):
+      y=1000*(y[ok]/np.median(y[ok])-1)
+      lo=(x>-5.5)&(x<-3.7);hi=(x>.5)&(x<2.3)
+      if min(lo.sum(),hi.sum())<3:return None
+      yl,yr=np.median(y[lo]),np.median(y[hi])
+      slope=(yr-yl)/(np.median(x[hi])-np.median(x[lo]))
+      y=y-yl-slope*(x-np.median(x[lo]))
+      def med(ix):return float(np.median(y[ix]))if ix.sum()>=2 else None
+      return dict(dip=med((x>-2.8)&(x<-.8)),pulse=med(abs(x)<.5),bins=[med(abs(x-g)<.125) for g in grid])
+     data.append(dict(sector=s,part=part,sap_sha=hashlib.sha256(a.tobytes()).hexdigest(),
+                      sap=summarize(a),processed=summarize(b)))
+   if m["kind"]!="cut":continue
+   with fits.open(P/f"lc{sid}_{s}.fits",memmap=False)as hd:
+    z=hd[1].data
+    x0,y0=WCS(hd[2].header).all_world2pix([[o["ra"],o["dec"]]],0)[0]
+    t=z["TIME"].astype(float)-z["TIMECORR"]
+    ok=(z["QUALITY"]==0)&np.isfinite(t)
+    t=t[ok]
+    bc=get_body_barycentric("earth",Time(t+2457000,format="jd",scale="tdb")).xyz.value.T@SkyCoord(o["ra"],o["dec"],unit="deg").cartesian.xyz.value
+    x=(t+bc*499.004784/86400-evt["t"])/w
+    a=z["FLUX"][ok].astype(float)
+    yp,xp=np.indices(a.shape[1:]);r=np.hypot(xp-x0,yp-y0)
+    a-=np.nanmedian(a[:,r>=2.7],axis=1)[:,None,None]
+    y=np.sum(a[:,r<1.8],axis=1)
+    sel=(x>-2.8)&(x<-.8);left=(x>-5.5)&(x<-3.7);right=(x>.5)&(x<2.3)
+    assert min(mask.sum() for mask in (sel,left,right))>=3
+    diff=(np.median(a[left],axis=0)+np.median(a[right],axis=0))/2-np.median(a[sel],axis=0)
+    wt=np.maximum(diff,0)*(r<2.4)
+    base=(np.median(y[left])+np.median(y[right]))/2
+    pixels.append(dict(sector=s,part=part,loss=1000*(1-np.median(y[sel])/base),
+     center=1000*(np.median(y[abs(x)<.5])/base-1),dx=(xp*wt).sum()/wt.sum()-x0,
+     dy=(yp*wt).sum()/wt.sum()-y0,difference=diff.tolist()))
+ return dict(rv=rv,field=sorted(neighbors,key=lambda r:r[1]),pixels=pixels,public=data,x=grid.tolist())
+
 def review(groups):
  roster=plan();tab=stellar()
  root=P/"audits";root.mkdir(exist_ok=True)
@@ -93,6 +158,10 @@ def review(groups):
  for tic,r in json.loads((P/'benchmark.json').read_text()).items():
   d,v=[dict(id=r["source_id"],tic=int(tic),inputs=r[a+"_inputs"],failed={},fit=r[a]) for a in "DV"]
   v["joint"]=r["joint"];sample.append((d,v))
+ if any(g in ("fast","faint") for g in groups):
+  import pandas as pd
+  roster.update(plan("fast"))
+  tab=pd.concat([tab,stellar(True)],verify_integrity=True)
  for group in groups:
   for f in sorted((P/f"{group}_V").glob("*.json")):
    v=json.loads(f.read_text())
@@ -120,7 +189,7 @@ def uncertainty(stars,group):
  cluster=leave.std(0)*np.sqrt(len(sectors)-1)
  return np.array([est,np.maximum(se,cluster)])
 
-def plot(z,target,selected=310523375):
+def plot(z,target,selected=264171075):
  import matplotlib
  matplotlib.use("Agg")
  import matplotlib.pyplot as plt
@@ -134,19 +203,39 @@ def plot(z,target,selected=310523375):
  fig,axes=plt.subplots(2,2,figsize=(13.2,9.0))
  fig.subplots_adjust(left=.09,right=.973,bottom=.12,top=.79,wspace=.225,hspace=.55)
  fig.text(.054,.933,"When a white dwarf passes in front of a star",fontsize=23,weight="bold")
- fig.text(.055,.89,"A lens raises the light above both shoulders. A nearby eclipse can fool a local baseline.",fontsize=12,color=gray)
+ fig.text(.055,.89,"A real pulse rises above nearby starlight. Processing a deep dip can make its end look like a pulse.",fontsize=12,color=gray)
  diag=fig.add_axes([.796,.895,.18,.095],aspect="equal");diag.set_xlim(-1.2,4.3);diag.set_ylim(-1,1);diag.axis("off")
  diag.add_patch(Circle((-.2,0),.87,fc="#F7C874",ec=gold))
  diag.add_patch(Circle((1.86,0),.105,fc="white",ec=blue,lw=1.6))
  for s in (-1,1):diag.plot([.5,1.86,3.95],[s*.14,s*.38,0],color=blue,lw=1.25)
- diag.scatter(4,0,s=24,c=ink);diag.text(1.88,-.95,"Light bending · schematic",fontsize=8,ha="center",color=gray)
+ diag.scatter(4,0,s=24,c=ink);diag.text(1.88,-.95,"Schematic",fontsize=8,ha="center",color=gray)
  legend=[Line2D([],[],marker=m,ls="",color=c,label=n,ms=6) for m,c,n in [('o',blue,'Discovery'),('D',green,'Withheld')]]
- legend+=[Line2D([],[],ls=ls,color=c,label=n,lw=2)for ls,c,n in [('-',ink,'Centered pulse'),('--',red,'Eclipse allowed to shift')]]
+ legend+=[Line2D([],[],ls=ls,color=c,label=n,lw=2)for ls,c,n in [('-',ink,'Pulse fit (A, B)'),('--',red,'Shifted eclipse (A, B)')]]
  fig.legend(handles=legend,ncol=4,frameon=False,loc="center left",bbox_to_anchor=(.045,.855))
- mimic=next(r["audit"]for r in z["stars"].values()if r['D']['tic']==selected)
+ mimic=next(r["inspection"]for r in z["stars"].values()if r['D']['tic']==selected)
  for ax,row,title in zip(axes.flat,[z['controls']['272090787'],z['controls']['382044802'],mimic],
- ["A   Known lens  ·  SLB5","B   Known lens  ·  SLB6",f"C   False brightening  ·  TIC {selected}"]):
+ ["A   Known lens  ·  SLB5","B   Known lens  ·  SLB6",f"C   The hidden dip  ·  TIC {selected}"]):
   ax.set_title(title,loc="left",pad=10)
+  if row is mimic:
+   ax.axvspan(-.5,.5,color="#E9F1F6")
+   for part,c,dx,m in [("D",blue,-.033,"o"),("V",green,.033,"D")]:
+    for key in ("sap","processed"):
+     a=np.array([r[key]["bins"] for r in row["public"] if r["part"]==part and r[key]],float)
+     rng=np.random.default_rng(38204)
+     # Every displayed profile here contains at most one event per sector.
+     med=np.nanmedian(a,axis=0)
+     se=np.nanstd(np.nanmedian(a[rng.integers(0,len(a),(800,len(a)))],axis=1),axis=0)
+     x=np.array(row["x"])
+     use=(abs(x)<=4)&(np.isfinite(a).sum(0)>=5)
+     ax.errorbar(x[use]+dx,med[use],yerr=se[use],color=c,ls="-" if key=="sap" else ":",lw=.9,
+       marker=m,ms=3.3,mfc=c if key=="sap" else "white",elinewidth=.8,mew=.75,capsize=1.25)
+   ax.text(.57,.38,"Open · detrended\nFilled · aperture flux",transform=ax.transAxes,color=ink,fontsize=9.5)
+   ax.text(.57,.13,"The apparent peak follows\na 1% loss of light.",transform=ax.transAxes,color=gray,fontsize=9.5)
+   ax.set_xlim(-4.22,4.22);ax.set_xticks(range(-4,5))
+   ax.set_ylabel("Relative light (ppt)")
+   ax.set_xlabel("Time from forecast center (fitted pulse widths)")
+   ax.grid(axis="y",color="#DDE6EB",lw=.75)
+   continue
   for part,c,dx,m in [("D",blue,-.033,'o'),("V",green,.033,'D')]:
    x,y,e,_,_=np.array(row[part]).T
    ax.errorbar(x+dx,y,yerr=e,ls="none",marker=m,color=c,ms=3.7,mew=.5,mec="white",elinewidth=1,alpha=.92,capsize=1.5,zorder=4)

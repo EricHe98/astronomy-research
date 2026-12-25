@@ -49,3 +49,8 @@ SELECT x.source_id,x.radius_flame,x.radius_flame_lower,x.radius_flame_upper,
 x.mass_flame,x.mass_flame_lower,x.mass_flame_upper,x.flags_flame,
 x.ag_gspphot,x.ag_gspphot_lower,x.ag_gspphot_upper
 FROM gaiadr4.ap_xp AS x WHERE x.source_id IN ({ids})
+-- field
+SELECT source_id,ra,dec,pmra,pmdec,phot_g_mean_mag,bp_rp,parallax,ruwe,phot_variable_flag
+FROM gaiadr4.gaia_source
+WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ids}))
+AND phot_g_mean_mag<20

@@ -29,14 +29,16 @@ C=299792.458
 def digest(path):
  return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def tap(name,ids=None,cache=None):
+def tap(name,ids=None,cache=None,condition=None):
  path=P/((cache or name)+".csv")
  if not path.exists():
   sql=(HERE/"sample.adql").read_text().split("-- "+name+"\n")[1].split("-- ")[0].strip()
+  if condition is not None:sql=sql.split("AND ((g.phot_g_mean_mag<13")[0]+"AND "+condition
   if ids is not None:sql=sql.replace("{ids}",",".join(map(str,ids)))
   r=requests.post(TAP+"async",data=dict(REQUEST="doQuery",LANG="ADQL",FORMAT="csv",QUERY=sql,PHASE="RUN",MAXREC=2000000),allow_redirects=False,timeout=55)
   r.raise_for_status()
   job=urljoin(TAP,r.headers["Location"])
+  path.with_suffix(".csv.job").write_text(job)
   for _ in range(360):
    time.sleep(5)
    res=requests.get(job+"/phase",timeout=45);res.raise_for_status()
@@ -66,7 +68,21 @@ def velocities(sid):
  return df
 
 def parent(name="primary"):
- d=tap(name)
+ if name=="secondary":
+  # The combined OR exceeded ESA's anonymous 60 s execution limit.
+  # Evaluate its disjoint magnitude/period clauses without changing any cut.
+  conditions=["g.phot_g_mean_mag<13 AND n.period>=10 AND n.period<20",
+              "g.phot_g_mean_mag>=13 AND g.phot_g_mean_mag<14 AND n.period BETWEEN 10 AND 400"]
+  short=tap(name,cache="secondary_0",condition=conditions[0])
+  width=1<<60
+  def chunk(j):
+   lo,hi=j*width,(j+1)*width
+   cut=conditions[1]+f" AND n.source_id>={lo} AND n.source_id<{hi}"
+   return tap(name,cache=f"secondary_faint_{j}",condition=cut)
+  from concurrent.futures import ThreadPoolExecutor
+  with ThreadPoolExecutor(2) as pool:
+   d=pd.concat([short,*pool.map(chunk,range(6))],ignore_index=True)
+ else:d=tap(name)
  assert (d.solution_type=="SB1").all() and (d.ref_epoch==2017.5).all()
  assert (d.eccentricity.notna() | (d.subtype=="Circular")).all()
  d.loc[d.subtype=="Circular","eccentricity"]=0.

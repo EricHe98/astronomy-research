@@ -11,14 +11,15 @@ from pulse import scan,decide
 from calibrate import plan
 from inject import HEIGHT,inject
 
-def stellar():
+def stellar(secondary=False):
  from orbits import tap
- f=P/"flame.csv"
+ prefix="extra_" if secondary else ""
+ f=P/(prefix+"flame.csv")
  if not f.exists():
-  ids=sorted(parent().source_id)
+  ids=sorted(parent("secondary" if secondary else "primary").source_id)
   frames=[]
   for i in range(0,len(ids),1000):
-   frames.append(tap("flame",ids[i:i+1000],f"mass_{i}"))
+   frames.append(tap("flame",ids[i:i+1000],prefix+f"mass_{i}"))
   pd.concat(frames).to_csv(f,index=False)
  tab=pd.read_csv(f).set_index("source_id")
  assert tab.index.is_unique

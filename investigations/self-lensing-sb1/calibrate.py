@@ -8,10 +8,19 @@ from orbits import P,HERE,TIC,digest
 from pulse import scan, Curve, decide, grid
 from light import fetch
 
-def plan():
+SECONDARY=("fast","faint")
+
+def manifest(group):
+ return P/"secondary_split.csv" if group in SECONDARY else HERE/"split.csv"
+
+def plan(group=None):
  assert hashlib.sha256((HERE/"split.csv").read_text().encode()).hexdigest()=="e1907e7c9d06e953948212e66131c5b8d57e5ed07da1db92ea2ca8bcbccacf7a"
- roster=json.loads((P/"plan.json").read_text())
- with (HERE/"split.csv").open() as stream:
+ file=manifest(group)
+ if group in SECONDARY:
+  checksum=hashlib.sha256(file.read_text().encode()).hexdigest()
+  assert "Secondary manifest SHA-256 "+checksum in (HERE/"JOURNAL.md").read_text(encoding="utf8"),"Commit the split first"
+ roster=json.loads((P/("plan_secondary.json" if group in SECONDARY else "plan.json")).read_text())
+ with file.open() as stream:
   split={r['source_id']:r['assigned'] for r in csv.DictReader(stream) if r['status']=='split'}
  assert set(split)==set(roster)
  for sid,o in roster.items():

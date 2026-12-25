@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 from orbits import P,HERE,digest
-from calibrate import plan
+from calibrate import plan,manifest
 from light import fetch
 from identify import matched
 from pulse import Curve,scan,decide
@@ -51,7 +51,7 @@ def fit(o,tic,sep,part,forecast=None):
  return dict(id=o["id"],tic=tic,sep=sep,inputs=[q.meta for q in data.values()],failed=fail,fit=f)
 
 def rows(group):
- table=pd.read_csv(HERE/"split.csv")
+ table=pd.read_csv(manifest(group))
  return table[(table.group==group)&(table.status=="split")].source_id.tolist()
 
 def frozen(sid,group):
@@ -65,10 +65,11 @@ def save(path,value):
 
 def solve(group,mode,nworker=6):
  # Late sectors get a fixed-aperture fallback. No template can change after locking.
- roster=plan()
+ if mode not in ("ready","fill","rescue","complete","final","validate","validate_final"):raise ValueError(mode)
+ roster=plan(group)
  assert (P/"trials.json").exists()
  assert all(x["joint"]["passed"] for x in json.loads((P/"benchmark.json").read_text()).values())
- pairs=matched()
+ pairs=matched(group)
  ids=rows(group)
  work=P/f"{group}_V"
  work.mkdir(exist_ok=True)
