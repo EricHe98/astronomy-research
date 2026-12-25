@@ -43,6 +43,7 @@ def obtain(o,tic,s):
     return dest
  r=requests.get("https://mast.stsci.edu/tesscut/api/v0.1/astrocut",params=dict(ra=round(o['ra'],7),dec=round(o['dec'],7),x=7,y=7,units='px',sector=s),timeout=165)
  r.raise_for_status()
+ if not r.content.startswith(b"PK"):raise OSError(f"TESSCut S{s}: {r.status_code} {r.text[:58]}")
  with zipfile.ZipFile(io.BytesIO(r.content))as z:
   name,=[n for n in z.namelist() if n.endswith('.fits')]
   raw=z.read(name)
@@ -63,7 +64,8 @@ def cutout(o,tic,s):
   dt=float(h["TIMEDEL"])
   coord=SkyCoord(o["ra"],o["dec"],unit="deg")
   x,y=WCS(hd[2].header).all_world2pix([[o["ra"],o["dec"]]],0)[0]
-  assert 1<=y+h["2CRV5P"]<=2048 and 45<=x+h["1CRV5P"]<=2092
+  col,row=x+h["1CRV5P"],y+h["2CRV5P"]
+  assert 1<=row<=2048 and 45<=col<=2092,f"off detector x={col:.1f}, y={row:.1f}"
   m=hashlib.sha256(f"{s}|{o['id']}|{x:.7f}|{y:.7f}|{dt:.12g}|".encode())
   for key in ('TIME','TIMECORR','FLUX','QUALITY'):
    a=d[key].astype('<i8' if key=='QUALITY' else '<f8')

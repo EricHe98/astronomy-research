@@ -26,6 +26,7 @@ def lookup(o,tic,part,record=None):
    try:
     if not tic or preferred in ("short","cut"):raise OSError("use other product")
     t,y,dt,meta=fetch(tic,sec,preferred)
+    if len(t)<=10 and not record:raise ValueError("too few usable cadences in published product")
    except (OSError,AssertionError,KeyError,ValueError,StopIteration,TypeError):
     from cutouts import cutout
     if preferred in ("spoc","qlp"):raise
@@ -78,12 +79,13 @@ def solve(group,mode,nworker=6):
   result=work/f"{sid}.json"
   o=roster[str(sid)]
   tic,sep=pairs.get(sid,(0,None))
-  if mode in ("ready","fill","complete","final"):
+  if mode in ("ready","fill","rescue","complete","final"):
    if path.exists():
     assert json.loads(path.read_text())["tic"]==tic
     return
    src=P/f"{group}_D"/f"{sid}.json"
    d=json.loads(src.read_text()) if src.exists() else None
+   if mode=="rescue" and (d is None or not d["failed"] or any(int(s)>=105 and int(s)!=1751 and not (P/f"lc{sid}_{s}.fits").exists() for s in d["failed"])):return
    if d is None or d["failed"] or d["tic"]!=tic:
     if mode=="ready" or (mode=="fill" and (not d or any(int(s)>104 and not (P/f"lc{sid}_{s}.fits").exists() for s in d["failed"]))):return
     d=fit(o,tic,sep,"D")

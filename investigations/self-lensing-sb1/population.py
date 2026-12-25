@@ -76,7 +76,8 @@ def run_cohort(group):
  work=P/("recovery_"+group);work.mkdir(exist_ok=True)
  def one(sid):
   path=work/f"{sid}.json"
-  if path.exists() or not frozen(sid,group).exists():return
+  if not frozen(sid,group).exists():return
+  if path.exists() and not any(json.loads(path.read_text())["errors"]):return
   orig=json.loads(frozen(sid,group).read_text())
   if orig["fit"] and orig["fit"]["snr"]>=4 and not (P/f"{group}_V"/f"{sid}.json").exists():return
   o=roster[str(sid)]
@@ -84,7 +85,6 @@ def run_cohort(group):
   tic=orig['tic']
   data,fail=lookup(o,tic,"D",orig)
   ref=P/f"{group}_V"/path.name
-  if not ref.exists():ref=P/("population_"+group)/path.name
   prev=json.loads(ref.read_text()) if ref.exists() else None
   verify,missing=lookup(o,tic,"V",prev if prev and 'joint' in prev else None)
   rng=np.random.default_rng(sid)
