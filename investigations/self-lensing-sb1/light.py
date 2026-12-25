@@ -46,6 +46,8 @@ def fetch(tic,sec):
  if not hasattr(SESSION,"s"):SESSION.s=requests.Session()
  errors=[]
  for kind,uri in paths(tic,sec).items():
+  if kind=="spoc" and sec>86 and sec!=1751:continue
+  if kind=="qlp" and sec>104:continue
   f=F/Path(uri).name
   absent=f.with_suffix(".absent")
   if f.exists():return readcurve(f,tic,sec,kind)

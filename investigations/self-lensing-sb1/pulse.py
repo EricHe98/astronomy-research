@@ -67,7 +67,7 @@ class Curve:
    slope=(XY-X*Y/n)/sxx
    amp=(y-area*Y/n-dx*slope)/norm
    err=self.white*np.sqrt(norm+area**2/n+dx**2/sxx)/norm
-  ok=(b-a>=3)&(d-c>=3)&(r-l>=3)&(area*dt>=.5*w)&np.isfinite(amp+err)&(err>0)
+  ok=(b-a>=3)&(d-c>=3)&(r-l>=3)&(area*dt>=.5*w)&np.isfinite(amp)&np.isfinite(err)&(err>0)
   return np.where(ok,amp,0.),np.where(ok,err,np.inf)
 
  def contrast(self,centers,w):
