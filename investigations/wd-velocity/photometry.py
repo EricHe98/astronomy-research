@@ -11,8 +11,9 @@ from follow import NAMES, Z
 from orbits import PAL, bjd
 from scipy.linalg import qr
 
+# Retain the historical near-duplicate trials. Use the final daily aliases.
 PER = {
-    "J0831": [85.67883, 85.679271, 62.568, 62.64, 19.50399, 80.85404, 91.11603, 85.77912, 19.18382],
+    "J0831": [85.67883, 85.679271, 62.568, 62.64, 19.50399, 80.85449, 91.11641, 85.77912, 19.18382],
     "J0657": [34.568307, 211.112702, 18.22743, 217.06246, 188.54469, 166.64846],
 }
 
@@ -34,6 +35,7 @@ def analyze(name, source, t, mag, error, labels):
     rng = np.random.default_rng(11038)
     signs = rng.choice([-1.0, 1.0], size=(16384, n))
     result = []
+    null_p = []
     for period in PER[name]:
         for mult in [1, 2]:
             freq = 1440.0 * mult / period
@@ -46,17 +48,32 @@ def analyze(name, source, t, mag, error, labels):
             amp = np.linalg.norm(coef)
             sim = np.linalg.norm(draws, axis=1)
             p = (1 + np.sum(sim >= amp)) / (1 + len(sim))
+            # Approximate upper scale from a 95% disk for the two coefficients.
+            # Use residuals after removing the fitted wave, one sign per day.
+            residual = y - A @ coef
+            by_day = np.array([np.bincount(shifts, weights=row * residual) for row in R])
+            radius = np.quantile(np.linalg.norm(signs @ by_day.T, axis=1), 0.95) * np.sqrt(
+                n / (n - 1)
+            )
             # Trial phase and recovery measure within each held-out light curve.
             phi = rng.uniform(0, 2 * np.pi, len(sim))
             phase = np.stack((np.cos(phi), np.sin(phi)), axis=1)
             proj = (draws * phase).sum(1)
             threshold = np.quantile(sim, 0.99)
             need = -proj + np.sqrt(np.maximum(0, proj**2 + threshold**2 - sim**2))
+            # A draw already above threshold needs zero added signal, even
+            # when its noise vector points away from the injected direction.
+            need = np.where(sim >= threshold, 0.0, need)
+            # Compare the smallest marginal tail rank using the same day signs
+            # for every period and harmonic (plus the observed assignment).
+            values = np.r_[amp, sim]
+            null_p.append((len(values) - np.searchsorted(np.sort(values), values)) / len(values))
             result.append(
                 dict(
                     period=period,
                     mult=mult,
                     amp=amp,
+                    upper95=amp + radius,
                     prob=p,
                     noise99=threshold,
                     amp90=np.quantile(need, 0.9),
@@ -72,7 +89,11 @@ def analyze(name, source, t, mag, error, labels):
     ix = np.where((power[1:-1] > power[:-2]) & (power[1:-1] > power[2:]))[0] + 1
     ix = ix[np.argsort(-power[ix])[:10]]
     print("Exploratory periods", 1440 / freq[ix], "power", power[ix][:3])
+    smallest = np.min(null_p, axis=0)
     record = dict(
+        family_min_p=float(smallest[0]),
+        family_p=float(np.mean(smallest <= smallest[0])),
+        family_size=len(null_p),
         raw_used=int(len(y)),
         days=int(n),
         scatter_mag=np.std(y / w),
@@ -193,6 +214,36 @@ def cut(sector, secondary=False):
     return f
 
 
+def science_digest(h):
+    """Hash only reduction inputs. Ignore FITS creation dates, padding and history."""
+    from hashlib import sha256
+
+    from astropy.wcs import WCS
+
+    digest = sha256()
+
+    def add(key, vals, dtype):
+        a = np.array(vals, dtype=dtype, order="C", copy=True)
+        if a.dtype.kind == "f":
+            a[np.isnan(a)] = np.nan
+        digest.update(f"{key}:{a.dtype.str}:{a.shape}|".encode("ascii"))
+        digest.update(a.tobytes())
+
+    for key in ["TIME", "TIMECORR", "QUALITY", "FLUX"]:
+        add(key, h[1].data[key], "<i8" if key == "QUALITY" else "<f8")
+    hd = h[1].header
+    add(
+        "geometry",
+        [h[0].header["SECTOR"], hd["BJDREFI"], hd["TIMEDEL"], hd["2CRV5P"], hd["1CRV5P"]],
+        "<f8",
+    )
+    digest.update(hd["TIMESYS"].encode("ascii"))
+    header = WCS(h[2].header).to_header(relax=True)
+    for key in sorted(header):
+        digest.update(f"{key}={header[key]}|".encode("ascii"))
+    return digest.hexdigest()
+
+
 def sector_data(n, clip=True, secondary=False):
     from archive import sha
     from astropy.coordinates import get_body_barycentric
@@ -216,6 +267,7 @@ def sector_data(n, clip=True, secondary=False):
         stats = dict(
             sector=n,
             sha=sha(f),
+            science_sha256=science_digest(h),
             total=len(d),
             quality0=int(good.sum()),
             detector_row=row,

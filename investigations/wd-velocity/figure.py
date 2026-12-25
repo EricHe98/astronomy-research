@@ -67,7 +67,7 @@ def main():
         A,
         "A",
         "One night at Apache Point",
-        "Only the velocity zero point was adjusted for the DESI forecast.",
+        "DESI forecast with fitted offset. Green squares shifted right by 1.8 min.",
     )
     times = (t[apo] - t[apo][0]) * 1440
     m = x["DESI_to_Sloan"][0]
@@ -85,7 +85,7 @@ def main():
         zorder=4,
     )
     A.errorbar(
-        times,
+        times + 1.8,
         m["pred"],
         m["model_sd"],
         fmt="s",
@@ -96,7 +96,7 @@ def main():
         color=TEAL,
         capsize=3,
         zorder=5,
-        label="DESI forecast",
+        label="DESI-only forecast (85.68 min)",
     )
     # Fit at the same six physical times. Lines just connect model evaluations.
     A.plot(times, m["pred"], color=TEAL, lw=2, zorder=2)
@@ -107,7 +107,7 @@ def main():
         ms=5,
         color=RED,
         lw=1.7,
-        label="62.6 min refit",
+        label="62.6-min fit to Sloan",
     )
     A.set(
         xlim=(-6, 117),
@@ -118,13 +118,21 @@ def main():
     A.legend(
         handles=[
             Line2D([], [], color=INDIGO, marker="o", lw=0, label="Sloan"),
-            Line2D([], [], color=TEAL, marker="s", mfc="white", label="85.68 min"),
-            Line2D([], [], color=RED, marker="D", ls="--", label="62.6 range"),
+            Line2D(
+                [], [], color=TEAL, marker="s", mfc="white", label="DESI-only forecast (85.68 min)"
+            ),
+            Line2D([], [], color=RED, marker="D", ls="--", label="62.6-min fit to Sloan"),
         ],
-        ncol=3,
-        fontsize=9.7,
+        ncol=2,
+        fontsize=8.6,
         loc="upper left",
-        columnspacing=1.2,
+        handletextpad=0.4,
+        columnspacing=0.75,
+        handlelength=1.5,
+        frameon=True,
+        framealpha=1,
+        edgecolor="none",
+        facecolor="white",
     )
     header(
         B,

@@ -3,6 +3,8 @@
 import io
 import json
 import os
+import re
+import sys
 from hashlib import sha256
 from pathlib import Path
 
@@ -32,6 +34,7 @@ def readurl(url, name):
 
 
 DIGEST = {
+    "2509.02906.pdf": "1cde71d7aa4a3f001a1738681f2efa694d28463624ffb755fc391bb3f160916f",
     "table1_catalog_147.csv": "a989d1416de162afb35102376dc6c76da365e7fea457952a5dadfbe046a682f2",
     "tableS_reference_known_209.csv": "d1c9c4cfd5f78b48d9f57cc463725dd58876ef6ce6944f55f9a6c12d857873b9",
     "dwd.csv": "e65aed9ce6d86f1a67ea9f61a9f028d1ae0322c644536494a4f32eb1387acb7c",
@@ -102,6 +105,20 @@ def published():
     return pd.concat([a, b, c, d, e], ignore_index=True).dropna(subset=["ra", "dec"])
 
 
+def adamane():
+    """Table 3 of Adamane Pallathadka et al., distinct from the full DR19 VAC."""
+    from pypdf import PdfReader
+
+    raw = readurl("https://arxiv.org/pdf/2509.02906", "2509.02906.pdf")
+    txt = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(raw)).pages)
+    rows = re.findall(r"(?m)^(\d{18,19}) (J\d{4}[+−-]\d{4}) (\S+)", txt)
+    binary = {sid: (name, eta) for sid, name, eta in rows}
+    assert len(rows) == len(binary) == 63
+    assert binary["3915026861134449664"] == ("J1123+0956", "7.88")
+    assert binary["3076962575704962176"] == ("J0831+0013", "37.75")
+    return binary
+
+
 def known(x):
     p = published()
     # A proximity flag needs a proper-motion and identity check. Retain all hits.
@@ -110,7 +127,24 @@ def known(x):
     r = p.iloc[j].copy()
     r["tag"] = x.tag.to_numpy()[i]
     r["sep_arcsec"] = sep.arcsec
-    return r
+    # Match the authors' full, integer Gaia DR3 identifiers, not rounded names.
+    table = adamane()
+    matches = []
+    for row in x.itertuples():
+        if str(row.source_id) in table:
+            name, eta = table[str(row.source_id)]
+            matches.append(
+                dict(
+                    name=name,
+                    ra=row.ra,
+                    dec=row.dec,
+                    minutes=None,
+                    ref="Adamane Pallathadka et al. Table 3, Gaia ID, eta=" + eta,
+                    tag=row.tag,
+                    sep_arcsec=None,
+                )
+            )
+    return pd.concat([r, pd.DataFrame(matches)], ignore_index=True)
 
 
 def prior():
@@ -250,9 +284,7 @@ def wider_measure():
     from concurrent.futures import ProcessPoolExecutor
     from types import SimpleNamespace
 
-    from archive import P, S, sha
-    from scipy.stats import chi2
-    from timing import screen, valid
+    from archive import P, S
     from velocities import reduce_one
 
     data = pd.read_parquet(P / "overlap.parquet")
@@ -271,13 +303,29 @@ def wider_measure():
                 print("measured", i + 1, flush=True)
     assert set(r["file"] for r in rows) == set(data.FILE)
     pd.DataFrame(rows).to_csv(f, index=False, lineterminator="\n", float_format="%.11f")
+    wider_rank()
+
+
+def wider_rank():
+    from archive import sha
+    from scipy.stats import chi2
+    from timing import screen, valid
+
+    data = pd.read_parquet(P / "overlap.parquet")
+    f = P / "wider.csv"
     velocities = pd.read_csv(f)
+    assert set(velocities.file) == set(data.FILE)
 
     def variability(d, col):
         z = d[col].to_numpy()
         if not np.isfinite(z).all():
             return 0.0
-        w = (d.err.to_numpy() ** 2 + 15**2) ** -1
+        err = d.err.to_numpy()
+        if col == "omit0":
+            err = 1 / np.sqrt(np.sum(d[["e1", "e2", "e3"]].to_numpy() ** -2, axis=1))
+        if not np.isfinite(err).all() or np.any(err <= 0):
+            return 0.0
+        w = (err**2 + 15**2) ** -1
         return -np.log10(
             max(1e-300, chi2.sf(np.sum(w * (z - np.average(z, weights=w)) ** 2), len(z) - 1))
         )
@@ -334,6 +382,24 @@ def wider_review():
     sel = rank[rank.source_id != 3076962575704962176].head(4)
     exposures = pd.read_parquet(P / "overlap.parquet")
     data = pd.read_csv(P / "wider.csv")
+    # Preserve exactly what was unsealed before the three-line error correction.
+    # Reconstruct the earlier score from the same spectra, never reorder it on DESI.
+    old_blue = {}
+    high_eta = set(a.loc[a.eta >= 5, "tag"])
+    for key, block in data.groupby("tag"):
+        if key not in high_eta:
+            continue
+        h = valid(block)
+        w = 1 / (h.err.to_numpy() ** 2 + 15**2)
+        rv = h.omit0.to_numpy()
+        old_blue[key] = -np.log10(
+            max(1e-300, chi2.sf(np.sum(w * (rv - np.average(rv, weights=w)) ** 2), len(rv) - 1))
+        )
+    a["historical_blue"] = a.tag.map(old_blue)
+    initial = a.query("eta>=5 and historical_blue>=3")
+    original = initial[initial.source_id != 3076962575704962176].head(4)
+    assert len(initial) == 7 and len(rank) == 4
+    reviewed = pd.concat([original, sel]).drop_duplicates("tag")
     old = pd.read_csv(P / "hunt_measured.csv")
     manifest = dict(
         line.rstrip().split("\t") for line in (P / "overlap.tsv").read_text().splitlines()
@@ -347,14 +413,20 @@ def wider_review():
         eligible_in_original=int(a.tag.isin(old.tag).sum()),
         alerts=int(a.alert.sum()),
         eligible_slow=len(rank),
+        historical_secondary=initial.WDJname.tolist(),
+        historical_review=original.WDJname.tolist(),
+        corrected_secondary=rank.WDJname.tolist(),
+        corrected_review=sel.WDJname.tolist(),
+        historical_blue={r.WDJname: r.historical_blue for r in initial.itertuples()},
         measured=len(data),
         files=len(exposures),
         accepted=int(data.good.sum()),
         manifest=sha(P / "overlap.tsv"),
         velocities=sha(P / "wider.csv"),
         rank=sha(P / "wider_rank.csv"),
-        prior=known(a).to_dict("records"),
-        screen=a[a.alert | a.tag.isin(rank.tag)][
+        prior=json.loads(known(a).to_json(orient="records", double_precision=14)),
+        table3_sha256=DIGEST["2509.02906.pdf"],
+        screen=a[a.alert | a.tag.isin(rank.tag) | a.tag.isin(initial.tag)][
             ["WDJname", "source_id", "alert", "eta", "blue_check", "swing", "good", "nd", "nn"]
         ].to_dict("records"),
         check={},
@@ -365,7 +437,7 @@ def wider_review():
         c = float(np.sum(w * (rv - np.average(rv, weights=w)) ** 2))
         return dict(chi=c, df=len(rv) - 1, p=float(chi2.sf(c, len(rv) - 1)))
 
-    for r in sel.itertuples():
+    for r in reviewed.itertuples():
         a1 = valid(data[data.tag == r.tag])
         q = x[x.WDJname == r.WDJname].merge(v[v.WDJname == r.WDJname], validate="1:1")
         assert q.TARGETID.nunique() == 1 and q.EXPOSURE.is_unique
@@ -406,5 +478,7 @@ if __name__ == "__main__":
     if "measure" in sys.argv:
         wider_measure()
 
+    if "rank" in sys.argv:
+        wider_rank()
     if "review" in sys.argv:
         wider_review()

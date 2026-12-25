@@ -47,6 +47,94 @@ def historical(d):
     return tests
 
 
+def jiang_replay(d):
+    """Replicate the published convention first, then change times/estimator explicitly."""
+    import requests
+    from desi import WD, desi
+
+    def table(n, total):
+        file = Z / f"jiang_b{n}.tsv"
+        if not file.exists():
+            response = requests.get(
+                "https://vizier.idia.ac.za/viz-bin/asu-tsv",
+                params={
+                    "-source": f"J/A+A/699/A212/tableb{n}",
+                    "-out.all": 1,
+                    "-out.max": "unlimited",
+                },
+                timeout=90,
+            )
+            response.raise_for_status()
+            assert WD in response.text
+            file.write_bytes(response.content)
+        rows = [
+            line.split("\t")
+            for line in file.read_text(encoding="utf8").splitlines()
+            if line and not line.startswith("#")
+        ]
+        full = pd.DataFrame(rows[3:], columns=rows[0])
+        assert len(full) == total and full.recno.is_unique
+        target = full.loc[full.WDJname == WD].drop(columns="WDJname").apply(pd.to_numeric)
+        return target
+
+    obs = table(1, 381).sort_values("MJD").copy()
+    candidates = table(3, 165).sort_values("Rank")
+    assert obs.recno.tolist() == [27, 22, 28, 26, 25, 24, 23] and candidates.Rank.tolist() == [
+        1,
+        2,
+        3,
+        4,
+        5,
+    ]
+    # These are start times. IDs come from a unique DR1 exposure within 0.1 s.
+    catalog = desi()
+    offsets = (obs.MJD.to_numpy()[:, None] - catalog.MJD.to_numpy()) * 86400
+    idx = np.abs(offsets) < 0.1
+    assert np.all(idx.sum(1) == 1) and np.max(idx.sum(0)) == 1
+    obs["exp"] = catalog.EXPOSURE.to_numpy()[idx.argmax(1)]
+    obs["start_residual_s"] = offsets[idx]
+    obs["duration_s"] = catalog.EXPTIME.to_numpy()[idx.argmax(1)]
+    mask = (d.site == "KITT") & d.exp.isin(obs.exp)
+    assert d.exp[mask].tolist() == obs.exp.tolist() and len(obs) == 7
+    np.testing.assert_allclose(d.loc[mask, "s"], obs.duration_s)
+    assert d.loc[(d.site == "KITT") & (d.exp < 90000) & ~mask, "exp"].tolist() == [82484]
+    with fits.open(Z / "cframe-b1-00082477.fits.gz") as hd:
+        header = hd[0].header
+        assert (
+            header["EXPID"] == 82477
+            and abs(header["EXPTIME"] - obs.loc[obs.exp == 82477, "duration_s"].item()) < 0.1
+        )
+        exposure_header_s = header["EXPTIME"]
+    ph = 2 * np.pi * (obs.MJD.to_numpy() - obs.MJD.min()) / candidates.Per.iloc[-1]
+    X = np.column_stack([np.cos(ph), np.sin(ph), np.ones(len(obs))])
+    v, e = obs.RV.to_numpy(), obs.e_RV.to_numpy()
+    b = np.linalg.lstsq(X / e[:, None], v / e, rcond=None)[0]
+    k = np.hypot(*b[:2])
+    r2 = 1 - np.sum((v - X @ b) ** 2) / np.sum((v - v.mean()) ** 2)
+    assert abs(k - candidates.K.iloc[-1]) < 1.0e-5 and round(r2, 4) == candidates.R2.iloc[-1]
+    # The remaining tests use the same midpoint, averaging, error floor and
+    # separate instrument constants as the main comparison. Preserve quoted RVs.
+    substitute = d.loc[mask].copy()
+    substitute.v = v
+    substitute.e = np.hypot(e, 15.0)
+    bands = [(18, 60), (60, 360), OLD, (85.675, 85.685), (137.955, 137.975)]
+    return dict(
+        catalog="J/A+A/699/A212",
+        WDJname=WD,
+        velocities=obs.to_dict("records"),
+        header_82477_s=exposure_header_s,
+        excluded_from_table=[82484],
+        periods=candidates.to_dict("records"),
+        fig12=dict(rank=5, K=k, R2=r2, coef=b, model=X @ b),
+        nonoverlap=trial(d.loc[~mask], bands),
+        published_plus_sloan=trial(
+            pd.concat([substitute, d[d.site == "APO"]]).sort_values("t"), bands
+        ),
+        published_seven=trial(substitute, bands),
+        sv1_eight=trial(d[(d.site == "KITT") & (d.exp < 90000)], bands),
+    )
+
+
 def forecast(x, other):
     # DESI-only fit carried to Sloan with only a freely estimated zero point there.
     p = x["P"]
@@ -81,7 +169,7 @@ def rival_tests(d):
         "DESI": trial(des, b),
         "Sloan": trial(ss, b),
         "SV1": trial(des[des.exp < 90000], b),
-        "excluding_SV1": trial(d[d.exp > 90000], b),
+        "excluding_SV1": trial(d[(d.site == "APO") | (d.exp > 90000)], b),
     }
     for k in ["published", "no_alpha", "alpha", "blue", "red"]:
         overview[k] = trial(observations(KEY, k))
@@ -136,6 +224,7 @@ def rival_tests(d):
         log_integral_change=changes,
         fits=cmp,
         jiang=historical(d),
+        jiang_replay=jiang_replay(d),
         nominal_data=d.to_dict("records"),
     )
 
@@ -180,6 +269,9 @@ def physical(k, p, dk, dp, conservative):
                 i=np.degrees(np.arcsin(si)),
                 a_km=a,
                 lobe1_Rsun=roche(star / b) * a / R,
+                contact_period_min=[
+                    p * (rad(star, g) * R / (a * roche(star / b))) ** 1.5 for g in [5.93, 5.76]
+                ],
                 lobe2_Rsun=roche(b / star) * a / R,
                 ellipsoidal_mmag=[
                     1086 * 1.5 * (b / star) * (rad(star, g) * R / a) ** 3 * si**2
@@ -197,13 +289,14 @@ def physical(k, p, dk, dp, conservative):
         .to_dict()
     )
     pl = gaia["parallax"]
-    near = pd.read_csv(Z / "J0831_near.csv")
-    target = near.loc[near.source_id == KEY].iloc[0]
+    near = pd.read_csv(Z / "J0831_near.csv", dtype={"source_id": str})
+    assert near.source_id.is_unique and near.source_id.str.fullmatch(r"\d+").all()
+    target = near.loc[near.source_id == str(KEY)].iloc[0]
     near["sep_arcsec"] = (
         np.hypot((near.ra - target.ra) * np.cos(np.deg2rad(target.dec)), near.dec - target.dec)
         * 3600
     )
-    near.source_id = near.source_id.astype(str)
+
     return dict(
         Gaia4=gaia,
         distance_ly=3261.56
@@ -220,6 +313,7 @@ def physical(k, p, dk, dp, conservative):
         f=f,
         bracket_f=[mf(k - dk, p - dp), mf(k + dk, p + dp)],
         broad_f=[mf(k - conservative, 80.85), mf(k + conservative, 91.12)],
+        low_min_M2_fixed=root(mf(k - conservative, p), 0.15),
         broad_min_M2=[
             root(mf(k - conservative, 80.85), 0.15),
             root(mf(k + conservative, 91.12), 0.24),
@@ -335,16 +429,22 @@ def high_lines(d, periods):
     q = pd.read_parquet(P / "sample.parquet").query("source_id==@KEY").iloc[0]
     spectra = {}
     with fits.open(S / q.FILE) as h:
+        assert int(h[2].data[0]["SDSS_ID"]) == q.sdss_id
+        epochs = {}
         for ext in h[5:]:
             a = ext.data
             w = 10 ** a["loglam"].astype(float)
             y = a["flux"].astype(float)
             iv = a["ivar"].astype(float)
             ok = (iv > 0) & np.isfinite(w + y + iv) & ((y - median_filter(y, 5)) ** 2 * iv < 64)
-            spectra[ext.header["EXPOSURE"]] = (w[ok], y[ok], iv[ok])
+            key = ("APO", int(ext.header["EXPOSURE"]))
+            start = ext.header["TAI-BEG"]
+            assert abs(epochs.setdefault(key, start) - start) < 2
+            spectra.setdefault(key, []).append((w[ok], y[ok], iv[ok]))
     for row in desi().itertuples():
         _, _, num, _, spec = get((row, "b"))
-        spectra[num] = spec
+        assert ("KITT", num) not in spectra
+        spectra["KITT", num] = [spec]
     assert len(spectra) == len(d) == 19
     grid = np.arange(-900.0, 901.0, 10.0)
     # Template velocities, without either absolute instrumental level.
@@ -360,7 +460,8 @@ def high_lines(d, periods):
             use = d.site.to_numpy() == site
             parts = []
             for num in d.exp.to_numpy()[use]:
-                w, y, iv = spectra[num]
+                # As in velocities.read, choose the arm with most usable pixels in this line.
+                w, y, iv = max(spectra[site, num], key=lambda a: np.sum(abs(a[0] - rest) < half))
                 ok = abs(w - rest) < half
                 assert ok.sum() >= 15 and np.max(w[ok]) < 3995
                 parts.append((C * np.log(w[ok] / rest), y[ok], iv[ok]))
@@ -386,7 +487,14 @@ def high_lines(d, periods):
                 width=width, N=len(parts), pixels=sum(len(v) for v, _, _ in parts), fits=test
             )
     scores = {k: sum(z["fits"][k]["cost"] for z in out.values()) for k in templates}
-    return dict(lines=out, profile_cost=scores)
+    pooled = {
+        label: {
+            p: sum(out[site + "_" + label]["fits"][p]["cost"] for site in ["APO", "KITT"])
+            for p in templates
+        }
+        for label in ("Hepsilon", "H8", "H9")
+    }
+    return dict(lines=out, profile_cost=scores, pooled=pooled)
 
 
 def eccentric(d, p):
@@ -605,6 +713,52 @@ def companion():
                 )
             )
         cases.append(dict(m1=m1, k=k, period=p, min_mass=mmin, grid=geo))
+    # Illustrative irradiation scale for a cool star that fits the low-mass
+    # geometry. Two uniform blackbody hemispheres, top-hat photon response.
+    wave = np.linspace(400, 900, 501)
+
+    def photons(T):
+        return np.trapezoid(wave**-4 / np.expm1(1.43877688e7 / (wave * T)), wave)
+
+    reflection = []
+    for m, b, p in [
+        (0.15, cases[1]["min_mass"], cases[1]["period"]),
+        (
+            0.15,
+            brentq(
+                lambda b: (
+                    b**3 / (b + 0.15) ** 2 - 141.72**3 * 85.679271 * 60 / (2 * np.pi * 1.3271244e11)
+                ),
+                0.01,
+                0.6,
+            ),
+            85.679271,
+        ),
+        (0.188, cases[0]["min_mass"], cases[0]["period"]),
+    ]:
+        R1, T1, T2 = 0.078, 15028.0, 2900.0
+        R2 = tracks[5.0](b)[4]
+        sep = (1.3271244e11 * (m + b) * (p * 60 / (2 * np.pi)) ** 2) ** (1 / 3) / 695700
+        for heat in [0.25, 0.5, 0.75, 1.0]:
+            day = (T2**4 + heat * 0.5 * T1**4 * (R1 / sep) ** 2) ** 0.25
+            contrast = (photons(T1) * R1**2 + photons(day) * R2**2) / (
+                photons(T1) * R1**2 + photons(T2) * R2**2
+            )
+            reflection.append(
+                dict(
+                    M1=m,
+                    M2=b,
+                    R1=R1,
+                    R2=R2,
+                    T1=T1,
+                    night=T2,
+                    day=day,
+                    separation_Rsun=sep,
+                    period=p,
+                    reprocessed=heat,
+                    semi_mmag=1250 * np.log10(contrast),
+                )
+            )
     tests = []
     # Grid limit is log g=7. Float the color normalization; no mass or radius from this proxy.
     for T in [14197, 15028, 17250]:
@@ -635,6 +789,7 @@ def companion():
                 )
     return dict(
         geometry=cases,
+        reflection=reflection,
         mag=mag.tolist(),
         err=err.tolist(),
         SED=tests,
@@ -666,15 +821,20 @@ def observing_test():
             matrices = [resid(p) for p in periods]
             for sigma in [20.0, 40.0, 60.0]:
                 phase = rng.uniform(0.0, 2 * np.pi, 4096)
-                y = 155 * np.stack((np.cos(phase), np.sin(phase)), axis=1) @ template(periods[0]).T
-                y += rng.normal(size=y.shape) * sigma
-                chis = np.array([np.sum((y @ M) ** 2, axis=1) / sigma**2 for M in matrices])
-                gap = np.min(chis[1:], axis=0) - chis[0]
-                paths[f"{int(ndays[-1] * 24)}h_{n}_{int(sigma)}"] = dict(
-                    preferred=np.mean(gap > 0),
-                    gap12=np.mean(gap >= 12),
-                    q10_50_90=np.quantile(gap, [0.1, 0.5, 0.9]).tolist(),
-                )
+                # Reuse identical phase and noise across truths for a paired comparison.
+                angles = 155 * np.stack((np.cos(phase), np.sin(phase)), axis=1)
+                noise = rng.normal(size=(len(phase), len(t))) * sigma
+                results = {}
+                for i, truth in enumerate(periods):
+                    y = angles @ template(truth).T + noise
+                    chis = np.array([np.sum((y @ M) ** 2, axis=1) / sigma**2 for M in matrices])
+                    gap = np.min(np.delete(chis, i, axis=0), axis=0) - chis[i]
+                    results[str(truth)] = dict(
+                        preferred=np.mean(gap > 0),
+                        gap12=np.mean(gap >= 12),
+                        q10_50_90=np.quantile(gap, [0.1, 0.5, 0.9]).tolist(),
+                    )
+                paths[f"{int(ndays[-1] * 24)}h_{n}_{int(sigma)}"] = results
     return paths
 
 
@@ -693,8 +853,23 @@ def extend():
         out[key] = json.loads((Z / (item + ".json")).read_text(encoding="utf8"))
     out["observing_design"] = observing_test()
     out["frozen_commit"] = "1c2aa68981c6ac9465ce7191ef177f3fb7a74322"
+    from photometry import science_digest
+
+    expected = {
+        "7": "5fbf24b642f02129824a720f0c87654add14c457cfbf1cba87279fd7f9c8561e",
+        "34": "e807472a0059ce3304b4ba99b1d5295bc594a403697f904e0f93e96baea3b6a1",
+        "61": "bec77c47a2a7cf4a258e470400ed86a1ee9f63657b009ac6745525cbe79f3b39",
+        "88": "3593de27d59eb677a9a537036ce4329336ada14762b81a785ba550d8b41251a8",
+    }
+    assert set(expected) == set(out["TESS"]["sectors"])
     for k, a in out["TESS"]["sectors"].items():
-        assert sha(Z / f"tess_{k}.fits") == a["sha"]
+        f = Z / f"tess_{k}.fits"
+        with fits.open(f) as hd:
+            assert science_digest(hd) == a["science_sha256"] == expected[k], (
+                "TESS science payload changed"
+            )
+        if sha(f) != a["sha"]:
+            print("FITS container changed with identical science inputs", k)
     for k, dig in out["companion"]["hashes"].items():
         assert sha(Z / k) == dig
     assert all(len(out["predictions"][k]["by_day"]) == 8 for k in ["base", "skeptical"])
