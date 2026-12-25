@@ -82,20 +82,48 @@ That visit, on 6 May 2018, is faint in every detector that read it — eight rea
 
 So there's no sub-minute transit here, and I shouldn't have expected one. A 39-second snapshot catches an edge only if the edge happens to be crossing, and debris that dims a star for months is under no obligation to perform on cue. The measurements do rule out a single-detector or visit-level calibration artefact as the origin of the fades, and they sit awkwardly with strong minute-scale flickering, although a low-state system dominated by the white dwarf wouldn't necessarily flicker much either. It's supporting evidence, not the decisive kind.
 
+## Going wider
+
+I then went looking for anything else that had ever pointed at these fields. Most of what turned up was either too shallow or too crowded to use, but Chandra wasn't, and neither was eROSITA's deep coverage near the south ecliptic pole.
+
+### Chandra and the third star's X-rays
+
+A 15.6 ks Chandra ACIS pointing from October 2023 puts J2352−5459 five arcminutes off axis, and it recorded no soft photons within 12″ of the star. Calibrating counts against eROSITA sources on the same detectors gives a limit below 1.3×10²⁹ erg/s, about twice as deep as eROSITA and three years later, so the star wasn't accreting normally in 2020 or in 2023. J0954−4540 appears in a 9.8 ks pointing from 2014, twelve arcminutes off axis in a crowded field; one soft count against 4.2 expected from the neighbourhood gives a comparable limit, though I trust its background less.
+
+J0646−7107 turns out to have the best eROSITA exposure of the three, because the survey piles up near the ecliptic poles. In 1,458 seconds it produced seven soft counts where the background predicts 6.5, which limits it below 7.5×10²⁸ erg/s — a typical cataclysmic variable would have left well over a hundred counts. Ordinary accretion is now excluded for all three stars, and the remaining argument about J0646−7107 is mostly about blends rather than binaries.
+
+### Earlier light, and a curve that can't see the fade
+
+Mosaic-2 imaged J2352−5459 between 2006 and 2010. Six frames survive a proper astrometric refit and DES calibration, and all six show a normal star, within 0.07 mag of its DES magnitudes. That doesn't rule out earlier fades, since nobody was watching continuously, but it does say the star wasn't sitting faint for four years before Gaia arrived.
+
+ASAS-SN V3 is the cautionary tale here. It offers 11,855 epochs for this star, which sounds decisive until you test it on the fade we know happened: the 2018 and 2019 events don't appear, the two fields disagree on the baseline by 30%, and the neighbour sixty times brighter is inside the same beam. I haven't used it to constrain fades. The one thing it does support is the absence of a large outburst, because a two-magnitude brightening wouldn't hide even in photometry this diluted.
+
+Gaia XP synthetic photometry does anchor the 2022 VR sequence better than a colour term could. Measuring the target and its references through the published VR curve puts the three nights 0.15, 0.11, and 0.20 mag below baseline after correcting Gaia's mean spectrum for the fade inside it. A DES-colour calibration disagrees by about 0.14 mag on the zero point, so I'd quote a shallow fade as likely rather than measured. The night-to-night changes don't depend on either calibration.
+
+### The other stars, detector by detector
+
+J0646−7107's fade visits are smooth in Gaia's individual detectors, including the 1.36 mag visit, where all nine readings are faint together. J0954−4540 has two visits with a single detector about 0.65 mag fainter than the rest, which briefly looked like the sub-minute dip I'd hoped for. Its baseline visits produce worse single-detector outliers, up to 12σ, so those are instrument behaviour rather than debris. SPHEREx doesn't help either star: J0954−4540 sits in a field dominated by a star a thousand times brighter, and J0646−7107's channels sit below a Gaia-anchored photosphere, which says more about the anchor and the crowding than about dust. I've kept both fits in the output and drawn no conclusion from them.
+
+Gaia's astrometry is clean throughout — RUWE between 0.97 and 1.03, no astrometric excess noise, no acceleration, two-body, eclipsing-binary, or compact-companion solution for any of them. A close binary wouldn't necessarily show up there, since a white dwarf with a low-mass donor barely moves, so this closes the wide and massive companion space rather than the relevant one. The XP spectra show no Hα excess within their generous errors, and no archive holds a real spectrum of any of these stars; the nearest ESO fibre missed J0646−7107 by 33″.
+
+Physically, the deepest Gaia visits block about a third of J2352−5459's light, half of J0954−4540's, and nearly three quarters of J0646−7107's. Optically thick dust over that area is of order 10¹⁴ g in each case, which is an asteroid's worth of material rather than anything exotic. Orbits inside the Roche limit cross these stars in roughly a minute, so the seven-minute brightening in 2022 fits an extended cloud edge comfortably, while Gaia's 39-second snapshots had little chance of catching one.
+
+S-PLUS doesn't cover any of the three positions, Rubin's data preview fields are elsewhere, TESS pixels contain brighter neighbours, and ATLAS forced photometry needs a registered account I didn't use. XMM-Newton has never pointed at them. Swift does cover J0646−7107 a few times, but at exposures that can't compete with 1,458 seconds of eROSITA, and it misses the other two.
+
 ## Odds model
 
 Priors per southern white dwarf over Gaia's baseline: debris 4.4×10⁻⁴ (van Roestel's rate), low-state CV 10⁻³ (at least 18 known variables entered a 308-lead funnel, so this isn't generous), blend 5×10⁻⁴, artefact 10⁻³, months-long eclipse 10⁻⁴. The original likelihoods of the observed pattern were debris 0.5/0.4/0.3, CV 0.04/0.10/0.15, blend 0.005/0.02/0.10, artefact 0.001/0.002/0.002, and eclipse 0.001 throughout, for J2352/J0954/J0646. They reflect cooling-sequence position, no outburst, baseline χ², infrared excess, and multi-telescope confirmation, with no credit for XP lines that aren't there.
 
-The follow-up multiplies only what it can quantify. An empty soft aperture costs the CV reading a factor of 0.21 for J2352−5459 and 0.31 for J0954−4540, where the impostor population is a quarter Rodriguez and colleagues' measured systems and three quarters a low-luminosity tail from 10²⁸ to 3×10²⁹ erg/s, with absorption charged against the second star. Drawing the impostor from the measured sample alone would give factors near 0.002 and probabilities I wouldn't believe, since the relevant object is low-accreting by construction. SPHEREx halves J2352−5459's blend likelihood, and clean masks plus smooth per-detector fades halve its artefact likelihood; J0954−4540 gets 0.7 on artefacts from the masks alone. J0646−7107 doesn't move, because a clean mask was never its problem. Neither does anything for the 2022 VR variability, which debris and flickering can both produce. The skeptical case halves the debris prior and triples every rival.
+The follow-up multiplies only what it can quantify. The X-ray apertures cost the CV reading factors of 0.026 for J2352−5459 and 0.084 for J0954−4540 once Chandra's independent pointings multiply eROSITA's, and 0.18 for J0646−7107 from eROSITA alone. In each case the impostor population is a quarter Rodriguez and colleagues' measured systems and three quarters a low-luminosity tail from 10²⁸ to 3×10²⁹ erg/s, with absorption charged against J0954−4540. Drawing the impostor from the measured sample alone would give factors near 0.002 and probabilities I wouldn't believe, since the relevant object is low-accreting by construction. SPHEREx halves J2352−5459's blend likelihood, and clean masks plus smooth per-detector fades halve its artefact likelihood; the other two get 0.7 on artefacts for their masks and detector readings. SPHEREx doesn't move either of them, because I couldn't measure either field cleanly enough. Neither does anything for the 2022 VR variability, which debris and flickering can both produce. The skeptical case halves the debris prior and triples every rival.
 
 | | Debris | CV | Blend | Artefact |
 |---|---|---|---|---|
-| J2352 nominal / skeptical | 96 / 78% | 4 / 18% | 1 / 3% | <2% |
-| J0954 nominal / skeptical | 80 / 41% | 14 / 43% | 5 / 14% | <2% |
-| J0646 nominal / skeptical | 40 / 10% | 45 / 67% | 15 / 22% | <1% |
+| J2352 nominal / skeptical | 99 / 93% | 0.5 / 3% | 1 / 3% | <2% |
+| J0954 nominal / skeptical | 90 / 60% | 4 / 17% | 5 / 20% | <3% |
+| J0646 nominal / skeptical | 63 / 22% | 13 / 27% | 24 / 50% | <2% |
 
-The X-ray limits do most of that work, and their strength rests on how much of the impostor population you think hides below 10²⁹ erg/s. I'd rather show that dependence than bury it in a likelihood. J2352−5459 now survives skeptical priors comfortably, J0954−4540 is roughly even money under them, and a spectrum still matters more than another archive for both.
+The X-ray limits do most of that work, and their strength rests on how much of the impostor population you think hides below 10²⁹ erg/s. I'd rather show that dependence than bury it in a likelihood. J2352−5459 is now hard to explain any other way, J0954−4540 favours debris even under skeptical priors, and J0646−7107's main rival has become a blend rather than a binary. A spectrum during a fade would still settle more than any of this.
 
 ## Dates
 
-The search checks ran on 23 December 2026 and the four follow-up checks on 25 December 2026. SkyMapper DR4, Gaia DR4 including per-detector epoch photometry, NOIRLab DECam InstCal with its data-quality masks, eROSITA eRASS1 through HEASARC, SPHEREx DR1 and QR3 through IRSA, GALEX, VHS DR5, DES DR2, CatWISE2020, ESO, CRTS, SIMBAD, and VSX were the sources. NOIRLab coverage means public InstCal data; anything still proprietary in 2025 or 2026 wouldn't appear.
+The search checks ran on 23 December 2026 and the follow-up and wider archive checks on 25 December 2026. SkyMapper DR4, Gaia DR4 including per-detector epoch photometry, NOIRLab DECam InstCal with its data-quality masks, eROSITA eRASS1 through HEASARC, SPHEREx DR1 and QR3 through IRSA, Chandra and Mosaic-2, ASAS-SN V3, Gaia XP spectra, GALEX, VHS DR5, DES DR2, CatWISE2020, ESO, CRTS, SIMBAD, and VSX were the sources. NOIRLab coverage means public InstCal data; anything still proprietary in 2025 or 2026 wouldn't appear.
