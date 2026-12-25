@@ -122,7 +122,18 @@ def ztf(key):
     print(name, "raw", len(a), "clean", len(x))
     if len(x) < 30:
         return
-    t = bjd(x.mjd, PAL, SkyCoord(pos.ra, pos.dec, unit="deg"), "utc")
+    # This API's MJD is the shutter start. Its heliocentric JD is mid-exposure.
+    from astropy.coordinates import get_body_barycentric
+    from astropy.time import Time
+
+    sky = SkyCoord(pos.ra, pos.dec, unit="deg")
+    t = bjd(x.mjd + x.exptime / 172800, PAL, sky, "utc")
+    h = Time(x.hjd.to_numpy() - 2400000.5, format="mjd", scale="utc").tdb
+    check = (
+        h.mjd
+        + get_body_barycentric("sun", h).xyz.value.T @ sky.cartesian.xyz.value * 499.004784 / 86400
+    )
+    assert np.max(np.abs(t - check)) * 86400 < 0.1
     return analyze(name, "ztf", t, x.mag.to_numpy(), x.magerr.to_numpy(), x.oid.to_numpy())
 
 
