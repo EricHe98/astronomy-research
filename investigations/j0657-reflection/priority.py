@@ -348,9 +348,87 @@ def additional():
     return data
 
 
+def counterparts():
+    """Match published values, ignoring release-service timestamps in the headers."""
+    from archive65 import phase
+    from photometry import from_helio
+
+    def table(label, cat, key, value):
+        url = "https://vizier.idia.ac.za/viz-bin/asu-tsv"
+        params = {
+            "-source": cat,
+            "-c": "104.4979811 -5.08175495",
+            "-c.rs": "12",
+            "-out.all": "1",
+            "-out.max": "30",
+        }
+        name = f"supp_{label}.tsv"
+        urls[name] = requests.Request("GET", url, params=params).prepare().url
+        rows = [
+            l.split("\t")
+            for l in fetch(name).read_text(encoding="utf8").splitlines()
+            if l and not l.startswith("#")
+        ]
+        matches = [
+            dict(zip(rows[0], map(str.strip, row), strict=True))
+            for row in rows[3:]
+            if row[rows[0].index(key)].strip() == value
+        ]
+        assert len(matches) == 1 and float(matches[0]["_r"]) < 0.6
+        return matches[0]
+
+    vin = table("vin", "J/A+A/682/A5", "GaiaDR3", str(SID))
+    near = table("tm", "II/246/out", "2MASS", "06575948-0504545")
+    vsx = table("vsx", "B/vsx/vsx", "OID", "1540452")
+    assert vsx["Name"] == "MGAB-V1222" and vin["SpType"] == "DA"
+    url = "https://sites.google.com/view/mgab-astronomy/mgab-v1201-v1250"
+    page = D / "mgabcurves.html"
+    if not page.exists():
+        response = requests.get(url, timeout=60)
+        response.raise_for_status()
+        page.write_bytes(response.content)
+    doc = BeautifulSoup(page.read_bytes(), "html.parser")
+    entries = [re.sub(r"\s+", "", section.get_text()) for section in doc.find_all("section")]
+    (entry,) = [
+        e for e in entries if e.startswith("MGAB-V1222GaiaEDR3position:104.497939-5.081732")
+    ]
+    assert vsx["Period"].rstrip("0") + "d" in entry
+    hjd = np.array([float(vsx["Epoch"]), float(entry.split("HJDepoch:")[1])])
+    phi = phase(from_helio(hjd - 2400000.5, POS))
+    return dict(
+        queries={k: urls[k] for k in ("supp_vin.tsv", "supp_tm.tsv", "supp_vsx.tsv")},
+        Vincent={k: vin[k] for k in ("GaiaDR3", "SpType", "PDA", "_r")},
+        two_mass={
+            k: near[k]
+            for k in (
+                "2MASS",
+                "_r",
+                "Jmag",
+                "e_Jmag",
+                "Hmag",
+                "e_Hmag",
+                "Kmag",
+                "e_Kmag",
+                "GLAT",
+                "Qflg",
+                "Cflg",
+                "prox",
+            )
+        },
+        MGAB=url,
+        epochs=["VSX", "MGAB"],
+        hjd_utc=hjd.tolist(),
+        phase=phi.tolist(),
+    )
+
+
 def main():
     d = dict(
-        catalogs=catalogs(), live=online_queries(), supplementary=additional(), papers=papers()
+        catalogs=catalogs(),
+        live=online_queries(),
+        supplementary=additional(),
+        papers=papers(),
+        counterparts=counterparts(),
     )
     (Z / "bibliography.json").write_text(
         json.dumps(d, indent=2, allow_nan=False), encoding="utf8", newline="\n"

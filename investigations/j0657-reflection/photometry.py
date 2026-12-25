@@ -18,6 +18,7 @@ from archive65 import (
     sha,
 )
 from scipy.optimize import minimize_scalar
+from scipy.stats import chi2
 
 
 def stats(days, rng):
@@ -40,6 +41,7 @@ def stats(days, rng):
 def tess():
     rng = np.random.default_rng(327592)
     total = []
+    normal, rhs = [], []
     out = {}
     for k in [6, 7, 33, 87, 111]:
         status, pieces = sector_data(k)
@@ -50,10 +52,33 @@ def tess():
                 x = x - Q @ (Q.T @ x)
                 scale = np.mean(res**2)
                 days.append([x @ res / scale, x @ x / scale])
+                y = -frac * np.sin(phase(t) * 2 * np.pi) * np.sinc(dt / PER)
+                X = np.column_stack([x, y - Q @ (Q.T @ y)])
+                normal.append(X.T @ X / scale)
+                rhs.append(X.T @ res / scale)
             status.update(stats(days, rng))
             total.extend(days)
         out[str(k)] = status
     out["joint"] = stats(total, rng)
+    # Free timing of minimum light, with a day-cluster sandwich covariance.
+    H = np.linalg.inv(np.sum(normal, axis=0))
+    b = H @ np.sum(rhs, axis=0)
+    scores = (np.array(rhs) - np.array(normal) @ b) @ H.T
+    n = len(scores)
+    cov = scores.T @ scores * n / (n - 1)
+    grad = np.array([-b[1], b[0]]) / (b @ b) * PER / (2 * np.pi)
+    estimates = np.array(
+        [[out[str(k)][key] for key in ("amplitude", "day_error")] for k in (33, 87, 111)]
+    )
+    amp, err = estimates.T
+    spread = np.sum(((amp - np.average(amp, weights=err**-2)) / err) ** 2)
+    out["joint"].update(
+        lag_min=np.arctan2(b[1], b[0]) * PER / (2 * np.pi),
+        lag_se_min=np.sqrt(grad @ cov @ grad),
+        sector_chi2=spread,
+        sector_dof=2,
+        sector_p=chi2.sf(spread, 2),
+    )
     return out
 
 
@@ -75,6 +100,8 @@ def band(t, mag, err, rng):
         grp = pd.DataFrame(dict(w=w[ix], y=w[ix] * y[ix])).groupby(day[ix]).sum()
         val = grp.y.sum() / grp.w.sum()
         se = np.sqrt(np.sum((grp.y - val * grp.w) ** 2)) / grp.w.sum()
+        if len(grp) > 1:
+            se *= np.sqrt(len(grp) / (len(grp) - 1))
         bins.append(dict(phase=k / 16, mag=val, days=len(grp), err=max(se, np.sum(w[ix]) ** -0.5)))
 
     def fit(p):
@@ -115,6 +142,7 @@ def band(t, mag, err, rng):
         )
     return dict(
         N=len(t),
+        mean_mag=float(np.average(mag, weights=w)),
         season_deletions=ptest,
         t_min=min(t),
         t_max=max(t),
@@ -177,7 +205,10 @@ def main(red):
                 data = get(oid)
                 out["hashes"][str(oid) + ".csv"] = sha(Z / f"{oid}.csv")
             q = data.query("catflags==0 and magerr>0").drop_duplicates("expid", keep=False)
-            sep = np.hypot(q.ra.median() - ra, q.dec.median() - dec) * 3600
+            sep = (
+                np.hypot((q.ra.median() - ra) * np.cos(np.deg2rad(dec)), q.dec.median() - dec)
+                * 3600
+            )
             assert sep < 0.5
             pos = SkyCoord(ra, dec, unit="deg")
             if oid in red:

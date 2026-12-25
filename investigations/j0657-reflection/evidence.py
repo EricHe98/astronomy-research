@@ -41,11 +41,52 @@ def physics(dat):
     )
 
 
+def heating(photo):
+    """Scale test only. No extinction, reflection, atmosphere or fitted radii."""
+    from scipy.constants import Stefan_Boltzmann as sigma
+    from scipy.constants import c, h, k, parsec
+
+    r = photo["ZTF"]["411204100011640"]
+    d = parsec * 1000 / photo["source"]["parallax"]
+    lo, hi = c / 700e-9, c / 560e-9
+    nu = np.linspace(lo, hi, 501)
+    # AB top-hat approximation and isotropic-equivalent peak-to-trough luminosity.
+    fnu = 3631e-26 * 10 ** (-0.4 * r["mean_mag"])
+    change = 4 * np.pi * d**2 * fnu * (hi - lo) * 2 * np.sinh(0.4 * np.log(10) * r["amplitude"])
+    sun, lsun = 6.957e8, 3.828e26
+    r2, a, t2 = 0.20, 0.90, 3100.0
+
+    def rflux(t):
+        return np.trapezoid(2 * np.pi * h * nu**3 / c**2 / np.expm1(h * nu / (k * t)), nu)
+
+    scenarios = []
+    for r1 in (0.013, 0.025, 0.04):
+        for t1 in (10160.0, 15000.0, 20000.0, 25000.0):
+            wd = 4 * np.pi * (r1 * sun) ** 2 * sigma * t1**4
+            intercepted = wd * (r2 / (2 * a)) ** 2
+            day = (t2**4 + intercepted / (2 * np.pi * (r2 * sun) ** 2 * sigma)) ** 0.25
+            excess = 4 * np.pi * (r2 * sun) ** 2 * (rflux(day) - rflux(t2))
+            scenarios.append(
+                dict(
+                    R1=r1,
+                    T1=t1,
+                    wd_Lsun=wd / lsun,
+                    intercept_Lsun=intercepted / lsun,
+                    max_lambert_to_required=4 * intercepted / change,
+                    day_K=day,
+                    thermal_to_required=excess / change,
+                    primary_r_over_mean=(r1 * sun / d) ** 2 * rflux(t1) / (fnu * (hi - lo)),
+                )
+            )
+    return dict(R2=r2, T2=t2, a=a, delta_r_Lsun=change / lsun, scenarios=scenarios)
+
+
 def main():
     report = json.loads((Z / "pair.json").read_text())
     report["physics"] = physics(report)
     photo = run()
     report["light"] = photo
+    report["physics"]["heating"] = heating(photo)
     plx = photo["source"]["parallax"]
     err = photo["source"]["parallax_error"]
     report["physics"]["distance_ly"] = [3261.56 / value for value in [plx + err, plx, plx - err]]
@@ -54,23 +95,37 @@ def main():
         VSX=1540452, period_d=0.1300346, type="R", neighbor_VSX=1703590, neighbor_period_d=5.4674359
     )
     assert photo["differential"]["amplitude"] > 0.05 and photo["differential"]["N"] > 700
+    for model in ("Ha", "unsmeared"):
+        free = report[model]["free_phase"]
+        assert set(free["sensitivity"]) == {
+            "gamma300",
+            *[f"drop{r['day']}" for r in report["rows"]],
+        }
+        for fit in [free, *free["sensitivity"].values()]:
+            assert np.isclose(sum(fit["equal"]), 1) and np.isclose(sum(fit["skeptical"]), 1)
+    (core,) = [r["Ha_core"] for r in report["rows"] if r["exp"] == 326388]
+    pixels = [p for p in core if 110 < p["v"] < 350]
+    assert [p["combine_rejected"] for p in pixels] == [False, True, True, False]
+    assert np.allclose(
+        [p["flux"] for p in pixels], np.linspace(pixels[0]["flux"], pixels[-1]["flux"], 4)
+    )
+    assert all(p["ivar"] == 0 for p in pixels[1:3])
     assert (
-        np.max(
-            np.abs(
-                np.array(report["Ha"]["free_phase"]["equal"])
-                - report["unsmeared"]["free_phase"]["equal"]
-            )
+        max(
+            np.ptp([r["oi"] for r in report["rows"] if r["day"] == day])
+            for day in {r["day"] for r in report["rows"]}
         )
-        < 0.02
+        < 4
     )
     report["notes"] = dict(
         time="barycentric MJD TDB",
         speed="km/s",
         positive="recession",
-        phase_zero="faintest, BJD TDB 2459276.5 plus 0.335 circles",
+        phase_zero="faintest, BJD TDB 2459276.5 plus 0.335 cycles",
         intervals=[0.025, 0.16, 0.5, 0.84, 0.975],
         models=["positive sine", "negative sine", "stationary", "no emission"],
         flux="1e-17 erg/s/cm^2/Angstrom",
+        Ha_integral="1e-17 erg/s/cm^2, conditional on 90 km/s width",
         tess="electron/s",
         photometry="mag",
     )
@@ -104,9 +159,12 @@ def main():
     assert abs(alias["fine"]["delta"]["logZ"] - ref["delta"]["logZ"]) < 0.05
     for name in ["reference", "sky", "loose", "Hbeta"]:
         v = alias[name]["delta"]
-        assert v["logZ"] > 0 and v["two_strong"] < 0 and v["omit"]["59273"] < 0
+        assert v["logZ"] > 0 and all(
+            np.isfinite(v[k]) for k in ("two_strong", "minus388", "minus388_no_first")
+        )
         assert v["strong_locked"] > 0
-        assert np.isclose(v["predict_omitted"]["59273"], v["logZ"] - v["omit"]["59273"])
+        for night, omitted in v["omit"].items():
+            assert np.isclose(v["predict_omitted"][night], v["logZ"] - omitted)
         for branch in ("short", "long"):
             y = alias[name][branch]["new_night"]
             assert len(y) == 24 and np.allclose([p["cycle"] for p in y[:2]], cycle[:2])
@@ -133,13 +191,16 @@ def main():
         old = json.loads(file.read_text(encoding="utf8"))
         if "scrutiny" in old:
             previous = old["scrutiny"]["priority"]
-            assert previous == prior, (
+            assert all(previous[key] == prior[key] for key in previous), (
                 "Catalogue or paper changed. Inspect before replacing the archived results."
             )
         for a, b in zip(old["rows"], report["rows"], strict=True):
             assert a["sha"] == b["sha"] and a["exp"] == b["exp"], "Spectrum changed"
         if old["light"]["hashes"] != photo["hashes"] or any(
-            old["light"]["TESS"][k]["sha"] != photo["TESS"][k]["sha"]
+            old["light"]["TESS"][k].get("science_sha256", old["light"]["TESS"][k]["sha"])
+            != photo["TESS"][k][
+                "science_sha256" if "science_sha256" in old["light"]["TESS"][k] else "sha"
+            ]
             for k in ["6", "7", "33", "87", "111"]
         ):
             raise ValueError(

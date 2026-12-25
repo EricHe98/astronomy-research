@@ -101,7 +101,6 @@ def download():
 
 
 APO = EarthLocation.from_geodetic(-105.8203, 32.7803, 2788)
-KITT = EarthLocation.from_geodetic(-111.59989, 31.9633, 2120)
 PAL = EarthLocation.from_geodetic(-116.863, 33.357, 1706)
 
 
@@ -148,9 +147,11 @@ def read(path, row=None):
             f = np.asarray(ext.data["flux"], float)
             iv = np.asarray(ext.data["ivar"], float)
             ok = np.isfinite(f + w + iv) & (iv > 0)
-            # Guard large isolated single-pixel excursions. Retain the noise in neighbours.
+            # Keep resolved or narrow moving cores, but never resurrect zero-weight
+            # samples (including interpolated COMBINEREJ pixels in 326388).
+            core = np.any(abs(C * np.log(w[:, None] / LINES)) <= 500, axis=1)
             dev = f - median_filter(f, 5)
-            ok &= dev**2 * np.maximum(iv, 0) < 64.0
+            ok &= core | (dev**2 * np.maximum(iv, 0) < 64.0)
             seq[int(a["EXPOSURE"])].append((mid, s, w[ok], f[ok], iv[ok]))
     z = []
     for num, arms in seq.items():
@@ -274,6 +275,36 @@ def cut(sector):
     return f
 
 
+def science_digest(h):
+    """Hash only reduction inputs. Ignore FITS creation dates, padding and history."""
+    from hashlib import sha256
+
+    from astropy.wcs import WCS
+
+    digest = sha256()
+
+    def add(key, vals, dtype):
+        a = np.array(vals, dtype=dtype, order="C", copy=True)
+        if a.dtype.kind == "f":
+            a[np.isnan(a)] = np.nan
+        digest.update(f"{key}:{a.dtype.str}:{a.shape}|".encode("ascii"))
+        digest.update(a.tobytes())
+
+    for key in ["TIME", "TIMECORR", "QUALITY", "FLUX"]:
+        add(key, h[1].data[key], "<i8" if key == "QUALITY" else "<f8")
+    hd = h[1].header
+    add(
+        "geometry",
+        [h[0].header["SECTOR"], hd["BJDREFI"], hd["TIMEDEL"], hd["2CRV5P"], hd["1CRV5P"]],
+        "<f8",
+    )
+    digest.update(hd["TIMESYS"].encode("ascii"))
+    header = WCS(h[2].header).to_header(relax=True)
+    for key in sorted(header):
+        digest.update(f"{key}={header[key]}|".encode("ascii"))
+    return digest.hexdigest()
+
+
 def sector_data(n, clip=True):
 
     from astropy.coordinates import get_body_barycentric
@@ -297,6 +328,7 @@ def sector_data(n, clip=True):
         stats = dict(
             sector=n,
             sha=sha(f),
+            science_sha256=science_digest(h),
             total=len(d),
             quality0=int(good.sum()),
             detector_row=row,

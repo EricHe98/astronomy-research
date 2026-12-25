@@ -53,14 +53,14 @@ fig.text(0.055, 0.946, "Is one star lighting up the other?", weight="bold", size
 fig.text(
     0.055,
     0.90,
-    "MGAB-V1222   /   Probable heated binary. The light repeats in 3.12 hours. A 6.24-hour orbit remains possible.",
+    "MGAB-V1222   /   Probable close binary. Heating is suggestive. A 6.24-hour orbit remains possible.",
     size=13,
     color=dim,
 )
 fig.add_artist(Line2D([0.055, 0.947], [0.878, 0.878], color=pale))
 A = panel(
     [0.082, 0.54, 0.387, 0.225],
-    "A   Why the light changes",
+    "A   Could heating explain the wave?",
     "Illustrative view in the orbital plane. Sizes and inclination unknown.",
 )
 A.set(xlim=(0, 10), ylim=(-0.1, 4.05))
@@ -162,18 +162,27 @@ C.axvline(0, c=ink, ls="--", alpha=0.7, lw=0.95)
 C.text(441, -0.62, "MJD", color=dim, fontsize=8.2)
 D = panel(
     [0.577, 0.115, 0.368, 0.25],
-    "D   Two opposite motions?",
-    "The broad absorption lines give the less certain speed.",
+    "D   Which orbit fits the line?",
+    "Solid fits span the strong peaks. Dashes extend beyond them.",
 )
 k = tests["all_35"]["K"]
 g = tests["all_35"]["gamma"]
 sin = np.sin(2 * np.pi * ph)
-D.axhline(tests["all_35"]["stationary_gamma"][2], c=dim, ls="--", lw=1.1, label="Static line")
-D.plot(ph, g[2] + k[2] * sin, c=warm, label="Hα emission", lw=2)
+
+
+def trace(x, y, color, label):
+    observed = (x >= 0.35) & (x <= 0.64)
+    D.plot(x, np.where(observed, y, np.nan), c=color, lw=2, label=label)
+    D.plot(x, np.where(observed, np.nan, y), c=color, lw=1.25, ls="--", alpha=0.72)
+
+
+for lo, hi in [(-0.02, 0.35), (0.64, 1.02)]:
+    D.axvspan(lo, hi, color=pale, alpha=0.24, lw=0)
+trace(ph, g[2] + k[2] * sin, warm, "Hα · 3.12 h")
 D.fill_between(
     ph,
-    g[1] + k[2] * sin - abs(sin) * (k[3] - k[2]),
-    g[3] + k[2] * sin + abs(sin) * (k[3] - k[2]),
+    g[1] + k[2] * sin - abs(sin) * np.where(sin >= 0, k[2] - k[1], k[3] - k[2]),
+    g[3] + k[2] * sin + abs(sin) * np.where(sin >= 0, k[3] - k[2], k[2] - k[1]),
     color=warm,
     alpha=0.12,
 )
@@ -181,10 +190,18 @@ a = r["absorption"]["650"]
 b = a["fits"]["1_locked_35"]
 x, y = b["b"]
 sx, sy = b["sd"]
-D.plot(ph, x - y * sin, c=cold, lw=2, label="Absorption wings")
+trace(ph, x - y * sin, cold, "Wings · 3.12 h")
 D.fill_between(
     ph, x - y * sin - sx - abs(sin) * sy, x - y * sin + sx + abs(sin) * sy, color=cold, alpha=0.11
 )
+# The strong sequences have odd cycle index. Use that parity, not a
+# mixture of opposite velocities folded on the shorter brightness cycle.
+odd = r["scrutiny"]["alias"]["reference"]["long"]["new_night"][13:]
+px = np.array([p["cycle"] - 1 for p in odd])
+pv = np.array([p["v"] for p in odd])
+xx = np.linspace(px.min(), px.max(), 321)
+trace(xx, np.interp(xx, px, pv[:, 2]), teal, "Hα · 6.24 h¹")
+D.fill_between(px, pv[:, 1], pv[:, 3], color=teal, alpha=0.15)
 for q, z, line in zip(data, a["points"], r["Ha"]["points"]):
     if q["keep"] and z:
         D.errorbar(
@@ -205,9 +222,9 @@ for q, z, line in zip(data, a["points"], r["Ha"]["points"]):
             q["phase"],
             line["v_peak"],
             err,
-            ms=6.2,
+            ms=10 if q["exp"] == 326388 else 6.2,
             color=warm,
-            fmt="D",
+            fmt="*" if q["exp"] == 326388 else "D",
             mec="white",
             mew=0.65,
             capsize=2,
@@ -217,7 +234,7 @@ for q, z, line in zip(data, a["points"], r["Ha"]["points"]):
 D.set(
     xlabel="Fraction of the cycle from faintest light",
     ylabel="Receding ↑  (km/s)",
-    ylim=(-352, 405),
+    ylim=(-635, 655),
     xlim=(-0.02, 1.02),
 )
 D.legend(
@@ -231,7 +248,7 @@ D.legend(
 fig.text(
     0.055,
     0.029,
-    "D   Six strong Hα peaks shown with approximate errors. Fits use all 11 profiles. Bands vary speed and offset by one marginal error each.",
+    "D   Star symbol marks 326388. Seven Hα peaks shown. ¹ Odd cycle, 5-minute prediction from the last three nights. The 3.12 h fits use all four nights.",
     size=9.6,
     color=dim,
 )
@@ -253,8 +270,8 @@ E = panel(
 E.axhline(0, c=dim, lw=0.8)
 E.axvspan(1.5, 3.5, color=pale, alpha=0.36)
 for key, color, dx, mark, tag in [
-    ("short", teal, -0.09, "o", "3.12 h"),
-    ("long", warm, 0.09, "D", "6.24 h"),
+    ("short", warm, -0.09, "o", "3.12 h"),
+    ("long", teal, 0.09, "D", "6.24 h"),
 ]:
     rows = z["reference"][key]["new_night"]
     vv = np.array([q["v"] for q in rows if q["cycle"] in [0.25, 0.75, 1.25, 1.75]])
@@ -282,7 +299,7 @@ E.set(
 E.legend(loc="upper center", fontsize=9.5, ncol=2)
 F = panel(
     [0.637, 0.076, 0.308, 0.151],
-    "F   One weak night tips the balance",
+    "F   Which spectra matter most?",
     "Free velocity phase. Positive scores favor 3.12 h.",
 )
 F.grid(False)
@@ -293,8 +310,14 @@ for key, col, offset, symbol, label in [
 ]:
     val = z[key]["delta"]
     F.scatter(
-        [val["logZ"], val["first_intermittent"], *val["omit"].values(), val["two_strong"]],
-        np.arange(7) + offset,
+        [
+            val["logZ"],
+            val["first_intermittent"],
+            *val["omit"].values(),
+            val["minus388"],
+            val["minus388_no_first"],
+        ],
+        np.arange(8) + offset,
         c=col,
         marker=symbol,
         s=32,
@@ -302,17 +325,18 @@ for key, col, offset, symbol, label in [
         zorder=4,
     )
 F.set(
-    xlim=(-1.05, 3.75),
-    ylim=(6.55, -1.95),
-    yticks=range(7),
+    xlim=(-1.25, 5.15),
+    ylim=(7.65, -2.1),
+    yticks=range(8),
     yticklabels=[
         "All four nights",
-        "Line may vanish¹",
+        "Line may vanish²",
         "Omit 59273",
         "Omit 59274",
         "Omit 59275",
         "Omit 59293",
-        "Strong nights only",
+        "Omit 326388",
+        "Omit 326388 + 59273",
     ],
     xlabel="Log evidence for 3.12 h minus 6.24 h",
 )
@@ -321,7 +345,7 @@ F.legend(loc="upper center", fontsize=9.1, ncol=2, columnspacing=1, handletextpa
 fig.text(
     0.055,
     0.014,
-    "E   Conditional predictions, excluding MJD 59273. The line may be too faint to measure.      ¹ F   Equal prior odds of no narrow line on 59273.",
+    "E   Conditional predictions, excluding MJD 59273. The line may be too faint to measure.      ² F   Equal prior odds of no narrow line on 59273.",
     size=9.6,
     color=dim,
 )

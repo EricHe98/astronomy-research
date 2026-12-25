@@ -4,9 +4,9 @@ import json
 
 import numpy as np
 from archive65 import PER, Z
-from motion import absorb, sample
+from motion import absorb, sample, smooth_log
 from scipy.ndimage import gaussian_filter1d, map_coordinates
-from scipy.special import log_ndtr, logsumexp, ndtr
+from scipy.special import expit, log_ndtr, logsumexp, ndtr
 
 
 def logmean(x, axis=None):
@@ -18,11 +18,11 @@ def percent(x, h):
     return np.interp([0.025, 0.16, 0.5, 0.84, 0.975], np.cumsum(p) - p / 2, x).tolist()
 
 
-def library(rows, line, noise, sky, jitter, dv=5.0, dh=12.0):
+def library(rows, line, noise, sky, jitter, dv=5.0, dh=12.0, ramp_max=216):
     # Tabulate a Gaussian averaged over a linear velocity ramp. Use the exact
     # sinusoidal mean and endpoint difference of each exposure at evaluation.
     vgrid = np.arange(-1600.0, 1600.01, dv)
-    ramps = np.arange(0, 216.01, dh)
+    ramps = np.arange(0, ramp_max + 0.01, dh)
     cubes = []
     widths = [65.0, 90.0, 125.0, 165.0]
     for r in rows:
@@ -54,11 +54,7 @@ def library(rows, line, noise, sky, jitter, dv=5.0, dh=12.0):
                 n = np.sum(g**2, axis=1)
                 t = g @ y / np.sqrt(n + 15.0**-2)
                 a = 0.5 * t**2 + log_ndtr(t) + np.log(2) - 0.5 * np.log1p(n * 15**2)
-                ll.append(
-                    np.log(gaussian_filter1d(np.exp(a), jitter / dv, mode="nearest"))
-                    if jitter
-                    else a
-                )
+                ll.append(smooth_log(a, jitter / dv) if jitter else a)
             data.append(ll)
         cubes.append(np.array(data).transpose(1, 0, 2))
     return cubes, dv, dh, jitter
@@ -109,6 +105,10 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
     best = []
     predictions = []
     one_removed = []
+    minus388 = []
+    no_first_or_388 = []
+    ids = np.array([r["exp"] for r in rows])
+    assert list(days[ids == 326388]) == [59275] and labels[2] == 59275
     # Model at both brightness-cycle parities. Reserve the complete first night in
     # the predictive intervals, including the shared systematic on a new night.
     xfuture = [0.10, 0.20, 0.25, 0.35, 0.45, 0.50, 0.55, 0.65, 0.75, 0.80, 0.90]
@@ -122,6 +122,7 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
         for i, c in enumerate(cubes):
             vel = speed[:, None] * amps[j, i] + g
             ramp = np.broadcast_to((speed * rates[j, i] / dh)[:, None], vel.shape)
+            assert ramp.max() <= c.shape[1] - 1 and np.max(abs(vel)) <= 1600
             coords = np.array([ramp, (vel + 1600) / dv])
             ll = np.array(
                 [
@@ -135,7 +136,7 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
         def nightly(arr):
             a = arr.sum(0)
             if night:
-                a = np.log(gaussian_filter1d(np.exp(a), night / step, axis=-1, mode="nearest"))
+                a = smooth_log(a, night / step)
             return a[:, :, inside]
 
         scores = np.array([nightly(lm[days == d]) for d in labels])
@@ -153,6 +154,10 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
             by_night.append(collapse(scores))
             coherent.append(collapse(scores[-2:].sum(0)))
             one_removed.append([collapse(full - scores[0] + nightly(lm[[i]])) for i in [1, 0]])
+            # Removing one spectrum changes the convolution for its entire night.
+            no388 = full - scores[2] + nightly(lm[(days == 59275) & (ids != 326388)])
+            minus388.append(collapse(no388))
+            no_first_or_388.append(collapse(no388 - scores[0]))
             if line_for_predictions:
                 a = logsumexp(h - scores[0], axis=0)
                 prob = np.exp(a - a.max())
@@ -178,7 +183,7 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
             inside = np.abs(mid) < half
             u = np.sort(np.r_[-half, mid[inside], half])
             z = np.interp(u, mid, h, period=1.0)
-            integral.append(np.log(np.trapezoid(np.exp(z), u) / (2 * half)))
+            integral.append(z.max() + np.log(np.trapezoid(np.exp(z - z.max()), u) / (2 * half)))
         return logmean(np.array(integral))
 
     model = dict(
@@ -202,6 +207,11 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
         # At faint light the irradiated face may disappear entirely. A no-line
         # night has a likelihood ratio of one against the projected continuum.
         model["first_intermittent"] = np.logaddexp(allscore, train[0]) - np.log(2.0)
+        model["minus388"] = logmean(np.array(minus388))
+        model["minus388_no_first"] = logmean(np.array(no_first_or_388))
+        model["minus388_locked"] = (
+            float(minus388[0]) if fold == 1 else logmean(np.array(minus388)[[0, nphase // 2]])
+        )
         model["two_strong"] = logmean(np.array(coherent))
         model["strong_locked"] = (
             float(coherent[0]) if fold == 1 else logmean(np.array(coherent)[[0, nphase // 2]])
@@ -261,6 +271,9 @@ def run():
                 "wide_phase",
                 "first_intermittent",
                 "two_strong",
+                "minus388",
+                "minus388_no_first",
+                "minus388_locked",
                 "strong_locked",
             ]
             if s in a
@@ -278,12 +291,13 @@ def run():
         if line == 1:
             for record in (a, b, delta):
                 record.pop("predict_wings", None)
-        odds = np.exp(delta["logZ"])
         result[key] = dict(
             short=a,
             long=b,
             delta=delta,
-            paired_short_weights=dict(equal=odds / (1 + odds), skeptical=odds / (89 + odds)),
+            paired_short_weights=dict(
+                equal=expit(delta["logZ"]), skeptical=expit(delta["logZ"] - np.log(89))
+            ),
         )
         if key == "fine":
             assert abs(delta["logZ"] - result["reference"]["delta"]["logZ"]) < 0.05
