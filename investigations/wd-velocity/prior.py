@@ -151,5 +151,260 @@ def prior():
     )
 
 
+# Extension: repeat coverage
+def overlap():
+    """Independent coverage check by DR3 identifier, never match DR2 as DR3."""
+    import numpy as np
+    import pandas as pd
+    from archive import sha, tag
+    from follow import Z
+    from metadata import inputs
+
+    main = Z / "DESI_DR1_catalogue_1.0.csv.gz"
+    if not main.exists():
+        req = requests.get(
+            "https://zenodo.org/records/23453342/files/" + main.name + "?download=1", timeout=120
+        )
+        req.raise_for_status()
+        main.write_bytes(req.content)
+    assert sha(main) == "b86d315dcee214d0fd49ecf1012f46e52306144a64da8baf079390b87403eaa5"
+    a = pd.read_csv(
+        main,
+        usecols=[
+            "WDJname",
+            "designation",
+            "specType",
+            "model",
+            "nExposures",
+            "fluxContamination_DESI",
+        ],
+    )
+    a = a[a.designation.str.startswith("Gaia DR3 ")].copy()
+    a["source_id"] = a.designation.str.split().str[-1].astype("int64")
+    assert a.source_id.is_unique
+    ex = Path(os.environ.get("WD_METADATA", P)) / "wd-fast/spectra/DESI_DR1_exposures_1.0.csv.gz"
+    e = pd.read_csv(ex, usecols=["NIGHT", "WDJname", "EXPOSURE", "EXPTIME", "SN_B"])
+    sizes = e.groupby("WDJname").agg(
+        nd=("EXPOSURE", "nunique"), nn=("NIGHT", "nunique"), sn=("SN_B", "median")
+    )
+    x = a.merge(sizes, on="WDJname", validate="1:1")
+    s, m, fields = inputs()
+    base = s.merge(x, on="source_id")
+    print("matched distinct", base.source_id.nunique())
+    with fits.open(fields) as h:
+        t = h[1].data
+        f = pd.DataFrame({k: np.asarray(t[k], int) for k in ["FIELD", "MJD", "NEXP_B1", "NEXP_B2"]})
+        f["telescope"] = [str(k).lower().strip() for k in t["OBSERVATORY"]]
+        f["telescope"] = f["telescope"] + "25m"
+        f["slots"] = f.NEXP_B1 + f.NEXP_B2
+    sel = base[(base.nd >= 3) & (base.nn >= 2) & (base.nExposures == base.nd) & (base.model == "H")]
+    q = sel.merge(
+        m[m.BadTraceTAB == 0].merge(f, on=["FIELD", "MJD"]),
+        left_on=["sdss_id", "telescope"],
+        right_on=["SDSS_ID", "telescope"],
+    )
+    q["tag"] = q.source_id.map(tag)
+    q["ns"] = q.groupby("tag").slots.transform("sum")
+    q = q[(q.ns >= 3) & (q.ns + q.nd >= 10)].sort_values(["tag", "MJD", "FIELD"])
+    assert q.FILE.is_unique
+    q.to_parquet(P / "overlap.parquet", index=False)
+    print(
+        "potentially eligible",
+        q.source_id.nunique(),
+        "files",
+        len(q),
+        "missing",
+        sum(not (P / "spectra" / f).exists() for f in q.FILE),
+    )
+    print(q.drop_duplicates("tag").specType.value_counts().head(10))
+    return q
+
+
+def wider_download():
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from archive import P, fetch
+
+    q = pd.read_parquet(P / "overlap.parquet")
+    done = {}
+    failures = []
+    with ThreadPoolExecutor(6) as pool:
+        jobs = {pool.submit(fetch, k): k for k in q.FILE}
+        for job in as_completed(jobs):
+            k = jobs[job]
+            try:
+                done[k] = job.result()
+            except Exception as e:
+                print("failed", k, str(e)[:80], flush=True)
+                failures.append(k)
+            if len(done) % 400 == 0:
+                print("complete", len(done), flush=True)
+    (P / "overlap.tsv").write_text(
+        "".join(f"{k}\t{done[k]}\n" for k in sorted(done)), encoding="ascii", newline="\n"
+    )
+    print("total", len(done), "failures", len(failures), flush=True)
+    assert not failures
+
+
+def wider_measure():
+    from concurrent.futures import ProcessPoolExecutor
+    from types import SimpleNamespace
+
+    from archive import P, S, sha
+    from scipy.stats import chi2
+    from timing import screen, valid
+    from velocities import reduce_one
+
+    data = pd.read_parquet(P / "overlap.parquet")
+    if "stream" not in sys.argv:
+        assert all((S / k).exists() for k in data.FILE)
+    f = P / "wider.csv"
+    with ProcessPoolExecutor(4) as pool:
+        rows = []
+        for i, v in enumerate(
+            pool.map(
+                reduce_one, [SimpleNamespace(**r) for r in data.to_dict("records")], chunksize=4
+            )
+        ):
+            rows.extend(v)
+            if (i + 1) % 500 == 0:
+                print("measured", i + 1, flush=True)
+    assert set(r["file"] for r in rows) == set(data.FILE)
+    pd.DataFrame(rows).to_csv(f, index=False, lineterminator="\n", float_format="%.11f")
+    velocities = pd.read_csv(f)
+
+    def variability(d, col):
+        z = d[col].to_numpy()
+        if not np.isfinite(z).all():
+            return 0.0
+        w = (d.err.to_numpy() ** 2 + 15**2) ** -1
+        return -np.log10(
+            max(1e-300, chi2.sf(np.sum(w * (z - np.average(z, weights=w)) ** 2), len(z) - 1))
+        )
+
+    review = []
+    for key, d in velocities.groupby("tag"):
+        v = valid(d)
+        if len(v) < 3:
+            continue
+        a = screen(d, 1)
+        if a["good"] + data.loc[data.tag == key, "nd"].iloc[0] < 10:
+            continue
+        eta = variability(v, "v")
+        # Omit H-alpha as a consistency screen only, not an independent p-value.
+        blue = variability(v, "omit0")
+        review.append(dict(tag=key, eta=eta, blue_check=blue, span=v.v.max() - v.v.min(), **a))
+    tab = pd.DataFrame(review).merge(data.drop_duplicates("tag"), on="tag", validate="1:1")
+    tab = tab.sort_values(["alert", "eta"], ascending=False)
+    tab.to_csv(P / "wider_rank.csv", index=False, lineterminator="\n")
+    print(
+        "inspected",
+        len(data),
+        "files",
+        len(velocities),
+        "spectra",
+        velocities.good.sum(),
+        "good",
+        len(tab),
+        "stars",
+        tab.alert.sum(),
+        "alerts",
+    )
+    print("frozen", sha(f), sha(P / "wider_rank.csv"))
+
+
+def wider_review():
+    """Unseal published DESI RVs after the Sloan-only ranking. No new period claim."""
+    import json
+
+    from archive import sha
+    from desi import desi
+    from follow import Z
+    from scipy.stats import chi2
+    from timing import valid
+
+    desi()  # verify published hashes
+    D = Path(os.environ.get("WD_METADATA", P)) / "wd-fast/spectra"
+    x, v = [
+        pd.read_csv(D / f"DESI_DR1_{k}_1.0.csv.gz", low_memory=False) for k in ("exposures", "RVs")
+    ]
+    v = v.query('model=="H" and fitType=="spectroscopic"')
+    a = pd.read_csv(P / "wider_rank.csv")
+    rank = a.query("eta>=5 and blue_check>=3")
+    sel = rank[rank.source_id != 3076962575704962176].head(4)
+    exposures = pd.read_parquet(P / "overlap.parquet")
+    data = pd.read_csv(P / "wider.csv")
+    old = pd.read_csv(P / "hunt_measured.csv")
+    manifest = dict(
+        line.rstrip().split("\t") for line in (P / "overlap.tsv").read_text().splitlines()
+    )
+    assert set(manifest) == set(exposures.FILE)
+    assert all(sha(P / "spectra" / k) == d for k, d in manifest.items())
+    summary = dict(
+        parent_matched=exposures.source_id.nunique(),
+        in_original=exposures[exposures.tag.isin(old.tag)].source_id.nunique(),
+        eligible=len(a),
+        eligible_in_original=int(a.tag.isin(old.tag).sum()),
+        alerts=int(a.alert.sum()),
+        eligible_slow=len(rank),
+        measured=len(data),
+        files=len(exposures),
+        accepted=int(data.good.sum()),
+        manifest=sha(P / "overlap.tsv"),
+        velocities=sha(P / "wider.csv"),
+        rank=sha(P / "wider_rank.csv"),
+        prior=known(a).to_dict("records"),
+        screen=a[a.alert | a.tag.isin(rank.tag)][
+            ["WDJname", "source_id", "alert", "eta", "blue_check", "swing", "good", "nd", "nn"]
+        ].to_dict("records"),
+        check={},
+    )
+
+    def score(rv, err):
+        w = 1 / (err**2 + 15**2)
+        c = float(np.sum(w * (rv - np.average(rv, weights=w)) ** 2))
+        return dict(chi=c, df=len(rv) - 1, p=float(chi2.sf(c, len(rv) - 1)))
+
+    for r in sel.itertuples():
+        a1 = valid(data[data.tag == r.tag])
+        q = x[x.WDJname == r.WDJname].merge(v[v.WDJname == r.WDJname], validate="1:1")
+        assert q.TARGETID.nunique() == 1 and q.EXPOSURE.is_unique
+        blue, eb, red, er = [q[k].to_numpy() for k in ("RV_B", "RV_B_error", "RV_R", "RV_R_error")]
+        assert np.all(np.isfinite(blue + red + eb + er) & (eb > 0) & (er > 0))
+        w = eb**-2 / (eb**-2 + er**-2)
+        rv = blue * w + red * (1 - w)
+        err = np.maximum(1 / np.sqrt(eb**-2 + er**-2), abs(blue - red) * 0.5)
+        loo = [score(d.v, d.err)["p"] for j in a1.index for d in [a1.drop(index=j)]]
+        summary["check"][r.WDJname] = dict(
+            ID=int(q.TARGETID.iloc[0]),
+            n=len(q),
+            nights=q.NIGHT.nunique(),
+            blue=score(blue, eb),
+            red=score(red, er),
+            both=score(rv, err),
+            max_mask_fraction=q[["fractionMasked_B", "fractionMasked_R"]].to_numpy().max(),
+            max_arm_z=np.max(abs(blue - red) / np.hypot(eb, er)),
+            median_error=np.median(err),
+            Sloan_worst_deletion=max(loo),
+        )
+    print({k: v for k, v in summary.items() if k not in ["screen", "check"]})
+    print(summary["check"])
+    (Z / "wider_summary.json").write_text(
+        json.dumps(summary, indent=2, allow_nan=False), encoding="utf8", newline="\n"
+    )
+
+
 if __name__ == "__main__":
-    prior()
+    import sys
+
+    if len(sys.argv) == 1:
+        prior()
+    if "overlap" in sys.argv:
+        overlap()
+    if "download" in sys.argv:
+        wider_download()
+    if "measure" in sys.argv:
+        wider_measure()
+
+    if "review" in sys.argv:
+        wider_review()

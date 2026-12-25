@@ -88,3 +88,27 @@ For a prespecified extension of the same velocity hunt, match the full DR20 pare
 Before consulting DESI velocities for new stars, rank the repeat sample by the original Sloan alert first, then constant-velocity rejection η = −log₁₀ p with 15 km/s floor. Inspect up to four other strong movers (η ≥ 5, retain η ≥ 3 without Hα), excluding J0831. Compare against both arms and the published record. This secondary, slower screen is exploratory. Its yield cannot be calibrated from the original rapid injections.
 
 J0657 was already rejected as a fast clock. The previously inspected Gaia and ZTF data fit a joint 187.25150 min wave, faintest near phase 0.335 measured from barycentric MJD 59276 TDB. Before opening its TESS images, test that wave without phase adjustment in sectors 6, 7, 33, 87 and 111. Require sign agreement across seasons and a day-block test. Test a variable 5.9″ west in resolved survey data. A TESS aperture alone cannot distinguish them. No promotion to a double white dwarf from a brightness wave.
+
+## What survived the challenges
+
+The frozen orbit and all original results are retained. Predictions from seven nights beat the fast family on the eighth by 2.28–23.51 natural log units, or 0.90–7.50 under the combined stress test. The respective ranges against uncorrelated velocity jitter are 2.75–9.33 and 1.96–6.12. We did not multiply these scores. Two instrument-by-line subsets favor a daily alias (Sloan H8 and DESI H9). All three transitions favor the main clock when pooled. No independent epoch enters that check.
+
+The prospective TESS test failed. Sector 34 missed the detector (target row 2076.8). Sectors 7, 61 and 88 supplied 1,086, 10,169 and 9,864 usable samples. The signed tidal coefficients are −0.131, +0.143 and +0.007 electrons/s. Jointly +0.070 ± 0.055, family p ≈ 0.85. The Doppler coefficient is −0.009 ± 0.038, p ≈ 1. There is no signal to localize. A retrospective search allowing all eclipse phases found minimum sector-adjusted p ≈ 0.041, 0.465 and 0.151. The injection experiment tests conditional sensitivity only. Neither check entered the velocity likelihood.
+
+The 1, 5 and 10 Gyr ordinary-star grids give a minimum radius/lobe ratio near 1.035 in the nominal case. Composition, age, stellar evolution, irradiation and the assumed primary matter at this precision. At 15,028 K and E(B−V) = 0.02 the infrared χ² values for no companion light, a 0.133 and a 0.102 solar mass companion are 2.13, 7.58 and 1.43. Changing the temperature can reverse the ordering. The hypothetical brighter companion already overfills the nominal lobe. This is a sensitivity test, not a fit for a stellar mass.
+
+### Repeat search and rejection ledger
+
+Of 34,501 parent stars, 10,581 matched the DESI catalogue by Gaia DR3 identifier. The exposure prefilter retained 903 including 90 original search stars. All 3,699 requested Sloan files returned. Of 12,044 integrations, 9,549 passed the per-integration fit cuts. Counting unique times and requiring enough usable Sloan plus nominal DESI exposures left 634 stars (80 original). Three passed the rapid alert, seven passed the secondary rule. These sets overlap. DESI velocity availability can be worse than nominal coverage. The first four secondary targets after removing J0831 were fixed before unsealing their DESI velocities. The known J1236 was already recognized by position. This is recovery of its motion, not a blind recovery of its period.
+
+| Sloan result | Independent check or disposition |
+|---|---|
+| J0831, rapid and secondary | Existing worked example. It helped design the extension. |
+| J0455−0052, rapid and secondary | Removing one Sloan exposure leaves constant-velocity p = 0.46. Median DESI uncertainty about 500 km/s. Unresolved. |
+| J0853−0016, rapid only | η 3.23 misses the secondary threshold. No detailed DESI test. |
+| J1236−0444, secondary | Known 990.1152-min pair within 0.05″. DESI constant-velocity χ² 31.2 blue, 38.8 red on 3 degrees of freedom each. |
+| J0439−0017, secondary | One deletion gives p = 0.096. Four DESI spectra give joint-arm p = 0.56. |
+| J1442−0032, secondary | Six hydrogen-model velocities for seven DESI exposures. Median uncertainty 122 km/s, p = 0.73. |
+| J0913+0430 and J1123+0956, secondary | Outside the four-object review budget. Unresolved. |
+
+These nominal p values diagnose variability, with no survey trials correction. Missing or noisy data are inconclusive. The full repeat screen can be regenerated locally. The follow-up of J0657 among the original four alerts found [VSX 1540452, MGAB-V1222](https://www.aavso.org/vsx/index.php?view=detail.top&oid=1540452), already listed as a reflection variable at 0.1300346 d. Its brightness cycle is not a new discovery. The separate phase and line analysis concerns a different physical system.

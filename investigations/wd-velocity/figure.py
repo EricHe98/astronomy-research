@@ -252,6 +252,80 @@ def main():
         color=DIM,
         size=9.6,
     )
+    if "extension" in r:
+        ext = r["extension"]
+        fig.set_size_inches(14, 14.3)
+        scale = 10.2 / 14.3
+
+        def raise_y(z):
+            return 1 - scale * (1 - z)
+
+        for ax in fig.axes:
+            xx, yy, width, height = ax.get_position().bounds
+            ax.set_position([xx, raise_y(yy), width, height * scale])
+        for label in fig.texts:
+            xx, yy = label.get_position()
+            if yy > 0.02:
+                label.set_position((xx, raise_y(yy)))
+        fig.artists[0].set_ydata([raise_y(0.887)] * 2)
+        E = fig.add_axes([0.103, 0.078, 0.37, 0.15])
+        header(
+            E,
+            "E",
+            "Three more hydrogen lines",
+            "Different wavelengths in the same 19 exposures. Lower is better.",
+        )
+        lines = ext["spectroscopy"]["high_lines"]["lines"]
+        E.grid(False)
+        E.grid(axis="x", color=PALE, lw=0.8)
+        periods = list(ext["spectroscopy"]["high_lines"]["profile_cost"])
+        keys = [periods[j] for j in [0, 1, 2, 4, 3]]
+        left = np.zeros(5)
+        for line, show, color in zip(
+            ["Hepsilon", "H8", "H9"], ["Hε", "H8", "H9"], [TEAL, INDIGO, "#A7C7DC"]
+        ):
+            cost = np.array(
+                [
+                    sum(lines[site + "_" + line]["fits"][key]["cost"] for site in ["APO", "KITT"])
+                    for key in keys
+                ]
+            )
+            E.barh(range(5), cost, left=left, color=color, height=0.52, label=show)
+            left += cost
+        for i, c in enumerate(left):
+            E.text(c + 4, i, f"{c:.1f}", va="center", weight="bold", size=10)
+        E.set(
+            yticks=range(5),
+            yticklabels=labs,
+            ylim=(4.5, -0.5),
+            xlim=(0, 255),
+            xlabel="Extra χ² relative to freely shifting each profile",
+            ylabel="Minutes",
+        )
+        E.legend(loc="upper right", ncol=3, handlelength=1.1, columnspacing=1, fontsize=10)
+        F = fig.add_axes([0.578, 0.078, 0.37, 0.15])
+        header(
+            F,
+            "F",
+            "Would TESS have seen an eclipse?",
+            "Simulated 10-minute dips, assuming 4 electrons/s from J0831.",
+        )
+        for j, (k, color) in enumerate(zip(["7", "61", "88"], [TEAL, INDIGO, DIM])):
+            trials = ext["occultations"][k]["offgrid"][::-1]
+            values = [u["detected"] for u in trials]
+            bars = F.bar(
+                np.arange(3) + (j - 1) * 0.23, values, 0.21, color=color, label="Sector " + k
+            )
+            F.bar_label(bars, padding=2, fontsize=9)
+        F.set(
+            xticks=range(3),
+            xticklabels=["16%", "60%", "100%"],
+            ylim=(0, 343),
+            yticks=[0, 64, 128, 192, 256],
+            xlabel="Fraction of the primary star’s light blocked",
+            ylabel="Recovered out of 256",
+        )
+        F.legend(ncol=3, loc="upper center", fontsize=10, handlelength=1.2, columnspacing=1.3)
     fig.savefig(HERE / "orbit.png", dpi=175)
     plt.close(fig)
 

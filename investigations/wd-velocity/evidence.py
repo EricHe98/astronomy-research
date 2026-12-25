@@ -322,5 +322,396 @@ def main():
     output(r)
 
 
+# Extension: retrospective validation
+def high_lines(d, periods):
+    """Disjoint wavelength pixels in the same exposures. Compare fixed velocity waveforms."""
+    from desi import desi, get
+    from orbits import design
+    from scipy.interpolate import CubicSpline
+    from scipy.ndimage import median_filter
+    from scipy.optimize import minimize_scalar
+    from velocities import C, gain
+
+    q = pd.read_parquet(P / "sample.parquet").query("source_id==@KEY").iloc[0]
+    spectra = {}
+    with fits.open(S / q.FILE) as h:
+        for ext in h[5:]:
+            a = ext.data
+            w = 10 ** a["loglam"].astype(float)
+            y = a["flux"].astype(float)
+            iv = a["ivar"].astype(float)
+            ok = (iv > 0) & np.isfinite(w + y + iv) & ((y - median_filter(y, 5)) ** 2 * iv < 64)
+            spectra[ext.header["EXPOSURE"]] = (w[ok], y[ok], iv[ok])
+    for row in desi().itertuples():
+        _, _, num, _, spec = get((row, "b"))
+        spectra[num] = spec
+    assert len(spectra) == len(d) == 19
+    grid = np.arange(-900.0, 901.0, 10.0)
+    # Template velocities, without either absolute instrumental level.
+    templates = {str(p): design(d, p) @ estimate(d, p)["coef"][:2] for p in periods}
+    templates["stationary"] = np.zeros(len(d))
+    out = {}
+    for label, rest, half in [
+        ("Hepsilon", 3971.20, 22.0),
+        ("H8", 3890.158, 22.0),
+        ("H9", 3836.479, 18.0),
+    ]:
+        for site in ["APO", "KITT"]:
+            use = d.site.to_numpy() == site
+            parts = []
+            for num in d.exp.to_numpy()[use]:
+                w, y, iv = spectra[num]
+                ok = abs(w - rest) < half
+                assert ok.sum() >= 15 and np.max(w[ok]) < 3995
+                parts.append((C * np.log(w[ok] / rest), y[ok], iv[ok]))
+            fits_by_width = []
+            for width in [400.0, 650.0, 900.0, 1250.0, 1700.0, 2300.0]:
+                g = np.array([gain(*part, width, grid) for part in parts])
+                fits_by_width.append((g.max(axis=1).sum(), width, g))
+            _, width, g = max(fits_by_width, key=lambda row: row[0])
+            curves = [CubicSpline(grid, v - v.max()) for v in g]
+
+            def calc(vel):
+                def cost(x):
+                    return -sum(curve(x + v) for curve, v in zip(curves, vel))
+
+                coarse = np.arange(-300, 301, 20.0)
+                pk = coarse[np.argmin(cost(coarse))]
+                sol = minimize_scalar(cost, bounds=(pk - 20, pk + 20), method="bounded")
+                assert sol.success
+                return dict(cost=sol.fun, offset=sol.x)
+
+            test = {k: calc(temp[use]) for k, temp in templates.items()}
+            out[site + "_" + label] = dict(
+                width=width, N=len(parts), pixels=sum(len(v) for v, _, _ in parts), fits=test
+            )
+    scores = {k: sum(z["fits"][k]["cost"] for z in out.values()) for k in templates}
+    return dict(lines=out, profile_cost=scores)
+
+
+def eccentric(d, p):
+    """Kepler velocity in eccentric longitude, with a separate mean per instrument."""
+    from scipy.optimize import least_squares
+
+    z = estimate(d, p)
+    step, wt = np.polynomial.legendre.leggauss(17)
+    times = (d.t.to_numpy()[:, None] - 59276) * 1440 + d.s.to_numpy()[:, None] * step / 120
+    a, b, ga, gb = z["coef"]
+
+    def velocity(x):
+        delta, K, phase, h, k, A, B = x
+        mean = 2 * np.pi * times / (p + delta) + phase
+        F = mean.copy()
+        for _ in range(11):
+            F -= (F - mean - h * np.sin(F) + k * np.cos(F)) / (1 - h * np.cos(F) - k * np.sin(F))
+        cf, sf = np.cos(F), np.sin(F)
+        beta = 1 / (1 + np.sqrt(1 - h * h - k * k))
+        X = (1 - beta * k * k) * cf + beta * h * k * sf - h
+        return K * ((X / (1 - h * cf - k * sf) + h) @ (wt / 2)) + np.where(d.site == "APO", A, B)
+
+    x0 = np.array([0.0, np.hypot(a, b), -np.arctan2(b, a), 0.0, 0.0, ga, gb])
+    assert np.max(np.abs(velocity(x0) - z["model"])) < 1.0e-5
+
+    def fun(x):
+        return (velocity(x) - d.v.to_numpy()) / d.e.to_numpy()
+
+    opts = []
+    for h, k in [(0, 0), (0.28, 0.28), (-0.28, 0.28), (-0.28, -0.28), (0.28, -0.28)]:
+        x = x0.copy()
+        x[3:5] = [h, k]
+        bound = 0.45 * p * p / (np.ptp(d.t.to_numpy()) * 1440)
+        fit = least_squares(
+            fun,
+            x,
+            bounds=(
+                [-bound, 0, -20, -0.45, -0.45, -500, -500],
+                [bound, 1500, 20, 0.45, 0.45, 500, 500],
+            ),
+            x_scale="jac",
+            max_nfev=250,
+        )
+        if fit.success:
+            opts.append(fit)
+    sol = min(opts, key=lambda v: v.cost)
+    return dict(
+        seed_min=p,
+        P=p + sol.x[0],
+        K=sol.x[1],
+        e=np.hypot(*sol.x[3:5]),
+        h=sol.x[3],
+        k=sol.x[4],
+        chi2=2 * sol.cost,
+        converged=len(opts),
+        circular_chi2=z["chi2"],
+    )
+
+
+def challenges():
+    # Reference the original, unaltered 19-row table. Never select frequencies using TESS.
+    r = json.loads((HERE / "evidence.json").read_text(encoding="utf8"))
+    x = r["J0831"]
+    d = pd.DataFrame(x["nominal_data"])
+    assert len(d) == 19 and np.allclose(d.v, observations(KEY, "raw").v)
+    ps = [row[0] for row in x["overview"]["joint"]["peaks"]["(60, 360)"][:3]] + [
+        x["fits"][k]["P"] for k in ("rounded_paper", "best_short")
+    ]
+    h = high_lines(d, ps)
+    print("high lines", h["profile_cost"], flush=True)
+    ecc = [eccentric(d, p) for p in ps]
+    print("eccentric", [(v["P"], v["e"], v["chi2"]) for v in ecc], flush=True)
+    (Z / "extra_lines.json").write_text(
+        json.dumps(dict(high_lines=h, eccentric=ecc), allow_nan=False, indent=2),
+        encoding="utf8",
+        newline="\n",
+    )
+
+
+def predict_nights():
+    """Held-night predictive densities relative to the same flat-velocity model."""
+    r = json.loads((HERE / "evidence.json").read_text(encoding="utf8"))
+    d = pd.DataFrame(r["J0831"]["nominal_data"])
+    days = np.floor(d.t).astype(int)
+    result = {}
+    for name, frame, cor, rate in [
+        ("base", d, 0.0, 48),
+        ("skeptical", observations(KEY, "raw", 30), 20.0, 48),
+    ]:
+        full = marginal(frame, rate, cor)
+        by = {}
+        for n in sorted(days.unique()):
+            train = frame[days != n].reset_index(drop=True)
+            z = marginal(train, rate, cor)
+            gains = {k: float(full["log_BF"][k] - z["log_BF"][k]) for k in z["log_BF"]}
+            by[str(n)] = dict(
+                n_test=int(sum(days == n)),
+                log_predictive_relative_constant=gains,
+                training_peak_weights=z["within_intermediate"],
+            )
+            print(
+                name,
+                n,
+                round(gains["intermediate"] - gains["fast"], 3),
+                round(gains["intermediate"] - gains["jitter"], 3),
+                flush=True,
+            )
+        result[name] = dict(all_data=full, by_day=by)
+    (Z / "pred_nights.json").write_text(
+        json.dumps(result, allow_nan=False, indent=2), encoding="utf8", newline="\n"
+    )
+
+
+def companion():
+    """Use resolved infrared data and the orbital density limit as separate diagnostics."""
+    import requests
+    from scipy.interpolate import interp1d
+
+    urls = {
+        "BHAC15_iso.ukidss": "https://perso.ens-lyon.fr/isabelle.baraffe/BHAC15dir/BHAC15_iso.ukidss",
+        "Table_DA": "https://www.astro.umontreal.ca/~bergeron/CoolingModels/Tables/Table_DA",
+    }
+    for name, url in urls.items():
+        if not (Z / name).exists():
+            r = requests.get(url, timeout=90)
+            r.raise_for_status()
+            (Z / name).write_bytes(r.content)
+    assert (
+        sha(Z / "BHAC15_iso.ukidss")
+        == "e3cd92f709d698c6448a158975558118eb2ae2aec51ae57b57d09bd5a9f2704e"
+    )
+    assert sha(Z / "Table_DA") == "85017c5d59255aa81d378b7e7ad32b8c3345bc07b3e01a5ced4dadcc97fa342b"
+    for k in ["ps1", "uk", "ls"]:
+        f = Z / ("meta_" + k + ".csv")
+        if f.exists():
+            continue
+        if k == "ps1":
+            r = requests.get(
+                "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/mean.csv",
+                params=dict(ra=127.782986, dec=0.225366, radius=15 / 3600),
+                timeout=90,
+            )
+        else:
+            table = "ukidss_dr11plus.lassource" if k == "uk" else "ls_dr10.tractor"
+            sql = f"select * from {table} where ra between 127.779 and 127.787 and dec between 0.222 and 0.229 limit 100"
+            r = requests.get(
+                "https://datalab.noirlab.edu/query/query",
+                params=dict(sql=sql, ofmt="csv", **{"async": "False"}, profile="default"),
+                headers={"X-DL-AuthToken": "anonymous.0.0.anon_access"},
+                timeout=90,
+            )
+        r.raise_for_status()
+        f.write_bytes(r.content)
+
+    def at(k, key, id):
+        df = pd.read_csv(Z / ("meta_" + k + ".csv"), dtype={key: str})
+        match = df[df[key] == id]
+        assert len(match) == 1
+        return match.iloc[0]
+
+    ps = at("ps1", "objID", "108271277829990890")
+    uk = at("uk", "sourceid", "433870468764")
+    ls = at("ls", "ls_id", "10995464739488752")
+    assert uk.framesetid == 433791772767 and all(uk[c + "pperrbits"] == 0 for c in "yjhk")
+    for ra, dec, yr in [
+        (ps.raMean, ps.decMean, 2016 + (ps.epochMean - 57388.5) / 365.25),
+        (uk.ra, uk.dec, uk.epoch),
+        (ls.ra, ls.dec, 2016),
+    ]:
+        dx = (ra - 127.78298583) * 3600 + 0.00534 * (yr - 2016)
+        dy = (dec - 0.22536637) * 3600 + 0.00360 * (yr - 2016)
+        assert np.hypot(dx, dy) < 0.3
+    mag = np.array([ps[c + "MeanPSFMag"] for c in "grizy"] + [uk[c + "apermag3"] for c in "yjhk"])
+    err = np.array(
+        [ps[c + "MeanPSFMagErr"] for c in "grizy"] + [uk[c + "apermag3err"] for c in "yjhk"]
+    )
+    ext = np.array([3.61, 2.59, 1.91, 1.50, 1.25, 1.21, 0.89, 0.56, 0.35])
+    atm = np.loadtxt(Z / "Table_DA", skiprows=2)
+    atm = atm[atm[:, 1] == 7]
+    tracks = {}
+    for block in (Z / "BHAC15_iso.ukidss").read_text().split("t (Gyr) =")[1:]:
+        age = float(block.splitlines()[0])
+        if age in (1.0, 5.0, 10.0):
+            rows = [
+                line
+                for line in block.splitlines()[1:]
+                if line.strip() and not line.lstrip().startswith("!")
+            ]
+            tab = np.loadtxt(rows)
+            tracks[age] = interp1d(tab[:, 0], tab, axis=0)
+    assert len(tracks) == 3
+    cases = []
+    for m1, k, p in [
+        (0.188, 154.707, 85.67927),
+        (0.15, 141.72, 80.85449),
+        (0.24, 167.69, 91.11641),
+    ]:
+        f = k**3 * p * 60 / (2 * np.pi * 1.3271244e11)
+        mmin = brentq(lambda m: m**3 / (m + m1) ** 2 - f, 0.01, 0.6)
+        masses = np.linspace(mmin, 0.6, 401)
+        sep = (1.3271244e11 * (m1 + masses) * (p * 60 / 2 / np.pi) ** 2) ** (1 / 3) / 695700.0
+        q = (masses / m1) ** (1 / 3)
+        rl = sep * 0.49 * q**2 / (0.6 * q**2 + np.log1p(q))
+        geo = []
+        for age, fn in tracks.items():
+            model = fn(masses)
+            ratio = model[:, 4] / rl
+            geo.append(
+                dict(
+                    age=age,
+                    radius=model[0, 4],
+                    lobe=rl[0],
+                    smallest_ratio=ratio.min(),
+                    argmin=masses[ratio.argmin()],
+                    M_K=model[0, 10],
+                )
+            )
+        cases.append(dict(m1=m1, k=k, period=p, min_mass=mmin, grid=geo))
+    tests = []
+    # Grid limit is log g=7. Float the color normalization; no mass or radius from this proxy.
+    for T in [14197, 15028, 17250]:
+        da = interp1d(atm[:, 0], atm[:, [30, 31, 32, 33, 34, 13, 14, 15, 16]], axis=0)(T)
+        for dust in [0.0, 0.02, 0.04]:
+            shape = da + ext * dust
+            offset = np.average((mag - shape)[:5], weights=1 / (err[:5] ** 2 + 0.04**2))
+            pred = shape + offset
+            for mc in [0.0, cases[0]["min_mass"], cases[1]["min_mass"]]:
+                model = pred.copy()
+                if mc:
+                    cool = (
+                        tracks[5.0](mc)[[6, 8, 9, 10]]
+                        + 10
+                        - 5 * np.log10(0.7781834)
+                        + dust * ext[-4:]
+                    )
+                    model[-4:] = -2.5 * np.log10(10 ** (-0.4 * model[-4:]) + 10 ** (-0.4 * cool))
+                tests.append(
+                    dict(
+                        T=T,
+                        EBV=dust,
+                        M2=mc,
+                        predicted=model.tolist(),
+                        chi_opt=np.sum(((mag - model) ** 2 / (err**2 + 0.04**2))[:5]),
+                        chi_IR=np.sum(((mag - model) ** 2 / (err**2 + 0.08**2))[5:]),
+                    )
+                )
+    return dict(
+        geometry=cases,
+        mag=mag.tolist(),
+        err=err.tolist(),
+        SED=tests,
+        excluded_WISE=[ls.fracflux_w1, ls.fracflux_w2],
+        hashes={f: sha(Z / f) for f in [*urls, "meta_uk.csv", "meta_ps1.csv", "meta_ls.csv"]},
+    )
+
+
+def observing_test():
+    """Plan new sequences without trusting a phase extrapolation."""
+    rng = np.random.default_rng(57183)
+    paths = {}
+    # 5-minute cadence with 4-minute integrations and a new independent mean each night.
+    for ndays in [[0], [0, 1.125], [0, 1.0]]:
+        for n in [24, 36, 48]:
+            t = np.concatenate([1440 * day + 5 * np.arange(n) for day in ndays])
+            X = np.repeat(np.eye(len(ndays)), n, axis=0)
+
+            def template(p):
+                ph = 2 * np.pi * t / p
+                return np.stack((np.cos(ph), np.sin(ph)), axis=1) * np.sinc(4 / p)
+
+            periods = [85.679271, 80.854491, 91.116410, 62.572122, 19.504002]
+
+            def resid(p):
+                q = np.linalg.qr(np.column_stack([X, template(p)]))[0]
+                return np.eye(len(t)) - q @ q.T
+
+            matrices = [resid(p) for p in periods]
+            for sigma in [20.0, 40.0, 60.0]:
+                phase = rng.uniform(0.0, 2 * np.pi, 4096)
+                y = 155 * np.stack((np.cos(phase), np.sin(phase)), axis=1) @ template(periods[0]).T
+                y += rng.normal(size=y.shape) * sigma
+                chis = np.array([np.sum((y @ M) ** 2, axis=1) / sigma**2 for M in matrices])
+                gap = np.min(chis[1:], axis=0) - chis[0]
+                paths[f"{int(ndays[-1] * 24)}h_{n}_{int(sigma)}"] = dict(
+                    preferred=np.mean(gap > 0),
+                    gap12=np.mean(gap >= 12),
+                    q10_50_90=np.quantile(gap, [0.1, 0.5, 0.9]).tolist(),
+                )
+    return paths
+
+
+def extend():
+    """Append the secondary evidence without modifying the original orbital fit."""
+    r = json.loads((HERE / "evidence.json").read_text(encoding="utf8"))
+    out = dict()
+    for item, key in [
+        ("tess", "TESS"),
+        ("extra_lines", "spectroscopy"),
+        ("pred_nights", "predictions"),
+        ("eclipses", "occultations"),
+        ("sedcheck", "companion"),
+        ("wider_summary", "repeat_search"),
+    ]:
+        out[key] = json.loads((Z / (item + ".json")).read_text(encoding="utf8"))
+    out["observing_design"] = observing_test()
+    out["frozen_commit"] = "1c2aa68981c6ac9465ce7191ef177f3fb7a74322"
+    for k, a in out["TESS"]["sectors"].items():
+        assert sha(Z / f"tess_{k}.fits") == a["sha"]
+    for k, dig in out["companion"]["hashes"].items():
+        assert sha(Z / k) == dig
+    assert all(len(out["predictions"][k]["by_day"]) == 8 for k in ["base", "skeptical"])
+    r["extension"] = out
+    output(r)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if len(sys.argv) == 1:
+        main()
+    if "challenge" in sys.argv:
+        challenges()
+        predict_nights()
+        (Z / "sedcheck.json").write_text(
+            json.dumps(companion(), allow_nan=False, indent=2), encoding="utf8", newline="\n"
+        )
+    if "extend" in sys.argv:
+        extend()
