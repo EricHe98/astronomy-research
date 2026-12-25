@@ -40,3 +40,35 @@ All 2,214 selected files arrived. Of 1,144 stars, 945 had at least three usable 
 4. J065759.52−050454.3, Gaia 3101596034218137728, has two sequences. The best short fit at 34.57 min barely improves over 211 min (Δχ² 4.09, zero residual degrees of freedom). Two shorter DR20 sequences are available. Add them as extra epochs on the same instrument and look for independent photometric or spectroscopic evidence. A 34.57 min orbit would predict modulation near 41.7 cycles/day or 83.3 for two maxima per cycle. Test the whole alias range and admit no association from a single selected periodogram peak.
 
 Retain a 15 km/s floor, compare a larger floor and leave visits out as warranted. The extra checks of ambiguous runners-up are retrospective and cannot turn failed primary tests into a blind recovery. No outreach or submission.
+
+## Retrospective adjudication · 25 December 2026
+
+**Outcome.** Zero defensible sub-hour systems. Separately, the evidence supports a **probable 85.68-minute orbit for J0831+0013**. This result revises a published interpretation of a known star. It is outside the original target band. The short-period threshold failed and remains failed. A faster series with much shorter exposures and additional nights would reopen the primary search.
+
+| Lead | Decision after the reserved tests |
+|---|---|
+| J1926 | Reject. The four Hα neighborhoods on MJD 59366 have median fluxes between −8.8 and +0.93 with peaks up to 830 in the same pipeline units. On the triggering pair the shift collapses from 994 to 66 km/s when Hα is removed. The other three lines give no comparable reversal. |
+| J1433 | Known eclipsing system with a substellar donor and 78.1 min orbit. No independent new claim. |
+| J0657 | Reject a secure short orbit. Three additional accepted spectra bring the total to ten. χ² = 10.39 at 18.23 min and 10.00 at 217.06 min. Gaia's 76 visits and 450 usable ZTF points independently peak near 187.25 min in exploratory scans. DR4 already favors an eclipsing classification. Neither supports the predicted 34.57 min modulation. The brightness period need not be the orbital period. |
+| J0831 | Six Sloan velocities admit 19 or 86 minutes. DESI independently favors 85.68 and rejects the sub-hour solution. Keep as a revised orbit only. |
+
+J0657 has a variable neighbor 5.9″ away. Of five ZTF DR24 object IDs within 2″, four returned 509 rows before filtering. Repeated requests for 411204100011640 timed out even at 300 s. The missing series has a catalogue count of 913, which may include unreleased visits. The ZTF check is partial. There is no inference from the missing data.
+
+### What changed the interpretation of J0831
+
+1. The six public DR20 spectra and the DR19 variability flag overlap. Use the earlier team’s identification. We matched 13 exposure rows in Swan et al. by WDJ name and verified the DESI target identifier on each frame. The first comparison used their velocities, followed by our own extractions. Only comparison **across** the observatories uses new spectra. The independent DESI search favors the same 85.68-minute peak as the combined fit. Its 91.12-minute rival lies just 3.90 higher in χ² until Sloan is included.
+2. We searched J0831+0013, the full WDJ and Sloan names, the Gaia and DESI identifiers, GALEX J083107.8+001333 and coordinates. SIMBAD returned five papers, including the subdwarf and Gaia lists, Kilic and Adamane Pallathadka. A full-text WDJ-name check of the [Jiang et al. paper](https://arxiv.org/pdf/2509.01933#page=8) found Fig. 12 and §6.2 **after** we had fit the DESI data. The paper credits seven velocities and cautions against treating the period as settled. Its bibliography was a material gap in an identifier-only search. No exact priority claim follows from the available indexes.
+3. The [authors' archive](https://zenodo.org/records/15517675) names five periods. We used the filenames as comparison centers, giving each ±0.144 min. This is twice the half-width of rounding to 0.0001 d. The preferred filename gives 62.568 min, while the paper gives 62.64 when converted literally. The comparison in the figure permits 62.568–62.712. The original seven-row table could not be fetched from the CDS mirrors. We do not claim to recreate the published fit or know exactly which seven of the eight validation exposures were used. Excluding all eight is the conservative overlap test.
+
+| Jiang archive center (min) | 33.641 | 37.200 | 62.568 | 76.542 | 151.380 |
+|---|---:|---:|---:|---:|---:|
+| Lowest joint χ² nearby | 152.87 | 160.37 | 228.96 | 73.33 | 203.76 |
+
+The later joint comparison is retrospective. The 85.68-minute orbit was **not** frozen before opening DESI, nor was a particular brightness phase. The period, amplitude and phase in panel A come from DESI alone, but the target was selected using Sloan. The seven early DESI measurements used by Jiang cannot count as an entirely new sample. The reversal seen by Sloan and the five later DESI spectra give the earlier proposal a direct test.
+
+### Checks that could have failed
+
+- A direct integrated line-profile fit to the six Sloan spectra gave χ² of 4,023 at 85.68 minutes, 4,196 at 62.712 and 4,160 at 19.18, with 5,300 nominal degrees of freedom. At 80.85 and 91.12 the costs were 4,033 and 4,037. Same pixels, simplified line shapes and correlated spectral errors. Treat this as a check of smearing only. The two legacy benchmarks barely distinguish their true periods from 72.82 minutes by broadening alone (differences 0.85 and 0.62).
+- A skeptic could argue that one night fixes the cycle count. Every night deletion favors 85.68 minutes, but DESI alone gives only 80% of the intermediate-period weight to that peak. Enlarging the floor makes neighboring cycles appreciable. Report a probable orbit and require new spectroscopy before precision use.
+- We first tested light curves at the published-velocity fit (85.67883 min) and other aliases. Twice-frequency single-test p values were 0.032 in Gaia and 0.059 in ZTF. Retesting at the re-extracted period gave 0.012 and 0.328. In a later signed test at the predicted tidal phase, the semi-amplitudes were 5.06 and 4.15 millimagnitudes (two-sided p = 0.0035 and 0.163). Varying the fitted spectroscopic clock within its local covariance changes the central 68% of the Gaia estimates to 0.99–4.88 millimagnitudes. These are phase-sensitivity ranges, not total measurement errors. We inspected multiple periods and harmonics. No claim of a photometric detection.
+- Spectra show one moving set of absorption lines. A close pair diluted by a third star, a low-mass ordinary companion, accretion or complex magnetic line structure would change the interpretation. There is no classification of the unseen body from a velocity curve alone. A second independent spectroscopic season with short integrations, plus higher signal-to-noise line diagnostics, would decide much more than further reprocessing.

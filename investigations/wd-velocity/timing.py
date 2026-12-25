@@ -58,14 +58,17 @@ def screen(data, scale, need=3):
     delta = abs(v[i] - v[j])
     sn = delta / np.hypot(e[i], e[j])
     usable = np.array(
-        [np.count_nonzero(np.abs(t - (t[l] + t[r]) / 2) < 3 * 3600) >= need for l, r in zip(i, j)]
+        [
+            np.count_nonzero(np.abs(t - (t[left] + t[r]) / 2) < 3 * 3600) >= need
+            for left, r in zip(i, j)
+        ]
     )
     order = np.argmax(np.minimum(sn / 4, delta / 180) * usable)
-    l, r = i[order], j[order]
+    left, r = i[order], j[order]
     z.update(
         swing=float(delta[order]),
         score=float(sn[order]),
-        elapsed=(t[r] - t[l]) / 60,
+        elapsed=(t[r] - t[left]) / 60,
         alert=bool(np.any(usable & (delta >= 180) & (sn >= 4))),
     )
     for k in range(1, len(t) - 1):
@@ -110,13 +113,13 @@ def band(t, s, v, e, periods):
         lo = np.zeros(len(j))
         hi = np.hypot(g[j], h[j]) / cap[j]
         for _ in range(24):
-            l = (lo + hi) / 2
-            m = (A[j] + l) * (B[j] + l) - D[j] ** 2
-            a = ((B[j] + l) * g[j] - D[j] * h[j]) / m
-            b = ((A[j] + l) * h[j] - D[j] * g[j]) / m
+            lagrange = (lo + hi) / 2
+            m = (A[j] + lagrange) * (B[j] + lagrange) - D[j] ** 2
+            a = ((B[j] + lagrange) * g[j] - D[j] * h[j]) / m
+            b = ((A[j] + lagrange) * h[j] - D[j] * g[j]) / m
             too = np.hypot(a, b) > cap[j]
-            lo = np.where(too, l, lo)
-            hi = np.where(too, hi, l)
+            lo = np.where(too, lagrange, lo)
+            hi = np.where(too, hi, lagrange)
         u[j] = a
         z[j] = b
     chi = (y * y) @ w - 2 * (u * g + z * h) + u * u * A + 2 * u * z * D + z * z * B

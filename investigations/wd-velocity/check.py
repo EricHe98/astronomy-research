@@ -15,7 +15,7 @@ def coverage(q):
     x = valid(q)
     t = x.t.to_numpy()
     i, j = pairs(x)
-    return any(np.sum(abs(t - (t[l] + t[r]) / 2) < 10800) >= 3 for l, r in zip(i, j))
+    return any(np.sum(abs(t - (t[left] + t[r]) / 2) < 10800) >= 3 for left, r in zip(i, j))
 
 
 def review(q, scale):
