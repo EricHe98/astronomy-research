@@ -53,7 +53,7 @@ fig.text(0.055, 0.946, "Is one star lighting up the other?", weight="bold", size
 fig.text(
     0.055,
     0.90,
-    "MGAB-V1222   /   Probable heated binary. A moving hydrogen line follows the known 3.12-hour brightness cycle.",
+    "MGAB-V1222   /   Probable heated binary. The light repeats in 3.12 hours. A 6.24-hour orbit remains possible.",
     size=13,
     color=dim,
 )
@@ -231,7 +231,97 @@ D.legend(
 fig.text(
     0.055,
     0.029,
-    "Six strong Hα peaks shown with approximate errors. Fits use all 11 profiles. Bands vary speed and offset by one marginal error each.",
+    "D   Six strong Hα peaks shown with approximate errors. Fits use all 11 profiles. Bands vary speed and offset by one marginal error each.",
+    size=9.6,
+    color=dim,
+)
+# Make room for the retrospective tests at the original physical panel scale.
+fig.set_size_inches(14, 14.15)
+for axis in fig.axes:
+    l, b, w, h = axis.get_position(original=True).bounds
+    axis.set_position([l, (10 * b + 4.15) / 14.15, w, 10 * h / 14.15])
+for label in fig.texts:
+    x0, y0 = label.get_position()
+    label.set_position((x0, (10 * y0 + 4.15) / 14.15))
+fig.artists[0].set_ydata([(10 * 0.878 + 4.15) / 14.15] * 2)
+z = r["scrutiny"]["alias"]
+E = panel(
+    [0.10, 0.076, 0.368, 0.151],
+    "E   Would the velocity reverse next cycle?",
+    "5-minute spectra predicted from the last three nights. Bars show 95%.",
+)
+E.axhline(0, c=dim, lw=0.8)
+E.axvspan(1.5, 3.5, color=pale, alpha=0.36)
+for key, color, dx, mark, tag in [
+    ("short", teal, -0.09, "o", "3.12 h"),
+    ("long", warm, 0.09, "D", "6.24 h"),
+]:
+    rows = z["reference"][key]["new_night"]
+    vv = np.array([q["v"] for q in rows if q["cycle"] in [0.25, 0.75, 1.25, 1.75]])
+    E.errorbar(
+        np.arange(4) + dx,
+        vv[:, 2],
+        np.array([vv[:, 2] - vv[:, 0], vv[:, 4] - vv[:, 2]]),
+        color=color,
+        fmt=mark,
+        ms=6,
+        mew=1,
+        capsize=3,
+        lw=1.3,
+        label=tag,
+    )
+E.set(
+    xlim=(-0.5, 3.5),
+    ylim=(-750, 945),
+    xticks=range(4),
+    xticklabels=["0.25", "0.75", "1.25", "1.75"],
+    yticks=[-600, -300, 0, 300, 600],
+    xlabel="Brightness cycles from a minimum like the first night’s",
+    ylabel="Receding ↑  (km/s)",
+)
+E.legend(loc="upper center", fontsize=9.5, ncol=2)
+F = panel(
+    [0.637, 0.076, 0.308, 0.151],
+    "F   One weak night tips the balance",
+    "Free velocity phase. Positive scores favor 3.12 h.",
+)
+F.grid(False)
+F.axvline(0, c=dim, lw=1.0)
+for key, col, offset, symbol, label in [
+    ("reference", teal, -0.09, "o", "Reference"),
+    ("loose", warm, 0.09, "D", "Larger errors + sky"),
+]:
+    val = z[key]["delta"]
+    F.scatter(
+        [val["logZ"], val["first_intermittent"], *val["omit"].values(), val["two_strong"]],
+        np.arange(7) + offset,
+        c=col,
+        marker=symbol,
+        s=32,
+        label=label,
+        zorder=4,
+    )
+F.set(
+    xlim=(-1.05, 3.75),
+    ylim=(6.55, -1.95),
+    yticks=range(7),
+    yticklabels=[
+        "All four nights",
+        "Line may vanish¹",
+        "Omit 59273",
+        "Omit 59274",
+        "Omit 59275",
+        "Omit 59293",
+        "Strong nights only",
+    ],
+    xlabel="Log evidence for 3.12 h minus 6.24 h",
+)
+F.tick_params(axis="y", labelsize=9.5)
+F.legend(loc="upper center", fontsize=9.1, ncol=2, columnspacing=1, handletextpad=0.25)
+fig.text(
+    0.055,
+    0.014,
+    "E   Conditional predictions, excluding MJD 59273. The line may be too faint to measure.      ¹ F   Equal prior odds of no narrow line on 59273.",
     size=9.6,
     color=dim,
 )

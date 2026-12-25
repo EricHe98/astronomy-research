@@ -91,9 +91,51 @@ def main():
     # For line model variants the pixels are the same. Keep them once only.
     for name in ["fine", "stress", "linear", "sky", "unsmeared"]:
         report[name].pop("points")
+
+    # Retrospective tests. Require the entire grid, not a partially completed run.
+    def read_check(name):
+        return json.loads((Z / (name + ".json")).read_text(encoding="utf8"))
+
+    alias, odd, prior = map(read_check, ["alias26", "odd26", "bibliography"])
+    assert set(alias) == {"reference", "fine", "sky", "loose", "gamma400", "gamma600", "Hbeta"}
+    cycle = np.array([(r["t"] - 59276) * 1440 / PER - 0.335 for r in report["rows"]])
+    assert np.array_equal(np.floor(cycle), [-22] * 2 + [-15] * 2 + [-7] * 4 + [131] * 3)
+    ref = alias["reference"]
+    assert abs(alias["fine"]["delta"]["logZ"] - ref["delta"]["logZ"]) < 0.05
+    for name in ["reference", "sky", "loose", "Hbeta"]:
+        v = alias[name]["delta"]
+        assert v["logZ"] > 0 and v["two_strong"] < 0 and v["omit"]["59273"] < 0
+        assert v["strong_locked"] > 0
+        assert np.isclose(v["predict_omitted"]["59273"], v["logZ"] - v["omit"]["59273"])
+        for branch in ("short", "long"):
+            y = alias[name][branch]["new_night"]
+            assert len(y) == 24 and np.allclose([p["cycle"] for p in y[:2]], cycle[:2])
+            assert all(np.all(np.diff(r["v"]) >= 0) for r in y)
+    assert [odd[k]["N"] for k in ("Gaia", "r", "TESS")] == [76, 742, 17199]
+    vac = prior["catalogs"]["DA_DWD_DR19-1.0.1.fits"]
+    assert [(s["matches"], s["J0831"]) for s in vac] == [(0, 1), (0, 5)]
+    assert sorted(q["mjd"] for q in prior["catalogs"]["SnowWhite19.fits.gz"][0]["values"]) == [
+        59273,
+        59274,
+        59275,
+        59293,
+    ]
+    report["scrutiny"] = dict(
+        baseline="516b041",
+        retrospective=True,
+        cycles=cycle.tolist(),
+        alias=alias,
+        alternate=odd,
+        priority=prior,
+    )
     file = Path(__file__).with_name("evidence.json")
     if file.exists():
         old = json.loads(file.read_text(encoding="utf8"))
+        if "scrutiny" in old:
+            previous = old["scrutiny"]["priority"]
+            assert previous == prior, (
+                "Catalogue or paper changed. Inspect before replacing the archived results."
+            )
         for a, b in zip(old["rows"], report["rows"], strict=True):
             assert a["sha"] == b["sha"] and a["exp"] == b["exp"], "Spectrum changed"
         if old["light"]["hashes"] != photo["hashes"] or any(
