@@ -147,6 +147,7 @@ def linefits(data, power=17):
         ("linear", 2123, 1.0, 1, 1.0, 54.0),
         ("noise", 2123, 1.5, 2, 1.0, 54.0),
         ("paschen", 2123, 1.0, 2, 0.5, 54.0),
+        ("no_pa14", 2123, 1.0, 2, None, 54.0),
         ("resolution", 2123, 1.0, 2, 1.0, 75.0),
     ]:
         r = windows(data, degree, pa)
@@ -160,7 +161,7 @@ def linefits(data, power=17):
             fits[name]["power"] = n
         delta = np.array([v["log_evidence"] for v in fits.values()])
         mass = {}
-        for prior, key in [(0.2, "nominal"), (0.01, "skeptical")]:
+        for prior, key in [(1 / len(MODELS), "nominal"), (0.01, "skeptical")]:
             p = np.r_[prior, np.full(5, (1 - prior) / 5)]
             mass[key] = np.exp(delta + np.log(p) - logsumexp(delta + np.log(p)))
         output[label] = dict(fits=fits, weights=mass)
@@ -175,7 +176,7 @@ def linefits(data, power=17):
                 )
                 for k in ["annulus", "triplet", "paschen"]
             }
-            output[label]["axis"] = {k: r[k] for k in ["v", "w", "j", "y", "cov"]}
+            output[label]["axis"] = {k: r[k] for k in ["v", "w", "j", "y", "cov", "flux_ratio"]}
         print(label, delta.round(3), [round(v.get("ess", -1)) for v in fits.values()], flush=True)
     return output
 
@@ -367,7 +368,7 @@ def stress(data, profiles, power=18):
         logs = np.r_[
             [profiles[name]["fits"][k]["log_evidence"] for k in MODELS], fit["log_evidence"]
         ]
-        priors = np.array([0.2, 0.01])
+        priors = np.array([1 / (len(MODELS) + 1), 0.01])
         odds = np.log(priors / (1 - priors)) + np.log(6) + logs[0] - logsumexp(logs[1:])
         out[name] = dict(
             fit=fit, power=n, seed=seed, step=step, ring_weights=1 / (1 + np.exp(-odds))
@@ -379,7 +380,7 @@ def stress(data, profiles, power=18):
     for j in range(3):
         take = r["j"] != j
         sub = {k: r[k][take] for k in ["v", "j", "y", "dl"]}
-        sub["cov"] = r["cov"][take][:, take]
+        sub["cov"] = r["null_cov"][take][:, take]
         pred = np.exp(-0.5 * ((sub["v"][:, None] - [-450, 450]) / 155) ** 2).sum(1)
         wt = pred / np.diag(sub["cov"])
         out["without_" + str(j)] = (wt @ sub["y"]) / np.sqrt(wt @ sub["cov"] @ wt)

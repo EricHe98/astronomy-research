@@ -77,7 +77,7 @@ text(0.054, 0.961, "J0413+0721    /    Probable warm debris around a white dwarf
 text(
     0.055,
     0.926,
-    "Calcium emits and absorbs light. A second telescope sees the extra infrared glow expected from warm dust.",
+    "Established infrared excess   ·   Probable Ca II emission on one night   ·   Suggestive evidence for orbiting gas",
     11.6,
     muted,
 )
@@ -142,8 +142,8 @@ title(
     0.542,
     0.869,
     "B",
-    "Broad emission at three calcium lines",
-    "Both orbiting gas and magnetic splitting can produce these peaks.",
+    "Three calcium lines stacked from one night",
+    "The open point omits the suspect 8554.6 Å pixel from the +300 km/s bin.",
 )
 b = axes(0.587, 0.591, 0.369, 0.207)
 model = o["profiles"]["main"]
@@ -171,9 +171,29 @@ b.errorbar(
     color=ink,
     capsize=2,
     elinewidth=1.2,
-    label="Sloan, 3 lines stacked",
+    label="Sloan, 1 Nov 2024",
     zorder=4,
 )
+check = review["spike"]["coadd"]["panel_b"]
+for name in ["full", "dropped"]:
+    point = check[name]
+    if name == "full":
+        assert np.isclose(point["flux"], 1 + (L @ y)[8])
+    else:
+        b.errorbar(
+            point["velocity"],
+            point["flux"],
+            yerr=point["error"],
+            fmt="o",
+            ms=6.0,
+            mec=gold,
+            mew=1.4,
+            mfc="white",
+            color=gold,
+            capsize=2,
+            elinewidth=1,
+            zorder=6,
+        )
 for k, c, style, label in [
     ("annulus", teal, "-", "Orbiting ring"),
     ("magnetic", gold, "--", "Magnetic calcium"),
@@ -192,12 +212,13 @@ b.set(xlim=(-740, 740), xlabel="Line-of-sight velocity (km/s)", ylabel="Flux / l
 b.set_ylim(min(0.89, b.get_ylim()[0] - 0.015), b.get_ylim()[1] + 0.17)
 b.legend(ncol=2, loc="upper center", columnspacing=1.4, handlelength=2.3, borderpad=0.19)
 rule(0.508)
+reg = d["require_bright_reference"]["three"]
 title(
     0.054,
     0.476,
     "C",
     "A second telescope sees the infrared rise",
-    "Models use older infrared data. Shading shows prediction uncertainty.",
+    f"Teal rings · 65 registered images give {reg['amp']:.2f} ± {reg['noise']:.2f} × the predicted excess.",
 )
 a = axes(0.096, 0.168, 0.38, 0.237)
 q = d["spherex"]["bins"]
@@ -238,9 +259,9 @@ a.errorbar(
     capsize=2.3,
 )
 a.errorbar(
-    wave,
-    obs,
-    err,
+    wave[:-1],
+    obs[:-1],
+    err[:-1],
     color=ink,
     marker="o",
     ms=4.3,
@@ -250,7 +271,22 @@ a.errorbar(
     capsize=2.5,
     zorder=4,
 )
-a.set(xlim=(0.67, 5.0), ylim=(0, 238), xlabel="Wavelength (μm)", ylabel="Flux density (μJy)")
+a.errorbar(
+    wave[-1],
+    obs[-1],
+    err[-1],
+    fmt="o",
+    mfc="white",
+    mec=ink,
+    ms=6,
+    mew=1.5,
+    color=ink,
+    capsize=2.5,
+    zorder=5,
+    label="Raw WCS only",
+)
+a.scatter(wave[5:8], obs[5:8], facecolors="none", edgecolors=teal, s=128, lw=1.25, zorder=6)
+a.set(xlim=(0.67, 5.0), ylim=(0, 265), xlabel="Wavelength (μm)", ylabel="Flux density (μJy)")
 a.legend(
     loc="upper left", fontsize=8.9, ncol=2, columnspacing=1.15, borderpad=0.22, handlelength=2.3
 )
@@ -259,7 +295,7 @@ title(
     0.476,
     "D",
     "Does the glow move with the star?",
-    "A fixed contaminant fits worse. The last sky pass is offset.",
+    "One fixed contaminant fits worse. Larger errors narrow the gap.",
 )
 a = axes(0.588, 0.168, 0.363, 0.237)
 test = review["tracking"]
@@ -310,7 +346,7 @@ for i, (pt, txt) in enumerate(zip(observed[[0, 3]], ["UKIDSS  2005", "SPHEREx  2
     )
     a.text(pt[0] + [0.02, -0.97][i], pt[1] + [0.18, -0.50][i], txt, fontsize=9.6, fontweight="bold")
 a.plot(*pm.T, "o-", color=teal, mfc="white", mew=1.9, lw=1.9, label="Gaia motion")
-a.plot(*blend.T, "s", color=gold, mfc="white", mew=1.5, lw=1.6, label="Best fixed blend")
+a.plot(*blend.T, "s", color=gold, mfc="white", mew=1.5, lw=1.6, label="One fixed blend")
 a.set(
     xlim=(-1.56, 1.56),
     ylim=(-0.97, 0.97),

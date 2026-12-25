@@ -6,16 +6,30 @@ import numpy as np
 import pandas as pd
 from astropy.io import fits
 from astropy.io.votable import parse_single_table
-from gas_spx import DEC, RA, P
+from gas_spx import ARC, DEC, POS, RA, P
 from scipy.interpolate import RegularGridInterpolator
 from scipy.optimize import least_squares
 from scipy.special import expit, logsumexp
 
 
 def phot():
-    ps = pd.read_csv(P / "ps1.csv").sort_values("nDetections").iloc[-1]
-    gaia = pd.read_csv(P / "gdr3.csv").iloc[0]
-    k = pd.read_csv(P / "gcs.csv").iloc[0]
+    def select(name, key, expected):
+        # Read IDs as strings. A mixed-type pandas row can round a 64-bit ID.
+        rows = pd.read_csv(P / (name + ".csv"), dtype={key: str})
+        matches = rows[rows[key] == expected]
+        assert len(matches) == 1, f"missing or duplicate {name} counterpart"
+        return matches.iloc[0]
+
+    ps = select("ps1", "objID", "116820633605753453")
+    gaia = select("gdr3", "source_id", "3297624010960666624")
+    k = select("gcs", "sourceid", "442399812861")
+    assert int(k.framesetid) == 442381638589
+    pm = np.array([gaia.pmra, gaia.pmdec]) / 1000
+    for pos, dt in [
+        ([ps.raMean, ps.decMean], (ps.epochMean - 57388.5) / 365.25),
+        ([k.ra, k.dec], k.epoch - 2016.0),
+    ]:
+        assert np.linalg.norm((pos - POS) * ARC - pm * dt) < 0.5, "counterpart off Gaia track"
     allwise = pd.read_csv(P / "allwise.csv")
     b = allwise.iloc[np.argmin(np.hypot(allwise.ra - RA, allwise.dec - DEC))]
     mag = np.r_[
@@ -210,6 +224,7 @@ def evaluate(kind, tfix=None, floor=0.10, **kwargs):
         model=flux(seq[best] + 5 * np.log10(d / 10) + e * ext[-3:]),
         per_type=dict(zip(seq, ln)),
     )
+    alt["template_chi2"] = np.sum(((y - alt["model"]) / sigma) ** 2)
     gap = dust["logz"] - alt["logz"]
     return dict(
         kind=kind,
@@ -352,7 +367,13 @@ def geometry(s, star, annulus, forecast):
                 overlap=bool(rin > radius and rout > x[k] and rin < 1),
             )
         )
-    return dict(flux=y, cov=V, free=dict(chi2=chi[i], T=temps[i], R=np.sqrt(area[i])), passive=rows)
+    return dict(
+        limits=tilt(star, annulus, rows[6]["dust_in"]),
+        flux=y,
+        cov=V,
+        free=dict(chi2=chi[i], T=temps[i], R=np.sqrt(area[i])),
+        passive=rows,
+    )
 
 
 def review(s, annulus, meta):
@@ -370,3 +391,129 @@ def review(s, annulus, meta):
             f = predictive(s, star, floor)
             out.append(dict(solution=star, prediction=f, geometry=geometry(s, star, annulus, f)))
     return out
+
+
+def methane(table, star):
+    # Retrospective shape-only test, no distance/radius penalty for the T dwarf.
+    from gas_spx import group
+    from source import F
+
+    spectrum = np.loadtxt(F / "atmo1100.txt")
+    lam = spectrum[:, 0] / 1e4
+    fnu = spectrum[:, 1] * lam**2
+    assert np.all(np.diff(lam) > 0) and lam[0] < 2.8 and lam[-1] > 4
+    use = table.query("status=='ok' and nref>0 and 3.0<=wl<3.68").copy()
+    g, t, p, e = star["x"]
+    w = use.wl.to_numpy()
+    stellar = wd_spectrum(star["kind"], star["x"], w)
+    trans = 10 ** (-0.4 * e * np.interp(w, [2.2, 3.35, 4.6], [0.35, 0.19, 0.15]))
+    dust = blackbody(*star["dust"]["best"], 1000 / p, w) * trans
+    # Approximate filter response by a Gaussian at the delivered width.
+    R = np.exp(
+        -0.5 * ((lam[None, :] - w[:, None]) / (use.bw.to_numpy()[:, None] / 2.355)) ** 2
+    ) * np.gradient(lam)
+    dwarf = ((R @ fnu) / R.sum(1)) * trans
+    use["bin_id"] = np.searchsorted([3.21, 3.4], w)
+    use["wd"], use["thermal"], use["atmo"] = stellar, dust, dwarf
+    groups = []
+    for _, b in use.groupby("bin_id"):
+        d = group(b)
+        for key in ["wd", "thermal", "atmo"]:
+            d[key] = np.average(b[key], weights=b.error**-2)
+        d["npass"] = b.season.nunique()
+        groups.append(d)
+
+    def vec(key):
+        return np.array([d[key] for d in groups])
+
+    y = vec("mean") - vec("wd")
+    V = (
+        np.diag(vec("noise") ** 2)
+        + np.outer(vec("scale"), vec("scale"))
+        + 0.07**2 * np.outer(vec("wd"), vec("wd"))
+    )
+    W = np.linalg.inv(V)
+    l, c, r = vec("wl")
+    contrast = np.array([(r - c) / (r - l), -1, (c - l) / (r - l)])
+
+    def shape(k):
+        a = vec(k)
+        scale = max(0.0, (a @ W @ y) / (a @ W @ a))
+        return dict(
+            fit=scale * a,
+            chi2=(y - scale * a) @ W @ (y - scale * a),
+            depression=contrast @ (scale * a),
+        )
+
+    return dict(
+        groups=groups,
+        cov=V,
+        excess=y,
+        contrast=contrast @ y,
+        error=np.sqrt(contrast @ V @ contrast),
+        thermal=shape("thermal"),
+        dwarf=shape("atmo"),
+    )
+
+
+def atmosphere_null(data):
+    """Put emission-free H/He spectra on the actual BOSS pixel/variance grid."""
+    import tarfile
+
+    from gas_measure import CA, measures, region
+    from source import F
+
+    w, y, iv, mask = data
+    area = (w > 8320) & (w < 8850) & (iv > 0)
+    side = area & (np.abs(w[:, None] - CA).min(1) > 23)
+    output = []
+    with tarfile.open(F / "he-grid_v3.tar") as tar:
+        for code in ["300", "050", "020"]:
+            path = f"models/800_{code}_ML125"
+            series = tar.extractfile(path).read().decode("ascii").split("Effective temperature")
+            grid = np.fromstring(series[0], sep=" ")
+            air = grid[1:]
+            assert len(air) == grid[0] == 2711
+            # Air to vacuum via the optical refractive index near 855 nm.
+            vac = air * 1.0002747
+            for T in [12000, 13000, 14000]:
+                (row,) = [r for r in series[1:] if float(r.split()[1]) == T]
+                header, body = row.split("\n", 1)
+                fnu = np.fromstring(body, sep=" ")
+                assert len(fnu) == len(air) and float(header.split()[4]) == 1e8
+                # The atmosphere samples are too coarse for narrow-line tests.
+                model = np.interp(w, vac, fnu / vac**2)
+                model *= np.median(y[side] / model[side])
+
+                def check(strict):
+                    r = region((w, model, iv, mask), strict=strict)
+                    q = measures(r)
+                    return dict(area=q["total"], z=q["z"], members=q["members"])
+
+                output.append(
+                    dict(
+                        T=T,
+                        He_H=float(header.split()[-1]),
+                        file=path,
+                        samples=int(sum((vac > 8400) & (vac < 8770))),
+                        normal=check(False),
+                        strict=check(True),
+                    )
+                )
+    return output
+
+
+def tilt(star, annulus, rin):
+    # Solve GM sin^2(i)/v_projected^2 = R, for the median speed and its
+    # marginal 16th/84th percentiles. These are conditional geometric limits.
+    def threshold(which, R):
+        speeds = np.array(annulus[which][1:4])
+        return np.rad2deg(np.arcsin(speeds * np.sqrt(R * 695700 / (1.3271244e11 * star["mass"]))))
+
+    return dict(
+        dust_inner=rin,
+        clear_deg=threshold("inner", star["Rsun"]),
+        reach_deg=threshold("outer", rin),
+        mass=star["mass"],
+        radius=star["Rsun"],
+    )

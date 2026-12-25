@@ -46,6 +46,8 @@ def retrieve(path, url, params=None, headers=None, post=False):
                     _ = h[-1].data
                     if path.name.startswith("spFrame"):
                         assert h[0].data.shape == (500, 4128)
+            if path.name == "atmo1100.txt":
+                assert b"teff = 1100 K" in v[:500] and b"logg = 5 " in v[:500]
             if path.suffix == ".csv":
                 assert (
                     v[:1] != b"<"
@@ -220,6 +222,18 @@ def review_inputs(fetch=False):
         path = add(name)
         if fetch:
             retrieve(path, SDSS + "fields/103XXX/103932/" + name)
+    model_grid = add("he-grid_v3.tar")
+    t_dwarf = add("atmo1100.txt")
+    if fetch:
+        retrieve(
+            model_grid,
+            "https://warwick.ac.uk/fac/sci/physics/research/astro/people/tremblay/modelgrids/he-grid_v3.tar",
+        )
+        retrieve(
+            t_dwarf,
+            "https://svo2.cab.inta-csic.es/theory/newov2/ssap.php",
+            dict(model="atmo2020_ceq", fid=13, format="ascii"),
+        )
     path = add("gaia4.csv")
     if fetch:
         query = f"select top 50 * from gaiadr4.gaia_source where 1=contains(point('ICRS',ra,dec),circle('ICRS',{POS},{25 / 3600.0}))"

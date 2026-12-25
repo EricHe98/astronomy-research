@@ -263,7 +263,7 @@ def positions(s, uk):
     r = s["centroid"]["red"]
     mu = pd.read_csv(P / "field.csv")
     m = mu[mu.source_id == 3297624010960666624].iloc[0]
-    red = np.array([m.pmra, m.pmdec]) * 0.010
+    red = np.array([m.pmra, m.pmdec]) * ((r["mean_year"] - 2016.0) / 1000)
     ukpos = uk["propagated"]
 
     def run(floor):
@@ -314,8 +314,8 @@ def independent(s, models):
         change = np.array([d["scale"] for d in s["bins"]])
         covariance = np.diag(noise**2) + np.outer(change, change) + 0.07**2 * np.outer(star, star)
 
-        def fit(wmin):
-            ok = w > wmin
+        def fit(wmin, wmax=np.inf):
+            ok = (w > wmin) & (w < wmax)
             precision = np.linalg.inv(covariance[ok][:, ok])
             a = thermal[ok]
             y = (measured - star)[ok]
@@ -326,11 +326,19 @@ def independent(s, models):
                 noise=width,
                 chi_wd=y @ precision @ y,
                 chi_pred=(y - a) @ precision @ (y - a),
+                chi_fit=(y - amp * a) @ precision @ (y - amp * a),
                 n=ok.sum(),
             )
 
         result.append(
-            dict(star=star, warm=thermal, red=fit(2.45), all_channels=fit(0.0), cov=covariance)
+            dict(
+                star=star,
+                warm=thermal,
+                red=fit(2.45),
+                three=fit(2.45, 3.82),
+                all_channels=fit(0.0),
+                cov=covariance,
+            )
         )
     return result
 
@@ -361,6 +369,58 @@ def inspect_fiber():
         )
 
 
+def pixel_audit(data):
+    """Use the same four-window baseline as panel B. Do not fit Pa14 as Ca."""
+    from gas_measure import measures
+
+    r = gas_models.windows(data)
+    i = np.argmin(abs(r["w"] - 8554.605))
+    assert abs(r["w"][i] - 8554.605) < 0.01 and r["j"][i] == 1
+
+    def run(drop):
+        take = (r["j"] < 3) & ((np.arange(len(r["w"])) != i) if drop else True)
+        q = {k: r[k][take] for k in ["v", "j", "y", "dl"]}
+        q.update({k: r[k][take][:, take] for k in ["cov", "null_cov"]})
+        q.update(scale=r["scale"], snr=r["snr"])
+        b = ((q["v"] >= 240) & (q["v"] < 360)) / np.diag(q["cov"])
+        b /= b.sum()
+        return dict(
+            measure=measures(q),
+            velocity=b @ q["v"],
+            flux=1 + b @ q["y"],
+            error=np.sqrt(b @ q["cov"] @ b),
+            n=int(sum(b > 0)),
+        )
+
+    return dict(
+        w=r["w"][i],
+        v=r["v"][i],
+        ratio=1 + r["y"][i],
+        null_z=r["y"][i] / np.sqrt(r["null_cov"][i, i]),
+        full=run(False),
+        dropped=run(True),
+    )
+
+
+def spectrum_identity(h):
+    header = h[0].header
+    row = h[2].data[0]
+    assert int(row["SDSS_ID"]) == 76299650 and int(row["CATALOGID"]) == 63050395130112188
+    assert int(row["MJD"]) == int(header["MJD"]) == 60615 and int(header["FIELDID"]) == 103932
+    # Primary RA/DEC are the field centre. RACAT/DECCAT locate the source.
+    cat = np.array([row["RACAT"], row["DECCAT"]])
+    plug = np.array([header["PLUG_RA"], header["PLUG_DEC"]])
+    assert np.linalg.norm((cat - gas_spx.POS) * gas_spx.ARC) < 0.05
+    assert np.linalg.norm((plug - gas_spx.POS) * gas_spx.ARC) < 1.0
+    return dict(
+        sdss=str(row["SDSS_ID"]),
+        catalog=str(row["CATALOGID"]),
+        mjd=int(row["MJD"]),
+        catalog_position=cat,
+        plug=plug,
+    )
+
+
 def spike_check():
     from gas_measure import measures, region
     from scipy.special import logsumexp
@@ -379,7 +439,14 @@ def spike_check():
             altered = (w, y, np.where(bad, 0, iv), mask)
             r = region(altered)
             results[label] = measures(r)
-        out[key] = dict(w=w[take], flux=y[take], ivar=iv[take], mask=mask[take], deletions=results)
+        out[key] = dict(
+            panel_b=pixel_audit(data),
+            w=w[take],
+            flux=y[take],
+            ivar=iv[take],
+            mask=mask[take],
+            deletions=results,
+        )
     w, y, iv, m = spectra[0]
     use = (w > 8543) & (w < 8557.6)
     # Replace the suspect interval with exposure 1 on its local continuum scale.
@@ -400,7 +467,7 @@ def spike_check():
             draws = qmc.Sobol(7, scramble=True, seed=seed).random_base2(power)
             model[name] = gas_models.compare(r, 54, draws, name)
         logs = np.array([v["log_evidence"] for v in model.values()])
-        odds = logs[0] - logsumexp(logs[1:]) + np.log(6) + np.log([0.25, 1 / 99])
+        odds = logs[0] - logsumexp(logs[1:]) + np.log(6) + np.log([1 / 6, 1 / 99])
         out[key] = dict(fits=model, ring_weights=expit(odds), seed=seed)
     return out
 
@@ -451,6 +518,7 @@ def review(data, profiles, ztf, motion, rawmotion, a, s, uk):
         xp=gas_time.earlier(summary(data)["total"]),
         erass=gas_time.xray(),
         magnetic=mag,
+        methane=gas_sed.methane(a, ir[0]["solution"]),
         fiber102=inspect_fiber(),
         detector=detector(),
         spike=cached("spike", files + ["evidence.py", P / BOSS.name], spike_check),
@@ -466,10 +534,12 @@ def build(full):
     raw = hashes()
     assert len(raw["spx"]) == 382 and len(raw["untimely"]) == 32
     with fits.open(BOSS) as h:
+        identity = spectrum_identity(h)
         data = unpack(h[1])
         classification = h[2].data["SUBCLASS"][0].strip()
         exposure = h[0].header["EXPTIME"]
     with fits.open(P / BOSS.name) as h:
+        assert spectrum_identity(h)["sdss"] == identity["sdss"]
         assert all(np.array_equal(x, y, equal_nan=True) for x, y in zip(data, unpack(h[1])))
         sub = [dict(sec=ext.header["EXPTIME"], measure=summary(unpack(ext))) for ext in h[5:]]
     assert len(sub) == 2
@@ -535,12 +605,15 @@ def build(full):
             MG=g.phot_g_mean_mag - 5 * np.log10(dist / 10),
             ruwe=g.ruwe,
             multi=g.ipd_frac_multi_peak,
+            variable_flag=g.phot_variable_flag,
         ),
         prior_A168_table3=prior,
         optical=dict(
+            identity=identity,
             sloan_class=classification,
             seconds=exposure,
             emission=summary(data),
+            atmosphere_null=gas_sed.atmosphere_null(data),
             subexposures=sub,
             absorption=lines(data),
             plate=plate(),
@@ -557,12 +630,16 @@ def build(full):
             error=err,
             model_order="DB, DB fixed 12370, DA, DA fixed 19510. Repeat at 20 percent floor. x = logg Teff plx EBV. Dust p05/50/95.",
             solutions=ir,
+            limits=gas_sed.tilt(
+                ir[0], profiles["main"]["fits"]["annulus"], ir[0]["ring"][1]["rin"]
+            ),
         ),
         spherex=s,
         forecast=independent(s, ir),
         require_bright_reference=dict(
             bins=registered["bins"],
             red=independent(registered, ir)[0]["red"],
+            three=independent(registered, ir)[0]["three"],
             position=registered["centroid"]["red"],
         ),
         position_test=positions(s, uk),

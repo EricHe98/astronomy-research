@@ -142,7 +142,10 @@ def ukframe():
 
     g = pd.read_csv(P / "field.csv").dropna(subset=["pmra", "pmdec"])
     g = g[(g.ruwe < 1.4) & (g.ipd_frac_multi_peak <= 3)]
-    k = pd.read_csv(P / "gcs.csv").iloc[0]
+    gcs = pd.read_csv(P / "gcs.csv")
+    match = gcs[gcs.sourceid == 442399812861]
+    assert len(match) == 1 and match.framesetid.iloc[0] == 442381638589
+    k = match.iloc[0]
     field = pd.read_csv(P / "ukfield.csv")
     u = field[
         (field.framesetid == k.framesetid)

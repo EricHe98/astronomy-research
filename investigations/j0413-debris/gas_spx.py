@@ -279,7 +279,20 @@ def centroid(b):
         a, y = design(d)
         return -np.sum(np.bincount(tmpl, y) ** 2 / np.maximum(1e-10, np.bincount(tmpl, a)))
 
-    fit = minimize(score, [0.0, 0.0], method="BFGS", tol=1e-6)
+    def gradient(d):
+        a, y = design(d)
+        flux = (np.bincount(tmpl, y) / np.maximum(1e-10, np.bincount(tmpl, a)))[tmpl]
+        vec = np.column_stack((np.ones(len(h)), d @ jac))
+        residual = h[:, 1:3, 3] - flux[:, None] * np.einsum("ijk,ik->ij", h[:, 1:3, :3], vec)
+        return -2 * np.einsum("i,ijk,ik->j", flux, jac, residual)
+
+    fit = minimize(score, [0.0, 0.0], jac=gradient, method="BFGS", tol=1e-5)
+    method = "BFGS"
+    if not fit.success:
+        method = "Powell"
+        fit = minimize(score, fit.x, method=method, tol=1e-8)
+    if not fit.success or not np.all(np.isfinite(fit.x)):
+        raise RuntimeError(f"centroid failed on {len(h)} images: {fit.message}")
     x = fit.x
     e = np.eye(2) * 0.005
     curvature = np.array(
@@ -292,9 +305,28 @@ def centroid(b):
             for j in e
         ]
     )
+    if np.linalg.eigvalsh(curvature).min() <= 0:
+        raise RuntimeError("centroid curvature is not positive definite")
+    residual = np.linalg.solve(curvature, gradient(x))
+    assert np.linalg.norm(residual) < 1e-4, "centroid not stationary"
     return dict(
-        offset=x, cov=2 * np.linalg.inv(curvature), gain=score([0.0, 0.0]) - score(x), count=len(h)
+        optimizer=method,
+        success=bool(fit.success),
+        remaining_step_arcsec=np.linalg.norm(residual),
+        offset=x,
+        cov=2 * np.linalg.inv(curvature),
+        gain=score([0.0, 0.0]) - score(x),
+        count=len(h),
     )
+
+
+def flux_epoch(b):
+    # Use signed forced fluxes, never clipping negative readings. Weighting
+    # the pass epochs by their total flux is equivalent to this calculation.
+    assert b.flux.sum() > 0
+    mjd = np.average(b.mjd, weights=b.flux)
+    assert b.mjd.min() <= mjd <= b.mjd.max()
+    return 2016.0 + (mjd - 57388.5) / 365.25
 
 
 def spectrum(a):
@@ -303,10 +335,17 @@ def spectrum(a):
     b["channel"] = np.searchsorted([1.12, 1.64, 1.90, 2.15, 2.45, 2.85, 3.27, 3.82, 4.42], b.wl)
 
     def blocks(frame):
-        return [dict(channel=int(i), **group(j)) for i, j in frame.groupby("channel")]
+        return [
+            dict(channel=int(i), unregistered=int((j.nref == 0).sum()), **group(j))
+            for i, j in frame.groupby("channel")
+        ]
 
     x = {}
-    for key, t in [("short", b.query("wl<1.65")), ("red", b.query("wl>2.45"))]:
+    for key, t in [
+        ("short", b.query("wl<1.65")),
+        ("red", b.query("wl>2.45")),
+        ("red_no6", b.query("wl>2.45 & det!=6")),
+    ]:
         c = centroid(t)
         by = [centroid(j) for _, j in t.groupby("season")]
         loo = (
@@ -315,6 +354,11 @@ def spectrum(a):
             else [c["offset"]]
         )
         c["passes"] = by
+        c["mean_year"] = flux_epoch(t)
+        c["seasons"] = [
+            dict(season=int(i), n=len(g), flux=g.flux.sum(), year=flux_epoch(g))
+            for i, g in t.groupby("season")
+        ]
         c["jack"] = np.std(loo, axis=0) * np.sqrt(len(by) - 1)
         x[key] = c
     return dict(
@@ -352,7 +396,7 @@ def astrometry(a):
             detector=by_detector,
             channels=stats(q),
             with_reference=centroid(q[q.nref > 0]),
-            mean_year=2016 + (q.mjd.mean() - 57388.5) / 365.25,
+            mean_year=flux_epoch(q) if key == "0" else 2016 + (q.mjd.mean() - 57388.5) / 365.25,
         )
     return out
 
