@@ -1,0 +1,31 @@
+# Can a dead star magnify its companion?
+
+## 2026-12-25 · Before any light curve or target orbit
+
+The maintainer selected a search for brief brightenings when a white dwarf passes in front of its visible companion. Finding one in a spectroscopic system without an astrometric orbit would test a selection effect in counts of hidden white dwarfs. A null result can bound only the fraction of the selected binaries with detectable pulses under explicit recovery and geometry assumptions. It cannot by itself resolve the field population discrepancy.
+
+| Prior work | Published selection or result | Test here |
+|---|---|---|
+| [Kawahara et al.](https://arxiv.org/abs/2612.16695) | 14,344 TESS targets. Astrometric selections plus SB1 mass functions above 0.15 solar masses. SLB5 and SLB6 at 79.6 and 21.7 d. | Spectroscopic-only, lower mass functions. Recover both benchmarks first. |
+| [Rowan](https://arxiv.org/abs/2612.19298) | Astrometric selection, same TIC 272090787 as SLB5 | Do not count the same object twice. No priority assumed from the absence of a prior match. |
+| [Agol 2003](https://arxiv.org/abs/astro-ph/0303457) | Large-source lensing and occultation | Predict net positive area (2 R_E² − R_WD²)/R_star². |
+
+### Frozen sample
+
+Run the named blocks in sample.adql via ESA TAP. The local mass cut is part of the selection, since the archive mass_function column is an array. Compute f in solar masses as P_days × 86400 × K_kms³ × (1−e²)^(3/2) / (2π × 1.3271244e11). Use e = 0 for circular solutions. Primary 0.02 ≤ f ≤ 0.15, 20–400 days, G < 13. Prioritize log g ≥ 3.5, falling back to uncorrected M_G = G − 10 + 5 log10(parallax_mas) > 2 when log g is missing. Then consider all remaining primary stars. Count both dwarf proxies separately. No silent removal of bad covariance, duplicates or missing light curves. Secondary only after the full primary, with 0.04 ≤ f ≤ 0.15 at 10 ≤ P < 20 days and the primary range at longer periods, extending to 13 ≤ G < 14 for dwarfs only. De-duplicate by Gaia ID. These are candidate counts, not guaranteed unsearched stars.
+
+### Timing and controls
+
+Use only a stand-alone SB1 orbit for each control (Gaia IDs in query order correspond to TIC 272090787 and TIC 382044802). Do not use astrometric angles, literature transit times, pulse shapes or TESS data to set the orbit. The IDs and approximate periods are known. If the exact solution is missing, check the separate DR4 spectroscopy products and report any substitution explicitly. An orbit fitted from epoch RVs is a different control. Do not pass a missing control by using the joint astrometric solution.
+
+At edge-on inferior conjunction use primary ν+ω = π/2, receding to approaching relative to the eccentric velocity offset. Superior conjunction is at 3π/2. Convert true to eccentric to mean anomaly, add the periastron epoch in days relative to Gaia ref_epoch (TCB) and convert to TDB. Propagate the full [SB1 covariance](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_non--single_stars/ssec_dm_nss_two_body_orbit.html) in order γ, P, K, e, ω, T_peri. Use the analytic local Jacobian including all cycle counts, retaining the ω–epoch cancellation. For fixed circular e and ω use time of maximum RV plus P/4. Flag ill-conditioned predictions. Refit raw RVs for survivors directly in T_c, e cos ω, e sin ω.
+
+### Locked observing and search rules
+
+Use TESS sector footprints and times without reading flux. Commit an explicit source/sector/cycle manifest or its deterministic generator and content digest before photometry. In chronological order reserve even-numbered covered sectors (counting from 1) for validation. When multiple conjunctions occur only in one sector, reserve even-numbered events with disjoint windows and label these weaker checks separately. No overlap of validation data in detrending or tuning. Remove missing or unusable events without reassigning their split. Use public TESS light curves, preferring SPOC/QLP, or a fixed-aperture extraction from calibrated cutouts if needed. Hash the science arrays and timing inputs separately from raw archive files.
+
+Use one constant linear ephemeris per template. Grid the midpoint conjunction and period over their joint 2.5σ covariance ellipse, at most 2 days or 0.05 P displacement per epoch, with spacing at most half the narrowest tested duration in arrival time. Use a symmetric exposure-integrated box at 0.5, 0.75, 1, 1.25 and 1.5 times the estimated central crossing duration, clipped to 1.5–24 hours. Estimate that duration from an edge-on mass-function solution and stellar radius, using explicit solar defaults for missing parameters. Fit local baselines outside each event with both sides present. Require ≥3 in-pulse samples, ≥50% temporal coverage and usable sidebands. Score the positive amplitude against the larger of statistical and empirical off-event errors, respecting correlated noise. Require discovery S/N ≥4 and reserved S/N ≥3 at exactly the discovery phase, period and width, positive amplitudes compatible within 3 combined errors, and joint S/N ≥6. Record all failures. A detection statistic alone is insufficient.
+
+Before the hunt require both blind controls, at least 1,000 phase-shifted real-light trials and injections at 0.2, 0.4, 0.7, 1.0 and 1.5 parts per thousand with randomized impact parameter, limb darkening, finite cadence and the same selection pipeline. Use off-conjunction control windows. Measure survey sensitivity by magnitude, duration, coverage and pulse height, propagating losses from timing uncertainty and complete-sector gaps. A 0.2 ppt signal can be below correlated stellar noise. Count only sensitivity supported by recovery trials. A limit requires a complete primary accounting and must distinguish conditional pulse occurrence from orientation-corrected abundance.
+
+For up to five survivors test eccentric periastron pulses and harmonics, asymmetry/flares, dips, RV mass versus lensing plus occultation, secondary eclipse, motion of the image and neighboring sources, and composite spectrum and colors including XP, GALEX, 2MASS and WISE. Show competing interpretations on the same axes as the discovery and untouched pulses. No outreach, submission or PR for failed calibration.
