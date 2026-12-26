@@ -57,7 +57,7 @@ DECam's data-quality masks are clean under all 17 passing fade frames — 14 wit
 
 DECam did catch J2352−5459 misbehaving again over three nights in January 2022, when it was 0.088 magnitudes fainter on the third night than the second and brightened by 0.07 magnitudes in seven minutes. Nearby reference stars didn't move in the same way, so the variability looks real. It isn't proof of debris, though, because calibrating its absolute depth is uncertain and binary flickering can produce minute-scale changes too. Mosaic-2 shows a normal star in six usable frames from 2006 to 2010, which only says it wasn't sitting faint for four years.
 
-ASAS-SN failed its own recovery test. Its 11,855 epochs for J2352−5459 sound decisive until you look for the fades we know happened and don't find them, largely because a neighbour sixty times brighter shares the beam. Its brightest nights don't agree between fields either, so I haven't used it to exclude outbursts. Gaia's astrometry is clean and shows no wide or massive companion, but a close, low-mass donor would barely move a white dwarf.
+ASAS-SN failed its own recovery test. Its 11,858 epochs for J2352−5459 sound decisive until you look for the fades we know happened and don't find them, largely because a neighbour sixty times brighter shares the beam. Its brightest nights don't agree between fields either, so I haven't used it to exclude outbursts. Gaia's astrometry is clean and shows no wide or massive companion, but a close, low-mass donor would barely move a white dwarf.
 
 ## What would settle it
 

@@ -118,7 +118,9 @@ def fetch(url, path, params=None, minimum=1000, digest=None, validate=None, head
                 raise OSError("expected a VOTable")
             if path.endswith(".csv") and head.lstrip().startswith((b"<", b"{")):
                 raise OSError("expected CSV, got an error page")
-            if path.endswith((".fits", ".fits.fz")) and not head.startswith(b"SIMPLE"):
+            # NOIRLab serves some Mosaic-2 frames as gzip under a .fits
+            # name, which astropy reads happily; a clean replay caught it.
+            if path.endswith((".fits", ".fits.fz")) and not head.startswith((b"SIMPLE", b"\x1f\x8b")):
                 raise OSError("expected FITS")
             if path.endswith(".gz") and not head.startswith(b"\x1f\x8b"):
                 raise OSError("expected gzip")
@@ -474,7 +476,9 @@ def spx_scene(name="J2352"):
     target = g[g.source_id == t["sid"]]
     controls = g[(g.sep > 5) & (g.sep < 100)].nsmallest(3, "phot_g_mean_mag")
     rest = g[(g.sep < 110) & (g.phot_rp_mean_mag < (19.5 if name != "J0954" else 18.8))
-             & ~g.source_id.isin(list(target.source_id) + list(controls.source_id))]
+             & ~g.source_id.isin(list(target.source_id) + list(controls.source_id))].sort_values("source_id")
+    # Gaia TAP doesn't promise row order, so an unsorted scene reshuffles
+    # followup.json on every clean replay even when nothing changed.
     for kind, frame in (("target", target), ("control", controls), ("gaia", rest)):
         for r in frame.itertuples():
             o = (np.array([r.ra, r.dec]) - pos) * arc
