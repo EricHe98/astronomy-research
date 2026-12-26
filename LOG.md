@@ -23,6 +23,7 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 | 2026-12-26 | TIC 264171075 | Same self-lensing search, 32 usable aperture comparisons | All 32 showed a dip ending near the supposed pulse. |
 | 2026-12-26 | TIC 70301206 | Same self-lensing search, two cycles in TESS sector 91 | The sole brightness exception. Both cycles showed a displaced dip and failed the two-sided pulse check. [Profiles](negative-results/self-lensing-sb1/README.md) |
 | 2026-12-26 | DESI serendipitous tidal disruptions | DESI DR1, 49,794 screened of 6,435,196; 1,049 ZTF light curves | Known 2022emf ranked third of 4,025 profile-fitted survivors, retrospectively. Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, but 94 of 124 ledger rows remain untested, including 53 green thirty-day flares outside the top forty. [Negative result](negative-results/desi-tde/README.md) · [Decision ledger](negative-results/desi-tde/dispositions.csv) |
+| 2026-12-27 | Peter Pan and long-lived disks in SPHEREx | SPHEREx DR1+QR3, WISE, Gaia DR4; 462 stars, 199,709 target exposures | **Probable** hollow inner disks past 25 Myr in the Ben et al. cluster sample, whose plotted figure actually holds 121 rows. Clean >25 Myr candidates have median 4.6 µm excess 0.011, against 0.47 at 10–25 Myr and 1.26 for confirmed accreting systems; the strict crowding cut and selection effects keep the tier from Established. [Investigation](investigations/peter-pan-spherex/README.md) |
 
 ## Catalogue and pipeline notes
 
