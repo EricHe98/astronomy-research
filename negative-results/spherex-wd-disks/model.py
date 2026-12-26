@@ -97,10 +97,16 @@ def double(y, inv, Q, U):
     gain = np.where(
         (h >= 0) & (c >= 0) & (HOT[:, None] > COOL) & (det > 0), h * v[:, None] + c * u, -np.inf
     )
-    # Include the two boundary faces of the nonnegative cone.
-    one = single(y, inv, Q)[2]
-    one_cool = single(y, inv, U)[2]
-    return min(one, one_cool, y @ inv @ y - gain.max())
+    # A lone 500–575 K source lies outside the primary one-T grid. If
+    # the best solution is on either one-component face, credit zero gain.
+    j, amp, one, _ = single(y, inv, Q)
+    cool_only = single(y, inv, U)[2]
+    i, k = np.unravel_index(gain.argmax(), gain.shape)
+    two = y @ inv @ y - gain[i, k]
+    tol = 1e-10 * max(1.0, abs(y @ inv @ y))
+    if two >= min(one, cool_only) - tol:
+        return one, HOT[j], amp, np.nan, 0.0
+    return two, HOT[i], h[i, k], COOL[k], c[i, k]
 
 
 def shape(g, star, floor, boost=1.0):
@@ -123,7 +129,8 @@ def shape(g, star, floor, boost=1.0):
     m = wd + a * Q[k]
     inv = np.linalg.inv(cov)
     chi1 = max(0.0, single(y, inv, Q)[2])
-    chi2 = max(0.0, double(y, inv, Q, U))
+    chi2, hot, ah, cool, ac = double(y, inv, Q, U)
+    chi2 = max(0.0, chi2)
 
     # A held-out mean in each detector, equal weight for the two detectors.
     def resid(p):
@@ -150,6 +157,11 @@ def shape(g, star, floor, boost=1.0):
         "err": scatter,
         "one": chi1,
         "two": chi2,
+        "hot": hot,
+        "ah": ah,
+        "cool": cool,
+        "ac": ac,
+        "n_short": int(short.sum()),
         "change": max(0, chi1 - chi2),
         "n": len(w),
         "short_chi": chi,

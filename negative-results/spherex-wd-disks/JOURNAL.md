@@ -35,51 +35,74 @@ Use matched exposure IDs and require pair midpoints within 0.01 s. The primary f
 
 ## Control review before evaluating A, B or C
 
-At 34 complete fields the 1,029 red detector × visit × blank combinations had a scaled MAD of 1.175 nominal errors and 21 positive excursions over three nominal errors. Signed excursions share backgrounds. A Gaussian tail probability would be optimistic. Preserve the blend gate and use the final pooled blank MAD (at least one) as a multiplier on red statistical errors. Take the larger detector scatter from the complete field ensemble and stars never used for registration when at least three such comparisons exist. Report the multiplicity calculation as a Gaussian reference only. A lone excursion cannot establish an eruption.
+**Historical design decision.** An interim blank-sky check showed positive outliers and wider scatter than predicted. Only the final ensemble below is used and replayed. Preserve the blend gate and use the final pooled blank MAD (at least one) as a multiplier on red statistical errors. Take the larger detector scatter from the complete field ensemble and stars never used for registration when at least three such comparisons exist. Report the multiplicity calculation as a Gaussian reference only. A lone excursion cannot establish an eruption.
 
-An additional one-in-eight exposure check, selected by filename digest before the group scores, injects a displaced alternative PSF into a blank and at each close neighbour. It measures linear response at fixed accepted pixels. Include the estimated leakage relative to the target among the profile perturbations. This is a sensitivity check. An unknown infrared source missing from all catalogues is still a risk.
+The original one-in-eight exposure check, selected by filename digest before the group scores, injects a displaced alternative PSF into a blank and at each close neighbour. It measures linear response at fixed accepted pixels. Include the estimated leakage relative to the target among the profile perturbations. This is a sensitivity check. An unknown infrared source missing from all catalogues is still a risk.
 
-## Extraction and checks · 26 December 2026
+## Extraction and checks · updated after review
 
 [The extraction and scores were specified together](https://github.com/EricHe98/astronomy-research/commit/baa598e). [The control-floor refinement](https://github.com/EricHe98/astronomy-research/commit/0f0f4d4) preceded the first population scores. The original selection was label-aware. This is an independent observing epoch for a published hypothesis, not a new blind discovery of the five cases.
 
-- DR1 had 13,469 usable exposures, 64 outside usable wavelength or footprint, 124 with too few good pixels and 554 with too little target profile. QR3 had 7,201 usable, 52 outside, 67 masked, 281 with low profile power and one singular fit. In 12 independent IBE versus cloud deliveries, one per detector and release, overlapping pixels, flags, variances, midtimes and both calibration arrays agreed. A chip-edge cutout can be narrower than 32 pixels. Only compare common detector coordinates.
+- DR1 had 13,469 usable exposures, 64 outside usable wavelength or footprint, 124 with too few good pixels and 554 with too little target profile. QR3 had 7,200 usable, 52 outside, 67 masked, 282 with low profile power and one singular fit. In 12 independent IBE versus cloud deliveries, one per detector and release, overlapping pixels, flags, variances, midtimes and both calibration arrays agreed. A chip-edge cutout can be narrower than 32 pixels. Only compare common detector coordinates.
 - Raw synthetic W1/W2 medians in mJy were 7.47/8.61 for G29−38, 0.93/1.01 for WD 2329+407 and 1.06/0.82 for WD 0145+234. All exceeded the five-error requirement in both bands. Across 2,398 usable blank injections the median recovery factor was 0.997. The final 1,525 red blank tests gave 25 positive excursions over three nominal errors before the extra scatter allowance. These are repeated positions, not independent false alarms.
-- J2100 had 184 quality-passing NEOWISE matches, all na=0. Of those, 146 had nb=2 and two had nb=3. In SPHEREx the maximum absolute target–neighbour fit correlation was 0.351. The PSF-width and pointing changes were 4.7% and 2.8%. Across 53 offset injection tests the median leakage coefficient was 0.0125 and the largest was 0.0450. The bright neighbour remains a reason to show the uncrowded comparison.
+- J2100 had 184 quality-passing NEOWISE matches, all na=0. Of those, 146 had nb=2 and two had nb=3. In SPHEREx the maximum absolute target–neighbour fit correlation was 0.351. The PSF-width and pointing changes were 4.7% and 2.8%. The median absolute neighbour leakage relative to the red target scale was 0.75%. The bright neighbour remains a reason to show the uncrowded comparison.
 - We recovered 364 dated IRAC measurements for 42 stars. The TeX table uses abbreviated names, including 0536−479 for EC 05365−4759 and 1541+651 for PG 1541+651. Separate Spitzer Enhanced Imaging Products matches within 0.5″ exist for 1225−079 and 1612+554. We retain the coadds as field information without treating them as new dated measurements. Eight stars have neither source of IRAC photometry here. There are 37 2MASS counterparts within 1.6″. When no J/H measurement qualifies, the optical and short-wavelength spectra constrain the photosphere.
 - A total of 938 of 1,198 WISE windows had six good measurements in both bands. WISE scatter selects controls independently of SPHEREx brightness. Splitting 13 quiet controls into alternating groups gave W1 median ratios of 1.027 and 1.041, W2 ratios of 1.095 and 0.990. Differences are within the measured transfer scatter. Single-exposure detections still impose selection at low flux. The historical and synthetic measurements do not establish an absolute calibration standard.
 - DR1 re-extraction divided by the [December 15 bins](https://doi.org/10.5281/zenodo.25224938) gave median ratios 0.997, 0.975, 0.988, 0.989, 1.012 and 1.012 for detectors 1 through 6 among 49, 44, 44, 42, 18 and 11 systems with median frame signal over three errors. These are matched-wavelength detector medians. They share the underlying data.
 
-## Every test, including failures
+## What changed after the frozen run
 
-There were 207 SPHEREx windows. In order of final recorded disposition, 45 failed field separation, 31 lacked coverage, 48 failed long-band signal, two failed warm-component strength and 81 qualified. Of the 45 ordinary controls, 11 failed separation and 12 others had no qualifying window. The two reserved ordinary trends yielded −0.7% (0842+572) and +15.2% (0110−565, one window). Neither entered a rank test. The two primary upper tails contained 64,132 and 16,490 of 80,730 label assignments.
+[The original analysis at 4ba5553](https://github.com/EricHe98/astronomy-research/tree/4ba5553642596641e0af4b6ff78d876c0ba9664d/investigations/spherex-wd-disks) remains the audit record. It retained 20,670 exposures, 9,769 pairs and 81 qualifying windows. G29−38’s first short fit had χ² = 58.4 on 11 dof. The analyses below are retrospective corrections and sensitivity tests. The group assignments and threshold values are unchanged.
 
-| A sensitivity | Cases / controls | Median residuals | Holm p, residual / χ² improvement |
+- **Flags and edges.** Refit all 21,813 images. Reject FULLSAMPLE (bit 12) and every flagged pixel except informational SOURCE (bit 21). Eight frames had FULLSAMPLE within the fit radius. Six still passed using their other pixels. One more QR3 frame failed the 65% power cut. All FINAST values were zero. The template is normalised on the available stamp before pixel masking. If the chip cuts through the source, this may underestimate its total flux. The ledger flags 117 accepted exposures with centres within 3.2 pixels of an edge. This is a proximity flag, not a measured missing-flux fraction.
+- **Neighbours.** The earlier calculation applied the largest transfer coefficient to the first neighbour. Eighteen fields have several within 12″. In WD 0420+520 the first and third have red-frame median fitted fluxes of 55 and 257 µJy. Inject the offset alternative PSF at every close neighbour in every accepted frame, multiply each response by its own fitted flux, then sum absolute contributions. Take the larger of this sum and the pointing allowance for the covariance. For the field screen divide the median red leakage by the median absolute red window/detector flux. Blank injections still use the filename subsample. Every field must pass the profile tests even when correlation is zero.
+- **Blend selection.** The 0.8 correlation cut uses detectors 4–6 only. WD 0300−013, 0307+077 and 1612+554 pass but exceed 0.8 on the short side. The all-detector sensitivity below removes them before ranking. Eight of 11 rejected fields include close Spitzer SEIP sources added at a threshold of 8 µJy, seven with only SEIP neighbours inside 12″. Some could be faint background galaxies. A catalogue position alone cannot classify them or assign sole responsibility for the rejection. The selection can remove faint disks disproportionately.
+- **Model boundaries.** A lone 500–575 K spectrum could previously earn a two-temperature gain simply by extending the 600 K lower bound of the single-temperature grid. A solution on either single-component boundary now earns zero improvement. Regression checks cover all four cold grid points and a genuine mixture. G29−38’s first short fit is now 58.2/11. Across both fitted ranges χ² = 64.46 for both models, with zero second amplitude. Neither reproduces all structure.
+
+## A · Spectral shape and selection
+
+Of 207 windows, 45 failed separation, 31 lacked coverage, 49 failed long-band signal, two failed warm-component strength and 80 qualified. WD 1612+554 lost its first window and retained two. Of 45 controls, 11 failed separation and 12 others had no qualifying window. The two reserved trends yielded −0.7% (0842+572) and +15.2% (0110−565, one window). Neither entered a rank test. The frozen upper tails contained 64,132 and 16,490 of 80,730 assignments. The corrected counts are 64,132 and 15,121.
+
+| Comparison | Cases / controls | Median R, cases / controls | Descriptive Holm p, R / Δχ² |
 |---|---:|---:|---:|
-| Registered primary | 5 / 22 | 2.1% / 8.8% | 0.794 / 0.409 |
+| Frozen at 4ba5553 | 5 / 22 | 2.1% / 8.8% | 0.794 / 0.409 |
+| Same rules, corrected extraction and fits | 5 / 22 | 2.3% / 8.8% | 0.794 / 0.375 |
 | Remove literature-crowded fields | 4 / 18 | 2.3% / 8.8% | 0.829 / 0.829 |
-| Simultaneous pairs | 5 / 20 | 3.3% / 9.7% | 0.892 / 0.711 |
-| Double detector and profile terms | 5 / 12 | 1.6% / 5.8% | 0.601 / 0.100 |
-| Catalogue stellar temperature | 5 / 21 | 3.3% / 7.6% | 0.715 / 0.608 |
-| Optical-only photosphere | 5 / 22 | 2.5% / 9.7% | 0.794 / 0.312 |
-| Other atmosphere family | 5 / 21 | 2.9% / 8.6% | 0.736 / 0.613 |
-| Retrospective ten most precise controls | 5 / 10 | 2.1% / 7.3% | 0.703 / 0.161 |
+| All-detector correlation veto | 5 / 20 | 2.3% / 8.8% | 0.815 / 0.484 |
+| Simultaneous pairs, per-window scaling | 5 / 20 | 3.3% / 9.7% | 0.892 / 0.663 |
+| Double detector and profile terms | 5 / 12 | 1.6% / 0.1% | 0.399 / 0.129 |
+| Catalogue stellar temperature | 5 / 21 | 3.3% / 7.5% | 0.715 / 0.608 |
+| Optical-only photosphere | 5 / 22 | 2.5% / 9.7% | 0.794 / 0.257 |
+| Other atmosphere family | 5 / 21 | 2.4% / 9.8% | 0.736 / 0.608 |
+| Ten most precise controls | 5 / 10 | 2.3% / 7.2% | 0.703 / 0.129 |
 
-**Retrospective sensitivity diagnosis.** The original 5,000 random relabelings gave 2.74% null and 3.08% recovery at the 50% injection. We then counted all 26,334 subsets of five among the 22 measurable controls. Each trial compares the five modified stars to the remaining 17, using the stricter first Holm cutoff 0.025. Add a 700 K continuum at all fitted dust wavelengths. Its flux density at 4.6 µm is a fraction of the original window mean at 4–5 µm. Keep the measured noise and original qualifying windows, refit, and let the gates fail. This is conditional on the measured sample and does not simulate a new survey.
+**Selection diagnostic.** Spearman ρ between R and its uncertainty for controls was 0.490 (two-sided p = 0.021) and is now 0.500 (p = 0.018). An upward fluctuation in the very light being tested helps a faint window pass. The labels are not exchangeable with unequal precision under that gate. Exact enumeration describes conditional ranks. It does not calibrate an identical-population test.
 
-| Added fraction | Median residual shift | Recoveries | Idealised shift of the same size applied directly to the residual |
-|---:|---:|---:|---:|
-| 0 | 0 | 628 | 628 |
-| 10% | 1.43 points | 709 | 2,517 |
-| 25% | 2.41 points | 745 | 13,004 |
-| 50% | 3.70 points | 817 | 26,334 |
-| 100% | 5.35 points | 927 | 26,334 |
+We replayed the contributing windows under their 2–3.5 µm one-temperature forecasts, with 400 Gaussian draws per window, fixed photospheres and measured covariance matrices, seed 3081. Refit each draw. Compare the warm gate alone to both gates, taking one median per surviving disk. Averaged across draws, the control-group mean R shifted from −0.24% to +2.68%, with a median 19 controls retained. Cases stayed at +0.29%. Median group medians shifted from −1.44% to +0.35% for controls and stayed at +0.12% for cases. WD 2207+121’s sole contributing window passed just 2/400 times. Other windows were not given fresh opportunities. This diagnoses selection within the measured set and cannot correct the full survey.
 
-The last column is an artificial positive control. The spectrum itself changes the fitted temperature, while a direct score shift cannot. These are sensitivity estimates, not frequencies of physical disks.
+**Conditional power.** Enumerate all 26,334 ways to modify five of the 22 measurable controls and compare them with the other 17. Add 700 K emission at all fitted wavelengths, normalised at 4.6 µm to a fraction of the window’s original 4–5 µm mean. Refit, including flux-dependent covariance terms, keeping the measured statistical errors. No originally eligible window dropped out. Recompute both inclusive midrank tails for each assignment. Under Holm the smaller p must be ≤0.025 and the other ≤0.05 to reject both. Counts overlap. The last column is an artificial positive control adding the fraction directly to R at the 0.025 cutoff.
 
-**B.** All 52 have synthetic measurements. J0006+2858, J0644−0352 and J1221+1245 lack six qualifying historical windows. A further 16 comparisons are illustrative because of crowding or separation. No clean brightening exceeded both thresholds. WD 1612+554 was closest at 0.98 errors over its historic peak. The opposite-direction excursion of WD 1232+563 reached −3.07 errors against its last year in one W1 window. It was not a registered eruption and has no comparable W2 change. Repeated epochs share the WISE selection and flux-transfer errors. WD 0420+520 also runs low in both bands, with a neighbour at 6.8″. Neither is a claim of dust loss.
+| 700 K fraction | Median ΔR (points) | R, Holm | Δχ², Holm | Either, Holm | R + fraction directly |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 714 | 713 | 1,044 (4.0%) | 628 |
+| 10% | 1.43 | 835 | 1,037 | 1,353 (5.1%) | 2,364 |
+| 25% | 2.39 | 953 | 2,026 | 2,178 (8.3%) | 12,500 |
+| 50% | 3.70 | 1,120 | 3,314 | 3,393 (12.9%) | 26,334 |
+| 100% | 5.35 | 1,536 | 7,067 | 7,090 (26.9%) | 26,334 |
 
-**C.** There are 114 evaluable clean detector contrasts on 41 stars. The largest absolute value was 1.82 for WD 0716+404 in detector 6. The common 4/5 endpoint gate had 33 opportunities and zero survivors. No held-out shape preference was computed. The [ledger](ledger.csv) preserves all 52 dispositions, including partial or rejected tests.
+## B · Historical brightness
+
+All 52 have synthetic measurements. J0006+2858, J0644−0352 and J1221+1245 lack six qualifying historical visits. Another 16 fail image separation or published WISE crowding. In 156 windows with both bands, the absolute difference of the response-weighted MJDs has median 7.7 days and maximum 31.7 days. The analogous offsets of the mean channel dates in D4 and D6 are 9.4 and 36.7 days across 168 windows. Pair scaling is an aggregate check within a window. It cannot reconstruct instantaneous colours.
+
+For each reference (final year, historic maximum), add three times the quadrature sum of the synthetic error and the larger of the reference error and historical robust scatter. Divide the higher requirement by the historical median. At the measured errors the medians are 1.65× and 2.39× for W1/W2. Median thresholds per case and band range from 1.44× to 3.91× with one exception. For WD 0145+234 W2, the historic maximum alone was 2,333/665 = 3.51×. Adding three errors with roughly 119 µJy synthetic error and 173 µJy historical scatter gives 4.46×. These are local thresholds, not completeness. The fractional calibration term can grow at higher flux.
+
+No eligible brightening cleared both thresholds. WD 1612+554 came closest at 0.98 errors. One WD 1232+563 W1 point was 3.07 errors below the last year without a comparable W2 change. WD 0420+520 also ran low in both bands with a neighbour at 6.8″. Neither is a registered eruption or a claim of dust loss. Epochs share WISE selection and transfer errors.
+
+## C · State changes
+
+Use the SPHEREx blend gate alone. The frozen algorithm selected each detector’s first and last window separately, then required matching D4/D5 endpoints. With corrected inputs there are 114 detector contrasts on 41 disks, **33 eligible and zero triggers**. The largest absolute contrast was 1.82σ (WD 0716+404, D6). The retrospective correction chooses the widest time separation among pairs sharing ≥3 bins within each of D4 and D5, without inspecting flux. D6 uses those same endpoints when possible. This gives 121 contrasts, **41 eligible and zero triggers**. The largest is −2.32σ (WD 0110−565, D5). No physical model was selected.
+
+Express three times the quadrature endpoint error as a fraction of the absolute mean endpoint excess. For D4/D5/D6 the original detector medians were 66/84/121%. Reapplying the original rule after extraction corrections gives 67/84/121%, and the common-pair rule gives 67/82/116%. The five cases span about 36–98%. Using a difference-derived calibration floor at both endpoints inflates that term by √2 relative to applying it once. The [ledger](ledger.csv) keeps both rules, endpoints, signed scores and thresholds.
 
 ## Priority, limitations and use
 
@@ -87,4 +110,4 @@ On 26 December 2026 we checked the two Noor manuscripts and source tables, [Swan
 
 For 26 November through 26 December, searched arXiv submissions and OpenAlex for SPHEREx with white dwarf, debris disk, G29−38 and dusty white dwarf terms. Searched Zenodo by recency and checked the creation dates. The overlapping anonymous work was identified through OpenAlex and Zenodo. The VSX table was queried through VizieR by Gaia position for all five cases. Full VizieR cone returns were incomplete, SIMBAD endpoints failed and some OpenAlex ID queries were rate-limited. A complete object-by-object priority search is unresolved. No first-atlas or discovery claim follows.
 
-**Most serious objection.** Ordinary controls are fainter and noisier, the timing of any collision is unknown, and the one-temperature model can absorb a genuine second continuum. The typical residual uncertainties are 12 and 25 percentage points for cases and controls. There is no physical upper limit on added dust area from these ranks. The data product could support an archival research note or an AJ data article after independent calibration review, a complete priority check and explicit treatment of the faint-source selection function. Distinguishing a transient cooler component needs simultaneous longer-wavelength coverage during a change.
+**Most serious objection.** Ordinary controls are fainter and noisier, the timing of any collision is unknown, and the one-temperature model can absorb a genuine second continuum. The typical residual uncertainties are 12 and 24 percentage points for cases and controls. There is no physical upper limit on added dust area from these ranks. Distinguishing a transient cooler component needs simultaneous longer-wavelength coverage during a change.

@@ -34,7 +34,6 @@ def load(p=FILE):
 def build(subset=None):
     from ancillary import atmospheres, crossmatch, history, irac_log, response
     from archive import C, get, inventory
-    from extract import stress
 
     stars = {}
     files = {}
@@ -47,10 +46,9 @@ def build(subset=None):
     for n in subset or ROSTER.index.tolist():
         f = C / n
         g = ROSTER.loc[n]
-        x = pd.read_csv(f / "fits.csv", float_precision="round_trip")
+        x = pd.read_csv(f / "fits_v2.csv", float_precision="round_trip")
         source = {Path(u).stem: u.split("/spherex/")[1].split("/")[0] for u in inventory(n)}
         assert set(source) == set(x.id) and len(source) == len(x)
-        x = stress(n, x)
         x["release"] = x.id.map(source)
         # Compact high-precision quantities without rounding exposure clocks.
         x = x.round({k: 6 for k in x if k not in ["mjd", "start", "end", "wl", "bw"]})
@@ -69,11 +67,11 @@ def build(subset=None):
         info["exposures"] = compact(x)
         stars[n] = info
         for file in list(f.glob("*.csv")) + list(f.glob("*_gaia.xml")):
-            if file.name in ["fits.csv", "partial.csv", "neo.csv"]:
+            if file.name in ["fits.csv", "fits_v2.csv", "partial.csv", "neo.csv"]:
                 continue
             files[str(file.relative_to(C).as_posix())] = hashlib.sha256(file.read_bytes()).hexdigest()
     payload = {
-        "schema": 1,
+        "schema": 2,
         "stars": stars,
         "response": response(),
         "models": atmospheres(),

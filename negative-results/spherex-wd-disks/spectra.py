@@ -42,6 +42,8 @@ def bins(d):
                 c,
                 len(g),
                 w @ g.mjd,
+                g.start.min(),
+                g.end.max(),
                 w @ g.wl,
                 f,
                 err,
@@ -51,7 +53,22 @@ def bins(d):
             )
         )
     return pd.DataFrame(
-        rows, columns=["v", "det", "c", "count", "mjd", "wl", "f", "stat", "wide", "jitter", "pairs"]
+        rows,
+        columns=[
+            "v",
+            "det",
+            "c",
+            "count",
+            "mjd",
+            "lo",
+            "hi",
+            "wl",
+            "f",
+            "stat",
+            "wide",
+            "jitter",
+            "pairs",
+        ],
     )
 
 
@@ -89,7 +106,20 @@ def convolve(g, rsr, floor, b):
     # Enlarge the extrapolation budget through a 500 K Wien slope as well.
     change = max(abs(w @ (i * (tail**k - 1))) for k in [-2, 2, 4])
     e = np.sqrt(coeff @ covariance(g, floor) @ coeff + change**2)
-    return float(f), float(e), float(cover), float(change), float(resp[lam > 5].sum() / resp.sum())
+    # The flux is a linear combination of exposure measurements. Carry the
+    # identical weights into the date, including the nonzero response wings.
+    support = g[coeff > 0]
+    assert (coeff >= 0).all() and len(support)
+    return (
+        float(coeff @ g.mjd / coeff.sum()),
+        support.lo.min(),
+        support.hi.max(),
+        float(f),
+        float(e),
+        float(cover),
+        float(change),
+        float(resp[lam > 5].sum() / resp.sum()),
+    )
 
 
 def wise(info):
@@ -154,17 +184,15 @@ def prepare(obj):
             clean.append((max(h["rms"] / h["med"] for h in hist[n]), n))
         # Cross-talk is correlated across a window. Take the larger
         # pointing/neighbor allowance before constructing its covariance.
-        xtalk = screen.loc[n, "xtalk"]
-        if np.isfinite(xtalk) and xtalk > 0:
-            d.loc[:, "jitter"] = np.maximum(d.jitter, xtalk * d.flux.abs())
+        d.loc[:, "jitter"] = np.maximum(d.jitter, d.leak_flux)
         g = spectra[n] = bins(d)
         for v, win in g.groupby("v"):
             for k in [1, 2]:
                 r = convolve(win, obj["response"][k - 1], floor, k)
                 if r:
-                    synthetic.append([n, v, k, win.mjd.mean(), *r])
+                    synthetic.append([n, v, k, *r])
     syn = pd.DataFrame(
-        synthetic, columns=["wd", "v", "band", "mjd", "raw", "err", "cover", "edge", "tail"]
+        synthetic, columns=["wd", "v", "band", "mjd", "lo", "hi", "raw", "err", "cover", "edge", "tail"]
     )
     quiet = [n for _, n in sorted(clean)[: len(clean) // 2]]
     return x, floor, screen, field, spectra, hist, syn, quiet

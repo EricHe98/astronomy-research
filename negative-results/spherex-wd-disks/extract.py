@@ -1,5 +1,6 @@
 """Exposure-resolved forced photometry. Flux and errors in microJy."""
 
+import hashlib
 import io
 import sys
 import time
@@ -53,7 +54,7 @@ def read_exposure(p):
         return (h[1].header, h[1].data, h[2].data, h[3].data, tables(h))
 
 
-def measure(p, s, extra=False):
+def measure(p, s):
     hd, img, flags, var, tab = read_exposure(p)
     mj = hd["MJD-AVG"]
     assert hd["TIMESYS"] == "UTC"
@@ -64,6 +65,7 @@ def measure(p, s, extra=False):
         "end": hd["MJD-END"],
         "det": hd["DETECTOR"],
         "status": "quality",
+        "finast": int(hd["FINAST"]),
     }
     if any(hd[k] != "Pass" for k in ["L1DQAFLG", "L2DQAFLG"]):
         r["status"] += "_" + hd["L1DQAFLG"] + "_" + hd["L2DQAFLG"]
@@ -84,12 +86,12 @@ def measure(p, s, extra=False):
     conv = abs(np.linalg.det(jac)) * (np.pi / 648000) ** 2 * 1e12
     yy, xx = np.indices(img.shape)
     rad = np.hypot(xx - x, yy - y)
-    ok = (
-        (rad < 13)
-        & np.isfinite(img + var)
-        & (var > 0)
-        & ((flags.astype("i8") & ~((1 << 12) | (1 << 21))) == 0)
-    )
+    # FULLSAMPLE (12) is not usable for science. SOURCE (21) is
+    # informational and the only bit permitted inside the fit.
+    fullsample, source = 1 << 12, 1 << 21
+    r["fullsample"] = int(((rad < 13) & ((flags & fullsample) != 0)).sum())
+    r["truncated"] = int(min(xc, yc, 2039 - xc, 2039 - yc) < 3.2)
+    ok = (rad < 13) & np.isfinite(img + var) & (var > 0) & ((flags.astype("i8") & ~source) == 0)
     if ok.sum() < 150:
         return dict(r, status="mask")
     eps = spline_filter(psfs[np.argmin((X - xc) ** 2 + (Y - yc) ** 2)].astype(float))
@@ -98,6 +100,8 @@ def measure(p, s, extra=False):
     def render(loc, w=1.0, kernel=eps):
         u, v = (xx[None] - loc[:, 0, None, None]), (yy[None] - loc[:, 1, None, None])
         arr = map_coordinates(kernel, [center + 5 * v / w, center + 5 * u / w], order=3, prefilter=False)
+        # Normalization is over the available stamp, before flag masking.
+        # A chip-truncated template can therefore underestimate total flux.
         den = arr.sum(axis=(1, 2))
         return (arr / np.where(den > 0, den, 1)[:, None, None]).reshape(len(loc), -1).T
 
@@ -174,14 +178,9 @@ def measure(p, s, extra=False):
     chi = np.sum((d - a @ b) ** 2) / max(1, len(d) - len(b))
     r.update(status="ok", flux=b[0], err=e[0] * max(1, chi**0.5), chi=chi)
     close = np.flatnonzero((s["rad"] > 0) & (s["rad"] < 12))
-    if len(close):
-        r.update(
-            corr=np.max(abs(V[0, close] / (e[0] * np.maximum(e[close], 1e-10)))),
-            nbflux=b[close[0]],
-            nberr=e[close[0]],
-        )
-    else:
-        r.update(corr=0.0)
+    r["nclose"] = len(close)
+    r["corr"] = float(np.max(abs(V[0, close] / (e[0] * np.maximum(e[close], 1e-10))), initial=0.0))
+    r["leak_flux"] = 0.0
     # PSF mismatch and 0.3 arcsec pointing envelope, including the neighbour.
     core = np.r_[0, close]
 
@@ -197,16 +196,20 @@ def measure(p, s, extra=False):
     j = np.argsort((X - xc) ** 2 + (Y - yc) ** 2)[1]
     fake = render(pts[:1] + np.array([0.04, -0.04]), kernel=spline_filter(psfs[j].astype(float)))
     r["transfer"] = dual @ ((fake[ok.ravel(), 0] / noise)[keep])
-    if extra:
-        # Linear least squares on the accepted pixels. Inject an alternative
-        # PSF at the blank and at every near neighbour, one at a time.
-        ind = np.r_[len(off), close]
-        inject = render(pts[ind] + np.array([-0.04, 0.04]), kernel=spline_filter(psfs[j].astype(float)))
-        response = (V @ a.T) @ ((inject[ok.ravel()] / noise[:, None])[keep])
-        if frac[len(off)] > 0.7:
-            r["blank_transfer"] = response[len(off), 0]
-        if len(close):
-            r["cross_talk"] = np.max(abs(response[0, 1:]))
+    # At fixed accepted pixels the linear operator gives the change
+    # per injected microJy. Apply each coefficient to its own fitted flux.
+    kernel = spline_filter(psfs[j].astype(float))
+    if len(close):
+        injected = render(pts[close] + [-0.04, 0.04], kernel=kernel)
+        response = dual @ ((injected[ok.ravel()] / noise[:, None])[keep])
+        r["leak_flux"] = float(np.sum(np.abs(response * b[close])))
+        # Preserve terms so the sum and source order are auditable offline.
+        r["neighbours"] = "|".join(
+            f"{i}:{u:.9g}:{f:.9g}" for i, u, f in zip(close, response, b[close], strict=True)
+        )
+    if frac[len(off)] > 0.7 and int(hashlib.sha256(p.stem.encode()).hexdigest()[:6], 16) % 8 == 0:
+        blank = render(pts[len(off) : len(off) + 1] + [-0.04, 0.04], kernel=kernel)
+        r["blank_transfer"] = (V[len(off)] @ a.T) @ ((blank[ok.ravel(), 0] / noise)[keep])
     for k in range(3):
         j = len(off) + k
         if frac[j] > 0.7 and e[j] > 0:
@@ -219,23 +222,6 @@ def measure(p, s, extra=False):
     return r
 
 
-def stress(n, t):
-    # Approximately one in eight, independent of the measured amplitude.
-    import hashlib
-
-    selected = [q for q in files(n) if int(hashlib.sha256(q.stem.encode()).hexdigest()[:6], 16) % 8 == 0]
-    s = scene(n)
-    ret = []
-    for p in selected:
-        r = measure(p, s, extra=True)
-        if r["status"] != "ok":
-            continue
-        row = t[t.id == r["id"]].iloc[0]
-        assert abs(row.flux - r["flux"]) < 0.001
-        ret.append({k: r.get(k) for k in ["id", "blank_transfer", "cross_talk"]})
-    return t.merge(pd.DataFrame(ret), on="id", how="left", validate="1:1")
-
-
 def files(n):
     urls = inventory(n)
     paths = {p.stem: p for p in (C / n / "spx").glob("*") if p.suffix in (".cut", ".fits")}
@@ -243,7 +229,7 @@ def files(n):
 
 
 def run(n, partial=False):
-    out = C / n / "fits.csv"
+    out = C / n / "fits_v2.csv"
     if not partial and out.exists():
         return True
     if not all((C / n / (k + ".csv")).exists() for k in ["wise", "mass", "irac"]):

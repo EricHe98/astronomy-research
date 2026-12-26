@@ -52,12 +52,39 @@ def spectrum(ax, obj, spectra, floor, windows):
     ax.axvspan(4, 5, color="#faeade")
     ax.fill_between(xx, low, high, color=GOLD, alpha=0.33, lw=0)
     ax.plot(xx, star(xx) * 0.001, "--", color=GREY, label="White dwarf")
-    ax.plot(xx, model * 0.001, color=RED, lw=1.7, label="Star + one dust temperature")
-    ax.errorbar(w, p.f * 0.001, yerr=err * 0.001, color=INK, fmt="o", ms=3, lw=0.85, label="SPHEREx")
+    ax.plot(
+        xx,
+        model * 0.001,
+        color=RED,
+        lw=2,
+        label=f"1-T forecast   χ² = {win.short_chi:.1f} / {int(win.n_short) - 2} dof",
+    )
+    other = star(xx) + win.ah * planck(xx, win.hot)
+    if win.ac:
+        other += win.ac * planck(xx, win.cool)
+    ax.plot(
+        xx,
+        other / 1000,
+        ls=(0, (3, 2)),
+        color=TEAL,
+        lw=1.5,
+        label="2-T fit   " + ("cool amplitude = 0" if win.ac == 0 else "both ranges"),
+    )
+    for sel, colour, marker in [(t | (w >= 4), INK, "o"), (~t & (w < 4), GREY, "o")]:
+        ax.errorbar(
+            w[sel],
+            p.f.values[sel] / 1000,
+            yerr=err[sel] / 1000,
+            color=colour,
+            fmt=marker,
+            mfc=colour if colour == INK else "white",
+            ms=3.4,
+            lw=0.85,
+        )
     ax.set(xlim=(0.7, 5.02), xlabel="Wavelength (µm)", ylabel="Flux density (mJy)")
-    ax.set_ylim(bottom=0)
-    ax.text(4.5, ax.get_ylim()[1] * 0.90, "Held out", ha="center", color=RED, fontsize=9)
-    ax.legend(frameon=False, loc="upper center", fontsize=8.4, bbox_to_anchor=(0.55, 1))
+    ax.set_ylim(0, 1.18 * ax.get_ylim()[1])
+    ax.text(4.5, ax.get_ylim()[1] * 0.90, "Forecast\ntest", ha="center", color=RED, fontsize=9)
+    ax.legend(frameon=False, loc="upper center", fontsize=8.4, bbox_to_anchor=(0.54, 1))
     panel(ax, "A    G29−38   /   first SPHEREx window")
 
 
@@ -69,6 +96,8 @@ def ranks_panel(ax, stars):
     ax.axvline(100 * t.R.median(), color=TEAL, lw=1, alpha=0.65)
     y = np.linspace(0.3, 4.0, len(t))
     for i, (n, r) in enumerate(t.iterrows()):
+        if n == "2207+121":
+            continue
         ax.errorbar(
             r.R * 100, y[i], xerr=100 * r.err, fmt="o", ms=3.6, color=TEAL, ecolor="#89baba", lw=0.8
         )
@@ -83,18 +112,23 @@ def ranks_panel(ax, stars):
     ax.set_xlabel("Measured minus predicted, as % of prediction")
     ax.set_ylim(0, 5 + len(a))
     ax.grid(False)
+    ax.set_xlim(-64, 110)
+    q = t.loc["2207+121"]
+    assert q.R == t.R.max() and q.R > 1.10
     ax.annotate(
-        "WD 2207+121 · one eligible visit",
-        xy=(100 * t.R.max(), 4.0),
-        xytext=(84, 5.4),
-        fontsize=8,
+        f"WD 2207+121   +{100 * q.R:.0f} ± {100 * q.err:.0f}%",
+        xy=(109, 4),
+        xytext=(103, 4.35),
+        ha="right",
+        va="bottom",
+        fontsize=8.5,
         color=TEAL,
-        arrowprops={"arrowstyle": "-", "color": TEAL},
+        arrowprops={"arrowstyle": "-|>", "color": TEAL},
     )
     ax.text(
-        0.97,
-        0.94,
-        "Teal line = control median",
+        0.98,
+        0.96,
+        "Single-window errors\nTeal line = control median",
         ha="right",
         va="top",
         transform=ax.transAxes,
@@ -127,11 +161,12 @@ def timelines(fig, grid, obj, b):
                 2000 + (s.mjd - 51544.5) / 365.25,
                 s.flux / scale,
                 yerr=s.err / scale,
+                xerr=np.array([s.mjd - s.lo, s.hi - s.mjd]) / 365.25,
                 color=col,
                 marker="D",
                 ls="none",
                 lw=1.2,
-                ms=4.5,
+                ms=3.8,
                 capsize=2,
             )
         ax.axhline(1, ls=":", color=GREY, lw=0.8, zorder=-1)
@@ -201,7 +236,7 @@ def draw(file, result):
         left=0.115,
         right=0.97,
         top=0.87,
-        bottom=0.10,
+        bottom=0.118,
         hspace=0.39,
         wspace=0.35,
     )
@@ -218,8 +253,15 @@ def draw(file, result):
     timelines(fig, grid[1, :], obj, b)
     fig.text(
         0.055,
-        0.022,
-        "* J2100 has a bright neighbour. Its historical comparison is illustrative. Points at right are synthetic bands, not new WISE observations.",
+        0.05,
+        "A   Open circles are outside the dust fits (<2 and 3.5–4 µm). The 2-T fit includes the shaded range. Before re-extraction the 1-T χ² was 58.4 / 11 dof.",
+        fontsize=9,
+        color=GREY,
+    )
+    fig.text(
+        0.055,
+        0.025,
+        "C   Diamonds span weeks. Horizontal bars cover each band’s contributing exposures and can be smaller than the symbol.   * J2100 has a bright neighbour.",
         fontsize=9,
         color=GREY,
     )

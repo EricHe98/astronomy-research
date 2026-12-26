@@ -4,7 +4,6 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 
 | Date (UTC) | Quest or object | Archive and sample size | Decisive test and reason for rejection |
 | --- | --- | --- | --- |
-| 2026-12-26 | [Dust around white dwarfs](investigations/spherex-wd-disks/README.md) | Noor et al. Sample I, 52 disks, 21,813 SPHEREx DR1/QR3 exposures and WISE | Five cases versus 22 eligible controls gave no significant residual difference. No clean eruption in 33 eligible histories or two-band state trigger in 33 comparable systems. [All decisions](investigations/spherex-wd-disks/ledger.csv) |
 | 2026-12-18 | Kepler-132 host assignment | Kepler, 133 b, 129 c and 49 d transits | Archived as suggestive. The north–south ordering disagrees with DR25. [Comparison](negative-results/kepler/README.md) |
 | 2026-12-18 | OGLE-LMC-ECL-31706 | Roman, two eclipses | The [position](negative-results/lmc/README.md) was repeatable but both depth tests failed. Surface structure remains an alternative to [orbital change](negative-results/lmc/spacing/README.md). |
 | 2026-12-19 | Eclipse colours | Kepler selection, 91 binaries, 86 usable Gaia fits | The [simultaneous-colour test](negative-results/kepler-eclipses/GAIA.md) missed its threshold. The earlier [infrared result](negative-results/kepler-eclipses/REPORT.md) stands for 14 pairs. |
@@ -24,6 +23,7 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 | 2026-12-26 | TIC 264171075 | Same self-lensing search, 32 usable aperture comparisons | All 32 showed a dip ending near the supposed pulse. |
 | 2026-12-26 | TIC 70301206 | Same self-lensing search, two cycles in TESS sector 91 | The sole brightness exception. Both cycles showed a displaced dip and failed the two-sided pulse check. [Profiles](negative-results/self-lensing-sb1/README.md) |
 | 2026-12-26 | DESI serendipitous tidal disruptions | DESI DR1, 49,794 screened of 6,435,196; 1,049 ZTF light curves | Known 2022emf ranked third of 4,025 profile-fitted survivors, retrospectively. Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, but 94 of 124 ledger rows remain untested, including 53 green thirty-day flares outside the top forty. [Negative result](negative-results/desi-tde/README.md) · [Decision ledger](negative-results/desi-tde/dispositions.csv) |
+| 2026-12-26 | [Dust around white dwarfs](negative-results/spherex-wd-disks/README.md) | Noor et al. Sample I, 52 disks, 21,813 SPHEREx DR1/QR3 exposures and WISE | Inconclusive shape comparison of five cases with 22 measurable controls. No eruption in 33 eligible histories. No two-band change in 33 disks under the frozen rule or 41 with common endpoints. [All decisions](negative-results/spherex-wd-disks/ledger.csv) |
 
 ## Catalogue and pipeline notes
 

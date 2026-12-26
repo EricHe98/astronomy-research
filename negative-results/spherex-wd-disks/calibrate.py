@@ -83,14 +83,11 @@ def calibration(x):
         leak = np.max(abs(med.transfer - 1))
         limit = max(0.1, 2 * np.median([floor[k] for k in (4, 5, 6)]))
         high = ir["corr"].max()
-        # Independent offset injections at near-neighbour positions. Scale the
-        # transfer to the measured brightness of the nearest neighbour.
-        xtalk = 0.0
-        if high > 0:
-            xtalk = ir.cross_talk.dropna().median() * abs(ir.nbflux.median()) / scale
-            if not np.isfinite(xtalk):
-                xtalk = np.inf
-        ok = bool(high < 0.8 and max(widen, jitter, leak, xtalk) < limit)
+        # Sum absolute response times fitted flux before reducing over red frames.
+        # A faint neighbour cannot stand in for a brighter companion in the fit.
+        xtalk = ir.leak_flux.median() / scale
+        metrics = np.array([widen, jitter, leak, xtalk])
+        ok = bool(high < 0.8 and np.isfinite(metrics).all() and metrics.max() < limit)
         stats.append(
             {
                 "wd": n,
@@ -100,7 +97,8 @@ def calibration(x):
                 "leak": leak,
                 "xtalk": xtalk,
                 "limit": limit,
-                "blend_ok": ok if high > 0 else True,
+                "blend_ok": ok,
+                "short_corr": d.loc[d.det <= 3, "corr"].max(),
             }
         )
     return floor, pd.DataFrame(stats).set_index("wd"), field

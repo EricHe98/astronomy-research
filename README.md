@@ -30,7 +30,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
-| [Dust around 52 white dwarfs](investigations/spherex-wd-disks/README.md) | Five disks became redder as they brightened in WISE. | SPHEREx spectra for all 52 and a median 16.46-year baseline for 49. | **Inconclusive** for cooler dust. A one-temperature fit absorbed most of the injected signal. |
 | [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
@@ -53,6 +52,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|
+| [Dust around 52 white dwarfs](negative-results/spherex-wd-disks/README.md) | Do the five disks that reddened as they brightened show more cool dust? | **Inconclusive.** A single temperature can mimic a mixture over 2–5 µm. The DR1 + QR3 exposure atlas survives for all 52 disks. |
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 | [DESI tidal disruptions](negative-results/desi-tde/README.md) | 49,794 screened DESI DR1 spectra, with ZTF imaging for 1,049 leads | Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, leaving only the known 2022emf, whose rank is retrospective. Ninety-four leads remain untested, so this isn't a null for DR1. |
 
