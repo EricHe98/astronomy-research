@@ -31,6 +31,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
+| [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 
 ### Leads awaiting telescope follow-up
 
