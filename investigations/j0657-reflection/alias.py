@@ -4,9 +4,12 @@ import json
 
 import numpy as np
 from archive65 import PER, Z
-from motion import absorb, sample, smooth_log
+from motion import TAIL_SIGMA, absorb, sample, smooth_log
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.special import expit, log_ndtr, logsumexp, ndtr
+
+# Include the prior, maximum speed, nightly shift and exposure scatter.
+VMAX = 1800.0
 
 
 def logmean(x, axis=None):
@@ -21,7 +24,7 @@ def percent(x, h):
 def library(rows, line, noise, sky, jitter, dv=5.0, dh=12.0, ramp_max=216):
     # Tabulate a Gaussian averaged over a linear velocity ramp. Use the exact
     # sinusoidal mean and endpoint difference of each exposure at evaluation.
-    vgrid = np.arange(-1600.0, 1600.01, dv)
+    vgrid = np.arange(-VMAX, VMAX + 0.01, dv)
     ramps = np.arange(0, ramp_max + 0.01, dh)
     cubes = []
     widths = [65.0, 90.0, 125.0, 165.0]
@@ -91,7 +94,9 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
     rates = abs(np.cos(theta) * np.sin(half))
     speed = np.arange(step / 2, 700, step)
     # Include support for the random night offset beyond the flat gamma prior.
-    g = np.arange(-limit - 180, limit + 180.01, step)
+    pad = step * np.ceil(TAIL_SIGMA * night / step)
+    g = np.arange(-limit - pad, limit + pad + 0.01, step)
+    assert speed.max() + limit + pad + TAIL_SIGMA * lib[3] <= VMAX
     # Trapezoid rule for the systemic velocity, including the endpoints.
     inside = abs(g) <= limit
     gw = np.log(np.where(abs(g[inside]) == limit, 0.5, 1.0))
@@ -115,15 +120,15 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
     xpred = np.r_[cycles[:2], xfuture, np.array(xfuture) + 1]
     dur = np.r_[duration[:2], np.full(2 * len(xfuture), 5.0)]
     blur = np.hypot(night, lib[3])
-    axis = np.arange(-1400.0, 1401.0, 2.0)
+    axis = np.arange(-1600.0, 1601.0, 2.0)
     # Test the effect of the one night sampling the opposite parity, and both weak nights.
     for j in range(nphase):
         lm = []
         for i, c in enumerate(cubes):
             vel = speed[:, None] * amps[j, i] + g
             ramp = np.broadcast_to((speed * rates[j, i] / dh)[:, None], vel.shape)
-            assert ramp.max() <= c.shape[1] - 1 and np.max(abs(vel)) <= 1600
-            coords = np.array([ramp, (vel + 1600) / dv])
+            assert ramp.max() <= c.shape[1] - 1 and np.max(abs(vel)) <= VMAX
+            coords = np.array([ramp, (vel + VMAX) / dv])
             ll = np.array(
                 [
                     map_coordinates(tab, coords, order=1, mode="nearest", prefilter=False)
@@ -221,7 +226,7 @@ def score(rows, lib, fold, wing, step=10.0, nphase=96, night=25.0, detail=True, 
         if predictions:
             peak = max(x[0] for x in predictions)
             pdf = sum(u * np.exp(v - peak) for v, u in predictions)
-            pdf = gaussian_filter1d(pdf, blur / 2, axis=1, mode="constant")
+            pdf = gaussian_filter1d(pdf, blur / 2, axis=1, mode="constant", truncate=TAIL_SIGMA)
             model["new_night"] = [
                 dict(cycle=x, duration=t, v=percent(axis, np.log(np.maximum(y, 1.0e-300))))
                 for x, t, y in zip(xpred, dur, pdf)
@@ -292,6 +297,7 @@ def run():
             for record in (a, b, delta):
                 record.pop("predict_wings", None)
         result[key] = dict(
+            gaussian_truncate_sigma=TAIL_SIGMA,
             short=a,
             long=b,
             delta=delta,

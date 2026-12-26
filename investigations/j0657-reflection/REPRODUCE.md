@@ -32,7 +32,7 @@ For emission, work within ±1500 km/s of vacuum 6564.614, 4862.683 and 4341.684 
 
 For each signed speed on a 5 km/s grid from −500 to +500 and offset from −200 to +200, interpolate the integrated pixel likelihood, with either zero or 35 km/s extra scatter per exposure. Repeat at 2.5 km/s spacing. Intervals in the record give the 2.5, 16, 50, 84 and 97.5 percentiles. The principal figure uses the 35 km/s case. The seven emission markers have individual peak log likelihood ratios above 10 against a flat continuum and show half the central 68% range with 35 km/s added in quadrature. The 3.12 h bands vary both marginal coefficients together to show scale, reversing the asymmetric speed errors when the sine is negative. Panel D shades phases outside 0.35–0.64 and draws dashed extensions there. Its 6.24 h comparison uses the odd-cycle medians and 16th–84th percentiles of the predictive grid described below, connected between calculated phases. Panel C leaves gaps where native samples are missing. No calendar ephemeris is offered.
 
-The corrected three-period calculation in motion.py integrates 96 phases and positive speeds from 5 to 495 km/s in steps of 10. Use the ramp library below for each speed, phase and period, extending to 252 km/s ramp half-width. Smooth each night with a shared 25 km/s shift at 5 km/s spacing out to ±450 km/s, then average uniformly over grid points in the ±200 or ±300 km/s systemic prior. Rebuild the evidence without each night. Test the three possible periods with the same flexibility, then repeat without extra profile broadening on 192 phases with speeds up to 695 km/s. The weights use equal odds or 1/89/10 percent for 3.12/6.24/1.56 hours. Use the revised comparison below for 3.12 vs 6.24 hours. For historical comparisons only, in the [516b041 tree](https://github.com/EricHe98/astronomy-research/tree/516b041/investigations/j0657-reflection) with the same raw inputs, run
+The corrected three-period calculation in motion.py integrates 96 phases and positive speeds from 5 to 495 km/s in steps of 10. Use the ramp library below for each speed, phase and period, extending to 252 km/s ramp half-width. Smooth each night with a shared 25 km/s shift at 5 km/s spacing out to ±500 km/s, then average uniformly over grid points in the ±200 or ±300 km/s systemic prior. Rebuild the evidence without each night. Test the three possible periods with the same flexibility, then repeat without extra profile broadening on 192 phases with speeds up to 695 km/s. The weights use equal odds or 1/89/10 percent for 3.12/6.24/1.56 hours. Use the revised comparison below for 3.12 vs 6.24 hours. For historical comparisons only, in the [516b041 tree](https://github.com/EricHe98/astronomy-research/tree/516b041/investigations/j0657-reflection) with the same raw inputs, run
 
 ```sh
 python -c "from motion import sample,emission; r=sample(); print([emission(s)['free_phase']['equal'] for s in (r,[x for x in r if x['day']!=59273])])"
@@ -44,7 +44,36 @@ The within-night ordering test holds each exposure’s line kernel fixed and per
 
 **Profiles and time averaging.** In alias.py use the same eleven integrations and height, width and continuum priors as above. Let C be the unwrapped brightness cycle, m = 1 or 2 and θ = 2π(C/m + δ). For duration t and trial orbital period P, average the velocity as γ + K sin(θ) sinc(t/P), where sinc(x) = sin(πx)/(πx). Approximate the velocity distribution by a uniform ramp centered there with half-width |K cos(θ) sin(πt/P)|. This matches the endpoint difference and the exact mean. Curvature within a 15-minute exposure is approximated, especially near a velocity extremum. Tabulate the convolved line on 5 km/s velocity and 12 km/s ramp grids. Interpolate **log** likelihood bilinearly. Integrate the line height separately per spectrum and the common width once per fit.
 
-Use uniform K from 0–700 and γ from −200 to +200 km/s, midpoint and trapezoid rules at 10 km/s respectively. Average 96 equally spaced phases δ. Convolve likelihoods with 35 km/s scatter per integration, then 25 km/s per night after combining the exposures of each night. Include 180 km/s of padding outside the mean-velocity prior for the nightly shift. Repeat on twice-finer grids in all four dimensions. Also vary the mean bound to ±400 and ±600, project SKY with pixel errors ×1.5, then raise scatter to 65/45, and replace Hα by Hβ. These are separate sensitivities. Free-phase evidence averages over δ. For a heated face take δ = 0. For the tidal alternative average δ = 0 and 0.5 with equal weights, allowing either star to emit. Integrate uniform windows ±0.05 and ±0.10 of the corresponding orbit around those phases. No extra penalty for choosing the direction of the tidal velocity.
+Use uniform K from 0–700 and γ from −200 to +200 km/s, midpoint and trapezoid rules at 10 km/s respectively. Average 96 equally spaced phases δ. Convolve likelihoods with 35 km/s scatter per integration, then 25 km/s per night after combining the exposures of each night. Use an explicit 8σ Gaussian radius for both convolutions and the predictive densities. Pad the mean-velocity prior by eight nightly standard deviations per side (200 km/s at reference, 360 km/s for the larger scatter). The ±1,800 km/s library covers that padding plus the orbital speed and the exposure kernel. These margins do not widen the systemic-velocity prior. Repeat on twice-finer grids in all four dimensions. Also vary the mean bound to ±400 and ±600, project SKY with pixel errors ×1.5, then raise scatter to 65/45, and replace Hα by Hβ. These are separate sensitivities. Free-phase evidence averages over δ. For a heated face take δ = 0. For the tidal alternative average δ = 0 and 0.5 with equal weights, allowing either star to emit. Integrate uniform windows ±0.05 and ±0.10 of the corresponding orbit around those phases. No extra penalty for choosing the direction of the tidal velocity.
+
+**Tail convergence.** Run this in a fresh Python process from the investigation directory with the spectra available. Set the cutoff before importing `alias` so both modules use 12σ. Compare the two reference locked differences, free-phase difference and Hα semi-amplitude against the stored 8σ results. This check leaves the saved fits untouched.
+
+```python
+import json
+from pathlib import Path
+import numpy as np
+import motion
+
+motion.TAIL_SIGMA = 12
+import alias
+
+rows = motion.sample()
+ha = motion.emission(rows)["tests"]
+lib = alias.library(rows, 0, 1.0, False, 35.0)
+a, b = [alias.score(rows, lib, fold, None, detail=False) for fold in (1, 2)]
+stored = json.loads(Path("evidence.json").read_text(encoding="utf8"))
+ref = stored["scrutiny"]["alias"]["reference"]["delta"]
+
+def summary(tests, locked, free):
+    short = tests["all_35"]
+    return [tests["fold2"]["log_evidence"][0] - short["log_evidence"][0],
+            locked, free, short["K"][2]]
+
+wide = summary(ha, a["locked"] - b["locked"], a["logZ"] - b["logZ"])
+base = summary(stored["Ha"]["tests"], ref["locked"], ref["logZ"])
+np.testing.assert_allclose(wide, base, rtol=0, atol=1e-6)
+print(wide)
+```
 
 **Conditional tests.** Store natural log likelihood ratios to the projected continuum. Subtract the two orbit log integrals after marginalization. For a held-out night subtract the training log evidence from the complete log evidence separately for each period before comparing. For intermittent emission use a 50/50 mixture in likelihood space of the complete fit and the fit omitting night 59273. A missing line has likelihood ratio one on both exposures together. The 50% is a stress assumption. For the wings integrate the Hα phase distribution against opposite-sign wing motion with a separate flat mean and uniform 0–350 km/s amplitude. This checks compatibility only. No multiplication across masks or lines.
 

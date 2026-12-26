@@ -25,11 +25,15 @@ from astropy.io import fits
 from scipy.ndimage import gaussian_filter1d
 from scipy.special import log_ndtr, logsumexp
 
+# In a phase-locked model a rare velocity shift can dominate the integral.
+# Keep the Gaussian tails in both the exposure and shared-night likelihoods.
+TAIL_SIGMA = 8
+
 
 def smooth_log(a, sigma):
     # Preserve the additive log normalization separately for every profile.
     peak = np.max(a, axis=-1, keepdims=True)
-    y = gaussian_filter1d(np.exp(a - peak), sigma, axis=-1, mode="nearest")
+    y = gaussian_filter1d(np.exp(a - peak), sigma, axis=-1, mode="nearest", truncate=TAIL_SIGMA)
     return peak + np.log(np.maximum(y, np.finfo(float).tiny))
 
 
@@ -323,11 +327,13 @@ def emission(rows, line=0, spacing=5.0, scale=1.0, order=2, sky=False, ref=250.0
     def aliases():
         # Phase, exposure mean and width must change together. Use alias.py's
         # ramp table for every trial, with a wider ramp grid for the half period.
-        from alias import library, percent
+        from alias import VMAX, library, percent
         from scipy.ndimage import map_coordinates
 
         k = np.arange(5.0, 501.0 if ref else 701.0, 10.0)
-        g = np.arange(-450.0, 451.0, 5.0)  # even the wider prior has 6 sigma padding
+        edge = 300.0 + TAIL_SIGMA * 25.0
+        g = np.arange(-edge, edge + 0.01, 5.0)
+        assert k.max() + edge + TAIL_SIGMA * 35.0 <= VMAX
         ph = np.arange(96 if ref else 192) / (96 if ref else 192)
         cubes, dv, dh, _ = library(
             rows, 0, 1.0, False, 35.0, dv=5.0, dh=12.0, ramp_max=252 if ref else 0
@@ -347,9 +353,9 @@ def emission(rows, line=0, spacing=5.0, scale=1.0, order=2, sky=False, ref=250.0
                         dt = row["s"] / (60 * PER * fold)
                         vel = k[:, None] * np.sinc(dt) * np.sin(th) + g
                         h = k * abs(np.cos(th) * np.sin(np.pi * dt)) if ref else np.zeros_like(k)
-                        assert h.max() / dh <= cubes[i].shape[1] - 1 and abs(vel).max() <= 1600
+                        assert h.max() / dh <= cubes[i].shape[1] - 1 and abs(vel).max() <= VMAX
                         coord = np.array(
-                            [np.broadcast_to(h[:, None] / dh, vel.shape), (vel + 1600) / dv]
+                            [np.broadcast_to(h[:, None] / dh, vel.shape), (vel + VMAX) / dv]
                         )
                         ll += np.array(
                             [
@@ -428,6 +434,7 @@ def line_flux(rows, fit):
 def main():
     r = sample()
     out = dict(
+        gaussian_truncate_sigma=TAIL_SIGMA,
         rows=[{k: v for k, v in row.items() if k not in ("lines", "sky")} for row in r],
         absorption=absorb(r),
     )

@@ -153,6 +153,10 @@ def main():
 
     alias, odd, prior = map(read_check, ["alias26", "odd26", "bibliography"])
     assert set(alias) == {"reference", "fine", "sky", "loose", "gamma400", "gamma600", "Hbeta"}
+    assert report["gaussian_truncate_sigma"] == 8
+    assert all(
+        r["gaussian_truncate_sigma"] == report["gaussian_truncate_sigma"] for r in alias.values()
+    )
     cycle = np.array([(r["t"] - 59276) * 1440 / PER - 0.335 for r in report["rows"]])
     assert np.array_equal(np.floor(cycle), [-22] * 2 + [-15] * 2 + [-7] * 4 + [131] * 3)
     ref = alias["reference"]
