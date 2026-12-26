@@ -5,7 +5,9 @@ because it only reads the CSV and JSON files beside it. It can't tell whether
 the archives would return the same spectra today. What it can do is stop the
 report's boundary from drifting away from its own tables again, which is how
 a count of 51 green flares, true only inside rank 1,000, ended up describing
-a table that holds 58.
+a table that holds 58. Identity checks run through targetid, because rank
+only describes one ranking and a reordered rerun shouldn't be able to hand
+one object's verdict to another while this check still passes.
 """
 import csv
 import json
@@ -54,9 +56,11 @@ def check():
     assert len(green) == 85
     assert sum(int(r["rank"]) > 40 for r in exposures
                if (num(r, "zg_w30_excess") or -99) >= FLARE) == 53
-    flares = {int(r["rank"]) for r in exposures
+    flares = {int(r["targetid"]) for r in exposures
               if any((num(r, c) or -99) >= FLARE for c in WINDOWS)}
     assert len(flares) == 93
+    exposure_targets = [int(r["targetid"]) for r in exposures]
+    assert len(set(exposure_targets)) == len(exposure_targets)
 
     for kind, expected in (("quiet-control", (0, 41)),
                            ("agn-control", (3, 44))):
@@ -64,9 +68,22 @@ def check():
         assert count(rows, "zg_w30_excess") == expected, kind
 
     ledger_ranks = [int(r["rank"]) for r in ledger]
+    ledger_targets = [int(r["targetid"]) for r in ledger]
     assert len(ledger) == 124 and len(set(ledger_ranks)) == 124
+    assert len(set(ledger_targets)) == 124, "the ledger holds a target twice"
     assert set(range(1, 41)) <= set(ledger_ranks)
-    assert flares <= set(ledger_ranks), "a strong flare has no ledger row"
+    assert flares <= set(ledger_targets), "a strong flare has no ledger row"
+    # Every ledger row with a light curve has to describe the same target in
+    # both tables. Rank 39 is the one top-forty lead with no cached curve.
+    exposure_by_target = {int(r["targetid"]): r for r in exposures}
+    for r in ledger:
+        exposure = exposure_by_target.get(int(r["targetid"]))
+        if exposure is None:
+            assert int(r["targetid"]) == 39628364855642127
+            continue
+        assert num(r, "z_desi") == num(exposure, "z")
+        assert num(r, "min_mjd") == num(exposure, "min_mjd")
+        assert num(r, "zg_w30_excess") == num(exposure, "zg_w30_excess")
     assert all(r["verdict"] and r["reason"] for r in ledger)
     verdicts = {}
     for r in ledger:
@@ -81,12 +98,14 @@ def check():
     assert no_usable == [4, 24, 25, 32, 35, 38, 39], no_usable
     assert all(r["verdict"] == "untested"
                for r in top if int(r["rank"]) in no_usable)
-    by_rank = {int(r["rank"]): r for r in ledger}
-    assert by_rank[283]["verdict"] == "untested"
-    assert "ZTF22aaaybir" in by_rank[283]["alerts_near_epoch"]
-    assert by_rank[8]["verdict"] == "unclassified_flare"
-    assert by_rank[4]["agn_maskbits"] == "47109"
-    assert "ZTF23abmjbof" in by_rank[4]["alerts"]
+    by_target = {int(r["targetid"]): r for r in ledger}
+    rank283 = by_target[39633090301134720]
+    assert rank283["verdict"] == "untested"
+    assert "ZTF22aaaybir" in rank283["alerts_near_epoch"]
+    assert by_target[39627782564610090]["verdict"] == "unclassified_flare"
+    assert by_target[39627842551552063]["verdict"] == "unclassified_flare"
+    assert by_target[39627899170457132]["agn_maskbits"] == "47109"
+    assert "ZTF23abmjbof" in by_target[39627899170457132]["alerts"]
 
     spans = [num(r, "coadd_span_days") for r in exposures]
     assert max(spans) > 342 and sum(s > 0.5 for s in spans) == 103
@@ -106,9 +125,14 @@ def check():
     winners = [min(("rms_Ia", "rms_II", "rms_Ib/c", "rms_TDE"),
                    key=lambda c: num(r, c)) for r in classifications]
     assert winners.count("rms_TDE") == 31
-    rank2 = classifications[1]
-    assert int(rank2["rank"]) == 2 and rank2["best_Ia"] == "2021pxl"
-    assert {int(r["rank"]) for r in archives} <= set(ledger_ranks)
+    classified = {int(r["targetid"]): r for r in classifications}
+    assert len(classified) == 40
+    assert set(classified) == {int(r["targetid"]) for r in top}
+    assert classified[39627842551552063]["best_Ia"] == "2021pxl"
+    archive_targets = [int(r["targetid"]) for r in archives]
+    assert len(set(archive_targets)) == len(archive_targets)
+    assert set(archive_targets) <= set(ledger_targets), \
+        "archives.csv and the ledger disagree about their targets"
 
     with open(os.path.join(HERE, "figure.png"), "rb") as f:
         assert f.read(8) == b"\x89PNG\r\n\x1a\n"

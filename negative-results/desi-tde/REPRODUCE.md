@@ -43,13 +43,24 @@ and gives the checksum of the file this run used. Save them under
 
 ## Full replay, which needs the archives
 
-Create the project environment, then run the stages in order. Downloads are
-large and the archives are slow, so expect hours rather than minutes; every
-stage caches what it fetched under `data/raw/`.
+Create the project environment with Python 3.12, then run the stages in
+order. Downloads are large and the archives are slow, so expect hours rather
+than minutes; every stage caches what it fetched under `data/raw/`.
+
+The versions below are pinned because the unpinned install doesn't work.
+`sparclclient` holds pandas back to the 2.1 series, pip then pairs that with
+a NumPy 2 release, and pandas dies on import with `numpy.dtype size
+changed`. Leaving pyarrow unpinned breaks the set a second way, since current
+pyarrow requires NumPy 2, so I pinned it as well and tested the whole set
+together on Python 3.12, SPARCL import included. This environment is separate
+from the repository's `requirements.lock`, which serves the M13G report and
+carries a NumPy the SPARCL client can't use.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/pip install numpy scipy astropy matplotlib pandas requests pyarrow sparclclient
+python3.12 -m venv .venv
+.venv/bin/pip install 'numpy==1.26.4' 'pandas==2.1.4' 'scipy==1.15.3' \
+  'astropy==7.1.1' 'matplotlib==3.11.2' 'requests==2.34.2' \
+  'pyarrow==17.0.0' 'sparclclient==1.3.1'
 .venv/bin/python negative-results/desi-tde/calibrate.py
 .venv/bin/python negative-results/desi-tde/hunt.py 0 6000
 .venv/bin/python negative-results/desi-tde/hunt.py 6000 20000
@@ -92,12 +103,18 @@ a few leads outside the [O III] cut that earlier cache states had fetched.
 and `ledger.py` rebuilds `dispositions.csv` from it, but the cache itself
 isn't in the repository.
 
-`exposures-controls.csv` is older still. It records the control light curves
-as they stood when the table was made, and rerunning the same window code over
-today's larger control cache returns more rows with a few different epochs for
-targets that appear in two survey phases. The committed control rates, 0 of
-41 quiet and 3 of 44 active-nucleus controls in green within thirty days,
-belong to the committed table, and `verify.py` checks them there.
+Treat the committed `exposures-controls.csv` as an archived snapshot.
+`exposures.py --controls` now builds a control table through the same
+`cleaned()` and `windows()` helpers as the leads, reading coordinates and
+exposure dates from `measured.csv` by targetid, but the snapshot records an
+earlier cache state that no fresh run can regenerate row for row. Running the
+builder over today's larger control cache returns 125 rows rather than 114,
+with a few different epochs for targets that appear in two survey phases, and
+the green thirty-day rates move from 0 of 41 quiet and 3 of 44 active-nucleus
+controls to 1 of 46 and 3 of 53. That's why `--controls` stays out of the
+replay sequence above. The rates in the report belong to the committed table,
+and `verify.py` checks them there, so a replay that wants fresh controls
+should expect to update both.
 
 Intermediate tables stay out of git for size. `measured.csv`, `vetted.csv`,
 `impostors-known.csv`, `injections.csv` and `nonscreened-measured.csv` all

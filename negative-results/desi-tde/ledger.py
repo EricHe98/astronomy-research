@@ -17,7 +17,12 @@ disruption could still hide under.
 
 Manual entries below carry the archival work recorded in archives.csv and
 JOURNAL.md. Everything else comes from exposures.csv and alerce.csv, so a
-rerun can't quietly promote an untested flare into a rejection.
+rerun can't quietly promote an untested flare into a rejection. Identity
+runs through targetid throughout, because rank only describes where an
+object landed in one ranking. A rerun that reorders rows therefore changes
+displayed ranks without handing one object's verdict or light curve to
+another, and the assertions in main() stop the build if the tables stop
+agreeing about which targets they hold.
 """
 import os
 
@@ -28,54 +33,66 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FLARE = 0.4
 WINDOWS = [f"{b}_{w}_excess" for b in ("zg", "zr", "zi") for w in ("w7", "w30")]
 
-# rank: (verdict, known, reason)
+# targetid: (verdict, known, reason). The comment gives the rank in the
+# committed ranking, for reading only.
 MANUAL = {
-    1: ("known_transient", "2021aexj/Ia",
+    39628007786155359: (  # rank 1
+        "known_transient", "2021aexj/Ia",
         "SN Ia 2021aexj, 12 days after TNS discovery; green excess 0.64 mag "
         "within seven days. DESI z=0.020 is wrong, and JOURNAL.md reconciles "
         "the TNS, STag and DTS redshifts."),
-    2: ("unclassified_flare", "",
+    39627842551552063: (  # rank 2
+        "unclassified_flare", "",
         "No broker alert or transient report. Green light fell "
         "0.66 +/- 0.17 mag in 13.0 days from 1.08 mag above baseline, which "
         "favours an unreported supernova over a disruption, though the "
         "corrected template fits don't support that reading and nothing "
         "classifies it."),
-    3: ("known_tde", "2022emf/TDE",
+    39633493369555948: (  # rank 3
+        "known_tde", "2022emf/TDE",
         "Known TDE 2022emf, taken seven days before its public report; green "
         "excess 0.84 mag within thirty days. Its rank is retrospective, "
         "because the screen clauses and the ranking shapes both came from "
         "looking at it."),
-    4: ("untested", "",
+    39627899170457132: (  # rank 4
+        "untested", "",
         "No ZTF observation within 363 days after DESI or 434 days before it "
         "in green, so the epoch wasn't tested. The host looks like an active "
         "nucleus anyway: W1-W2 about 1.18 in Vega magnitudes and "
         "agn_maskbits=47109, which sets the Mg II, BPT, broad-line, optical "
         "and WISE AGN bits. ALeRCE lists ZTF23abmjbof 0.3 arcsec away, with "
         "firstmjd 61169 in the committed table, long after DESI."),
-    6: ("agn_or_misredshift", "",
+    39628117936968838: (  # rank 6
+        "agn_or_misredshift", "",
         "Gaia and photometric quasar catalogues prefer z=2.8-3.7 over the "
         "DESI z=0.277, with WISE AGN colours and steady ZTF light."),
-    8: ("unclassified_flare", "",
+    39627782564610090: (  # rank 8
+        "unclassified_flare", "",
         "No clean disposition. ZTF22aaaeohh alerted from 46 days before "
         "DESI to five days before it, red excess reached 0.68 mag in the "
         "thirty-day window and green stopped at 0.38, on a spectrum DESI "
         "calls a quasar. An active nucleus, a supernova and a disruption "
         "all remain available."),
-    9: ("agn_or_misredshift", "",
+    39628528085370460: (  # rank 9
+        "agn_or_misredshift", "",
         "Variable active nucleus for a decade before DESI in Gaia and "
         "NEOWISE, with a green baseline scatter of 0.70 mag."),
-    11: ("agn_or_misredshift", "",
+    39627787912353461: (  # rank 11
+        "agn_or_misredshift", "",
         "Variable active nucleus before DESI in Gaia and VarWISE, and steady "
         "within the DESI windows."),
-    13: ("known_transient", "AT2021txg",
+    39627734132982387: (  # rank 13
+        "known_transient", "AT2021txg",
          "AT2021txg, a reported supernova-like transient whose brightest "
          "cleaned ZTF point came about 197 days before DESI, so the timing "
          "doesn't cleanly tie the spectrum to the flare."),
-    18: ("known_transient", "2021too/Ib/c",
+    39628036651352323: (  # rank 18
+        "known_transient", "2021too/Ib/c",
          "SN Ib/c 2021too, ZTF21abmjgwf, peaking about 96 days before DESI "
          "at 1.44 mag above the green baseline. DESI z=0.367 is wrong; the "
          "host's narrow lines in the same spectrum give z=0.0349."),
-    283: ("untested", "",
+    39633090301134720: (  # rank 283
+        "untested", "",
           "The clearest example of why the boundary had to shrink. ZTF22aaaybir "
           "alerted seven days after DESI, the green thirty-day excess is "
           "0.40 mag over 23 points with a peak of 0.74 mag two days before "
@@ -116,15 +133,35 @@ def describe(row):
 
 def main():
     v = pd.read_csv(os.path.join(HERE, "vetted.csv"))
+    # Rank comes from the likeness ordering rather than the order rows happen
+    # to sit in, and it only ever describes the display.
+    v = v.sort_values("likeness", ascending=False, kind="mergesort")
     v["rank"] = range(1, len(v) + 1)
     e = pd.read_csv(os.path.join(HERE, "exposures.csv"))
+    archives = pd.read_csv(os.path.join(HERE, "archives.csv"))
     alerce = pd.read_csv(os.path.join(HERE, "alerce.csv"))
+    assert e.targetid.is_unique, "exposures.csv holds a target twice"
+    assert archives.targetid.is_unique, "archives.csv holds a target twice"
+    assert set(e.targetid) <= set(v.targetid), \
+        "exposures.csv targets missing from vetted.csv"
+    assert set(archives.targetid) <= set(v.targetid), \
+        "archives.csv targets missing from vetted.csv"
+    assert set(MANUAL) == set(archives.targetid), \
+        "manual verdicts and archives.csv disagree about their targets"
     e["flare"] = (e[WINDOWS] >= FLARE).any(axis=1)
-    keep = set(v[v["rank"] <= 40]["rank"]) | set(e[e.flare]["rank"])
-    d = v[v["rank"].isin(keep)].merge(
-        e.drop(columns=["targetid", "z", "likeness", "mean_mjd", "min_mjd",
+    keep = set(v[v["rank"] <= 40].targetid) | set(e[e.flare].targetid)
+    selected = v[v.targetid.isin(keep)]
+    # Exposures keep one epoch per target, so a galaxy with coadds in two
+    # survey phases can't enter the ledger twice under one light curve.
+    selected = selected.drop_duplicates("targetid", keep="first")
+    assert selected.targetid.is_unique
+    assert set(selected.targetid) == keep
+    d = selected.merge(
+        e.drop(columns=["rank", "z", "likeness", "mean_mjd", "min_mjd",
                         "max_mjd", "target_ra", "target_dec"], errors="ignore"),
-        on="rank", how="left")
+        on="targetid", how="left", validate="one_to_one")
+    assert set(e[e.flare].targetid) <= set(d.targetid), \
+        "a strong flare has no ledger row"
     d["w1_w2_vega"] = -2.5 * np.log10(d.flux_w1 / d.flux_w2) + 0.64
     d["flare"] = d.flare.fillna(False).astype(bool)
 
@@ -133,8 +170,8 @@ def main():
         rank = int(r.rank)
         usable = any(getattr(r, f"{b}_status", None) == "usable"
                      for b in ("zg", "zr", "zi"))
-        if rank in MANUAL:
-            verdict, known, reason = MANUAL[rank]
+        if int(r.targetid) in MANUAL:
+            verdict, known, reason = MANUAL[int(r.targetid)]
         elif not usable:
             verdict, known = "untested", ""
             statuses = ", ".join(

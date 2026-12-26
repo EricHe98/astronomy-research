@@ -14,6 +14,13 @@ and those aren't the same failure. The row also carries the coadd span,
 because a DESI coadd can join exposures months apart; the widest span here
 is 342 days, and a nominal thirty-day window around that coadd runs for
 more than a year.
+
+Passing --controls runs the cached active-nucleus and quiet-galaxy light
+curves through the same cleaned() and windows() helpers, which is how the
+control table ought to have been built in the first place. The committed
+exposures-controls.csv predates that option and records an earlier cache
+state, so REPRODUCE.md treats it as an archived snapshot rather than output
+a fresh run will match row for row.
 """
 import glob
 import os
@@ -132,5 +139,52 @@ def main():
     print(out.sort_values("zg_w30_excess", ascending=False)[[c for c in cols if c in out]].head(30).to_string())
 
 
+def build_controls(measured, paths):
+    """Window measurements for cached control light curves.
+
+    Coordinates and exposure dates come from measured.csv, keyed by
+    targetid. A target with coadds in two survey phases keeps its first
+    measured epoch, matching the one-light-curve-per-target limit the lead
+    table already carries.
+    """
+    by_target = {int(r.targetid): r for r in
+                 measured.drop_duplicates("targetid").itertuples()}
+    rows = []
+    for path in sorted(paths):
+        match = re.search(r"(agn-control|quiet-control)-(\d+)\.csv$",
+                          os.path.basename(path))
+        if not match:
+            continue
+        kind, tid = match.group(1), int(match.group(2))
+        r = by_target.get(tid)
+        if r is None:
+            continue
+        try:
+            d = cleaned(pd.read_csv(path), r.target_ra, r.target_dec)
+        except Exception:
+            continue
+        span = float(r.max_mjd - r.min_mjd)
+        rows.append({"kind": kind, "targetid": tid, "survey": r.survey,
+                     "z": r.z, "min_mjd": r.min_mjd, "max_mjd": r.max_mjd,
+                     "coadd_span_days": span, "multi_night_coadd": span > 0.5,
+                     **windows(d, r.min_mjd, r.max_mjd)})
+    out = pd.DataFrame(rows)
+    if len(out):
+        assert out.targetid.is_unique, "a control target appears twice"
+        out = out.sort_values(["kind", "targetid"])
+    return out
+
+
+def controls():
+    measured = pd.read_csv(os.path.join(HERE, "measured.csv"))
+    paths = glob.glob(os.path.join(ROOT, "data/raw/ztf/*-control-*.csv"))
+    out = build_controls(measured, paths)
+    out.to_csv(os.path.join(HERE, "exposures-controls.csv"), index=False)
+    print(len(out), out.kind.value_counts().to_dict() if len(out) else {})
+
+
 if __name__ == "__main__":
-    main()
+    if "--controls" in sys.argv[1:]:
+        controls()
+    else:
+        main()

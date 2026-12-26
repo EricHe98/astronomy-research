@@ -1,6 +1,8 @@
 """Offline checks for the DESI tidal-disruption negative result."""
+import csv
 import os
 import sys
+import tempfile
 import unittest
 
 import numpy as np
@@ -12,7 +14,8 @@ sys.path.insert(0, HERE)
 
 import verify  # noqa: E402
 from classify import fit  # noqa: E402
-from exposures import windows  # noqa: E402
+from exposures import build_controls, windows  # noqa: E402
+from ledger import MANUAL  # noqa: E402
 from spectra import measure  # noqa: E402
 
 
@@ -50,6 +53,32 @@ class DesiTdeTest(unittest.TestCase):
 
         near_only = windows(curve(np.arange(59595.0, 59605.0)), 59600, 59600)
         self.assertEqual(near_only["zg_status"], "missing_baseline")
+
+    def test_manual_verdicts_are_keyed_by_target(self):
+        with open(os.path.join(HERE, "archives.csv"), newline="") as f:
+            archives = list(csv.DictReader(f))
+        self.assertEqual(set(MANUAL), {int(r["targetid"]) for r in archives})
+        # Ranks are small integers, so a rank-keyed table couldn't pass this.
+        self.assertTrue(all(tid > 10**12 for tid in MANUAL))
+
+    def test_controls_use_the_lead_window_code(self):
+        measured = pd.DataFrame([{
+            "targetid": 39628000000000001, "survey": "main", "z": 0.1,
+            "target_ra": 10.0, "target_dec": 20.0,
+            "min_mjd": 59600.0, "max_mjd": 59600.0}])
+        mjds = list(np.arange(58000.0, 58020.0)) + [59599.0, 59601.0]
+        curve = pd.DataFrame({
+            "oid": 1, "mjd": mjds, "mag": [20.0] * 20 + [19.0, 19.0],
+            "magerr": 0.05, "catflags": 0, "filtercode": "zg",
+            "ra": 10.0, "dec": 20.0})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "quiet-control-39628000000000001.csv")
+            curve.to_csv(path, index=False)
+            out = build_controls(measured, [path])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out.iloc[0].kind, "quiet-control")
+        self.assertEqual(out.iloc[0].zg_status, "usable")
+        self.assertAlmostEqual(out.iloc[0].zg_w30_excess, 1.0)
 
 
 if __name__ == "__main__":

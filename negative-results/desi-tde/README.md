@@ -1,4 +1,4 @@
-> **Why this stopped** — Among the leads I adjudicated individually, the known disruption was the only one that held up, while 94 strong or untested leads never got that adjudication.<br>
+> **Why this stopped** — Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, while 94 leads remain untested.<br>
 > Forced ZTF photometry and archival checks of those untested flares, especially rank 283, could reopen the question.
 
 # DESI caught a known tidal disruption, and I didn't finish the rest
@@ -7,8 +7,8 @@ DESI took 6.4 million galaxy spectra in its first year, and somewhere in a
 sample that large a fiber should occasionally land on a galaxy while its
 black hole is tearing a star apart. I searched for those accidents, then
 tested the leads against ZTF imaging taken around each DESI exposure. The
-one clear disruption in the adjudicated set is already known, and the
-strongest new flare looks more like a supernova. That isn't a null result
+one clear disruption among the manually examined leads is already known, and
+the strongest new flare looks more like a supernova. That isn't a null result
 for DESI DR1, though, because most strong flares in my own tables never got
 an individual archival check.
 
@@ -23,10 +23,14 @@ produced the ranking.
 
 `dispositions.csv` carries 124 rows, covering the top forty profile-fitted
 leads and every checked lead whose ZTF excess reached 0.4 magnitudes in any
-band within seven or thirty days of its DESI coadd. Only thirty of those rows
-have a substantive verdict. The other 94 say `untested`, which means exactly
-that, and the reason column records the coverage or flare context without
-turning it into a rejection.
+band within seven or thirty days of its DESI coadd. Thirty rows aren't
+`untested`, but that number flatters the work behind it. Twenty-one of them
+are automated `no_strong_flare` checks on usable ZTF windows, while nine got
+a manual examination, and two of those nine, ranks 2 and 8, still sit at
+`unclassified_flare`. The other 94 say `untested`, which means exactly that,
+and the reason column records the coverage or flare context without turning
+it into a rejection. No defensible new TDE has been established here, which
+is a weaker statement than saying there was no new candidate.
 
 The counts matter here, because an earlier version of this report got them
 wrong. The committed `exposures.csv` holds 1,049 leads reaching rank 1,210.
@@ -45,8 +49,8 @@ Coverage cuts the other way as well. Seven of the top forty, ranks 4, 24, 25,
 rank 8 flared without earning a clean disposition. Twenty-one top-forty
 leads show no strong flare in their usable windows, although a weak or
 host-dominated disruption could still hide under a 0.4-magnitude threshold.
-The defended claim therefore covers the individually adjudicated cases and
-that specific no-strong-flare test. It doesn't cover the untested flares, the
+The defended claim therefore covers nine manually examined cases and that
+specific automated no-strong-flare test. It doesn't cover the untested flares, the
 profile-fitted leads that never got imaging, or the much larger population
 the catalogue screen lost.
 
@@ -104,14 +108,16 @@ Most would surely be active nuclei and mis-redshifted spectra, since the
 window score selects those efficiently, but the comparison means this search
 can't price its own completeness.
 
-Controls give the flare threshold its context. No quiet-galaxy control
-reached 0.4 magnitudes in green within thirty days, at 0 of 41 usable, while
-active-nucleus controls did so in 3 of 44. The leads reached it in 58 of 864.
-That lead rate resembles the active-nucleus rate far more than the quiet
-rate, which is what you'd expect from a selector full of active nuclei, and
-it's another reason a strong flare alone can't carry a candidate.
+Controls give the flare threshold its context, though they can't do much
+more than that. No quiet-galaxy control reached 0.4 magnitudes in green
+within thirty days, at 0 of 41 usable, active-nucleus controls did so in 3
+of 44, and the leads reached it in 58 of 864. Those samples aren't matched
+in redshift, brightness or host type, and their 95% Wilson intervals overlap
+comfortably: 0 to 8.6% for the quiet controls, 2.3 to 18.2% for the
+active-nucleus controls, and 5.2 to 8.6% for the leads. A strong flare
+therefore can't carry a candidate on rate alone, in either direction.
 
-## The adjudicated cases
+## The manually examined cases
 
 Rank 1 is SN Ia 2021aexj, classified Ia-pec, which DESI observed 12 days
 after its TNS discovery. Its redshift needs care rather than a single
@@ -222,5 +228,5 @@ the honest product is a decision ledger with the unfinished part labelled.
 - Send the ledger and screen failure to the DESI Transients Survey team.
 - Ask whether their classifier deployment covered host-dominated spectra.
 - Share the 2022emf catalogue-screen failure with FastSpecFit maintainers.
-- Don't submit anything to TNS, because no candidate has been adjudicated.
+- Don't submit anything to TNS, because no new TDE has been established.
 - Revisit rank 283 first if forced photometry becomes available.

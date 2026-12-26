@@ -44,4 +44,3 @@ def template_shape(rel, z, root):
     d = np.loadtxt(os.path.join(root, "data/raw", rel))
     w, f = d[:, 0], d[:, 1]
     return shape(w, f / 1e-17, np.ones_like(f), np.zeros_like(f), z)
-
