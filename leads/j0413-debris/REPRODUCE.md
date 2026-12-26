@@ -1,5 +1,7 @@
 # Reproducing J0413+0721
 
+From the repository root, run `cd leads/j0413-debris`.
+
 Run from this directory on Python 3.12. The reference run used Windows, Python 3.12.14 and one BLAS and OpenMP thread. Set OPENBLAS_NUM_THREADS and OMP_NUM_THREADS to 1 before starting Python. Keep assertions enabled. The scripts write raw and intermediate files only under the ignored data/cache directory, or set J0413_CACHE to an absolute scratch directory. Within it the target directory is wd-debris/gas/j0413.
 
 ```sh

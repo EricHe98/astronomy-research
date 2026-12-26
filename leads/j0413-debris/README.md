@@ -1,5 +1,7 @@
 # J0413+0721 · Probable warm debris around a white dwarf
 
+**Observing lead · Tier 2.** One more night of spectroscopy could tell us whether the calcium emission persists.
+
 A white dwarf about **690 light-years away** has more infrared light than its hot surface can explain. [Madurga Favieres et al. (2024), Table 3](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A%2BA/688/A168) already catalogued the WISE excess. **SPHEREx independently confirms the excess** in a roughly 1–5 µm spectrum. The glow is consistent with dust at about **1,100 K**.
 
 **Probable (single-night) Ca II emission** is the more fragile link. Calcium absorbs blue light in the star’s atmosphere. At three redder calcium wavelengths we see extra light above the surrounding spectrum. The total line area is only 3.1 times its uncertainty. Both 15-minute Sloan exposures share one night and reduction, a suspect pixel inflates one peak, and an active-galaxy candidate on the same plate scored even higher.
@@ -74,7 +76,7 @@ Smaller χ² means a closer match within each row. The rows reuse observations. 
 
 **Geometry with SPHEREx included (panel F).** At 30° around the 14,000 K star the eight-band fit gives χ² = 3.39. The dusty inner edge at 0.127 solar radii barely overlaps the gas at 0.045–0.148. At 60° χ² rises to 51.16, but the 19,510 K alternative gives 1.51. This assumes a flat opaque disk, a dust temperature ceiling of 1,800 K and the median gas speeds. Gas and dust need not share a plane.
 
-**What would decide it?** Obtain another resolved calcium spectrum and simultaneous polarization or field-sensitive absorption lines. Matching magnetic components or coherent binary velocity changes would challenge rotation. Sharp infrared imaging could separate a background source. Molecular bands typical of a cool companion would challenge the dust interpretation.
+**What would decide it?** Take one independent spectrum covering both Ca II K (3933.7 Å in air) and the 8500–8665 Å triplet region, with enough wavelength coverage for both wings and adjacent continuum. Split the integration and move the target on the detector. A recurring broad, double-peaked triplet at the stellar wavelengths would disfavor a bad pixel. Matching magnetic splitting in absorption would weaken the gas-ring explanation. A sensitive non-detection would leave a transient or an artifact possible. A single repeat cannot prove Keplerian rotation.
 
 [Reproduction and data credits](REPRODUCE.md) · [Selection and limitations](JOURNAL.md) · [Machine-readable measurements](evidence.json)
 
@@ -84,4 +86,4 @@ For the maintainer only. No contact has been made.<br>
 The University of Warwick white dwarf group could assess the gas profile and abundances.<br>
 The Montréal White Dwarf Database team could review the helium and metal classification.<br>
 Supply Gaia 3297624010960666624, Sloan field 103932 and the suspect interval in exposures 375520–21.<br>
-Request repeat calcium spectroscopy, spectropolarimetry, radial velocities and sharper infrared imaging.
+Request a repeat spectrum covering Ca II K and the red calcium triplet on a different night and detector.
