@@ -125,6 +125,16 @@ def prepare(obj):
     # This is the only place the empirical scatter is selected. No test scores enter.
     x = {n: data(s) for n, s in obj["stars"].items()}
     floor, screen, field = calibration(x)
+    from calibrate import blanks
+
+    # Freeze the blend gate on the full comparison ensemble. For subsequent
+    # inference use the larger scatter from stars never used for registration.
+    for k, y in field[field.ref >= 2].groupby("det"):
+        if len(y) >= 3:
+            floor[k] = max(floor[k], robust(y.delta))
+    inflate = max(1.0, robust(blanks(x)))
+    for d in x.values():
+        d.loc[d.det > 3, "err"] *= inflate
     clean = []
     hist = {}
     spectra = {}
@@ -140,6 +150,11 @@ def prepare(obj):
         ):
             if all(h and h["med"] > 0 for h in hist[n]):
                 clean.append((max(h["rms"] / h["med"] for h in hist[n]), n))
+        # Cross-talk is correlated across a window. Take the larger
+        # pointing/neighbor allowance before constructing its covariance.
+        xtalk = screen.loc[n, "xtalk"]
+        if np.isfinite(xtalk) and xtalk > 0:
+            d.loc[:, "jitter"] = np.maximum(d.jitter, xtalk * d.flux.abs())
         g = spectra[n] = bins(d)
         for v, win in g.groupby("v"):
             for k in [1, 2]:

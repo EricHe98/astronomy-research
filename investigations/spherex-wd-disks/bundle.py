@@ -30,6 +30,7 @@ def load(p=FILE):
 
 def build(subset=None):
     from archive import C, get, inventory
+    from extract import stress
     from ancillary import crossmatch, history, response, atmospheres, irac_log
 
     stars = {}
@@ -46,6 +47,7 @@ def build(subset=None):
         x = pd.read_csv(f / "fits.csv", float_precision="round_trip")
         source = {Path(u).stem: u.split("/spherex/")[1].split("/")[0] for u in inventory(n)}
         assert set(source) == set(x.id) and len(source) == len(x)
+        x = stress(n, x)
         x["release"] = x.id.map(source)
         # Compact high-precision quantities without rounding exposure clocks.
         x = x.round({k: 6 for k in x if k not in ["mjd", "start", "end", "wl", "bw"]})

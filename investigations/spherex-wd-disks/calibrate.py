@@ -82,7 +82,14 @@ def calibration(x):
         leak = np.max(abs(med.transfer - 1))
         limit = max(0.1, 2 * np.median([floor[k] for k in (4, 5, 6)]))
         high = ir["corr"].max()
-        ok = bool(high < 0.8 and max(widen, jitter, leak) < limit)
+        # Independent offset injections at near-neighbour positions. Scale the
+        # transfer to the measured brightness of the nearest neighbour.
+        xtalk = 0.0
+        if high > 0:
+            xtalk = ir.cross_talk.dropna().median() * abs(ir.nbflux.median()) / scale
+            if not np.isfinite(xtalk):
+                xtalk = np.inf
+        ok = bool(high < 0.8 and max(widen, jitter, leak, xtalk) < limit)
         stats.append(
             dict(
                 wd=n,
@@ -90,6 +97,7 @@ def calibration(x):
                 wide=widen,
                 jitter=jitter,
                 leak=leak,
+                xtalk=xtalk,
                 limit=limit,
                 blend_ok=ok if high > 0 else True,
             )
@@ -105,18 +113,23 @@ def diagnostic(x):
         "Withheld references", field.query("ref>=2").groupby("det").delta.agg(["size", "median", robust])
     )
     print(screen.loc[screen.index.isin(ROSTER[ROSTER.group == "case"].index)].round(4))
+    ratio = blanks(x)
+    print("Blank groups", len(ratio), np.median(ratio), robust(ratio), sum(np.array(ratio) > 3))
+    return screen
+
+
+def blanks(x):
     ratio = []
-    for n, g in x.items():
-        for k in range(3):
-            b = g[g.det > 3].groupby(["det", "v"])
-            for _, r in b:
+    for g in x.values():
+        for _, r in g[g.det > 3].groupby(["det", "v"]):
+            for k in range(3):
                 q = r[f"blank{k}"].dropna()
                 if len(q) < 5:
                     continue
                 e = max(robust(q), r[f"be{k}"].median()) / np.sqrt(len(q)) * 1.253
-                ratio.append(q.median() / e)
-    print("Blank groups", len(ratio), np.median(ratio), robust(ratio), sum(np.array(ratio) > 3))
-    return screen
+                if e > 0:
+                    ratio.append(q.median() / e)
+    return np.array(ratio)
 
 
 if __name__ == "__main__":

@@ -48,7 +48,7 @@ def read_exposure(p):
         return (h[1].header, h[1].data, h[2].data, h[3].data, tables(h))
 
 
-def measure(p, s):
+def measure(p, s, extra=False):
     hd, img, flags, var, tab = read_exposure(p)
     mj = hd["MJD-AVG"]
     assert hd["TIMESYS"] == "UTC"
@@ -187,6 +187,16 @@ def measure(p, s):
     j = np.argsort((X - xc) ** 2 + (Y - yc) ** 2)[1]
     fake = render(pts[:1] + np.array([0.04, -0.04]), kernel=spline_filter(psfs[j].astype(float)))
     r["transfer"] = dual @ ((fake[ok.ravel(), 0] / noise)[keep])
+    if extra:
+        # Linear least squares on the accepted pixels. Inject an alternative
+        # PSF at the blank and at every near neighbour, one at a time.
+        ind = np.r_[len(off), close]
+        inject = render(pts[ind] + np.array([-0.04, 0.04]), kernel=spline_filter(psfs[j].astype(float)))
+        response = (V @ a.T) @ ((inject[ok.ravel()] / noise[:, None])[keep])
+        if frac[len(off)] > 0.7:
+            r["blank_transfer"] = response[len(off), 0]
+        if len(close):
+            r["cross_talk"] = np.max(abs(response[0, 1:]))
     for k in range(3):
         j = len(off) + k
         if frac[j] > 0.7 and e[j] > 0:
@@ -197,6 +207,23 @@ def measure(p, s):
             r[f"star{k}"] = b[j]
             r[f"se{k}"] = e[j] * max(1, chi**0.5)
     return r
+
+
+def stress(n, t):
+    # Approximately one in eight, independent of the measured amplitude.
+    import hashlib
+
+    selected = [q for q in files(n) if int(hashlib.sha256(q.stem.encode()).hexdigest()[:6], 16) % 8 == 0]
+    s = scene(n)
+    ret = []
+    for p in selected:
+        r = measure(p, s, extra=True)
+        if r["status"] != "ok":
+            continue
+        row = t[t.id == r["id"]].iloc[0]
+        assert abs(row.flux - r["flux"]) < 0.001
+        ret.append({k: r.get(k) for k in ["id", "blank_transfer", "cross_talk"]})
+    return t.merge(pd.DataFrame(ret), on="id", how="left", validate="1:1")
 
 
 def files(n):

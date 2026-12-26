@@ -166,7 +166,23 @@ def comparison():
             c = (C / (z[-64:].decode() + ".cal")).read_bytes()
             with fits.open(q, memmap=False) as a, fits.open(io.BytesIO(z[:-64] + c)) as b:
                 assert a[1].header["MJD-AVG"] == b[1].header["MJD-AVG"]
-                for ext in ["IMAGE", "FLAGS", "VARIANCE", "EPSF", "WCS-WAVE"]:
+                # IBE clips the requested box at a chip edge. The cloud reader
+                # shifts the box inward. Compare identical detector coordinates.
+                origins = np.array(
+                    [[1 - h[1].header[k] for k in ("CRPIX2A", "CRPIX1A")] for h in [a, b]], int
+                )
+                lo = origins.max(axis=0)
+                hi = (origins + np.array([h[1].data.shape for h in [a, b]])).min(axis=0)
+                assert np.all(hi - lo >= 14)
+
+                def common(h, start, k):
+                    y, x = lo - start
+                    v, w = hi - start
+                    return h[k].data[y:v, x:w].tobytes()
+
+                for ext in ["IMAGE", "FLAGS", "VARIANCE"]:
+                    assert common(a, origins[0], ext) == common(b, origins[1], ext), (q, ext)
+                for ext in ["EPSF", "WCS-WAVE"]:
                     assert a[ext].data.tobytes() == b[ext].data.tobytes(), (q, ext)
                 print("Matched", release, j, q.name, flush=True)
 

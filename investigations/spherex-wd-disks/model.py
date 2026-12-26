@@ -121,8 +121,8 @@ def shape(g, star, floor, boost=1.0):
     k, a, chi, sig = single(y[short], iv, Q[:, short])
     m = wd + a * Q[k]
     inv = np.linalg.inv(cov)
-    chi1 = single(y, inv, Q)[2]
-    chi2 = double(y, inv, Q, U)
+    chi1 = max(0.0, single(y, inv, Q)[2])
+    chi2 = max(0.0, double(y, inv, Q, U))
 
     # A held-out mean in each detector, equal weight for the two detectors.
     def resid(p):
