@@ -1,3 +1,6 @@
+> **Why this stopped** — A gap near minimum and dark patches on either star could mimic part of the timing shift.<br>
+> Complete multicolour eclipses and spectra that separate the neighbour could test whether the orbit itself changed.
+
 # Suggestive — The interval between two eclipses appears to have changed
 
 **Maintainer’s brief · Suggestive · Research record · 18 December 2026**

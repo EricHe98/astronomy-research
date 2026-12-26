@@ -6,7 +6,7 @@ Start in the repository root with Python 3.12. The [locked environment](../../re
 python -m venv .venv
 # Activate with .venv\Scripts\Activate.ps1 on Windows or source .venv/bin/activate on Unix.
 python -m pip install -r requirements.lock
-python investigations/lmc/check.py
+python negative-results/lmc/check.py
 ```
 
 The last command only needs NumPy and the files in Git. It checks unique exposures, both failed gates, positions, the aperture sums computed from individual fluxes, controls, recovery trials, optical sensitivity and filter ratios. It cannot check the original pixels without the cache.
@@ -14,11 +14,11 @@ The last command only needs NumPy and the files in Git. It checks unique exposur
 ## Full replay
 
 ```sh
-python investigations/lmc/replay.py
-git diff --stat -- investigations/lmc
+python negative-results/lmc/replay.py
+git diff --stat -- negative-results/lmc
 ```
 
-[The driver](replay.py) runs the scripts in measurement order. It regenerates the derived JSON and plot in place, preserving the committed [follow-up selection](selection.json) as input. Use a clean checkout for comparison. A cold run queries public services. The recorded Roman image requests transferred about 2.41 GB over HTTP including range reads, while the complete local cache occupied about 66 MB. Later runs reuse the cache. With the cache present, check all 167 cutouts and reproduce the detector defect count separately with `python investigations/lmc/check.py --cache`.
+[The driver](replay.py) runs the scripts in measurement order. It regenerates the derived JSON and plot in place, preserving the committed [follow-up selection](selection.json) as input. Use a clean checkout for comparison. A cold run queries public services. The recorded Roman image requests transferred about 2.41 GB over HTTP including range reads, while the complete local cache occupied about 66 MB. Later runs reuse the cache. With the cache present, check all 167 cutouts and reproduce the detector defect count separately with `python negative-results/lmc/check.py --cache`.
 
 **Storage.** The scripts use the ignored directory `data/cache/lmc/` for catalogs, lookup responses, photometry and compressed image stamps. The observations stay at their source archives. Git contains code, plans, the figure, per-exposure references and compact derived measurements. Keep the original input hashes when comparing later releases. For any future large derived bundle, attach an archive to a tagged release with a checksum and a generation command in Git.
 

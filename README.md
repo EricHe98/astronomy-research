@@ -2,7 +2,11 @@
 
 ## Research records
 
-### Featured discovery candidate · [J0952−3827](investigations/gaia-j0952/README.md)
+[Investigations](investigations/) document independently tested findings. [Leads](leads/) need a telescope to settle the main question. [Negative results](negative-results/) explain which tests failed or why a study stopped. The [sweep log](LOG.md) records what we searched and how many objects were tested.
+
+### Investigations
+
+#### Featured discovery candidate · [J0952−3827](investigations/gaia-j0952/README.md)
 
 Every **381.86 seconds**, a faint southern star loses about **40% of its light** for roughly 17 seconds. Gaia caught the dips one detector reading at a time. Gaia’s timing predicted dips in ten of 80 photographs taken years earlier at La Silla. All eight of the faintest photographs fell in those ten windows.
 
@@ -20,30 +24,34 @@ Every **381.86 seconds**, a faint southern star loses about **40% of its light**
 
 January offers the clearest timing test. At least an hour of exposures lasting 1–3 seconds each would cover neighboring dips and both predictions. Spectra taken across the cycle could distinguish one eclipse per orbit from two.
 
-### Archival measurement & confirmation notes
+#### Archival measurement & confirmation notes
 
-These notes credit the original discovery and identify what a new measurement adds. Reports appear here once merged.
-
-<!-- Add one row per merged note, with a relative link to its report.
-| Object | Earlier finding | New measurement | Remaining uncertainty |
+| Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
--->
+| [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 
-## How we test a lead
+### Leads awaiting telescope follow-up
 
-We search public telescope archives for physical objects and events. The maintainer chooses the next question. We test the search on known objects, inject simulated signals and measure false alarms before scanning the sample. For strong leads we test a prediction with another telescope, another epoch or a different physical measurement. The maintainer decides whether to contact specialists.
+| Object | What we can see | What would settle it |
+|---|---|---|
+| [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra across two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. |
+| [J0413+0721 · open PR #23](https://github.com/EricHe98/astronomy-research/pull/23) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat calcium spectroscopy could test whether the line profile persists. Sharper infrared images could separate a neighbour. |
 
-[Research charter](AGENTS.md) · [White dwarf search plan](WHITE_DWARFS.md) · [Research log](LOG.md) · [Historical journal](RESEARCH_PLAN.md)
+### Negative results and retired studies
 
-## Earlier archival studies (pre-charter)
+A failed test can leave a narrower finding intact. Each archived report explains what stopped the study and what evidence could reopen it.
+
+[ZTF J2228+4949 · open PR #19](https://github.com/EricHe98/astronomy-research/pull/19) passed the Gaia timing test. After a time-standard correction, the Pan-STARRS data fell short of the separate test for smooth change back to 2010. A change in the light cycle alone cannot establish orbital evolution.
+
+#### Earlier archival studies (pre-charter)
 
 | Object | What the evidence supports | What remains open |
 | --- | --- | --- |
 | [M13G](FINDINGS.md) | **Probable** repeat of the infrared brightening from a pulsar companion | The time of peak brightness depends on how we model the cycle. |
-| [OGLE-LMC-ECL-31706](investigations/lmc/README.md) | **Probable** origin of both eclipses at the northeastern source | Nearby stars make the eclipse depths uncertain. |
-| [The same binary’s orbit](investigations/lmc/spacing/README.md) | **Suggestive** change in the interval between eclipses | Patterns on the stars’ surfaces can also shift the apparent eclipse times. |
-| [Kepler-132](investigations/kepler/README.md) | **Suggestive** evidence that planets b and d orbit the western star and c orbits the eastern star | The host of planet e remains unknown. |
-| [Fourteen eclipsing binaries](investigations/kepler-eclipses/REPORT.md) | **Probable** tendency for the two eclipses to look more alike in infrared light | The [simultaneous colour test](investigations/kepler-eclipses/GAIA.md) was inconclusive. |
+| [OGLE-LMC-ECL-31706](negative-results/lmc/README.md) | **Probable** origin of both eclipses at the northeastern source | Nearby stars make the eclipse depths uncertain. |
+| [The same binary’s orbit](negative-results/lmc/spacing/README.md) | **Suggestive** change in the interval between eclipses | Patterns on the stars’ surfaces can also shift the apparent eclipse times. |
+| [Kepler-132](negative-results/kepler/README.md) | **Suggestive** evidence that planets b and d orbit the western star and c orbits the eastern star | The host of planet e remains unknown. |
+| [Fourteen eclipsing binaries](negative-results/kepler-eclipses/REPORT.md) | **Probable** tendency for the two eclipses to look more alike in infrared light | The [simultaneous colour test](negative-results/kepler-eclipses/GAIA.md) was inconclusive. [Study summary](negative-results/kepler-eclipses/README.md) |
 
 <details>
 <summary>M13G release record, measurements and offline checks</summary>
@@ -93,3 +101,9 @@ The first command needs only standard Python and verifies the original pilot and
 **Research record · 18 December 2026.** [Original 90-exposure pilot](https://github.com/EricHe98/astronomy-research/tree/4be4aeb161f66f5d2780a06f6008a0c12d808938) · [Full October reanalysis](https://github.com/EricHe98/astronomy-research/pull/1). OpenAI Codex performed this reanalysis under human direction. Stinga first reported the October signal. No independent group has validated this reanalysis.
 
 </details>
+
+## How we test a lead
+
+We search public telescope archives for physical objects and events. The maintainer chooses the next question. We test the search on known objects, inject simulated signals and measure false alarms before scanning the sample. For strong leads we test a prediction with another telescope, another epoch or a different physical measurement. The maintainer decides whether to contact specialists.
+
+[Research charter](AGENTS.md) · [White dwarf search plan](WHITE_DWARFS.md) · [Research log](LOG.md) · [Historical journal](RESEARCH_PLAN.md)

@@ -5,7 +5,7 @@
 After [the Kepler-132 investigation](https://github.com/EricHe98/astronomy-research/pull/4), tested [the double-eclipse idea](PLAN.md) against public metadata. Reproduce with the public checkout’s root requirements and the command below.
 
 ```sh
-python investigations/lmc/coverage.py
+python negative-results/lmc/coverage.py
 ```
 
 The [compact output](coverage.json) identifies input tables and hashes. Of 15,570 MAST detector records for PID 1018, only 14,310 belong to the exact 795 listed visits. The 1,260 other records have been excluded. Match to the signed spherical edges of each detector, requiring at least 5″ margin. Longitudes and latitudes in the input catalog are J2000. The phase calculation is a planning approximation using the exposure start plus 33 seconds and a geocentric heliocentric correction. Check spacecraft geometry and time conventions before using actual eclipse timing.

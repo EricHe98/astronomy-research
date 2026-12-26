@@ -1,3 +1,6 @@
+> **Why this stopped** — Both eclipses point to the northeastern star, but a flagged detector pixel compromised both depth tests.<br>
+> Another pair of eclipses on clean pixels in two colours could measure how much light the neighbour adds.
+
 # Probable — Both eclipses come from the northeastern peak, with depth still uncertain
 
 **Maintainer’s brief · Probable · Research record · 18 December 2026**

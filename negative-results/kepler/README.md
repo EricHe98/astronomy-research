@@ -1,3 +1,6 @@
+> **Why this stopped** — Our Kepler fit and the DR25 catalogue disagree on whether the transit signals fall north or south of each other.<br>
+> A transit observed with the two stars resolved could identify which one dims.
+
 # Suggestive — The transit positions favour planets around both stars
 
 **Maintainer’s brief · Suggestive · Research record · 18 December 2026**

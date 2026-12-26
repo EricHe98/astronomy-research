@@ -3,9 +3,9 @@
 Run these commands from the root of the public PR checkout using a Python 3.12 environment. The requirements file includes the root lock and the PDF reader used to check NASA’s earlier analysis.
 
 ```sh
-python -m pip install -r investigations/kepler/requirements.txt
-python investigations/kepler/assess.py --check
-python investigations/kepler/replay.py
+python -m pip install -r negative-results/kepler/requirements.txt
+python negative-results/kepler/assess.py --check
+python negative-results/kepler/replay.py
 ```
 
 The first check works offline with the committed evidence. It checks the selection, all Roman image counts and pair geometry, quarter partition, signed predictions, formal decisions, injections, sensitivity to timing and spacecraft roll, and the independent TESS limit. It does not download or fit images.
