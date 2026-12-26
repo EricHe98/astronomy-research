@@ -1,3 +1,6 @@
+> **Why this stopped** · Correcting a 35 s TAI–UTC offset left Pan-STARRS at 2.60σ, below the pre-registered 3σ threshold. Without a stellar eclipse, a wandering disk pattern or superhump can mimic orbital evolution.<br>
+> Multi-season, phase-resolved helium spectroscopy tracing the stars’ radial velocities could test whether the orbit itself is changing.
+
 # A probable change in the 28.56-minute light cycle of ZTF J2228+4949
 
 ## What a clock made of light can tell us
@@ -12,7 +15,9 @@ We used observations from Palomar in 2018–25 to predict when this pair should 
 
 ![A schematic of the helium binary, two unequal dips at Palomar, and earlier Gaia and Pan-STARRS brightness measurements against three timing predictions.](timing.png)
 
-Read the lower panels from left to right. Each dot averages observations that the slowing clock predicted would have similar brightness. A good prediction should follow the dots from faint to bright. The purple alternative comes close in Gaia. The larger error bars in Pan-STARRS make the difference harder to judge. Both alternatives use the same observations in each bin. Formal scores below use individual visits.
+Read the two middle panels from left to right. Each dot averages observations that the slowing clock predicted would have similar brightness. A good prediction should follow the dots from faint to bright. The purple alternative comes close in Gaia. The larger error bars in Pan-STARRS make the difference harder to judge. Both alternatives use the same observations in each bin. Formal scores below use individual visits.
+
+The bottom panel asks how early or late each season’s deeper minimum appeared relative to a steady clock (observed minus calculated, O−C). The bend describes the same Palomar observations that set the forecast. It supplies no independent evidence that the orbit changed.
 
 ## What was already known
 
@@ -67,7 +72,7 @@ The second and third harmonics individually give +15.7 and +19.5. The fundamenta
 3. **A third star could shift every photon.** The implied line-of-sight acceleration is 3.1 × 10⁻⁶ m/s². A 0.3-solar-mass star in a circular 23.8 AU orbit viewed near maximum acceleration gives 305 s of extra light travel over 7.7 years, versus 310 s for the quadratic approximation. No such companion has been detected here.
 4. **Blending is less persuasive.** The only other Gaia source within 15″ is 7.67″ away and 7.4 times brighter. A 10% predicted change moves the ZTF centroid by about 0.003″ in each coordinate, consistent with zero within annual errors. Gaia resolves these sources. An unresolved neighbor remains possible. [Physical calculations](physical.json)
 
-**How much depends on assumptions?** Conditional on the ZTF fits, the two smooth forecasts together get 99.8% of model weight with equal priors and about 90% with only 1% prior weight. With errors enlarged another 40% these become 96% and 49%. Under the last assumption a smooth history is no longer favored over all the others combined. The random-walk integral is noisy, so treat the percentages as approximate. A disk, an orbit and light travel can produce identical smooth forecasts. These weights cannot separate them. [Model assumptions](JOURNAL.md) · [All weights](weights.csv)
+**The interpretation remains ambiguous.** Early Gaia gains Δχ² = 32.86 against a constant light cycle but only 7.64 against one break. Pan-STARRS misses the independent gate. An orbit, drifting gas or a light-travel delay could all produce identical photometric predictions. [Forecast comparisons](scores.csv) · [Assumptions](JOURNAL.md)
 
 ## External Handoff
 - The ZTF ultracompact-binary team led by the discovery authors is the natural first reader.

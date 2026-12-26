@@ -15,7 +15,6 @@ from scipy.interpolate import CubicSpline
 
 HERE = Path(__file__).resolve().parent
 J = HERE.parents[1] / "data/cache/ztf-j2228"
-J.mkdir(parents=True, exist_ok=True)
 DR4 = "1988156068027106304"
 ZTF = [
     770113400025649,
@@ -35,6 +34,7 @@ OBJ = 167783371127866174
 
 
 def cached(name, url, args, start, post=False):
+    J.mkdir(parents=True, exist_ok=True)
     path = J / name
     if not path.exists():
         for trial in range(5):

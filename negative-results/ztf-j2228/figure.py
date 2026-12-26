@@ -1,11 +1,12 @@
 """One diagram and three evidence panels. No survey pixels in the drawing."""
 
+import json
 import matplotlib
 import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from archive import J, gaia, panstarrs
+from archive import HERE, J, gaia, panstarrs
 from clock import MID, SPAN, F, lock
 from compare import sample, simulation
 from matplotlib.lines import Line2D
@@ -139,7 +140,8 @@ def mean_and_error(d, bins, groups):
     return np.array(out).T
 
 
-def training(ax, m):
+def training_bins():
+    m = lock()["clean_quadratic"]
     d = observations()
     d = d[d.band < 3]
     t = d.time.to_numpy()
@@ -150,6 +152,11 @@ def training(ax, m):
     bins = [np.flatnonzero((phase >= a) & (phase < b)) for a, b in zip(grid[:-1], grid[1:])]
     obs = dict(t=t, y=d.y.to_numpy(), e=d.err.to_numpy(), group=np.floor(t - 0.8))
     mean, err = mean_and_error(obs, bins, d.base.to_numpy())
+    return dict(mean=mean, err=err, phase=grid[:-1]+0.02)
+
+
+def training(ax, m, data):
+    mean, err = data["mean"], data["err"]
     u = np.linspace(-0.25, 0.75, 480)
     cc, ss = np.split(np.asarray(m["coef"]), 2)
     v = np.exp(2j * np.pi * (u + 0.7298)[:, None] * np.arange(1, 5)) * (cc - 1j * ss)
@@ -159,7 +166,7 @@ def training(ax, m):
         u * 28.56, v[:, 1::2].real.sum(1) * 100, color=RUST, ls="--", lw=1.7, label="14.28 min only"
     )
     ax.errorbar(
-        28.56 * (grid[:-1] + 0.02),
+        28.56 * np.array(data["phase"]),
         mean,
         yerr=err,
         fmt="o",
@@ -181,7 +188,8 @@ def training(ax, m):
     ax.grid(axis="y", lw=0.65, color=GRID)
 
 
-def checks(axes, models):
+def validation_bins(models):
+    panels = []
     data = sample()
     v = visits(gaia(), True)
     early = v["mid"] < models["clean_linear"]["start"]
@@ -194,12 +202,13 @@ def checks(axes, models):
         mu = [projection(v, models[key]).real.sum(1)[early], ps[key].real.sum(1)]
         u = simulation(mode, models[key], data, 2048, rng)
         curves.append((mu, np.split(u, [sum(early)], axis=1)))
-    for j, (ax, d) in enumerate(zip(axes, data)):
+    for j, d in enumerate(data):
         zero = np.zeros(len(d["t"])) if j == 0 else d["zero"]
         score = demean(d, curves[0][0][j], zero)
         bins = np.array_split(np.argsort(score), 6)
         pos = np.arange(6)
         mean, err = mean_and_error(d, bins, zero)
+        fits = []
         for i, ((mu, draw), color, ls) in enumerate(
             zip(curves, [BLUE, RUST, PLUM], ["-", "--", ":"])
         ):
@@ -212,6 +221,18 @@ def checks(axes, models):
 
             y = means(mu[j])
             lo, hi = np.percentile(means(draw[j]), [16, 84], axis=1)
+            fits.append([y, lo, hi])
+        panels.append(dict(mean=mean, err=err, curves=fits))
+    return panels
+
+
+def checks(axes, panels):
+    for ax, data in zip(axes, panels, strict=True):
+        pos = np.arange(6)
+        mean, err = data["mean"], data["err"]
+        for i, ((y, lo, hi), color, ls) in enumerate(
+            zip(data["curves"], [BLUE, RUST, PLUM], ["-", "--", ":"], strict=True)
+        ):
             ax.fill_between(pos, lo, hi, color=color, alpha=0.10, lw=0)
             ax.plot(pos, y, color=color, ls=ls, lw=2 if i == 0 else 1.8)
         ax.errorbar(
@@ -236,14 +257,84 @@ def checks(axes, models):
             ylim=(-20, 20),
             yticks=np.arange(-20, 21, 10),
         )
-        print(j, np.round([mean, err], 2))
+
         ax.grid(axis="y", color=GRID, lw=0.75)
         ax.axhline(0, color=GRAY, lw=0.65, alpha=0.65)
 
 
-def run():
+def seasons():
+    """Retrospective local phase delays against a constant clock and fixed shape."""
+    m = lock()["clean_quadratic"]
+    z = observations()
+    z = z[z.band < 3]
+    h = np.arange(1, 5)
+    c, s = np.split(np.asarray(m["coef"]), 2)
+    # Keep the deeper minimum on the adopted branch. Each night supplies a
+    # complete loss curve so deletions preserve all points within that night.
+    shift = np.arange(-360., 361.)
+    basis = np.exp(-2j * np.pi * h[:, None] * shift * F / 86400.)
+    rows = []
+    for year, d in z.groupby("year"):
+        t = d.time.to_numpy()
+        w = d.err.to_numpy() ** -2
+        v = np.exp(2j*np.pi*(t[:, None]-MID)*F*h) * (c-1j*s)
+        v *= np.sinc(d.exp.to_numpy()[:, None]*F*h/86400)
+        residual = d.y.to_numpy()[:, None] - (v @ basis).real
+        night, inv = np.unique(np.floor(t-0.8), return_inverse=True)
+        # Profile the offset for every source ID again after each deletion.
+        loss = np.zeros((len(night)+1, len(shift)))
+        for group in np.unique(d.base):
+            use = d.base.to_numpy() == group
+            def totals(a):
+                bins = np.zeros((len(night), a.shape[1]))
+                np.add.at(bins, inv[use], a)
+                return bins.sum(0) - np.vstack([np.zeros(a.shape[1]), bins])
+            wt = w[use, None]
+            r = residual[use]
+            loss += totals(wt*r*r) - totals(wt*r)**2 / np.maximum(totals(wt), 1e-10)
+        idx = loss.argmin(1)
+        assert np.all((idx > 0) & (idx < len(shift)-1))
+        a, b, e = (loss[np.arange(len(idx)), idx+j] for j in (-1, 0, 1))
+        curv = a + e - 2*b
+        delay = shift[idx] + (a-e)/(2*curv)
+        jk = np.std(delay[1:]) * np.sqrt(len(night)-1)
+        rows.append(dict(day=np.average(t, weights=w), count=len(t), nights=len(night),
+                         oc_s=delay[0], formal_s=np.sqrt(2/curv[0]), jack_s=jk))
+    return rows
+
+
+def timing(ax, rows, m):
+    t = np.array([r["day"] for r in rows])
+    assert sum(r["count"] for r in rows) == 3471 and len(t) == 8
+    err = [max(r["formal_s"], r["jack_s"]) for r in rows]
+    assert np.all(np.isfinite(err)) and min(err) > 0
+    def year(u):
+        return 2020 + (u + 151) / 365.25
+    grid = np.linspace(m["start"], m["stop"], 400)
+    x = (grid-MID)/SPAN
+    def lag(fit):
+        return -(fit["df"]*x + fit["q"]*x*x)*86400/F
+    curves = np.array([lag(v) for v in m["jack"]])
+    spread = curves.std(0) * np.sqrt(len(curves)-1)
+    ax.fill_between(year(grid), lag(m)-spread, lag(m)+spread, color=BLUE, alpha=.15)
+    ax.plot(year(grid), lag(m), color=BLUE, lw=2, label="ZTF quadratic fit")
+    ax.axhline(0, ls="--", color=RUST, lw=1.7, label="Steady reference")
+    ax.errorbar(year(t), [r["oc_s"] for r in rows], yerr=err, fmt="o", capsize=3, color=INK)
+    ax.set(xlabel="Year", ylabel="O−C (seconds)")
+    ax.legend(loc="upper center", ncol=2, fontsize=9, frameon=False)
+
+
+def run(offline=False):
     models = lock()
-    fig = plt.figure(figsize=(13, 10.25), facecolor="white")
+    if offline:
+        data = json.loads((HERE / "timing.json").read_text())
+    else:
+        data = dict(training=training_bins(), panels=validation_bins(models), seasons=seasons())
+        (J / "timing.json").write_text(json.dumps(data, default=lambda v: v.tolist(),
+                                                allow_nan=False, indent=2)+"\n")
+    for row in data["panels"] + [data["training"]]:
+        assert len(row["mean"]) == len(row["err"]) and min(row["err"]) > 0
+    fig = plt.figure(figsize=(13, 13.1), facecolor="white")
     fig.text(
         0.063,
         0.953,
@@ -258,14 +349,17 @@ def run():
         fontsize=12,
         color=GRAY,
     )
-    ax = [fig.add_axes([x, y, 0.385, 0.231]) for y in (0.588, 0.193) for x in (0.086, 0.575)]
+    ax = [fig.add_axes([x, y, 0.385, 0.170]) for y in (0.659, 0.371) for x in (0.086, 0.575)]
     name(ax[0], "A helium-fed white dwarf", "Illustration with assumed masses of 0.8 and 0.05 Suns")
     name(ax[1], "Two unequal dips per cycle", "ZTF  ·  2018–2025  ·  3,471 measurements")
     drawing(ax[0])
-    training(ax[1], models["clean_quadratic"])
+    training(ax[1], models["clean_quadratic"], data["training"])
     name(ax[2], "Gaia passes the primary test", "2014–2018  ·  71 visits before the first ZTF point")
     name(ax[3], "Pan-STARRS misses the threshold", "2010–2014  ·  56 measurements on 28 nights")
-    checks(ax[2:], models)
+    checks(ax[2:], data["panels"])
+    residual = fig.add_axes([0.09, 0.081, 0.865, 0.139])
+    name(residual, "Seasonal delay of the deeper minimum", "ZTF only  ·  positive means late  ·  fixed waveform, same photons as the fit")
+    timing(residual, data["seasons"], models["clean_quadratic"])
     key = [
         Line2D([], [], color=INK, marker="o", lw=0, label="Observed mean"),
         Line2D([], [], color=BLUE, lw=2.5, label="Lengthening cycle"),
@@ -276,26 +370,28 @@ def run():
         handles=key,
         ncol=4,
         loc="lower center",
-        bbox_to_anchor=(0.51, 0.077),
+        bbox_to_anchor=(0.51, 0.289),
         frameon=False,
         fontsize=11.5,
         handlelength=2.5,
     )
     fig.text(
         0.063,
-        0.054,
-        "Lower panels group observations by what ZTF predicted at those times. All three forecasts use the same groups.",
+        0.276,
+        "Middle panels group observations by what ZTF predicted at those times. All three forecasts use the same groups.",
         color=GRAY,
         fontsize=10.8,
     )
     fig.text(
         0.063,
-        0.029,
-        "Bars show uncertainty in the mean, including differences between seasons. Shading shows the middle 68% of model predictions.",
+        0.014,
+        "Middle bands show the central 68% of forecasts. Timing uses the larger of fit and night-deletion errors. Shading shows year-deletion scatter.",
         color=GRAY,
         fontsize=10.8,
     )
-    fig.savefig(J / "timing.png", dpi=165)
+    fig.savefig((HERE if offline else J) / "timing.png", dpi=165)
+    if offline:
+        return
     fig.savefig(J / "preview.png", dpi=102)
 
 

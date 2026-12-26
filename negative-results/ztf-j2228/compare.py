@@ -1,7 +1,7 @@
 """Conditional prediction scores for two held-out surveys, given the ZTF fit.
 
 Integrate out the amplitude analytically and propagate joint uncertainty
-in timing and waveform. The weights refer to these specific forecasts.
+in timing and waveform. The log ratios refer to these specific forecasts.
 They cannot identify a physical cause with the same photometric signature.
 """
 
@@ -13,8 +13,6 @@ from predict import prepare, visits
 from scipy.special import log_ndtr, logsumexp, softmax
 
 MODELS = ["smooth", "constant", "break", "jump", "wander", "half", "flat", "smooth+noise"]
-NOMINAL = np.ones(len(MODELS)) / len(MODELS)
-SKEPTICAL = np.array([0.005, 0.20, 0.15, 0.09, 0.40, 0.10, 0.05, 0.005])
 DRAWS = 65536
 
 
@@ -153,11 +151,7 @@ def run():
                 )
             )
     out = pd.DataFrame(scores)
-    for noise, b in out.groupby("noise"):
-        assert list(b.model) == MODELS
-        for col, p in [("nominal", NOMINAL), ("skeptical", SKEPTICAL)]:
-            out.loc[b.index, col] = softmax(np.log(p) + b.log_ratio.to_numpy())
-    out.to_csv(J / "weights.csv", index=False, float_format="%.10g")
+    out.to_csv(J / "scores.csv", index=False, float_format="%.10g")
     print(out.round(6).to_string(index=False))
 
 

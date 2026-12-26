@@ -34,19 +34,11 @@ Trials use the same random phase shift for all observations in a group, preservi
 
 The [simultaneous fits](profiles.csv) use a local search around the identified frequency. Each passband in the “free bands” variant means ZTF g, ZTF r, Gaia G or pooled PS1 with separate filter zero points. These fits approximate Gaia's integration by matching the time variance of its live CCDs. The earlier predictions integrate them individually. The [broken-period alternative](models.csv) can move its transition continuously in the refit. Phase jumps try gaps between years. The weighted losses use empirical noise and are descriptive. They are not a global significance for a selected signal.
 
-The [conditional comparison](weights.csv) uses the two earlier samples. Allow a baseline per Gaia season and PS1 filter, 3% shared noise per group, independent positive scales drawn from a normal with mean 1 and width 0.45 truncated at zero, and joint Gaussian perturbations of the ZTF fit from annual omissions. The stochastic alternatives add a shared random walk in phase going back from the first training visit, equally mixing 0.02, 0.06 and 0.15 cycles per square root year. The half-period alternative drops odd harmonics. These are finite examples, especially for the disk.
+The [conditional comparison](scores.csv) uses the two earlier samples. Allow a baseline per Gaia season and PS1 filter, 3% shared noise per group, independent positive scales drawn from a normal with mean 1 and width 0.45 truncated at zero, and joint Gaussian perturbations of the ZTF fit from annual omissions. The stochastic alternatives add a shared random walk in phase going back from the first training visit, equally mixing 0.02, 0.06 and 0.15 cycles per square root year. The half-period alternative drops odd harmonics. These are finite examples, especially for the disk.
 
-| Prediction family | Nominal prior | Skeptical prior |
-|---|---:|---:|
-| Smooth, with and without phase noise | 12.5% each | 0.5% each |
-| Steady | 12.5% | 20% |
-| One frequency break | 12.5% | 15% |
-| One phase jump | 12.5% | 9% |
-| Steady plus phase noise | 12.5% | 40% |
-| Half-period only | 12.5% | 10% |
-| Flat | 12.5% | 5% |
+Monte Carlo integration is least reliable for steady plus phase noise. The effective count there is about 87 in 524,288 draws at the original errors, and the two halves differ by 0.17 in log evidence. With 40% more noise it rises to about 3,135. These are sensitivity calculations under chosen priors. Conditioning on the same smooth light curve gives identical likelihoods for an orbit, disk drift or light-travel delay. The data alone cannot rank those explanations.
 
-Monte Carlo integration is least reliable for steady plus phase noise. The effective count there is about 87 in 524,288 draws at the original errors, and the two halves differ by 0.17 in log evidence. With 40% more noise it rises to about 3,135. These are sensitivity calculations under chosen priors. Conditioning on the same smooth light curve gives identical likelihoods for an orbit, disk drift or light-travel delay. Their relative odds then stay at whatever prior odds one chooses.
+**Retrospective seasonal O−C.** The [plot data](timing.json) contain all eight ZTF seasons. Shift the fixed four-harmonic waveform on the reference frequency 50.42062950703 cycles/day, pivot BJD TDB 2459593.87968. Profile the series offsets and integrate over exposure times. Search ±360 s at 1 s resolution around the adopted minimum, then interpolate the best three points. Plot the larger of local curvature and delete-one-night jackknife errors. The shaded fit varies the quadratic coefficients by deleting whole years. The phase origin, waveform and cycle branch are shared. These are light-pattern delays with conditional errors, not direct stellar eclipse times.
 
 ## What would change the interpretation
 

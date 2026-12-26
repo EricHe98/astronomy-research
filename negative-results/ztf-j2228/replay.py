@@ -31,7 +31,7 @@ def peak():
 
 
 def compare_tables():
-    for name in ("profiles", "prediction", "models", "weights"):
+    for name in ("profiles", "prediction", "models", "scores"):
         old = pd.read_csv(HERE / (name + ".csv"))
         new = pd.read_csv(J / (name + ".csv"))
         # Allow round-off and the finite precision of nonlinear optimization.
@@ -55,8 +55,8 @@ def compare_tables():
     print("Tables, physical calculation and figure generation checked.", flush=True)
 
 
-def report_tests():
-    d = pd.read_csv(J / "prediction.csv")
+def report_tests(root=J):
+    d = pd.read_csv(root / "prediction.csv")
     g = d[(d.archive == "Gaia") & (d["sample"] == "early")]
     p = d[d.archive == "PS1"]
     assert set(g.qa) == {"strict", "inclusive", "equal", "corrected"}
@@ -69,7 +69,7 @@ def report_tests():
     strict = p[p.qa == "strict"].iloc[0]
     assert strict.z < 3 and strict.vs_constant < 9 and strict.vs_break < 9
     print("Early Gaia passes. Pan-STARRS fails the prespecified test.")
-    a = pd.read_csv(J / "profiles.csv").set_index("name")
+    a = pd.read_csv(root / "profiles.csv").set_index("name")
     assert 0 < a.loc["free bands", "rate"] < a.loc["ZTF depth>20.1", "rate"]
     assert a.loc["h4", "rate"] < 0  # Preserve a discordant result.
 
@@ -77,6 +77,19 @@ def report_tests():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O so validation is enabled.")
+    if sys.argv[1:] == ["--offline"]:
+        from figure import run
+        report_tests(HERE)
+        pred = pd.read_csv(HERE / "prediction.csv")
+        strict = pred.query("qa == 'strict' and sample == 'early' and archive == 'Gaia'")
+        assert round(strict.vs_constant.item(), 2) == 32.86
+        assert round(pred.query("qa == 'strict' and archive == 'PS1'").z.item(), 2) == 2.60
+        scores = pd.read_csv(HERE / "scores.csv")
+        assert scores.groupby("noise").model.nunique().to_dict() == {1.: 8, 1.4: 8}
+        assert scores.ess.min() > 0
+        run(offline=True)
+        print("Frozen forecast, both gates, eight seasons and plot checked without archives.")
+        sys.exit(0)
     if len(sys.argv) == 1:
         peak()
         for step in ("clock", "predict", "profiles", "compare", "physical", "figure"):
@@ -86,6 +99,6 @@ if __name__ == "__main__":
         peak()
         sys.exit(0)
     elif sys.argv[1:] != ["check"]:
-        raise ValueError("Expected no option, peak or check")
+        raise ValueError("Expected --offline, no option, peak or check")
     report_tests()
     compare_tables()

@@ -1,11 +1,15 @@
 # Reproducing the probable change in J2228's light cycle
 
-Run from this directory with Python 3.12 and a fresh environment. The scripts need the public archives on first use. The main replay uses only this binary and its immediate field. No tokens or accounts are needed.
+From the repository root, run `cd negative-results/ztf-j2228`.
+
+Run from this directory with Python 3.12 and a fresh environment. Run `python replay.py --offline` after installing the requirements for a cache-free check. It validates the sealed forecast digest, the pass and failure decisions, and redraws the figure from [binned data and timing offsets](timing.json). It cannot repeat the extraction. The full commands below require public archives. The main replay uses only this binary and its immediate field. No tokens or accounts are needed.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
+python replay.py --offline
+# Full archive replay follows
 python calibration.py
 python replay.py
 ```

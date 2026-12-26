@@ -43,7 +43,9 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 A failed test can leave a narrower finding intact. Each archived report explains what stopped the study and what evidence could reopen it.
 
-[ZTF J2228+4949 · open PR #19](https://github.com/EricHe98/astronomy-research/pull/19) passed the Gaia timing test. After a time-standard correction, the Pan-STARRS data fell short of the separate test for smooth change back to 2010. A change in the light cycle alone cannot establish orbital evolution.
+| Timing result | What survived | Why it stopped |
+|---|---|---|
+| [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
 #### Earlier archival studies (pre-charter)
 
