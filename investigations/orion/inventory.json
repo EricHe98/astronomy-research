@@ -1,0 +1,175 @@
+{
+  "ra": 83.80241666666666,
+  "dec": -5.347944444444444,
+  "visit_list": "https://roman-docs.stsci.edu/files/278176899/278176932/1/1796739030505/visits_C.csv",
+  "visit_sha256": "61fcacf78ecd3b80fb79844e99551eb8cfef812a69e496d5a734a6aea2aefeb3",
+  "all_records": 4320,
+  "selected_records": 2160,
+  "geometry_sha256": "8d9e90e7d84e1d299478f860ec9814be5f9f0c7d3dd220e89fa843e75b8c0512",
+  "roman": [
+    {
+      "dataset": "r0108303005001001002_0002_wfi16_f213",
+      "filter": "F213",
+      "start": "2026-10-08T08:02:27.8790000",
+      "edge_arcsec": 49.551,
+      "detector": "WFI16"
+    },
+    {
+      "dataset": "r0108303005001001003_0001_wfi18_f213",
+      "filter": "F213",
+      "start": "2026-10-08T08:13:48.3630000",
+      "edge_arcsec": 130.317,
+      "detector": "WFI18"
+    },
+    {
+      "dataset": "r0108303005001002006_0001_wfi18_f062",
+      "filter": "F062",
+      "start": "2026-10-08T11:19:40.3750000",
+      "edge_arcsec": 130.317,
+      "detector": "WFI18"
+    },
+    {
+      "dataset": "r0108303005001002007_0002_wfi16_f062",
+      "filter": "F062",
+      "start": "2026-10-08T11:42:00.8940000",
+      "edge_arcsec": 49.55,
+      "detector": "WFI16"
+    },
+    {
+      "dataset": "r0108303005001003002_0002_wfi16_f106",
+      "filter": "F106",
+      "start": "2026-10-08T12:32:33.1410000",
+      "edge_arcsec": 49.551,
+      "detector": "WFI16"
+    },
+    {
+      "dataset": "r0108303005001003003_0001_wfi18_f106",
+      "filter": "F106",
+      "start": "2026-10-08T12:43:53.4690000",
+      "edge_arcsec": 130.317,
+      "detector": "WFI18"
+    },
+    {
+      "dataset": "r0108303005001004006_0001_wfi18_f158",
+      "filter": "F158",
+      "start": "2026-10-08T15:58:30.7140000",
+      "edge_arcsec": 130.317,
+      "detector": "WFI18"
+    },
+    {
+      "dataset": "r0108303005001004007_0002_wfi16_f158",
+      "filter": "F158",
+      "start": "2026-10-08T16:20:57.4770000",
+      "edge_arcsec": 49.55,
+      "detector": "WFI16"
+    },
+    {
+      "dataset": "r0108303005001005002_0002_wfi16_f146",
+      "filter": "F146",
+      "start": "2026-10-08T17:11:42.4470000",
+      "edge_arcsec": 49.549,
+      "detector": "WFI16"
+    },
+    {
+      "dataset": "r0108303005001005003_0001_wfi18_f146",
+      "filter": "F146",
+      "start": "2026-10-08T17:22:59.5750000",
+      "edge_arcsec": 130.317,
+      "detector": "WFI18"
+    }
+  ],
+  "webb": [
+    {
+      "fileSetName": "jw01256001006_02103_00001",
+      "date_obs": "2022-10-01T08:10:24.7910000",
+      "opticalElements": "F212N;CLEAR, F300M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02103_00002",
+      "date_obs": "2022-10-01T08:13:59.5110000",
+      "opticalElements": "F212N;CLEAR, F300M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02103_00003",
+      "date_obs": "2022-10-01T08:17:34.2950000",
+      "opticalElements": "F212N;CLEAR, F300M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02103_00004",
+      "date_obs": "2022-10-01T08:21:09.0150000",
+      "opticalElements": "F212N;CLEAR, F300M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02103_00005",
+      "date_obs": "2022-10-01T08:24:54.4860000",
+      "opticalElements": "F212N;CLEAR, F300M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02103_00006",
+      "date_obs": "2022-10-01T08:28:39.9580000",
+      "opticalElements": "F212N;CLEAR, F300M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02107_00001",
+      "date_obs": "2022-10-01T09:01:03.3160000",
+      "opticalElements": "F150W2;F162M, F360M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02107_00002",
+      "date_obs": "2022-10-01T09:04:38.1000000",
+      "opticalElements": "F150W2;F162M, F360M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02107_00003",
+      "date_obs": "2022-10-01T09:08:12.8200000",
+      "opticalElements": "F150W2;F162M, F360M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02107_00004",
+      "date_obs": "2022-10-01T09:11:47.5390000",
+      "opticalElements": "F150W2;F162M, F360M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02107_00005",
+      "date_obs": "2022-10-01T09:15:33.0750000",
+      "opticalElements": "F150W2;F162M, F360M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256001006_02107_00006",
+      "date_obs": "2022-10-01T09:19:18.4830000",
+      "opticalElements": "F150W2;F162M, F360M;CLEAR",
+      "productLevel": "1b, 2a, 2b, 2c",
+      "access": "PUBLIC"
+    },
+    {
+      "fileSetName": "jw01256-o001_t001_nircam",
+      "date_obs": "2022-09-27T05:35:43.9520000",
+      "opticalElements": "F140M;CLEAR, F150W2;F162M, F182M;CLEAR, F187N;CLEAR, F212N;CLEAR, F277W;CLEAR, F300M;CLEAR, F335M;CLEAR, F360M;CLEAR, F444W;F470N",
+      "productLevel": "3",
+      "access": "PUBLIC"
+    }
+  ],
+  "webb_excluded": 4
+}
