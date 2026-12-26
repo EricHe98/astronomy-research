@@ -54,6 +54,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 |---|---|---|
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 | [DESI tidal disruptions](negative-results/desi-tde/README.md) | 49,794 screened DESI DR1 spectra, with ZTF imaging for 1,049 leads | Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, leaving only the known 2022emf, whose rank is retrospective. Ninety-four leads remain untested, so this isn't a null for DR1. |
+| [Companions of dying stars with dusty discs](negative-results/post-agb-dr4/README.md) | 69 Galactic post-AGB candidates, Gaia DR4 motion and SPHEREx imaging | Inconclusive after matching. All six disc stars with Gaia orbits had published periods. All 18 disc stars failed the infrared screen. |
 
 #### Earlier archival studies (pre-charter)
 
