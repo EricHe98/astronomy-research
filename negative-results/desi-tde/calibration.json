@@ -124,10 +124,85 @@
   }
  },
  "is_lead_gate": {
-  "controls": "8/2000 = 0.4%",
-  "ASASSN-14li|0.35": "323/500 = 65%",
-  "ASASSN-14li|0.5": "447/500 = 89%",
-  "AT2019qiz-early|0.35": "26/500 = 5%",
-  "note": "Exact lead cuts from hunt.py; thresholds above are score-only."
+  "conditional_on": "reaching the pixel stage; the catalogue screen is not applied to injections or controls",
+  "controls": {
+   "leads": 8,
+   "total": 2000
+  },
+  "recovery": {
+   "ASASSN-14li|0.05": {
+    "leads": 8,
+    "total": 500
+   },
+   "ASASSN-14li|0.1": {
+    "leads": 36,
+    "total": 500
+   },
+   "ASASSN-14li|0.2": {
+    "leads": 131,
+    "total": 500
+   },
+   "ASASSN-14li|0.35": {
+    "leads": 323,
+    "total": 500
+   },
+   "ASASSN-14li|0.5": {
+    "leads": 447,
+    "total": 500
+   },
+   "ASASSN-14li|0.75": {
+    "leads": 489,
+    "total": 500
+   },
+   "AT2019qiz-early|0.05": {
+    "leads": 1,
+    "total": 500
+   },
+   "AT2019qiz-early|0.1": {
+    "leads": 1,
+    "total": 500
+   },
+   "AT2019qiz-early|0.2": {
+    "leads": 5,
+    "total": 500
+   },
+   "AT2019qiz-early|0.35": {
+    "leads": 26,
+    "total": 500
+   },
+   "AT2019qiz-early|0.5": {
+    "leads": 69,
+    "total": 500
+   },
+   "AT2019qiz-early|0.75": {
+    "leads": 287,
+    "total": 500
+   },
+   "AT2019qiz-late|0.05": {
+    "leads": 1,
+    "total": 500
+   },
+   "AT2019qiz-late|0.1": {
+    "leads": 5,
+    "total": 500
+   },
+   "AT2019qiz-late|0.2": {
+    "leads": 28,
+    "total": 500
+   },
+   "AT2019qiz-late|0.35": {
+    "leads": 97,
+    "total": 500
+   },
+   "AT2019qiz-late|0.5": {
+    "leads": 208,
+    "total": 500
+   },
+   "AT2019qiz-late|0.75": {
+    "leads": 439,
+    "total": 500
+   }
+  },
+  "note": "Exact lead cuts from hunt.is_lead; thresholds above are score-only."
  }
 }

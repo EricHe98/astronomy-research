@@ -1,8 +1,8 @@
 """Queries against NOIRLab's public mirror of DESI DR1.
 
 The catalogue file is 8.7 GB and the archive serves it slowly, so the screen
-runs server-side and only the surviving rows travel. `fetch.py` can still
-pull the file for anyone who wants to check the screen offline.
+runs server-side and only the surviving rows travel. REPRODUCE.md gives the
+catalogue URL for anyone who wants to check the screen offline.
 """
 import io
 import time

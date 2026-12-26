@@ -22,7 +22,7 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 | 2026-12-26 | White dwarf self-lensing | Gaia DR4 and TESS, 21,237 selected, 12,486 with two opportunities or more | No convincing lens among 200 repeat triggers. 199 exceeded the generous brightness estimate and the other favored a dip. [Search and decisions](negative-results/self-lensing-sb1/README.md) |
 | 2026-12-26 | TIC 264171075 | Same self-lensing search, 32 usable aperture comparisons | All 32 showed a dip ending near the supposed pulse. |
 | 2026-12-26 | TIC 70301206 | Same self-lensing search, two cycles in TESS sector 91 | The sole brightness exception. Both cycles showed a displaced dip and failed the two-sided pulse check. [Profiles](negative-results/self-lensing-sb1/README.md) |
-| 2026-12-26 | DESI serendipitous tidal disruptions | DESI DR1, 49,794 screened of 6,435,196; 1,049 ZTF light curves | Known 2022emf ranked third. Cleaned exposure-date ZTF and archives left no defensible new candidate in the stated boundary. [Negative result](negative-results/desi-tde/README.md) |
+| 2026-12-26 | DESI serendipitous tidal disruptions | DESI DR1, 49,794 screened of 6,435,196; 1,049 ZTF light curves | Known 2022emf ranked third of 4,025 profile-fitted survivors, retrospectively. The adjudicated cases left no new candidate, but 94 of 124 ledger rows remain untested, including 53 green thirty-day flares outside the top forty. [Negative result](negative-results/desi-tde/README.md) · [Decision ledger](negative-results/desi-tde/dispositions.csv) |
 
 ## Catalogue and pipeline notes
 

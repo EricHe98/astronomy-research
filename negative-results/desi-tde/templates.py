@@ -2,22 +2,17 @@
 
 Window integrals can't tell a Type Ia's silicon troughs from helium emission,
 because both put flux where the windows look. The whole shape can. Templates
-come from DESI itself — known supernovae, strong active nuclei, quiet
-galaxies — plus the real TDE spectra used for injections, so the instrument
-and the fiber match throughout.
+come from DESI itself, as known supernovae and disruptions, plus the real
+TDE spectra used for injections.
 
-Each spectrum gets binned to a common rest grid, divided by a heavily
-smoothed version of itself to remove the host's overall colour, and then
-compared with every template by weighted correlation.
+Each spectrum gets binned to a common rest grid and divided by a heavily
+smoothed version of itself, which removes the host's overall colour.
+classify.py does the fitting.
 """
 import os
-import sys
 
 import numpy as np
-import pandas as pd
 from scipy.ndimage import median_filter
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 GRID = np.arange(3800, 7000, 10.0)
 
@@ -50,23 +45,3 @@ def template_shape(rel, z, root):
     w, f = d[:, 0], d[:, 1]
     return shape(w, f / 1e-17, np.ones_like(f), np.zeros_like(f), z)
 
-
-def correlate(a, b):
-    m = np.isfinite(a) & np.isfinite(b)
-    if m.sum() < 120:
-        return np.nan
-    x, y = a[m] - np.nanmean(a[m]), b[m] - np.nanmean(b[m])
-    denom = np.sqrt(np.sum(x ** 2) * np.sum(y ** 2))
-    return float(np.sum(x * y) / denom) if denom else np.nan
-
-
-def best_matches(r, templates):
-    """templates: dict label -> list of shapes. Returns best and median per label."""
-    out = {}
-    for label, shapes in templates.items():
-        vals = [correlate(r, s) for s in shapes if s is not None]
-        vals = [v for v in vals if np.isfinite(v)]
-        if vals:
-            out[f"corr_{label}"] = float(np.max(vals))
-            out[f"corr_{label}_med"] = float(np.median(vals))
-    return out

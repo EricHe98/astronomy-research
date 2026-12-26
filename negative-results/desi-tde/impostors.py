@@ -24,6 +24,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 RAW = os.path.join(ROOT, "data", "raw")
 
+# The DTS table's Z column isn't always the best redshift available, and a
+# template shifted to the wrong rest frame isn't a fair template. SN
+# 2021aexj carries Z = 0.0589 there, while the TNS redshift that Zhuang et
+# al. tabulate for the same target is 0.047 and Davison et al. recover
+# 0.051 from the DESI spectrum itself. JOURNAL.md reconciles the three.
+TRUE_Z_OVERRIDES = {39628007786155359: 0.047}
+
 
 def known_transients():
     d = pd.read_csv(os.path.join(RAW, "dts/x/DTS_DATA/final_table_all.csv"))
@@ -34,7 +41,8 @@ def known_transients():
     labels = {int(r.TARGETID): (r.type, str(r.name), r.Z) for r in d.itertuples()}
     rows["label"] = [labels.get(int(t), ("?", "", np.nan))[0] for t in rows.targetid]
     rows["name"] = [labels.get(int(t), ("?", "", np.nan))[1] for t in rows.targetid]
-    rows["true_z"] = [labels.get(int(t), ("?", "", np.nan))[2] for t in rows.targetid]
+    rows["true_z"] = [TRUE_Z_OVERRIDES.get(
+        int(t), labels.get(int(t), ("?", "", np.nan))[2]) for t in rows.targetid]
     return rows
 
 

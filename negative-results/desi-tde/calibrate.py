@@ -2,8 +2,13 @@
 
 A TDE spectrum from WISeREP gets shifted to the host's redshift, scaled so
 it carries a chosen fraction of the light near 5000 Angstrom rest, and added
-to the host's own DESI pixels. The host's noise stays the host's noise, so
-the recovery fraction at each light fraction means what it sounds like.
+to the host's own DESI pixels. The host's noise stays the host's noise.
+
+Every recovery fraction here is conditional on reaching the pixel stage.
+The injections never pass through the catalogue screen, because a synthetic
+spectrum has no FastSpecFit row to screen, and completeness.py shows that
+the screen loses a population comparable to the one it keeps. Read 65% as
+"recovered once the pixels are in hand", never as survey completeness.
 """
 import json
 import os
@@ -13,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hunt import is_lead  # noqa: E402
 from retrieve import retrieve  # noqa: E402
 from spectra import measure  # noqa: E402
 from tap import COLUMNS, ELIGIBLE, query  # noqa: E402
@@ -106,9 +112,27 @@ def main():
                 f"{name}|{frac}": float((g.score >= thr).mean())
                 for (name, frac), g in inj.groupby(["template", "fraction"])},
         }
+    # The exact lead gate from hunt.py, applied to the same rows. An earlier
+    # version of calibration.json carried these numbers typed by hand, which
+    # meant a rerun silently erased them, so the code generates them now and
+    # keeps the numerators and denominators rather than rounded percentages.
+    def gate(rows):
+        return {"leads": int(is_lead(rows).sum()), "total": int(len(rows))}
+
+    is_lead_gate = {
+        "conditional_on": "reaching the pixel stage; the catalogue screen "
+                          "is not applied to injections or controls",
+        "controls": gate(control),
+        "recovery": {f"{name}|{frac}": gate(g) for (name, frac), g
+                     in inj.groupby(["template", "fraction"])},
+        "note": "Exact lead cuts from hunt.is_lead; thresholds above are "
+                "score-only.",
+    }
     with open(os.path.join(HERE, "calibration.json"), "w") as f:
         json.dump({"n_controls": len(control), "n_injections": len(inj),
-                   "thresholds": summary}, f, indent=1)
+                   "thresholds": summary, "is_lead_gate": is_lead_gate},
+                  f, indent=1)
+    print(json.dumps(is_lead_gate, indent=1))
     print(inj.groupby(["template", "fraction"]).score.median().to_string())
     print(json.dumps(summary, indent=1)[:3000])
 

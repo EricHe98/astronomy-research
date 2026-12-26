@@ -1,7 +1,8 @@
 """Stage 2: measure every screened spectrum on its pixels and rank them.
 
-No ZTF or WISE data enters this file. The ranked leads get frozen to
-leads.csv first, and only then does check.py open the independent archives.
+No ZTF or WISE data enters this file. shortlist.py fits profiles to the
+window leads this stage produces, and only then do crossmatch.py and
+check_many.py open the independent archives.
 """
 import os
 import sys
@@ -39,7 +40,8 @@ def screened():
 
 def is_lead(d):
     """The lead cuts, set from calibration before the hunt was ranked."""
-    broad = np.clip(d.heii_flux, 0, None) + np.clip(d.halpha_flux, 0, None) / 3
+    broad = (np.clip(d.heii_flux, 0, None)
+             + np.clip(d.halpha_pixel_flux, 0, None) / 3)
     helium = d.heii_snr >= 2.5
     hydrogen = (d.halpha_snr >= 6) & (d.hbeta_snr >= 3)
     return ((d.score >= 9) & (helium | hydrogen) & (d.oiii_flux < broad)
@@ -95,7 +97,8 @@ def main():
     out.to_csv(os.path.join(HERE, f"measured-{start}.csv"), index=False)
     print(f"measured {len(out)}, leads {int(out.lead.sum())}")
     cols = ["targetid", "survey", "z", "score", "heii_snr", "bowen4100_snr",
-            "hbeta_snr", "halpha_snr", "oiii_flux", "heii_flux", "halpha_flux",
+            "hbeta_snr", "halpha_snr", "oiii_flux", "heii_flux",
+            "halpha_pixel_flux",
             "blue_ratio", "mean_mjd"]
     print(out[out.lead][cols].head(40).to_string())
 

@@ -2,8 +2,15 @@
 
 Everything here works in the rest frame of the catalogued redshift and
 against a local linear continuum, so a galaxy's overall colour can't fake a
-broad line. Fluxes stay in DESI units, 1e-17 erg/s/cm2/Angstrom, and line
-fluxes are therefore in 1e-17 erg/s/cm2.
+broad line. The code divides wavelengths by 1+z but leaves the observed flux
+density alone, so an integrated pixel line flux comes out smaller than the
+observed line flux by a factor of 1+z. Errors scale the same way, which is
+why signal-to-noise ratios, scores and ratios at one redshift don't move.
+Absolute pixel fluxes shouldn't be compared across redshift, or with
+FastSpecFit fluxes, without restoring that factor. JOURNAL.md spells out
+the consequence, and the pixel H-alpha and H-beta fluxes carry a
+``_pixel_flux`` suffix so they can't overwrite the FastSpecFit columns of
+the same name when a caller merges the two dictionaries.
 """
 import numpy as np
 
@@ -13,7 +20,11 @@ C_KMS = 299792.458
 # Broad windows are deliberately wide. A TDE line at 10,000 km/s FWHM spans
 # roughly 160 Angstrom at He II, and the Bowen complex blends N III 4640
 # into He II 4686, so splitting them would only pretend to a precision the
-# data don't have.
+# data don't have. One sideband is compromised and the run kept it anyway:
+# 4800-4840 Angstrom sits inside the blue wing of broad H-beta, and both the
+# He II and [O III] continua use it. A strong broad H-beta therefore lifts
+# the fitted continuum and pushes heii_snr and oiii_snr down, sometimes
+# well below zero. JOURNAL.md gives the rates in the profile-fitted set.
 WINDOWS = {
     "bowen4100": ((4040, 4170), (3990, 4030), (4190, 4250)),
     "heii": ((4560, 4780), (4430, 4530), (4800, 4840)),
@@ -76,8 +87,13 @@ def measure(wave_obs, flux, ivar, z, mask=None):
         m = _band(w, *win) & (iv > 0)
         for lo, hi in CORES.get(name, []):
             m &= ~_band(w, lo, hi)
+        # FastSpecFit already owns halpha_flux and hbeta_flux, with ivar
+        # columns beside them. Pixel fluxes get their own names.
+        flux_key = (f"{name}_pixel_flux" if name in ("halpha", "hbeta")
+                    else f"{name}_flux")
         if len(pts) < 2 or m.sum() < 10:
-            for k in ("flux", "err", "snr", "sigma_kms", "centroid", "cont", "peak_snr"):
+            out[flux_key] = np.nan
+            for k in ("err", "snr", "sigma_kms", "centroid", "cont", "peak_snr"):
                 out[f"{name}_{k}"] = np.nan
             continue
         (x1, y1, s1), (x2, y2, s2) = pts
@@ -99,7 +115,7 @@ def measure(wave_obs, flux, ivar, z, mask=None):
             sigma = np.sqrt(max(var, 0.0)) / CENTRES[name] * C_KMS
         else:
             cen, sigma = np.nan, np.nan
-        out[f"{name}_flux"] = line
+        out[flux_key] = line
         out[f"{name}_err"] = err
         out[f"{name}_snr"] = line / err if err > 0 else np.nan
         out[f"{name}_sigma_kms"] = sigma
@@ -148,7 +164,8 @@ def score(r):
     ha = min(max(_get(r, "halpha_snr"), 0.0), 12.0)
     fe = min(max(_get(r, "fex_snr"), 0.0) + max(_get(r, "fevii_snr"), 0.0), 8.0)
     o3 = _get(r, "oiii_flux")
-    complex_flux = max(_get(r, "heii_flux"), 0.0) + max(_get(r, "halpha_flux"), 0.0) / 3
+    complex_flux = (max(_get(r, "heii_flux"), 0.0)
+                    + max(_get(r, "halpha_pixel_flux"), 0.0) / 3)
     penalty = 0.0
     if complex_flux > 0 and o3 > 0:
         # No penalty while [O III] stays well below the broad light, then a

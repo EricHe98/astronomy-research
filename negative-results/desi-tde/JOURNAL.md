@@ -119,9 +119,10 @@ screen that had already lost a real event, and AT2019qiz recovery at low
 light fractions is poor. Window widths are geometry rather than physics.
 
 One thing did work. After fitting line profiles to 4,025 leads whose
-[O III] wasn't dominant, the known 2022emf ranks third of 49,794 on a
-ranking built from those shapes. That's encouraging, but the shapes were
-developed while looking at candidates, so I won't quote it as blind.
+[O III] wasn't dominant, the known 2022emf ranks third of 4,025 profile-fitted survivors on a
+ranking built from those shapes. That's encouraging, but the rank is
+retrospective and non-blind, because the screen clauses came from 2022emf
+itself and I developed the shapes while looking at candidates.
 
 Before any ZTF light curve gets opened, I'm amending the protocol. Leads
 will come from model fits calibrated against labelled impostors — DESI
@@ -163,3 +164,123 @@ quasar, ranks 9 and 11 were variable active nuclei before DESI, and rank 13
 is AT2021txg. Rank 2 is control-like in every archive, including a real XMM
 constraint five months after DESI, so its fast fade remains the deciding
 evidence against a disruption.
+
+## Five-model review, and the boundary it forced (26 December 2026)
+
+The review's central complaint was right, and it wasn't subtle. The report
+claimed a defended set of the top forty plus every strong flare, then quoted
+51 green thirty-day flares from a table that holds 58 of 864 usable, with 62
+of 675 in the seven-day window and 85 in either green window. The 51 only
+covered ranks through 1,000, while `exposures.csv` reaches rank 1,210.
+Fifty-three of the thirty-day flares sit outside the top forty, and I hadn't
+adjudicated them. `ledger.py` now builds 124 rows from the top forty and
+every flare of at least 0.4 magnitudes in any band, and 94 of those rows say
+`untested`. A large baseline scatter or activity before DESI goes in the
+reason as context, because nobody checked those objects individually and
+context isn't a rejection.
+
+Two review numbers didn't reproduce, so the report uses definitions I can
+state. I couldn't find 13 to 15 quiet-baseline flares under an obvious cut:
+eleven green thirty-day flares have a baseline scatter no larger than 0.20
+magnitudes, nine of them outside the top forty, and rank 283 remains the
+clearest case. The suggested rank 2 colour of g−r about +0.19 also didn't
+follow from the cached points. The same-night observed colour is
++0.45 ± 0.12 against a host baseline of +0.86, which leaves +0.11 ± 0.23
+after host subtraction. That colour can't separate a supernova from a
+disruption, so the rapid decline carries the argument and the object stays
+unclassified.
+
+Fixing `classify.py` removed the other leg of the old rank 2 argument. Its
+best Type Ia template had been 2021aexj with a scale of −0.79, which means
+the code matched an inverted supernova and called it a match. The fit now
+pins the scale at zero rather than letting it go negative, and it leaves one
+out by target rather than by the hardcoded name `2022emf`. After those fixes
+a disruption template wins for 31 of the top forty, including known
+supernovae measured at a wrong catalogue redshift. Template ranking in the
+pipeline frame isn't evidence about physical class here, and the report no
+longer treats it as any.
+
+## Redshifts for the two known supernovae (26 December 2026)
+
+SN Ia 2021aexj has four redshifts in play and only one of them is DESI's.
+DESI gives 0.020, which is wrong. Zhuang et al.'s machine-readable Table 2
+lists this target as Ia-pec with a TNS redshift of 0.047,
+Davison et al. recover 0.051 from the DESI spectrum, and
+the DESI Transients Survey table carries 0.0589. The first draft quoted
+0.059 as the true value and put a LAMOST/Hectospec host redshift of 0.045 in
+`archives.csv`, but I couldn't retrieve a source for that host measurement
+during this revision, and the DESI spectrum itself doesn't show narrow host
+lines I can measure through the supernova. The figure therefore plots the
+spectrum at the TNS value of 0.047 and says so, while `impostors.py` uses the
+same value for the template. Nothing in the conclusion turns on the spread
+between 0.047 and 0.059, because every one of those values makes the
+catalogue frame wrong.
+
+SN Ib/c 2021too is cleaner. DESI gives z=0.367, the Transients Survey table
+gives 0.0344, and Hall et al. show the object among their Type Ib/c spectra
+near z=0.034. The host settles it without either catalogue, since narrow
+[O II], Hβ, both [O III] lines, Hα, [N II] and [S II] in the DESI spectrum
+itself agree on z=0.0349. The old figure plotted that spectrum in the
+catalogue frame, which hid those lines and made the line markers meaningless.
+Spectra now sit in the best available rest frame, with the pipeline redshift
+in the title wherever the two differ.
+
+## Measurement traps the code still carries (26 December 2026)
+
+Several bugs got fixed and several got documented, because changing the
+measurement would have meant rerunning a search whose boundary is already
+the problem.
+
+The pixel Hα and Hβ fluxes no longer overwrite FastSpecFit. Callers merged a
+catalogue row with the pixel dictionary, and both sides owned `halpha_flux`
+and `hbeta_flux`, so catalogue fluxes vanished beside their own catalogue
+inverse variances in `hunt.py`, `impostors.py` and `completeness.py`. Pixel
+fluxes now carry a `_pixel_flux` suffix, and a test pins that down.
+
+The Hβ sideband stays, with its cost stated. Both the He II and [O III]
+continua use 4800–4840 Angstrom, which sits inside the blue wing of broad
+Hβ, so a strong broad Hβ lifts the fitted continuum and pushes the other
+two lines down. Among 4,025 profile-fitted leads, 3,282 have a negative
+`heii_snr` and 52 have a negative `oiii_snr`, reaching −7.8. Negative
+[O III] helped leads pass a cut that was supposed to mean weak forbidden
+lines, which is worth remembering before anyone reuses these windows.
+
+Rest-frame fluxes carry a quiet 1+z factor. The code divides wavelengths by
+1+z and leaves the observed flux density alone, so an integrated pixel line
+flux comes out smaller than the observed line flux by 1+z, or as much as 45%
+at the top of the sample. Errors scale the same way, so signal-to-noise
+ratios, scores and ratios at one redshift don't move. Absolute pixel fluxes
+shouldn't travel across redshift without restoring the factor.
+
+Profile fits sit on their bounds far too often to read literally. Centres can
+wander ±60 Angstrom in `vet.py`, and 3,312 of 4,025 He II offsets and 1,294
+Hβ offsets land within 1% of that bound, because two broad Gaussians in one
+region happily swap jobs. The Hα offset hits its bound only 11 times, but
+rank 1 is one of them. `shortlist.py` has a related trap in the ranking
+itself, since a negative `core_wing` earns the clipped maximum bonus: eight
+leads have a negative ratio, twelve reach the +6 clip, and ranks 7, 12 and 19
+all benefited from a wing measurement that doesn't mean a smooth broad line.
+Sixteen more have no ratio at all.
+
+Timing has its own limits. Coadds in `exposures.csv` span as much as 342
+days, 103 of them join several nights, and the windows run from the first
+exposure minus the window to the last plus the window, so a thirty-day test
+around a long coadd isn't a thirty-day test. Each band now records whether
+it was usable, missing a baseline, missing a near-epoch observation, or
+missing a clean source altogether. One cached light curve per target also
+means a galaxy with coadds in two survey phases keeps only its
+highest-ranked epoch in that table, which the code now says out loud.
+
+## Priority check (26 December 2026)
+
+Hall et al. classified the labelled events this report uses as controls, and
+Zhuang et al. and Davison et al. both recovered 2021aexj before I ranked it
+first, so there's no discovery claim to protect here. Yu et al.'s December
+2026 classifier paper reports one newly classified disruption, but that
+object comes from later DESI data rather than this DR1 sample, and Clark et
+al.'s coronal-line search covers the Early Data Release. I checked the
+Transients Survey table by target for every profile-fitted lead, and the
+only matches are ranks 1, 3 and 18. The frozen protocol above describes Yu
+et al.'s inspection thresholds more confidently than their paper supports, so
+read that paragraph as what I believed on 25 December rather than as a
+summary of their method.
