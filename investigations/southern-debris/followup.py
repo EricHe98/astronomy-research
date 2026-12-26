@@ -3,7 +3,10 @@
 The questions are whether the two main stars accrete in X-rays, whether
 J2352-5459 has warm dust once its neighbours are fitted, whether DECam
 data-quality masks or newer DECam frames change the story, and whether
-Gaia's individual detectors see structure inside a fade visit. Downloads
+Gaia's individual detectors see structure inside a fade visit. The wider
+pass adds three eROSITA tiles (358144, 147135, and 104162), 2,083
+SPHEREx cutouts across the three stars, Chandra, ASAS-SN, and Mosaic-2.
+Downloads
 land in a cache outside Git and every stage skips files it already has,
 so an interrupted run resumes where it stopped.
 
@@ -39,20 +42,68 @@ TARGETS = {
                   dist=235.0, mass=0.55, radius=1.48, teff=9955.0, tile="104162"),
 }
 # The 23 cataclysmic variables and AM CVn systems within 150 pc in
-# Rodriguez et al. (2025), Table 3: 0.2-2.3 keV luminosities, 10^30 erg/s.
+# Rodriguez et al. (2025), Table 2: 0.2-2.3 keV luminosities, 10^30 erg/s.
 CV_LX = np.array([5.02, 1.15, .18, 6.75, 1.32, 1.08, 2.66, 1.21, .34, .17, .47,
                   5.83, 21.87, .14, 16.22, 1.51, .71, 20.66, .34, 1.97, .29,
                   2.26, .84]) * 1e30
 
 
-def fetch(url, path, params=None, minimum=1000, digest=None):
-    """Download one file unless a complete copy is already cached."""
+
+def cv_factor(observations, low=1e28):
+    """CV likelihood relative to debris, integrating over one luminosity.
+
+    Two telescopes watching the same star share a latent X-ray luminosity,
+    so their Poisson terms belong inside one integral. Multiplying two
+    separately averaged factors would let the star be faint twice over
+    in two different ways.
+    """
+    def likelihood(luminosities):
+        p = np.ones(len(luminosities))
+        for n, bkg, counts_per_1e30 in observations:
+            p *= stats.poisson.pmf(n, counts_per_1e30 * luminosities / 1e30 + bkg)
+        return float(np.mean(p))
+    numerator = (0.25 * likelihood(CV_LX)
+                 + 0.75 * likelihood(np.logspace(np.log10(low), np.log10(3e29), 10000)))
+    denominator = 1.0
+    for n, bkg, _ in observations:
+        denominator *= stats.poisson.pmf(n, bkg)
+    return float(numerator / denominator)
+
+
+def excess_rms(chi2, dof, typical_err):
+    """Extra scatter the pooled chi2 still allows at 99% confidence."""
+    ratio = chi2 / stats.chi2.ppf(0.01, dof)
+    return float(typical_err * np.sqrt(max(0.0, ratio - 1)))
+
+
+def query_path(stem, query, suffix):
+    return os.path.join(CACHE, f"{stem}_{sha256(query.encode()).hexdigest()[:16]}{suffix}")
+
+CACHE_FILES = {}
+
+
+def cached(stem):
+    return CACHE_FILES.get(stem, os.path.join(CACHE, stem + '.csv'))
+
+
+def fetch(url, path, params=None, minimum=1000, digest=None, validate=None, headers=None, attempts=5):
+    """Download one file unless a complete copy is already cached.
+
+    Query responses carry a hash of the URL and parameters in their name,
+    so changing a query can't silently reuse another query's answer.
+    Archive files already named by MD5, source ID, or detector don't need
+    it. HTTP 200 isn't enough either: the bytes have to look like the
+    format the suffix promises before they enter the cache.
+    """
+    if params and any(k in params for k in ("QUERY", "POS", "ID")):
+        root, suffix = os.path.splitext(path)
+        path = f"{root}_{sha256(str((url, sorted(params.items()))).encode()).hexdigest()[:16]}{suffix}"
     if os.path.exists(path) and os.path.getsize(path) >= minimum:
         return path
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    for attempt in range(5):
+    for attempt in range(attempts):
         try:
-            with requests.get(url, params=params, stream=True, timeout=(20, 300)) as r:
+            with requests.get(url, params=params, headers=headers, stream=True, timeout=(20, 90)) as r:
                 r.raise_for_status()
                 check = md5()
                 with open(path + ".part", "wb") as f:
@@ -62,10 +113,21 @@ def fetch(url, path, params=None, minimum=1000, digest=None):
                 raise OSError("short download")
             if digest and check.hexdigest() != digest:
                 raise OSError("md5 mismatch")
+            head = open(path + ".part", "rb").read(4096)
+            if path.endswith(".xml") and b"VOTABLE" not in head.upper():
+                raise OSError("expected a VOTable")
+            if path.endswith(".csv") and head.lstrip().startswith((b"<", b"{")):
+                raise OSError("expected CSV, got an error page")
+            if path.endswith((".fits", ".fits.fz")) and not head.startswith(b"SIMPLE"):
+                raise OSError("expected FITS")
+            if path.endswith(".gz") and not head.startswith(b"\x1f\x8b"):
+                raise OSError("expected gzip")
+            if validate:
+                validate(path + ".part")
             os.replace(path + ".part", path)
             return path
         except Exception:
-            if attempt == 4:
+            if attempt == attempts - 1:
                 raise
             time.sleep(5 * (attempt + 1))
 
@@ -76,16 +138,34 @@ def fetch_many(jobs, workers=6):
 
 
 def post_csv(url, data, path):
-    if os.path.exists(path) and os.path.getsize(path) > 200:
+    stem = os.path.splitext(os.path.basename(path))[0]
+    path = query_path(stem, str(sorted(data.items())), ".csv")
+    CACHE_FILES[stem] = path
+    if os.path.exists(path) and os.path.getsize(path) > 20:
         return path
     for attempt in range(6):
-        r = requests.post(url, data=data, timeout=300)
-        if r.ok and not r.content.lstrip().startswith(b"<"):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            open(path, "wb").write(r.content)
-            return path
+        try:
+            r = requests.post(url, data=data, timeout=180)
+            header = r.content.splitlines()[0] if r.content else b""
+            if r.ok and not r.content.lstrip().startswith((b"<", b"{")) and (b"," in header or header.strip().isidentifier()):
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                open(path, "wb").write(r.content)
+                return path
+        except requests.RequestException:
+            pass
         time.sleep(15 * (attempt + 1))
     raise OSError(f"{url} kept failing")
+
+
+def des_query(sql, path):
+    def expected(q):
+        if b"coadd_object_id" not in open(q, "rb").read(200):
+            raise OSError("DES query didn't return the expected CSV")
+    return fetch("https://datalab.noirlab.edu/query/query", path, minimum=200,
+                 params=dict(sql=sql, ofmt="csv", profile="default",
+                             **{"async": "False"}),
+                 headers={"X-DL-AuthToken": "anonymous.0.0.anon_access"},
+                 validate=expected)
 
 
 def gaia_tap(sql, name):
@@ -123,17 +203,14 @@ def download_fields():
              "POINT('ICRS',ra,dec),CIRCLE('ICRS',%s,%s,0.12))"
              % (cols, t["ra"], t["dec"]), "field_j2352.csv")
     # DES DR2 supplies the faint galaxies Gaia doesn't list.
-    path = os.path.join(CACHE, "des_field.csv")
-    if not os.path.exists(path):
-        sql = ("select coadd_object_id,ra,dec,mag_auto_g,mag_auto_r,mag_auto_i,"
-               "mag_auto_z,mag_auto_y,magerr_auto_g,magerr_auto_r,magerr_auto_i,"
-               "magerr_auto_z,magerr_auto_y,extended_class_coadd,flags_i from "
-               "des_dr2.main where ra between 357.960 and 358.067 and dec "
-               "between -55.014 and -54.953")
-        r = requests.get("https://datalab.noirlab.edu/query/query",
-                         params=dict(sql=sql, ofmt="csv", profile="default", **{"async": "False"}),
-                         headers={"X-DL-AuthToken": "anonymous.0.0.anon_access"}, timeout=300)
-        r.raise_for_status(); open(path, "wb").write(r.content)
+    sql = ("select coadd_object_id,ra,dec,mag_auto_g,mag_auto_r,mag_auto_i,"
+           "mag_auto_z,mag_auto_y,magerr_auto_g,magerr_auto_r,magerr_auto_i,"
+           "magerr_auto_z,magerr_auto_y,extended_class_coadd,flags_i from "
+           "des_dr2.main where ra between 357.960 and 358.067 and dec "
+           "between -55.014 and -54.953")
+    path = query_path("des_field", sql, ".csv")
+    globals()["DES_FIELD"] = path
+    des_query(sql, path)
 
 
 EVENTS = {"J2352": (58200, 58750), "J0954": (58300, 58700), "J0646": (57700, 58000)}
@@ -142,7 +219,7 @@ EVENTS = {"J2352": (58200, 58750), "J0954": (58300, 58700), "J0646": (57700, 580
 def gaia_ccd(name="J2352"):
     """Per-detector photometry inside one star's fade visits."""
     t = TARGETS[name]
-    fetch("https://gea.esac.esa.int/data-server/data",
+    ccd_path = fetch("https://gea.esac.esa.int/data-server/data",
           os.path.join(CACHE, f"gaia_EPOCH_PHOTOMETRY_CCD_{name}.csv"),
           params=dict(RETRIEVAL_TYPE="EPOCH_PHOTOMETRY_CCD", ID=t["sid"],
                       RELEASE="Gaia DR4", DATA_STRUCTURE="DATAMODEL_GAIA",
@@ -159,7 +236,7 @@ def gaia_ccd(name="J2352"):
     with zipfile.ZipFile(errors) as z:
         (member,) = [s for s in z.namelist() if s.endswith("/AdditionalErrorsGccd.csv")]
         table = pd.read_csv(z.open(member))
-    d = pd.read_csv(os.path.join(CACHE, f"gaia_EPOCH_PHOTOMETRY_CCD_{name}.csv"))
+    d = pd.read_csv(ccd_path)
 
     def arr(s, n=9):
         return np.stack([np.array([float(v) for v in x.strip("()").split(",")],
@@ -194,9 +271,12 @@ def gaia_ccd(name="J2352"):
         cov = np.linalg.inv((a / ee[:, None]).T @ (a / ee[:, None]))
         coef = cov @ ((a / ee[:, None]).T @ (yy / ee))
         best = (0.0, 0.0, 0)
-        for n in (2, 3):  # contiguous detectors fainter than the rest
-            for j in range(len(yy) - n + 1):
-                inside = np.zeros(len(yy), bool); inside[j:j + n] = True
+        detectors = np.where(m)[0]
+        for n in (2, 3):  # contiguous detectors, with missing ones left missing
+            for start in range(10 - n):
+                inside = np.isin(detectors, np.arange(start, start + n))
+                if inside.sum() != n:
+                    continue
                 if inside.all():
                     continue
                 diff = (np.average(yy[inside], weights=w[inside])
@@ -209,7 +289,15 @@ def gaia_ccd(name="J2352"):
                     med_err=np.median(ee), chi2=float(np.sum(((yy - mean) / ee)**2)),
                     dof=len(yy) - 1, slope_mag_min=coef[1],
                     slope_err=np.sqrt(cov[1, 1]), box_z=best[0], box_dm=best[1],
-                    box_n=best[2], span_s=float(tt.max() - tt.min()),
+                    box_n=best[2],
+                    single_ccd=max((dict(ccd=int(detectors[j]),
+                                         dm=float(yy[j] - np.average(yy[np.arange(len(yy)) != j],
+                                                                      weights=w[np.arange(len(yy)) != j])),
+                                         z=float((yy[j] - np.average(yy[np.arange(len(yy)) != j],
+                                                                      weights=w[np.arange(len(yy)) != j]))
+                                                 / np.hypot(ee[j], np.sqrt(1 / w[np.arange(len(yy)) != j].sum()))))
+                                    for j in range(len(yy))), key=lambda q: abs(q["z"])),
+                    span_s=float(tt.max() - tt.min()),
                     ccd_dm_each=[None if not np.isfinite(v) else round(float(v), 3)
                                  for v in y[i]])
 
@@ -229,8 +317,7 @@ def gaia_ccd(name="J2352"):
     quiet = rows[(rows.mjd < ev[0]) | (rows.mjd > ev[1])]
     # How much extra intra-transit scatter could the fade visits still hide?
     # Scale their errors until the pooled chi2 sits at its 99th percentile.
-    ratio = stats.chi2.ppf(0.99, fade.dof.sum()) / fade.chi2.sum()
-    excess = fade.med_err.median() * np.sqrt(max(0.0, ratio - 1))
+    excess = excess_rms(fade.chi2.sum(), fade.dof.sum(), fade.med_err.median())
     return dict(
         n_transits=len(d), n_usable_visits=len(rows),
         n_ccd_readings=int(ok.sum()), flag128_readings=int((flags[ok] == 128).sum()),
@@ -261,15 +348,24 @@ def erass():
     # Catalogue neighbours first: a source inside the aperture would change
     # what the counts mean.
     cones = {}
-    for table in ("erass1main", "erass1hard"):
-        where = " OR ".join(
-            "1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',%s,%s,0.03333333333))"
-            % (t["ra"], t["dec"]) for t in TARGETS.values() if t["tile"])
-        path = fetch("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync",
-                     os.path.join(CACHE, f"{table}_field.xml"),
-                     params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="votable",
-                                 QUERY=f"SELECT * FROM {table} WHERE {where}"))
-        cones[table] = len(Table.read(path, format="votable"))
+    for target_name, t in TARGETS.items():
+        cones[target_name] = {}
+        for table in ("erass1main", "erass1hard"):
+            query = (f"SELECT * FROM {table} WHERE 1=CONTAINS(POINT('ICRS',ra,dec),"
+                     f"CIRCLE('ICRS',{t['ra']},{t['dec']},0.03333333333))")
+            path = fetch("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync",
+                         query_path(f"{table}_{target_name}", query, ".xml"),
+                         params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="votable",
+                                     QUERY=query),
+                         validate=lambda p: Table.read(p, format="votable"))
+            found = Table.read(path, format="votable")
+            rows = []
+            if len(found):
+                sep = SkyCoord(t["ra"], t["dec"], unit="deg").separation(
+                    SkyCoord(np.array(found["ra"]), np.array(found["dec"]), unit="deg")).arcsec
+                rows = [dict(name=str(found["name"][j]), sep_arcsec=float(sep[j]))
+                        for j in range(len(found))]
+            cones[target_name][table] = rows
     hp = HEALPix(nside=65536, order="nested", frame="icrs")
     out = dict(catalogue_sources_within_2arcmin=cones, targets={},
                sha256={n: sha256(open(os.path.join(CACHE, n), "rb").read()).hexdigest()
@@ -335,19 +431,19 @@ def erass():
             rec["bands"][label] = band_rec
         soft = rec["bands"]["soft_0.2_2.3keV"]
         # Accretion rate on Rodriguez et al.'s fiducial scaling, where a
-        # tenth of the boundary-layer power emerges and 30% of that lands
-        # in the eROSITA band. The efficiency is the soft part of this
+        # half of the power goes to the boundary layer, a tenth of that
+        # emerges, and 30% of that lands in the eROSITA band (0.015 total). The efficiency is the soft part of this
         # number, so it's recorded next to the limit it produces.
         gm_r = 6.674e-8 * t["mass"] * 1.9885e33 / (t["radius"] * 6.378e8)
         rec["mdot_limit_msun_yr"] = float(
-            soft["luminosity_limit"] / (0.0075 * gm_r) * 3.156e7 / 1.9885e33)
-        rec["mdot_limit_if_all_xray"] = float(rec["mdot_limit_msun_yr"] * 0.0075)
+            soft["luminosity_limit"] / (0.015 * gm_r) * 3.156e7 / 1.9885e33)
+        rec["mdot_limit_if_all_xray"] = float(rec["mdot_limit_msun_yr"] * 0.015)
         # How likely is an empty aperture if the star were the sort of
         # cataclysmic variable this could actually be? A quarter of the
         # weight goes to the measured 150 pc sample and three quarters to
         # a low-luminosity tail, because a star on the cooling sequence
         # that never outbursts isn't a random draw from that sample.
-        absorb = 2.0 if name == "J0954" else 1.0
+        absorb = 1.0  # Gentile Fusillo+ A_V is 0.02-0.07 at these distances
         k = soft["counts_upper_limit"] / soft["luminosity_limit"] / absorb
         bkg = soft["background"]
         n = soft["counts"]
@@ -357,7 +453,8 @@ def erass():
         rec["cv_likelihood"] = dict(
             absorption_factor=absorb, p_zero_measured_sample=p_sample,
             p_zero_low_tail=p_low, p_zero_debris=float(stats.poisson.pmf(soft["counts"], bkg)),
-            factor=float((0.25 * p_sample + 0.75 * p_low) / stats.poisson.pmf(soft["counts"], bkg)),
+            factor=cv_factor([(soft["counts"], bkg, k * 1e30)]),
+            factor_low_tail_1e27=cv_factor([(soft["counts"], bkg, k * 1e30)], low=1e27),
             counts_expected_at_1e30=float(k * 1e30 * absorb))
         out["targets"][name] = rec
     return out
@@ -367,9 +464,9 @@ def spx_scene(name="J2352"):
     t = TARGETS[name]
     pos = np.array([t["ra"], t["dec"]])
     arc = np.array([3600 * np.cos(np.deg2rad(t["dec"])), 3600])
-    g = pd.read_csv(os.path.join(CACHE, "field_j2352.csv" if name == "J2352" else f"{t['sid']}_field.csv"), dtype={"source_id": str})
+    g = pd.read_csv(cached("field_j2352" if name == "J2352" else f"{t['sid']}_field"), dtype={"source_id": str})
     go = (g[["ra", "dec"]].values - pos) * arc; g["sep"] = np.linalg.norm(go, axis=1)
-    d = pd.read_csv(os.path.join(CACHE, "des_field.csv")).replace(99., np.nan) if name == "J2352" else pd.DataFrame(columns=["ra", "dec", "mag_auto_i"])
+    d = pd.read_csv(globals().get("DES_FIELD", os.path.join(CACHE, "des_field.csv"))).replace(99., np.nan) if name == "J2352" else pd.DataFrame(columns=["ra", "dec", "mag_auto_i"])
     do = (d[["ra", "dec"]].values - pos) * arc if len(d) else np.empty((0, 2))
     d["sep"] = np.linalg.norm(do, axis=1) if len(d) else []
     d["gd"] = cdist(do, go).min(1) if len(d) else []
@@ -559,7 +656,7 @@ def spherex(name="J2352"):
     def bb(wl, temp):
         return np.asarray(wl, float)**-3 / np.expm1(14387.77 / (np.asarray(wl, float) * temp))
 
-    # DES i/z/Y and VHS J/H/Ks anchor the photosphere. A blackbody is not a
+    # DES i/z/Y and VHS apermag3 J/H/Ks anchor the photosphere. A blackbody is not a
     # DZ atmosphere, so the anchors' own scatter sets the floor the red
     # channels have to beat.
     # J2352 has DES and VHS anchors. The others don't have clean ones, so
@@ -587,7 +684,10 @@ def spherex(name="J2352"):
                for q in seasons if len([r for r in sel if r["season"] != q])]
         jack = float(np.std(loo) * np.sqrt(len(seasons) - 1)) if len(seasons) > 1 else 0.0
         blank = float(np.sqrt(np.mean(f[-8:]**2)))
-        total = float(np.hypot(max(err[0], blank, jack), abs(broad[0] - f[0])))
+        anchor_scatter = float(np.std([np.log(f_ / (norm * bb(w_, t["teff"])))
+                                           for w_, f_ in anchors])) if len(anchors) > 1 else 0.15
+        total = float(np.hypot(np.hypot(max(err[0], blank, jack), abs(broad[0] - f[0])),
+                               anchor_scatter * norm * bb(wl, t["teff"])))
         channels.append(dict(
             channel=ch, n_images=len(sel), wl_um=wl, flux_ujy=float(f[0]),
             formal_err=float(err[0]), blank_rms=blank, season_jackknife=jack,
@@ -617,7 +717,8 @@ def spherex(name="J2352"):
         amp = np.sum(ww * a * sel.excess_ujy) / np.sum(ww * a * a)
         se = np.sqrt(1 / np.sum(ww * a * a))
         dust[str(temp)] = dict(flux_3p5um_ujy=float(amp), err=float(se),
-                               l_ratio_95=float(bolometric(amp + 1.645 * se, temp) / star))
+                               l_ratio_95=float(bolometric(max(0.0, amp + 1.645 * se), temp) / star),
+                               uninformative=bool(amp + 1.645 * se <= 0))
     return dict(
         n_images=len(rows), status=pd.Series([r["status"] for r in rows]).value_counts().to_dict(),
         seasons=pd.DataFrame(ok).groupby("season").agg(
@@ -631,16 +732,17 @@ def spherex(name="J2352"):
                         err=float(np.sqrt(1 / w.sum())),
                         chi2_photosphere=float(np.sum((x.excess_ujy / x.total_err)**2)),
                         n_channels=len(x)),
-        catwise_bright_neighbour=dict(w1_ujy=float(309.54e6 * 10**(-.4 * 11.695)),
-                                      w2_ujy=float(171.787e6 * 10**(-.4 * 11.761))),
+        catwise_bright_neighbour=(dict(w1_ujy=float(309.54e6 * 10**(-.4 * 11.695)),
+                                       w2_ujy=float(171.787e6 * 10**(-.4 * 11.761)))
+                                  if name == "J2352" else None),
         images=[{k: r.get(k) for k in ("file", "mjd", "det", "status", "wl", "nref", "rms")}
                 for r in rows])
 
 
 def noirlab(name, t):
     """InstCal inventory and detector footprints around one target."""
-    inv = os.path.join(CACHE, f"noir_{name}.csv")
-    hdus = os.path.join(CACHE, f"noir_{name}_hdus.csv")
+    inv = query_path(f"noir_{name}", str((t["ra"], t["dec"], 1.3, "instcal")), ".csv")
+    hdus = query_path(f"noir_{name}_hdus", str((t["ra"], t["dec"], "2022-01-01", "2026-12-31")), ".csv")
     if os.path.exists(inv) and os.path.exists(hdus):
         return pd.read_csv(inv), pd.read_csv(hdus)
     base = "https://astroarchive.noirlab.edu/api/"
@@ -659,7 +761,14 @@ def noirlab(name, t):
                 ["proc_type", "instcal"]] + extra)
             r = requests.post(base + suffix, json=params, timeout=240)
             r.raise_for_status(); rows += json.loads(r.content)[1:]
-        return pd.DataFrame(rows)
+        frame = pd.DataFrame(rows)
+        # The API sends numbers as strings on a fresh query, while a
+        # cached CSV reads them back as floats. Coerce here so a clean
+        # replay takes the same path as a cached one.
+        for column in frame:
+            if any(k in column for k in ("ra_", "dec_", "EXPNUM", "hdu_idx", "exposure")):
+                frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        return frame
 
     a = query("archive_filename md5sum ra_center dec_center caldat exposure "
               "ifilter proc_type obs_type prod_type EXPNUM release_date", [],
@@ -724,7 +833,7 @@ def decam():
     sys.path.insert(0, HERE)
     from decam import calibrated, measure
     de = pd.read_csv(os.path.join(HERE, "decam.csv"), dtype={"source_id": str})
-    tg = pd.read_csv(os.path.join(CACHE, "targets_gaia.csv"),
+    tg = pd.read_csv(cached("targets_gaia"),
                      dtype={"source_id": str}).set_index("source_id")
     inventory, footprints, mask_jobs, mapping = {}, {}, [], {}
     for name, t in TARGETS.items():
@@ -769,7 +878,7 @@ def decam():
                    & (h["hdu:dec_min"] <= t["dec"]) & (t["dec"] <= h["hdu:dec_max"])]
         inside = inside[inside.archive_filename.str.contains("_v1.fits")]
         h = h.copy()
-        h["margin"] = np.max([h["hdu:ra_min"] - t["ra"], t["ra"] - h["hdu:ra_max"],
+        h["margin"] = np.max([(h["hdu:ra_min"] - t["ra"]) * np.cos(np.deg2rad(t["dec"])), (t["ra"] - h["hdu:ra_max"]) * np.cos(np.deg2rad(t["dec"])),
                               h["hdu:dec_min"] - t["dec"], t["dec"] - h["hdu:dec_max"]],
                              axis=0)
         coverage[name] = dict(
@@ -799,7 +908,7 @@ def decam():
     measured, stars = [], []
     for r in new.itertuples():
         t = TARGETS[r.name]
-        field = pd.read_csv(os.path.join(CACHE, f"{t['sid']}_field.csv"),
+        field = pd.read_csv(cached(f"{t['sid']}_field"),
                             dtype={"source_id": str})
         path = os.path.join(CACHE, "decam_hdus", f"{r.image_md5}_{r.hdu}.fits")
         d, meta = measure(path, t["sid"], t["ra"], t["dec"], field)
@@ -811,8 +920,15 @@ def decam():
         target = d[d.source_id == t["sid"]].iloc[0]
         with fits.open(path) as h:
             seeing = h[0].header.get("SEEING"); airmass = h[0].header.get("AIRMASS")
+        gaia = tg.loc[t["sid"]]; dt = (meta["mjd"] - 57936.375) / 365.25
         mask = mask_pixels(os.path.join(CACHE, "decam_hdus", f"{r.mask_md5}_{r.hdu}.fits"),
-                           t["ra"], t["dec"], extension=1)
+                           gaia.ra + gaia.pmra * dt / 3600000 / np.cos(np.radians(gaia.dec)),
+                           gaia.dec + gaia.pmdec * dt / 3600000, extension=1)
+        if cal["nref"] < 20:
+            measured.append(dict(name=r.name, expnum=r.expnum, caldat=r.caldat,
+                                 band=r.ifilter.split()[0], status="rejected_nref",
+                                 nref=cal["nref"], **meta))
+            continue
         measured.append(dict(name=r.name, sid=t["sid"], expnum=r.expnum,
                              caldat=r.caldat, band=r.ifilter.split()[0], hdu=r.hdu,
                              image_md5=r.image_md5, mask_md5=r.mask_md5,
@@ -882,9 +998,14 @@ def decam():
                    flagged=flagged[["source_id", "expnum", "caldat", "band", "ccd",
                                     "qc", "dm", "dq_ap_flag", "dq_ap_codes",
                                     "dq_core_flag", "dq_ann_flag"]].to_dict("records"),
-                   fade_frames_clean=int(((de.dm > 0.12)
+                   fade_frames_clean=int(((de.qc == "pass") & (de.dm > 0.12)
                                           & (de.dq_ap_flag.fillna(0) == 0)).sum()),
-                   fade_frames=int((de.dm > 0.12).sum())),
+                   fade_frames=int(((de.qc == "pass") & (de.dm > 0.12)).sum()),
+                   passing_fade_including_j0954_g=int(
+                       (((de.qc == "pass") & (de.dm > 0.12))
+                        | ((de.source_id == TARGETS["J0954"]["sid"]) & (de.band == "g")
+                           & (de.qc == "pass"))).sum()),
+                   frames_with_flagged_annulus=int((de.dq_ann_flag.fillna(0) > 0).sum())),
         coverage=coverage, new_frames=measured.round(4).to_dict("records"), vr=vr,
         _vr_stars=a if stars else None)
 
@@ -894,9 +1015,10 @@ def chandra():
     """Archival Chandra pointings, calibrated on eROSITA field sources.
 
     There's no exposure map in the archive distribution, so counts come
-    first and the flux scale comes from eRASS1 sources that land on the
-    same detectors. That keeps the conversion empirical and its
-    uncertainty visible.
+    first and a rough flux scale comes from the one usable eRASS1
+    calibrator in each pointing, which sits on a different CCD from the
+    target. Without exposure maps or off-axis enclosed-energy
+    corrections, Chandra stays qualitative and carries no odds weight.
     """
     jobs = [("J2352", "26925", "5", "acisf26925N002_evt2.fits.gz"),
             ("J0954", "15729", "9", "acisf15729N003_evt2.fits.gz")]
@@ -908,7 +1030,7 @@ def chandra():
                      os.path.join(CACHE, "chandra", filename), minimum=100000)
         # eROSITA sources near the pointing, for the counts-to-flux scale.
         cone = os.path.join(CACHE, f"erass_field_{name}.xml")
-        fetch("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync", cone,
+        cone = fetch("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync", cone,
               params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="votable",
                           QUERY="SELECT * FROM erass1main WHERE 1=CONTAINS("
                                 f"POINT('ICRS',ra,dec),CIRCLE('ICRS',{t['ra']},"
@@ -931,7 +1053,8 @@ def chandra():
                             background=float(annulus * radius**2 / (60**2 - 30**2)),
                             nearest_arcsec=float(r[m].min()) if m.any() else None,
                             off_axis_arcmin=float(np.hypot(x0 - 4096.5, y0 - 4096.5)
-                                                  * 0.492 / 60))
+                                                  * 0.492 / 60),
+                            ccd_ids=sorted(set(int(v) for v in e["ccd_id"][m & (r < radius)])))
             rec = dict(obsid=obs, date=hd["DATE-OBS"], exposure_s=float(hd["EXPOSURE"]),
                        detector=hd["DETNAM"],
                        bands={f"{lo}_{hi}": aperture(t["ra"], t["dec"], lo, hi)
@@ -968,15 +1091,15 @@ def archive_inventory():
         rec = {}
         for table in ("xmmmstr", "chanmaster", "swiftmastr", "rosmast"):
             path = os.path.join(CACHE, f"heasarc_{table}_{name}.xml")
-            fetch("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync", path,
+            path = fetch("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync", path,
                   params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="votable",
                               QUERY=f"SELECT * FROM {table} WHERE 1=CONTAINS("
                                     f"POINT('ICRS',ra,dec),CIRCLE('ICRS',{t['ra']},"
                                     f"{t['dec']},0.5))"), minimum=200)
             try:
                 table_data = Table.read(path, format="votable")
-            except Exception:
-                rec[table] = dict(n=0); continue
+            except Exception as error:
+                rec[table] = dict(n=None, error=repr(error)[:160]); continue
             if len(table_data):
                 sep = SkyCoord(t["ra"], t["dec"], unit="deg").separation(
                     SkyCoord(np.array(table_data["ra"]), np.array(table_data["dec"]),
@@ -984,14 +1107,11 @@ def archive_inventory():
                 rec[table] = dict(n=len(table_data), nearest_arcmin=float(np.min(sep)))
             else:
                 rec[table] = dict(n=0)
-        eso = os.path.join(CACHE, f"eso_{name}.csv")
-        if not os.path.exists(eso):
-            q = ("SELECT * FROM ivoa.ObsCore WHERE 1=CONTAINS(POINT('ICRS',s_ra,s_dec),"
+        q = ("SELECT * FROM ivoa.ObsCore WHERE 1=CONTAINS(POINT('ICRS',s_ra,s_dec),"
                  f"CIRCLE('ICRS',{t['ra']},{t['dec']},0.1))")
-            r = requests.post("https://archive.eso.org/tap_obs/sync",
-                              data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv",
-                                        QUERY=q), timeout=180)
-            r.raise_for_status(); open(eso, "wb").write(r.content)
+        eso = post_csv("https://archive.eso.org/tap_obs/sync",
+                       dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q),
+                       os.path.join(CACHE, f"eso_{name}.csv"))
         x = pd.read_csv(eso)
         if len(x):
             x["sep_arcsec"] = np.hypot((x.s_ra - t["ra"]) * 3600
@@ -1026,11 +1146,11 @@ def asassn():
     client, out = Client(), {}
     for label, star in (("J2352", 154840880), ("neighbor", 154840879)):
         for product in ("reduced", "subtracted_ref"):
-            path = os.path.join(CACHE, f"asassn_{label}_{product}.csv")
+            path = os.path.join(CACHE, f"asassn_{label}_{star}_{product}.csv")
             if not os.path.exists(path):
                 client.star_lc(star, product=product, cols="full").to_pandas().to_csv(
                     path, index=False)
-    d = pd.read_csv(os.path.join(CACHE, "asassn_J2352_subtracted_ref.csv"))
+    d = pd.read_csv(os.path.join(CACHE, "asassn_J2352_154840880_subtracted_ref.csv"))
     d["mjd"] = d.bjd - 2400000.5
     clean = d[d.quality == 0]
     epochs = {"deep_2018": (58200, 58400), "fade_2019": (58550, 58650),
@@ -1058,7 +1178,16 @@ def asassn():
         rec.update(n_nights=len(x), night_sd=float(x.flux.std()),
                    brightest_nights=x.nlargest(5, "flux").round(3).to_dict("records"))
         fields[f"{field}_{band}"] = rec
+    # Bright nights only count as outburst candidates if both fields see
+    # them. The 1.4 mJy nights don't survive that test.
+    nightly = {}
+    for (field, band), g in clean[clean.band == "g"].groupby(["field", "band"]):
+        g = g.copy(); g["night"] = g.mjd.round()
+        nightly[field] = g.groupby("night").flux.median()
+    both = pd.concat(nightly, axis=1).dropna()
+    brightest = both.assign(minimum=both.min(axis=1)).nlargest(5, "minimum")
     out = dict(n_epochs=len(d), n_clean=len(clean), fields=fields,
+               cross_field_brightest=brightest.reset_index().round(3).to_dict("records"),
                other_stars="J0954 and J0646 aren't matched in V3",
                expected_target_mjy=0.15)
     return out
@@ -1075,7 +1204,7 @@ def mosaic():
     sys.path.insert(0, HERE)
     from decam import aperture
     t, sid = TARGETS["J2352"], TARGETS["J2352"]["sid"]
-    inventory = os.path.join(CACHE, "mosaic_J2352.csv")
+    inventory = query_path("mosaic_J2352", str((t["ra"], t["dec"], "mosaic_2", .7, .5)), ".csv")
     if not os.path.exists(inventory):
         params = dict(outfields=("archive_filename md5sum ra_center dec_center caldat "
                                  "exposure ifilter proc_type obs_type prod_type").split(),
@@ -1084,25 +1213,22 @@ def mosaic():
                               ["dec_center", t["dec"] - .5, t["dec"] + .5],
                               ["obs_type", "object"], ["proc_type", "instcal"]])
         r = requests.post("https://astroarchive.noirlab.edu/api/adv_search/find/?limit=5000",
-                          json=params, timeout=240)
+                          json=params, timeout=240); r.raise_for_status()
         a = pd.DataFrame(json.loads(r.content)[1:])
+        for column in ("ra_center", "dec_center", "exposure"):
+            a[column] = pd.to_numeric(a[column], errors="coerce")
         dra = (a.ra_center - t["ra"] + 180) % 360 - 180
         a["dist"] = np.hypot(dra * np.cos(np.deg2rad(t["dec"])), a.dec_center - t["dec"])
         a[a.dist < 0.4].to_csv(inventory, index=False)
-    des_path = os.path.join(CACHE, "des_wide.csv")
-    if not os.path.exists(des_path):
-        sql = ("select coadd_object_id,ra,dec,mag_auto_g,mag_auto_r,mag_auto_i,"
-               "mag_auto_z,mag_auto_y,extended_class_coadd from des_dr2.main where "
-               "ra between 357.80 and 358.25 and dec between -55.15 and -54.82")
-        r = requests.get("https://datalab.noirlab.edu/query/query",
-                         params=dict(sql=sql, ofmt="csv", profile="default",
-                                     **{"async": "False"}),
-                         headers={"X-DL-AuthToken": "anonymous.0.0.anon_access"}, timeout=300)
-        r.raise_for_status(); open(des_path, "wb").write(r.content)
+    des_sql = ("select coadd_object_id,ra,dec,mag_auto_g,mag_auto_r,mag_auto_i,"
+                   "mag_auto_z,mag_auto_y,extended_class_coadd from des_dr2.main where "
+                   "ra between 357.80 and 358.25 and dec between -55.15 and -54.82")
+    des_path = query_path("des_wide", des_sql, ".csv")
+    des_query(des_sql, des_path)
     a = pd.read_csv(inventory)
     fetch_many([retrieve(r.md5sum, os.path.join(CACHE, "mosaic", r.md5sum + ".fits"))
                 for r in a.itertuples()])
-    field = pd.read_csv(os.path.join(CACHE, f"{sid}_field.csv"), dtype={"source_id": str})
+    field = pd.read_csv(cached(f"{sid}_field"), dtype={"source_id": str})
     des = pd.read_csv(des_path)
     arc = np.array([3600 * np.cos(np.deg2rad(-55)), 3600])
     dd = cdist(field[["ra", "dec"]].values * arc, des[["ra", "dec"]].values * arc)
@@ -1205,8 +1331,8 @@ def xp_spectra(vr_frames):
     Synthetic photometry removes the colour extrapolation that made the
     VR zero point untrustworthy, because the target and every reference
     get measured through the same published filter curve. It doesn't
-    remove XP's own systematics for an unusual spectrum, which is why the
-    DES-colour answer stays in the output beside it.
+    remove XP's own systematics for an unusual spectrum, so the absolute
+    depth stays likely rather than measured.
     """
     try:
         from gaiaxpy import calibrate
@@ -1218,10 +1344,10 @@ def xp_spectra(vr_frames):
     for sid in ids:
         path = os.path.join(CACHE, "xp", f"{sid}.csv")
         try:
-            fetch("https://gea.esac.esa.int/data-server/data", path,
+            path = fetch("https://gea.esac.esa.int/data-server/data", path,
                   params=dict(RETRIEVAL_TYPE="MEAN_SPECTRUM_XP", ID=sid,
                               RELEASE="Gaia DR4", DATA_STRUCTURE="DATAMODEL_GAIA",
-                              FORMAT="csv"), minimum=500)
+                              FORMAT="csv"), minimum=500, attempts=2)
             x = pd.read_csv(path)
             if len(x):
                 frames.append(x)
@@ -1351,24 +1477,26 @@ def odds(xray, chandra_data=None):
                       blend=1.0, artefact=0.7),
         "J0646": dict(cv=xray["targets"]["J0646"]["cv_likelihood"]["factor"],
                       blend=1.0, artefact=0.7)}
+    joint_sensitivity = {}
     if chandra_data:
-        # Chandra is an independent Poisson draw, so it multiplies rather
-        # than replaces eROSITA. The same impostor mixture applies.
+        # Chandra stays out of the weighting: one faint calibrator on a
+        # different CCD can't carry an exposure map, off-axis enclosed
+        # energy, and contamination. This records what a correctly joint
+        # integration would have given, so nobody has to guess.
         for name, rec in chandra_data.items():
             if not rec.get("flux_per_count"):
                 continue
-            soft = rec["bands"]["200_2300"]; n, bkg = soft["counts"], soft["background"]
+            e = xray["targets"][name]["bands"]["soft_0.2_2.3keV"]
+            c = rec["bands"]["200_2300"]
             area = 4 * np.pi * (TARGETS[name]["dist"] * 3.0856775814913673e18)**2
-            k = 1 / (rec["flux_per_count"] * area)
-            if name == "J0954":
-                k /= 2
-            p_sample = np.mean(stats.poisson.pmf(n, k * CV_LX + bkg))
-            p_low = np.mean(stats.poisson.pmf(
-                n, k * np.logspace(28, np.log10(3e29), 10000) + bkg))
-            factor = float((0.25 * p_sample + 0.75 * p_low)
-                           / stats.poisson.pmf(n, bkg))
-            factors[name]["cv"] *= factor
-            factors[name]["chandra_cv"] = factor
+            observations = [(e["counts"], e["background"],
+                             e["counts_upper_limit"] / e["luminosity_limit"] * 1e30),
+                            (c["counts"], c["background"],
+                             1e30 / (rec["flux_per_count"] * area))]
+            joint_sensitivity[name] = dict(
+                joint_factor=cv_factor(observations),
+                joint_factor_low_tail_1e27=cv_factor(observations, low=1e27),
+                used_in_odds=False)
     likes = {"J2352": dict(debris=.5, cv=.04, blend=.005, artefact=.001, eclipse=.001),
              "J0954": dict(debris=.4, cv=.10, blend=.02, artefact=.002, eclipse=.001),
              "J0646": dict(debris=.3, cv=.15, blend=.10, artefact=.002, eclipse=.001)}
@@ -1382,7 +1510,8 @@ def odds(xray, chandra_data=None):
             weight = {k: prior[k] * like[k] for k in prior}
             out[name][label] = {k: float(v / sum(weight.values()))
                                 for k, v in weight.items()}
-    return dict(priors=priors, targets=out)
+    return dict(priors=priors, targets=out, joint_chandra_sensitivity=joint_sensitivity,
+                status="subjective sensitivity table, not headline probabilities")
 
 
 if __name__ == "__main__":

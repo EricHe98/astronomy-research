@@ -27,7 +27,7 @@ def measure(path,sid,ra,dec,field):
             if 30<x<nx-30 and 30<y<ny-30: ext=h[i]; break
         if ext is None: return None,dict(status='offchip')
         img,w,mjd,exptime=ext.data,WCS(ext.header),hdr0['MJD-OBS'],hdr0['EXPTIME']
-        dt=(mjd-57945.5)/365.25; field=field.copy()
+        dt=(mjd-57936.375)/365.25; field=field.copy()
         field['ra_t']=field.ra+field.pmra.fillna(0)*dt/3600000/np.cos(np.radians(field.dec))
         field['dec_t']=field.dec+field.pmdec.fillna(0)*dt/3600000
         xy=w.all_world2pix(field[['ra_t','dec_t']].values,0,quiet=True); field['x'],field['y']=xy[:,0],xy[:,1]

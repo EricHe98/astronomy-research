@@ -3,18 +3,41 @@
 Stages are selected by argv; see REPRODUCE.md. Bulk data go to ./cache/.
 All services are public and need no account.
 """
-import concurrent.futures as cf, io, os, sys, time
+import concurrent.futures as cf, hashlib, io, os, re, sys, time
 import numpy as np, pandas as pd, requests
 
 CACHE = "cache"; os.makedirs(CACHE, exist_ok=True)
 SKY = "https://api.skymapper.nci.org.au/public/tap/sync"
 GAIA = "https://gea.esac.esa.int/tap-server/tap/sync"
 
-def tap(sql, url=GAIA, timeout=600):
-    r = requests.post(url, data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=sql), timeout=timeout)
-    r.raise_for_status(); t=r.content.decode()
-    if t.lstrip().startswith(("<","{")) or "," not in t.splitlines()[0]: raise ValueError("TAP error page: "+t[:300])
-    return t
+def cache_key(text):
+    return hashlib.sha256(text.encode()).hexdigest()[:20]
+
+def validate_csv(text, expected=None):
+    """Reject TAP error pages without rejecting a valid one-column CSV."""
+    lines = text.strip().splitlines()
+    if not lines or text.lstrip().startswith(("<", "{")):
+        raise ValueError("TAP error page: " + text[:300])
+    header = [c.strip() for c in lines[0].split(",")]
+    if expected and header[:len(expected)] != list(expected):
+        raise ValueError(f"TAP columns {header}, expected {list(expected)}")
+    if not all(c.isidentifier() for c in header):
+        raise ValueError("TAP error page: " + text[:300])
+    return text
+
+def tap(sql, url=GAIA, timeout=600, expected=None):
+    if expected is None:
+        match = re.search(r"SELECT\s+(?:TOP\s+\d+\s+)?(.+?)\s+FROM\s", sql, re.I | re.S)
+        if match and "*" not in match.group(1):
+            expected = [c.strip().split()[-1] for c in match.group(1).split(",")]
+    for attempt in range(6):
+        try:
+            r = requests.post(url, data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=sql), timeout=timeout)
+            r.raise_for_status()
+            return validate_csv(r.content.decode(), expected)
+        except (requests.RequestException, ValueError):
+            if attempt == 5: raise
+            time.sleep(15 * (attempt + 1))
 
 def batches(ids, n, fn, workers=6):
     chunks = [(i, ids[i:i+n]) for i in range(0, len(ids), n)]
@@ -30,8 +53,25 @@ def sample():
     # Gentile Fusillo et al. 2021, Warwick table
     fn = f"{CACHE}/gf21.fits.gz"
     if not os.path.exists(fn):
-        r = requests.get("https://warwick.ac.uk/fac/sci/physics/research/astro/research/catalogues/gaiaedr3_wd_main.fits.gz", timeout=900)
-        open(fn, "wb").write(r.content)
+        # The catalogue is about 700 MB and connections drop, so resume
+        # with Range requests and only promote a complete gzip file.
+        url = "https://warwick.ac.uk/fac/sci/physics/research/astro/research/catalogues/gaiaedr3_wd_main.fits.gz"
+        for attempt in range(12):
+            have = os.path.getsize(fn + ".part") if os.path.exists(fn + ".part") else 0
+            try:
+                with requests.get(url, stream=True, timeout=(20, 300),
+                                  headers={"Range": f"bytes={have}-"} if have else {}) as r:
+                    r.raise_for_status()
+                    if have and r.status_code != 206: have = 0
+                    with open(fn + ".part", "ab" if have else "wb") as f:
+                        for block in r.iter_content(524288): f.write(block)
+                break
+            except Exception:
+                if attempt == 11: raise
+                time.sleep(5 * (attempt + 1))
+        if not open(fn + ".part", "rb").read(2) == b"\x1f\x8b":
+            raise ValueError("catalogue download isn't gzip")
+        os.replace(fn + ".part", fn)
     from astropy.table import Table
     x = Table.read(fn).to_pandas()
     x.columns = [c.strip() for c in x.columns]
@@ -51,9 +91,10 @@ def skymapper():
     m.to_parquet(f"{CACHE}/sm_master.parquet", index=False); print("master", len(m))
     os.makedirs(f"{CACHE}/sm_phot", exist_ok=True)
     def phot(i, c):
-        fn = f"{CACHE}/sm_phot/{i}.parquet"
+        sql = "SELECT object_id,image_id,filter,mag_psf,e_mag_psf,flux_psf,e_flux_psf,flags,imaflags,ccd,chi2_psf,class_star,ra_img,decl_img,use_in_clipped FROM dr4.photometry WHERE object_id IN (" + ",".join(c) + ")"
+        fn = f"{CACHE}/sm_phot/{cache_key(sql)}.parquet"
         if os.path.exists(fn): return pd.read_parquet(fn)
-        s = tap("SELECT object_id,image_id,filter,mag_psf,e_mag_psf,flux_psf,e_flux_psf,flags,imaflags,ccd,chi2_psf,class_star,ra_img,decl_img,use_in_clipped FROM dr4.photometry WHERE object_id IN (" + ",".join(c) + ")", SKY, 300)
+        s = tap(sql, SKY, 300)
         d = pd.read_csv(io.StringIO(s)); d.to_parquet(fn, index=False); return d
     d = pd.concat(batches([str(int(v)) for v in m.object_id], 300, phot), ignore_index=True)
     d.to_parquet(f"{CACHE}/sm_phot_all.parquet", index=False); print("photometry", len(d))
@@ -118,9 +159,10 @@ def gaia():
     x = pd.read_parquet(f"{CACHE}/sample.parquet"); x = x[x.dec < -30].copy()
     mp=dr4_map(x); x["dr3_id"]=x.source_id; x=x[x.source_id.isin(mp)]; x["source_id"]=x.dr3_id.map(mp)
     def batch(i, c):
-        fn = f"{CACHE}/vari_{i}.csv"
+        sql = "SELECT source_id,range_mag_g_fov,trimmed_range_mag_g_fov,skewness_mag_g_fov,num_selected_g_fov,mad_mag_g_fov,max_mag_g_fov,median_mag_g_fov,min_mag_g_fov,in_vari_eclipsing_binary FROM gaiadr4.vari_summary WHERE source_id IN (" + ",".join(c) + ")"
+        fn = f"{CACHE}/vari_{cache_key(sql)}.csv"
         if os.path.exists(fn): return pd.read_csv(fn, dtype={"source_id": str})
-        s = tap("SELECT source_id,range_mag_g_fov,trimmed_range_mag_g_fov,skewness_mag_g_fov,num_selected_g_fov,mad_mag_g_fov,max_mag_g_fov,median_mag_g_fov,min_mag_g_fov,in_vari_eclipsing_binary FROM gaiadr4.vari_summary WHERE source_id IN (" + ",".join(c) + ")")
+        s = tap(sql)
         open(fn, "w").write(s); return pd.read_csv(io.StringIO(s), dtype={"source_id": str})
     v = pd.concat(batches(list(x.source_id), 1000, batch), ignore_index=True).merge(x, on="source_id")
     v["dim"] = v.max_mag_g_fov - v.median_mag_g_fov; v["bright"] = v.median_mag_g_fov - v.min_mag_g_fov
@@ -132,11 +174,17 @@ def gaia():
 def visit(sid):
     fn = f"{CACHE}/EPOCH_PHOTOMETRY_{sid}.csv"
     if not os.path.exists(fn):
-        r = requests.get("https://gea.esac.esa.int/data-server/data", timeout=300, params=dict(
-            RETRIEVAL_TYPE="EPOCH_PHOTOMETRY", ID=sid, RELEASE="Gaia DR4",
-            DATA_STRUCTURE="DATAMODEL_GAIA", FORMAT="csv", VALID_DATA="false"))
-        if r.status_code != 200 or len(r.content) < 100: open(fn, "wb").write(b""); return fn
-        open(fn, "wb").write(r.content)
+        for attempt in range(6):
+            try:
+                r = requests.get("https://gea.esac.esa.int/data-server/data", timeout=180, params=dict(
+                    RETRIEVAL_TYPE="EPOCH_PHOTOMETRY", ID=sid, RELEASE="Gaia DR4",
+                    DATA_STRUCTURE="DATAMODEL_GAIA", FORMAT="csv", VALID_DATA="false"))
+                if r.status_code in (204, 404): open(fn, "wb").write(b""); return fn
+                r.raise_for_status(); validate_csv(r.content.decode())
+                open(fn, "wb").write(r.content); break
+            except (requests.RequestException, ValueError):
+                if attempt == 5: raise
+                time.sleep(15 * (attempt + 1))
     return fn
 
 def visits():
