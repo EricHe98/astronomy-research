@@ -30,20 +30,28 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
+| [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
+| [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 
 ### Leads awaiting telescope follow-up
 
 | Object | What we can see | What would settle it |
 |---|---|---|
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
-| [J0413+0721 · open PR #23](https://github.com/EricHe98/astronomy-research/pull/23) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat calcium spectroscopy could test whether the line profile persists. Sharper infrared images could separate a neighbour. |
+| [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
 
 ### Negative results and retired studies
 
 A failed test can leave a narrower finding intact. Each archived report explains what stopped the study and what evidence could reopen it.
 
-[ZTF J2228+4949 · open PR #19](https://github.com/EricHe98/astronomy-research/pull/19) passed the Gaia timing test. After a time-standard correction, the Pan-STARRS data fell short of the separate test for smooth change back to 2010. A change in the light cycle alone cannot establish orbital evolution.
+| Timing result | What survived | Why it stopped |
+|---|---|---|
+| [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
+
+| Survey | What was tested | Why it stopped |
+|---|---|---|
+| [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 
 #### Earlier archival studies (pre-charter)
 

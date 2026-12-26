@@ -1,0 +1,56 @@
+-- controls
+SELECT n.source_id,n.solution_type,n.subtype,n.bit_index,n.period,n.period_error,
+n.t_periastron,n.t_periastron_error,n.eccentricity,n.eccentricity_error,
+n.arg_periastron,n.arg_periastron_error,n.semi_amplitude_primary,n.semi_amplitude_primary_error,
+n.center_of_mass_velocity,n.center_of_mass_velocity_error,n.significance,n.gof,n.flags,
+n.rv_n_good_obs_primary,n.correlations,
+g.ra,g.dec,g.pmra,g.pmdec,g.ref_epoch,g.phot_g_mean_mag,g.bp_rp,
+g.parallax,g.parallax_error,g.logg,g.teff,g.ruwe,g.ipd_frac_multi_peak
+FROM gaiadr4.nss_two_body_orbit AS n
+JOIN gaiadr4.gaia_source AS g ON g.source_id=n.source_id
+WHERE n.source_id IN (5213080743808714112,4763604543604790272)
+-- primary
+SELECT n.source_id,n.solution_type,n.subtype,n.bit_index,n.period,n.period_error,
+n.t_periastron,n.t_periastron_error,n.eccentricity,n.eccentricity_error,
+n.arg_periastron,n.arg_periastron_error,n.semi_amplitude_primary,n.semi_amplitude_primary_error,
+n.center_of_mass_velocity,n.center_of_mass_velocity_error,n.significance,n.gof,n.flags,
+n.rv_n_good_obs_primary,n.correlations,
+g.ra,g.dec,g.pmra,g.pmdec,g.ref_epoch,g.phot_g_mean_mag,g.bp_rp,
+g.parallax,g.parallax_error,g.logg,g.teff,g.ruwe,g.ipd_frac_multi_peak
+FROM gaiadr4.nss_two_body_orbit AS n
+JOIN gaiadr4.gaia_source AS g ON g.source_id=n.source_id
+LEFT OUTER JOIN gaiadr4.nss_two_body_orbit AS a
+ON a.source_id=n.source_id AND a.solution_type IN ('Orbital','AstroSpectroSB1')
+WHERE n.solution_type='SB1' AND a.source_id IS NULL
+AND n.significance>10 AND n.gof<5
+AND g.parallax>0 AND g.parallax_error>0 AND g.parallax_over_error>10
+AND (n.eccentricity<0.5 OR (n.eccentricity IS NULL AND n.subtype='Circular'))
+AND g.phot_g_mean_mag<13 AND n.period BETWEEN 20 AND 400
+-- secondary
+SELECT n.source_id,n.solution_type,n.subtype,n.bit_index,n.period,n.period_error,
+n.t_periastron,n.t_periastron_error,n.eccentricity,n.eccentricity_error,
+n.arg_periastron,n.arg_periastron_error,n.semi_amplitude_primary,n.semi_amplitude_primary_error,
+n.center_of_mass_velocity,n.center_of_mass_velocity_error,n.significance,n.gof,n.flags,
+n.rv_n_good_obs_primary,n.correlations,
+g.ra,g.dec,g.pmra,g.pmdec,g.ref_epoch,g.phot_g_mean_mag,g.bp_rp,
+g.parallax,g.parallax_error,g.logg,g.teff,g.ruwe,g.ipd_frac_multi_peak
+FROM gaiadr4.nss_two_body_orbit AS n
+JOIN gaiadr4.gaia_source AS g ON g.source_id=n.source_id
+LEFT OUTER JOIN gaiadr4.nss_two_body_orbit AS a
+ON a.source_id=n.source_id AND a.solution_type IN ('Orbital','AstroSpectroSB1')
+WHERE n.solution_type='SB1' AND a.source_id IS NULL
+AND n.significance>10 AND n.gof<5
+AND g.parallax>0 AND g.parallax_error>0 AND g.parallax_over_error>10
+AND (n.eccentricity<0.5 OR (n.eccentricity IS NULL AND n.subtype='Circular'))
+AND ((g.phot_g_mean_mag<13 AND n.period>=10 AND n.period<20)
+OR (g.phot_g_mean_mag>=13 AND g.phot_g_mean_mag<14 AND n.period BETWEEN 10 AND 400))
+-- flame
+SELECT x.source_id,x.radius_flame,x.radius_flame_lower,x.radius_flame_upper,
+x.mass_flame,x.mass_flame_lower,x.mass_flame_upper,x.flags_flame,
+x.ag_gspphot,x.ag_gspphot_lower,x.ag_gspphot_upper
+FROM gaiadr4.ap_xp AS x WHERE x.source_id IN ({ids})
+-- field
+SELECT source_id,ra,dec,pmra,pmdec,phot_g_mean_mag,bp_rp,parallax,ruwe,phot_variable_flag
+FROM gaiadr4.gaia_source
+WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ids}))
+AND phot_g_mean_mag<20
