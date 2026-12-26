@@ -53,6 +53,10 @@ A failed test can leave a narrower finding intact. Each archived report explains
 |---|---|---|
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 
+| Object | What the evidence supports | What remains open |
+| --- | --- | --- |
+| [DESI tidal disruptions](negative-results/desi-tde/README.md) | Known 2022emf recovered third among 49,794 screened spectra | No defensible new candidate inside the stated boundary; some leads lacked ZTF coverage. |
+
 #### Earlier archival studies (pre-charter)
 
 | Object | What the evidence supports | What remains open |

@@ -1,0 +1,9 @@
+rank,targetid,archive_verdict
+1,39628007786155359,SN Ia 2021aexj; LAMOST/Hectospec host z=0.045
+2,39627842551552063,No TNS/ALeRCE; XMM no bright source 5 months later; quiet host
+3,39633493369555948,Known TDE control; no AGN signatures
+6,39628117936968838,Gaia/photometric quasar z=2.8-3.7; WISE AGN
+9,39628528085370460,Gaia/NEOWISE decade AGN rise
+11,39627787912353461,Gaia/VarWISE AGN before DESI
+13,39627734132982387,"AT2021txg, supernova-like"
+18,39628036651352323,ZTF21abmjgwf / SN 2021too
