@@ -167,12 +167,90 @@ def joint(d, v, j):
     assert j["passed"] == (d["snr"] >= 4 and v["snr"] >= 3 and abs(z) <= 3 and j["snr"] >= 6)
 
 
+def check_profiles(audit):
+    """Re-evaluate all five saved shapes against both sets of binned measurements."""
+    models = audit["models"]
+    assert len(models) == 5
+    assert {m["name"] for m in models} == {"pulse", "dip", "smooth", "flat", "flare"}
+    assert models == sorted(models, key=lambda m: m["cost"])
+    for m in models:
+        name = m["name"]
+        center, width = m.get("center", 0.0), m.get("width", 1.0)
+        assert width > 0
+        if name == "pulse":
+            assert center == 0 and width == 1
+        b = m["coeff"]
+        if name in ("pulse", "dip", "flare"):
+            assert b[-1] >= 0
+        cost = 0.0
+        for x, y, err, n, sectors in audit["D"] + audit["V"]:
+            assert n >= sectors > 0 and err > 0
+            model = b[0] + x * b[1]
+            if name == "smooth":
+                model += sum(c * x**i for i, c in enumerate(b[2:], 2))
+            elif name in ("pulse", "dip"):
+                left, right = max(x - 0.125, center - width / 2), min(x + 0.125, center + width / 2)
+                model += (1 if name == "pulse" else -1) * b[2] * max(0.0, right - left) / 0.25
+            elif name == "flare" and x >= center:
+                model += b[2] * math.exp((center - x) / width)
+            cost += ((model - y) / err) ** 2
+        close(cost, m["cost"])
+
+
+def checkphysics(r):
+    # An independent, standard-library computation using Newton iteration
+    # instead of the bisection solver in the survey code.
+    o = r["orbit"]
+    m = r["audit"]["physical"]
+    joint = r["V"]["joint"]
+    ref = m["model"]
+    gm, c, rs = 1.3271244e11, 299792.458, 695700.0
+    p, e, w = o["period"], o["e"], o["omega"]
+
+    def geometry(primary):
+        q = primary + o["fm"]
+        for _ in range(30):
+            f = q**3 / (primary + q) ** 2
+            q -= (f - o["fm"]) / (f * (3 / q - 2 / (primary + q)))
+        close(q**3 / (primary + q) ** 2, o["fm"])
+        a = (gm * (primary + q) * (p * 86400 / math.tau) ** 2) ** (1 / 3) / rs
+        sep = a * (1 - e**2) / (1 + e * math.sin(w))
+        return q, a, sep, 4 * gm * q * sep / (c**2 * rs)
+
+    q, a, sep, re2 = geometry(ref["m1"])
+    for val, reported in ((q, "m2"), (a, "a"), (sep, "sep"), (math.sqrt(re2), "re")):
+        close(val, ref[reported])
+    duration = p * ref["r1"] * math.sqrt(1 - e**2) / (math.pi * a * (1 + e * math.sin(w)))
+    close(duration, ref["duration"])
+    close(r["D"]["fit"]["width"] / duration, m["width_ratio"])
+    if q < 1.44:
+        rw2 = 0.0112**2 * ((1.44 / q) ** (2 / 3) - (q / 1.44) ** (2 / 3))
+        close(1000 * (2 * re2 - rw2) / ref["r1"] ** 2, ref["ppt"])
+    else:
+        assert ref["ppt"] is None
+    high = geometry(1.5 * ref["m1"])[3]
+    ceiling = 3000 * high / (0.65 * ref["r1"]) ** 2
+    close(ceiling, m["optimistic_ppt"])
+    close(joint["ppt"] * ref["r1"] ** 2 * q / (3000 * re2), m["nominal_separation_min_mass"])
+    assert (joint["ppt"] - 3 * joint["se"] > ceiling) == m["overbright"]
+
+
 def checkstar(r, entry):
     o, d = r["orbit"], r["D"]
     assert entry["source_id"] == str(o["id"]) == str(d["id"]) and entry["group"] == r["group"]
     assert entry["assigned"] == " ".join(f"{w}{s}.{k}" for s, k, w in o["events"])
     assert {w for s, k, w in o["events"]} == {"D", "V"}
     assert len({k for s, k, w in o["events"]}) == len(o["events"])
+    f = (
+        o["period"]
+        / (1 - 1.550519768e-8)
+        * 86400
+        * o["K"] ** 3
+        * (1 - o["e"] ** 2) ** 1.5
+        / (math.tau * 1.3271244e11)
+    )
+    close(f, o["fm"])
+    assert (0.04 if o["period"] / (1 - 1.550519768e-8) < 20 else 0.02) <= f <= 0.15
     checkfit(o, d, "D")
     v = r.get("V")
     assert bool(v) == bool(d["fit"] and d["fit"]["snr"] >= 4)
@@ -183,6 +261,9 @@ def checkstar(r, entry):
         joint(d["fit"], v["fit"], v["joint"])
         assert bool(r.get("audit")) == v["joint"]["passed"]
         if v["joint"]["passed"]:
+            checkphysics(r)
+            assert r["audit"]["id"] == o["id"] and r["audit"]["tic"] == d["tic"]
+            check_profiles(r["audit"])
             c = r["audit"]["symmetry"]
             assert c["balanced"] == (
                 all(z is not None and z > 0 for z in c["contrasts"])
@@ -398,6 +479,25 @@ def verify():
     }
     if "secondary" in z:
         check_extension(z["secondary"], [r["source_id"] for r in entries])
+        all_stars = {**z["stars"], **z["secondary"]["stars"]}
+        audits = [r["audit"] for r in all_stars.values() if "audit" in r]
+        winners = Counter(a["models"][0]["name"] for a in audits)
+        assert len(all_stars) == 12486 and len(audits) == 200
+        assert winners == Counter(dip=186, pulse=5, flare=5, smooth=4)
+        assert sum(a["symmetry"]["balanced"] for a in audits) == 28
+        exceptions = [a for a in audits if not a["physical"]["overbright"]]
+        assert [a["tic"] for a in exceptions] == [70301206]
+        assert (
+            exceptions[0]["models"][0]["name"] == "dip"
+            and not exceptions[0]["symmetry"]["balanced"]
+        )
+        print(
+            "Both searches:",
+            len(audits),
+            "repeats,",
+            dict(winners),
+            "and one brightness exception (TIC 70301206).",
+        )
     stars = z["stars"]
     assert set(stars) == set(split)
     assert sum("simulation" in r for r in stars.values()) == 768

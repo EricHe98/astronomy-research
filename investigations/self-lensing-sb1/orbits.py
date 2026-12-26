@@ -315,3 +315,44 @@ def benchmarks():
         ["source_id", "ra", "dec", "phot_g_mean_mag", "parallax", "teff"]
     ].itertuples()
     return {SL5: select(c5), SL6: select(c6, rvfit(SL6))}
+
+
+def timing_check(name):
+    """Cross-check the local derivatives with a half-angle calculation and the RV sign with Kepler's equation."""
+
+    a = parent(name)
+    print(name, a.subtype.value_counts().to_dict())
+    r = a.loc[a.subtype != "Circular"]
+    e = r.eccentricity.values
+    w = np.deg2rad(r.arg_periastron.values)
+    nu = np.pi / 2 - w
+    eps = 1.0e-5
+
+    def M(n, e):
+        E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(n / 2), np.sqrt(1 + e) * np.cos(n / 2))
+        return E - e * np.sin(E)
+
+    def diff(x, y):
+        return np.angle(np.exp(1j * (x - y))) / (2 * eps)
+
+    de = diff(M(nu, e + eps), M(nu, e - eps))
+    dw = diff(M(nu - eps, e), M(nu + eps, e))
+    jac0 = -np.sqrt(1 - e**2) * np.sin(nu) * (2 + e * np.cos(nu)) / (1 + e * np.cos(nu)) ** 2
+    jac1 = -((1 - e**2) ** 1.5) / (1 + e * np.cos(nu)) ** 2
+    print("max derivative errors", np.abs(jac0 - de).max(), np.abs(jac1 - dw).max())
+    assert np.allclose(jac0, de, atol=2e-8, rtol=1e-8) and np.allclose(
+        jac1, dw, atol=2e-8, rtol=1e-8
+    )
+    for row in a.itertuples():
+        o = sb1(row)
+        t = o["tc"] + o["period"] * np.array([-0.0001, 0, 0.0001])
+        h, l = o["e"] * np.cos(o["omega"]), o["e"] * np.sin(o["omega"])
+        y = rvmodel(t, [o["tc"], o["period"], o["K"], 0, h, l]) - o["K"] * h
+        assert y[0] > 0 and y[2] < 0 and abs(y[1]) < 1.0e-7
+    print("red to blue", len(a))
+
+
+if __name__ == "__main__":
+    import sys
+
+    timing_check("secondary" if "--secondary" in sys.argv else "primary")

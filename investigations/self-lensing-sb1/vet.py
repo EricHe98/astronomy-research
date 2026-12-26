@@ -342,19 +342,19 @@ def plot(z, target, selected=264171075):
             "axes.titlesize": 13,
         }
     )
-    fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.0))
-    fig.subplots_adjust(left=0.09, right=0.973, bottom=0.12, top=0.79, wspace=0.225, hspace=0.55)
+    fig, axes = plt.subplots(3, 2, figsize=(13.2, 12.4))
+    fig.subplots_adjust(left=0.09, right=0.973, bottom=0.088, top=0.843, wspace=0.225, hspace=0.55)
     fig.text(
-        0.054, 0.933, "When a white dwarf passes in front of a star", fontsize=23, weight="bold"
+        0.054, 0.952, "When a white dwarf passes in front of a star", fontsize=23, weight="bold"
     )
     fig.text(
         0.055,
-        0.89,
+        0.92,
         "A real pulse rises above nearby starlight. Processing a deep dip can make its end look like a pulse.",
         fontsize=12,
         color=gray,
     )
-    diag = fig.add_axes([0.796, 0.895, 0.18, 0.095], aspect="equal")
+    diag = fig.add_axes([0.796, 0.912, 0.18, 0.077], aspect="equal")
     diag.set_xlim(-1.2, 4.3)
     diag.set_ylim(-1, 1)
     diag.axis("off")
@@ -370,19 +370,30 @@ def plot(z, target, selected=264171075):
     ]
     legend += [
         Line2D([], [], ls=ls, color=c, label=n, lw=2)
-        for ls, c, n in [("-", ink, "Pulse fit (A, B)"), ("--", red, "Shifted eclipse (A, B)")]
+        for ls, c, n in [
+            ("-", ink, "Pulse fit (A, B, E, F)"),
+            ("--", red, "Shifted eclipse (A, B, E, F)"),
+        ]
     ]
     fig.legend(
-        handles=legend, ncol=4, frameon=False, loc="center left", bbox_to_anchor=(0.045, 0.855)
+        handles=legend, ncol=4, frameon=False, loc="center left", bbox_to_anchor=(0.045, 0.89)
     )
     mimic = next(r["inspection"] for r in z["stars"].values() if r["D"]["tic"] == selected)
     for ax, row, title in zip(
-        axes.flat,
-        [z["controls"]["272090787"], z["controls"]["382044802"], mimic],
+        [axes[0, 0], axes[0, 1], axes[1, 0], axes[2, 0], axes[2, 1]],
+        [
+            z["controls"]["272090787"],
+            z["controls"]["382044802"],
+            mimic,
+            z["stars"]["2242646452402754688"]["audit"],
+            z["secondary"]["stars"]["6227983336925215616"]["audit"],
+        ],
         [
             "A   Known lens  ·  SLB5",
             "B   Known lens  ·  SLB6",
             f"C   The hidden dip  ·  TIC {selected}",
+            "E   Above the lens prediction  ·  TIC 230052716",
+            "F   Two cycles in one sector  ·  TIC 70301206",
         ],
     ):
         ax.set_title(title, loc="left", pad=10)
@@ -479,8 +490,11 @@ def plot(z, target, selected=264171075):
         ax.set_ylabel("Relative light (ppt)")
         ax.yaxis.set_major_locator(MaxNLocator(6))
         ax.grid(axis="y", color="#DDE6EB", lw=0.75)
+    lo, hi = zip(*(ax.get_ylim() for ax in axes[2]))
+    for ax in axes[2]:
+        ax.set_ylim(min(lo), max(hi))
     ax = axes[1, 1]
-    ax.set_title("D   Recovery of injected pulses", loc="left", pad=10)
+    ax.set_title("D   Recovery in the primary survey", loc="left", pad=10)
     for g, c, name, dx in [
         ("dwarf", blue, "Higher gravity", -0.013),
         ("other", gold, "Remaining stars", 0.013),
@@ -507,8 +521,8 @@ def plot(z, target, selected=264171075):
     ax.legend(frameon=False, loc="upper left", fontsize=9)
     fig.text(
         0.054,
-        0.042,
-        "1 ppt = 0.1% of the star’s light. Vertical scales differ. Points shift slightly sideways for legibility. Shading marks the locked pulse window.",
+        0.03,
+        "1 ppt = 0.1% of the star’s light. E and F share a vertical scale. Points shift slightly sideways for legibility. Shading marks the locked pulse window.",
         color=gray,
         fontsize=10,
     )
