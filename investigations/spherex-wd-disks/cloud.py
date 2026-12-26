@@ -1,14 +1,16 @@
 """Byte-range SPHEREx reader for public uncompressed science and tiled integer flags."""
 
-import io
 import hashlib
-import warnings
-import time
+import io
 import sys
+import time
+import warnings
+
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
-from archive import C, names, session, parallel, inventory, sample
+
+from archive import C, inventory, names, parallel, sample, session
 
 warnings.filterwarnings("ignore", category=FITSFixedWarning)
 calibrations = {}
@@ -79,11 +81,11 @@ def image(url, xy):
         header["DETECTOR"],
         tuple(
             sorted(
-                set(
+                {
                     str(s)
                     for s in header["HISTORY"]
                     if str(s).startswith(("[CALIB] epsf ", "[CALIB] spectral_wcs "))
-                )
+                }
             )
         ),
     )
@@ -150,14 +152,14 @@ def fetch(arg):
 
 def comparison():
     """Compare one cutout per detector per release with independent IBE delivery."""
-    from archive import pos, get
+    from archive import get, pos
 
     n = "J2100+2122"
     urls = inventory(n)
     for release in ("dr1", "qr3"):
         for j in range(1, 7):
             u = next(q for q in urls if "/" + release + "/" in q and f"D{j}_spx" in q)
-            q = get(C / "audit" / u.split("/")[-1], u, dict(center=pos(n), size=0.055))
+            q = get(C / "audit" / u.split("/")[-1], u, {"center": pos(n), "size": 0.055})
             z = image(
                 "https://nasa-irsa-spherex.s3.us-east-1.amazonaws.com/"
                 + u.split("/ibe/data/spherex/")[1],
@@ -175,7 +177,7 @@ def comparison():
                 hi = (origins + np.array([h[1].data.shape for h in [a, b]])).min(axis=0)
                 assert np.all(hi - lo >= 14)
 
-                def common(h, start, k):
+                def common(h, start, k, lo=lo, hi=hi):
                     y, x = lo - start
                     v, w = hi - start
                     return h[k].data[y:v, x:w].tobytes()

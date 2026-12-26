@@ -1,7 +1,10 @@
 """Package sufficient statistics for offline replay, excluding survey images."""
 
+import gzip
+import hashlib
+import json
 from pathlib import Path
-import gzip, json, hashlib
+
 import numpy as np
 import pandas as pd
 
@@ -29,9 +32,9 @@ def load(p=FILE):
 
 
 def build(subset=None):
+    from ancillary import atmospheres, crossmatch, history, irac_log, response
     from archive import C, get, inventory
     from extract import stress
-    from ancillary import crossmatch, history, response, atmospheres, irac_log
 
     stars = {}
     files = {}
@@ -69,7 +72,13 @@ def build(subset=None):
             if file.name in ["fits.csv", "partial.csv", "neo.csv"]:
                 continue
             files[str(file.relative_to(C).as_posix())] = hashlib.sha256(file.read_bytes()).hexdigest()
-    payload = dict(schema=1, stars=stars, response=response(), models=atmospheres(), input_sha256=files)
+    payload = {
+        "schema": 1,
+        "stars": stars,
+        "response": response(),
+        "models": atmospheres(),
+        "input_sha256": files,
+    }
     for pat in ["dr?_*.csv", "Table_D?", "w?.txt", "*13119*.tex", "priority/Binned*csv"]:
         for p in C.glob(pat):
             files[p.relative_to(C).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()

@@ -3,8 +3,9 @@
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
+
 from bundle import ROSTER
-from spectra import covariance, bins
+from spectra import bins, covariance
 
 HOT = np.arange(600, 2201, 20.0)
 COOL = np.arange(500, 1001, 25.0)
@@ -139,20 +140,20 @@ def shape(g, star, floor, boost=1.0):
 
     scatter = np.sqrt(sum((0.5 * (resample(v) - resample(-v))) ** 2 for v in np.linalg.cholesky(cov).T))
     gate = "long S/N" if sn < 5 else "warm S/N" if sig < 3 else "ok"
-    return dict(
-        gate=gate,
-        T=HOT[k],
-        amp=a,
-        snr=sn,
-        warm=sig,
-        R=result,
-        err=scatter,
-        one=chi1,
-        two=chi2,
-        change=max(0, chi1 - chi2),
-        n=len(w),
-        short_chi=chi,
-    )
+    return {
+        "gate": gate,
+        "T": HOT[k],
+        "amp": a,
+        "snr": sn,
+        "warm": sig,
+        "R": result,
+        "err": scatter,
+        "one": chi1,
+        "two": chi2,
+        "change": max(0, chi1 - chi2),
+        "n": len(w),
+        "short_chi": chi,
+    }
 
 
 def paired(d, star):
@@ -183,7 +184,7 @@ def ranks(t, col):
     a = t.query('group=="case"')[col].dropna().values
     b = t.query('group=="control"')[col].dropna().values
     n, m = len(a), len(b)
-    result = dict(cases=n, controls=m)
+    result = {"cases": n, "controls": m}
     if n < 3 or m < 10:
         return result
     # Dynamic programming counts all labelings, including tied midranks.
@@ -207,7 +208,7 @@ def ranks(t, col):
 
 
 def evaluate(obj, prepared, variant="base"):
-    x, floor, screen, field, spectra, hist, syn, quiet = prepared
+    x, floor, screen, _field, spectra, _hist, _syn, _quiet = prepared
     windows = []
     for n, g in spectra.items():
         t, star = atmosphere(n, obj["stars"][n], obj, g, variant)

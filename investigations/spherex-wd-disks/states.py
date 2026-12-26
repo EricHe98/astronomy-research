@@ -2,15 +2,16 @@
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
 from scipy.linalg import block_diag
+from scipy.stats import norm
+
 from bundle import ROSTER
-from model import atmosphere, planck, HOT, COOL
-from spectra import transfer, covariance
+from model import COOL, HOT, atmosphere, planck
+from spectra import covariance, transfer
 
 
 def changes(obj, prepared):
-    x, floor, screen, field, spectra, hist, syn, quiet = prepared
+    _x, _floor, screen, _field, _spectra, hist, syn, quiet = prepared
     records = []
     for r in syn.itertuples():
         n = r.wd
@@ -71,16 +72,16 @@ def campaign_pair(g, k, floor, star):
 
     l, el = estimate(u)
     h, eh = estimate(v)
-    return dict(
-        v0=int(u.v.iloc[0]),
-        v1=int(v.v.iloc[0]),
-        N=len(common),
-        early=l,
-        late=h,
-        e0=el,
-        e1=eh,
-        z=(h - l) / np.hypot(el, eh),
-    )
+    return {
+        "v0": int(u.v.iloc[0]),
+        "v1": int(v.v.iloc[0]),
+        "N": len(common),
+        "early": l,
+        "late": h,
+        "e0": el,
+        "e1": eh,
+        "z": (h - l) / np.hypot(el, eh),
+    }
 
 
 def fit_state(u, v, star, floor):
@@ -126,12 +127,12 @@ def fit_state(u, v, star, floor):
         coef = nnls(L @ a, L @ y)[0]
         diff = y - a @ coef
         resid = d - fn(x, t) @ coef
-        return dict(train=diff @ iv @ diff, held=resid @ inv @ resid, amplitudes=coef.tolist())
+        return {"train": diff @ iv @ diff, "held": resid @ inv @ resid, "amplitudes": coef.tolist()}
 
     def two(T):
         return lambda w, k: np.column_stack([planck(w, T[0]) * (~k), planck(w, T[1]) * k])
 
-    res = dict(scale=fit(two([fixed, fixed])), shift=fit(two(pair)))
+    res = {"scale": fit(two([fixed, fixed])), "shift": fit(two(pair))}
     res["shift"]["temperatures"] = pair.tolist()
     res["scale"]["temperature"] = fixed
     best = np.inf
@@ -139,7 +140,7 @@ def fit_state(u, v, star, floor):
         for c in COOL[::2]:
             if c >= hot:
                 continue
-            m = fit(lambda w, k: np.column_stack([planck(w, hot), planck(w, c) * k]))
+            m = fit(lambda w, k, hot=hot, c=c: np.column_stack([planck(w, hot), planck(w, c) * k]))
             if m["train"] < best:
                 best = m["train"]
                 res["cool"] = dict(m, hot=hot, cool=c)
@@ -147,7 +148,7 @@ def fit_state(u, v, star, floor):
 
 
 def states(obj, prepared):
-    x, floor, screen, field, spectra, hist, syn, quiet = prepared
+    _x, floor, screen, _field, spectra, _hist, _syn, _quiet = prepared
     rows = []
     fits = {}
     for n, g in spectra.items():

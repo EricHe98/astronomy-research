@@ -2,8 +2,9 @@
 
 import numpy as np
 import pandas as pd
-from bundle import expand, ROSTER
-from calibrate import robust, data, calibration
+
+from bundle import ROSTER, expand
+from calibrate import calibration, data, robust
 
 # One bin never crosses a detector boundary.
 LIMITS = [
@@ -49,7 +50,9 @@ def bins(d):
                 g.pair.sum(),
             )
         )
-    return pd.DataFrame(rows, columns="v det c count mjd wl f stat wide jitter pairs".split())
+    return pd.DataFrame(
+        rows, columns=["v", "det", "c", "count", "mjd", "wl", "f", "stat", "wide", "jitter", "pairs"]
+    )
 
 
 def covariance(g, floor, boost=1.0):
@@ -108,17 +111,17 @@ def baseline(w, k):
         return None
     f = g["f" + k].values
     last = g[g.mjd >= g.mjd.max() - 365.25]
-    return dict(
-        med=np.median(f),
-        rms=robust(f),
-        n=len(f),
-        last=last["f" + k].median(),
-        last_err=max(last["e" + k].median(), robust(last["f" + k])),
-        peak=f.max(),
-        peak_err=g.loc[g["f" + k].idxmax(), "e" + k],
-        start=g.mjd.min(),
-        stop=g.mjd.max(),
-    )
+    return {
+        "med": np.median(f),
+        "rms": robust(f),
+        "n": len(f),
+        "last": last["f" + k].median(),
+        "last_err": max(last["e" + k].median(), robust(last["f" + k])),
+        "peak": f.max(),
+        "peak_err": g.loc[g["f" + k].idxmax(), "e" + k],
+        "start": g.mjd.min(),
+        "stop": g.mjd.max(),
+    }
 
 
 def prepare(obj):
@@ -147,9 +150,8 @@ def prepare(obj):
             ROSTER.loc[n, "group"] == "control"
             and screen.loc[n, "blend_ok"]
             and not ROSTER.loc[n, "crowded"]
-        ):
-            if all(h and h["med"] > 0 for h in hist[n]):
-                clean.append((max(h["rms"] / h["med"] for h in hist[n]), n))
+        ) and all(h and h["med"] > 0 for h in hist[n]):
+            clean.append((max(h["rms"] / h["med"] for h in hist[n]), n))
         # Cross-talk is correlated across a window. Take the larger
         # pointing/neighbor allowance before constructing its covariance.
         xtalk = screen.loc[n, "xtalk"]
@@ -161,7 +163,9 @@ def prepare(obj):
                 r = convolve(win, obj["response"][k - 1], floor, k)
                 if r:
                     synthetic.append([n, v, k, win.mjd.mean(), *r])
-    syn = pd.DataFrame(synthetic, columns="wd v band mjd raw err cover edge tail".split())
+    syn = pd.DataFrame(
+        synthetic, columns=["wd", "v", "band", "mjd", "raw", "err", "cover", "edge", "tail"]
+    )
     quiet = [n for _, n in sorted(clean)[: len(clean) // 2]]
     return x, floor, screen, field, spectra, hist, syn, quiet
 
@@ -182,7 +186,7 @@ def transfer(syn, hist, quiet, exclude, k):
 
 
 def audit(obj, prepared):
-    x, floor, screen, field, spectra, hist, syn, quiet = prepared
+    x, _floor, screen, _field, _spectra, hist, syn, quiet = prepared
     print("Quiet controls", len(quiet), quiet)
     print("Coverage", syn.groupby("band").wd.nunique().to_dict())
     for k in [1, 2]:

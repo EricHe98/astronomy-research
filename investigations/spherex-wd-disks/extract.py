@@ -1,16 +1,21 @@
 """Exposure-resolved forced photometry. Flux and errors in microJy."""
 
-import sys, warnings, time, io
+import io
+import sys
+import time
+import warnings
 from functools import lru_cache
 from pathlib import Path
-from astropy.io import fits
-from astropy.wcs import WCS, FITSFixedWarning
+
 import numpy as np
 import pandas as pd
+from astropy.io import fits
+from astropy.wcs import WCS, FITSFixedWarning
 from scipy.interpolate import RegularGridInterpolator
 from scipy.ndimage import map_coordinates, spline_filter
-from archive import C, names, inventory, open_image
-from scene import scene, places, arc
+
+from archive import C, inventory, names, open_image
+from scene import arc, places, scene
 
 warnings.filterwarnings("ignore", category=FITSFixedWarning)
 
@@ -52,9 +57,14 @@ def measure(p, s, extra=False):
     hd, img, flags, var, tab = read_exposure(p)
     mj = hd["MJD-AVG"]
     assert hd["TIMESYS"] == "UTC"
-    r = dict(
-        id=p.stem, mjd=mj, start=hd["MJD-BEG"], end=hd["MJD-END"], det=hd["DETECTOR"], status="quality"
-    )
+    r = {
+        "id": p.stem,
+        "mjd": mj,
+        "start": hd["MJD-BEG"],
+        "end": hd["MJD-END"],
+        "det": hd["DETECTOR"],
+        "status": "quality",
+    }
     if any(hd[k] != "Pass" for k in ["L1DQAFLG", "L2DQAFLG"]):
         r["status"] += "_" + hd["L1DQAFLG"] + "_" + hd["L2DQAFLG"]
         return r

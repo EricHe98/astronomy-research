@@ -1,12 +1,15 @@
 """Public archive retrieval. Idempotent, auditable, run from this directory."""
 
+import io
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from threading import local
-import io, time, sys
-import requests
+
 import numpy as np
 import pandas as pd
+import requests
 from astropy.table import Table
 
 C = Path("../../data/cache/spx")
@@ -58,7 +61,7 @@ def parallel(fn, tasks, workers=4):
         for f in as_completed(pending):
             try:
                 f.result()
-            except Exception as err:
+            except (OSError, ValueError, AssertionError, KeyError, RuntimeError) as err:
                 n += 1
                 print("FAIL", str(pending[f])[:95], str(err)[:220], flush=True)
     return n
@@ -79,7 +82,7 @@ def inventory(name):
         p = get(
             C / name / (release + "_gaia.xml"),
             IR + "SIA",
-            dict(COLLECTION="spherex_" + release, POS=f"circle {xy} 0.0006"),
+            {"COLLECTION": "spherex_" + release, "POS": f"circle {xy} 0.0006"},
         )
         t = Table.read(p, format="votable", use_names_over_ids=True)
         for u in map(str, t["access_url"]):
@@ -117,7 +120,14 @@ def gaia(j):
     )
     r = session().post(
         GA + "async",
-        data=dict(REQUEST="doQuery", QUERY=query, LANG="ADQL", FORMAT="csv", PHASE="RUN", MAXREC=100000),
+        data={
+            "REQUEST": "doQuery",
+            "QUERY": query,
+            "LANG": "ADQL",
+            "FORMAT": "csv",
+            "PHASE": "RUN",
+            "MAXREC": 100000,
+        },
         timeout=60,
     )
     r.raise_for_status()
@@ -172,7 +182,7 @@ def catalog(job):
         if b"ra,dec," not in b[:150]:
             raise ValueError(b[-380:])
 
-    get(p, IR + "TAP/sync", dict(REQUEST="doQuery", QUERY=q, LANG="ADQL", FORMAT="csv"), check)
+    get(p, IR + "TAP/sync", {"REQUEST": "doQuery", "QUERY": q, "LANG": "ADQL", "FORMAT": "csv"}, check)
     print(n, k, p.stat().st_size, flush=True)
 
 

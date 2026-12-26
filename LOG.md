@@ -4,6 +4,7 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 
 | Date (UTC) | Quest or object | Archive and sample size | Decisive test and reason for rejection |
 | --- | --- | --- | --- |
+| 2026-12-26 | [Dust around white dwarfs](investigations/spherex-wd-disks/README.md) | Noor et al. Sample I, 52 disks, 21,813 SPHEREx DR1/QR3 exposures and WISE | Five cases versus 22 eligible controls gave no significant residual difference. No clean eruption in 33 eligible histories or two-band state trigger in 33 comparable systems. [All decisions](investigations/spherex-wd-disks/ledger.csv) |
 | 2026-12-18 | Kepler-132 host assignment | Kepler, 133 b, 129 c and 49 d transits | Archived as suggestive. The north–south ordering disagrees with DR25. [Comparison](negative-results/kepler/README.md) |
 | 2026-12-18 | OGLE-LMC-ECL-31706 | Roman, two eclipses | The [position](negative-results/lmc/README.md) was repeatable but both depth tests failed. Surface structure remains an alternative to [orbital change](negative-results/lmc/spacing/README.md). |
 | 2026-12-19 | Eclipse colours | Kepler selection, 91 binaries, 86 usable Gaia fits | The [simultaneous-colour test](negative-results/kepler-eclipses/GAIA.md) missed its threshold. The earlier [infrared result](negative-results/kepler-eclipses/REPORT.md) stands for 14 pairs. |

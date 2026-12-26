@@ -1,10 +1,13 @@
 """Assemble the comparison material. No fitted disk predictions here."""
 
-import re, tarfile
+import re
+import tarfile
+
 import numpy as np
 import pandas as pd
-from archive import C, names, get
-from scene import gaia, scene, offset
+
+from archive import C, get, names
+from scene import gaia, offset, scene
 
 ZERO = np.array([309.540, 171.787]) * 1e6
 
@@ -78,13 +81,13 @@ def mad(x):
 
 
 def history(n, mission):
-    a, b, pos = gaia(n)
+    a, _b, pos = gaia(n)
     g = a.iloc[0]
     t = pd.read_csv(
         C / n / (mission + ".csv"), dtype={"moon_masked": str, "cc_flags": str, "source_id": str}
     )
     if t.empty:
-        return [], dict(rows=0)
+        return [], {"rows": 0}
     if mission == "mep":
         t.columns = t.columns.str.replace("_ep$", "", regex=True)
     year = 2000 + (t.mjd.values - 51544.5) / 365.25
@@ -105,7 +108,13 @@ def history(n, mission):
         return {f"{i},{j}": int(c) for (i, j), c in q.groupby(["na", "nb"]).size().items()}
 
     x = target[qa].copy()
-    info = dict(rows=len(t), matched=len(target), good=len(x), flags=flags(target), clean=flags(x))
+    info = {
+        "rows": len(t),
+        "matched": len(target),
+        "good": len(x),
+        "flags": flags(target),
+        "clean": flags(x),
+    }
     if not len(x):
         return [], info
     # Retain low and negative band measurements of sources detected in either band.
@@ -123,16 +132,16 @@ def history(n, mission):
         x["e" + str(j)] = x[k + "sigflux"] * scale
     rows = []
     for _, w in x.groupby(windows(x.mjd)):
-        row = dict(
-            wd=n,
-            mission=mission,
-            mjd=w.mjd.median(),
-            lo=w.mjd.min(),
-            hi=w.mjd.max(),
-            count=len(w),
-            na1=int((w.na == 1).sum()),
-            multiple=int((w.nb > 1).sum()),
-        )
+        row = {
+            "wd": n,
+            "mission": mission,
+            "mjd": w.mjd.median(),
+            "lo": w.mjd.min(),
+            "hi": w.mjd.max(),
+            "count": len(w),
+            "na1": int((w.na == 1).sum()),
+            "multiple": int((w.nb > 1).sum()),
+        }
         for j in ["1", "2"]:
             if "f" + j not in w:
                 continue
@@ -189,6 +198,11 @@ def crossmatch(n):
     w = pd.read_csv(C / n / "wise.csv", dtype={"source_id": str, "cc_flags": str})
     w["sep"] = np.linalg.norm(offset(w, pos) + 5.5 * np.array([g.pmra, g.pmdec]) / 1000, axis=1)
     info["wise"] = record(w[w.sep < 20].sort_values("sep"))
+    # SEIP lists are coadds. Retain the field and a 2010 reference
+    # separation without turning these entries into additional epochs.
+    ir = pd.read_csv(C / n / "irac.csv", dtype={"objid": str})
+    ir["sep2010"] = np.linalg.norm(offset(ir, pos) + 0.006 * np.array([g.pmra, g.pmdec]), axis=1)
+    info["seip"] = ir.loc[ir.sep2010 < 20].sort_values("sep2010").round(8).to_dict("records")
     s = scene(n)
     info["fit_sources"] = [
         (x, *np.round(z, 4), *np.round(u, 6)) for x, z, u in zip(s["ids"], s["xy"], s["pm"])

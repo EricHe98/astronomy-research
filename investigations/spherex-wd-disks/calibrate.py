@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+
 from bundle import ROSTER, expand
 
 
@@ -91,16 +92,16 @@ def calibration(x):
                 xtalk = np.inf
         ok = bool(high < 0.8 and max(widen, jitter, leak, xtalk) < limit)
         stats.append(
-            dict(
-                wd=n,
-                corr=high,
-                wide=widen,
-                jitter=jitter,
-                leak=leak,
-                xtalk=xtalk,
-                limit=limit,
-                blend_ok=ok if high > 0 else True,
-            )
+            {
+                "wd": n,
+                "corr": high,
+                "wide": widen,
+                "jitter": jitter,
+                "leak": leak,
+                "xtalk": xtalk,
+                "limit": limit,
+                "blend_ok": ok if high > 0 else True,
+            }
         )
     return floor, pd.DataFrame(stats).set_index("wd"), field
 

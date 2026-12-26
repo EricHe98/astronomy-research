@@ -2,10 +2,11 @@
 
 import numpy as np
 import pandas as pd
-from scipy.spatial.distance import cdist
 from astropy.coordinates import get_body_barycentric
 from astropy.time import Time
-from archive import sample, names, C
+from scipy.spatial.distance import cdist
+
+from archive import C, names, sample
 
 
 def arc(dec):
@@ -113,19 +114,19 @@ def scene(n):
     # Daily barycentric positions, interpolated on exact exposure times.
     mj = np.arange(60600.0, 62001.0, 2.0)
     earth = get_body_barycentric("earth", Time(mj, format="mjd", scale="utc")).xyz.value
-    return dict(
-        pos=pos,
-        xy=xy,
-        pm=pm,
-        plx=plx,
-        mj=mj,
-        par=proj @ earth,
-        rad=rad,
-        ids=ids,
-        blank=np.array(blank),
-        ctrl=ctrl,
-        ir=ir,
-    )
+    return {
+        "pos": pos,
+        "xy": xy,
+        "pm": pm,
+        "plx": plx,
+        "mj": mj,
+        "par": proj @ earth,
+        "rad": rad,
+        "ids": ids,
+        "blank": np.array(blank),
+        "ctrl": ctrl,
+        "ir": ir,
+    }
 
 
 def places(s, mjd):
