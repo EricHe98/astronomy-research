@@ -8,9 +8,9 @@ from astropy import units as u
 from astropy.constants import GM_sun
 from scipy.optimize import minimize
 from scipy.special import roots_legendre
-from timing import CACHE, VISITS, gaia, phase
+from timing import load_forecast, CACHE, VISITS, gaia, phase
 
-M = json.loads((CACHE / "forecast.json").read_text())
+M = load_forecast()
 P = M["period"]
 EX, EW = roots_legendre(5)
 MU, WT = roots_legendre(10)

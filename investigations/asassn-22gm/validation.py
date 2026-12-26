@@ -11,9 +11,9 @@ from astropy.time import Time
 from cutouts import SECTORS, cut
 from optics import optics, response
 from scipy.interpolate import CubicSpline
-from timing import BASE, CACHE, DAY, DEC, RA, prediction
+from timing import load_forecast, BASE, CACHE, DAY, DEC, RA, prediction
 
-FORECAST = json.loads((CACHE / "forecast.json").read_text())
+FORECAST = load_forecast()
 
 
 def barycentric(a):

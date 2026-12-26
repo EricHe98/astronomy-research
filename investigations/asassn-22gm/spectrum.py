@@ -476,18 +476,8 @@ def hydrogen(test):
 def interpretation(kinds):
     # Point predictions on the reserved night, conditional on the four chosen
     # helium lines. Excludes the period, the eclipse data and the training score.
-    from scipy.special import softmax
-
-    labels = ["no_lines", "narrow", "single", "split", "single_core", "split_core", "ring"]
-    score = np.array([0.0] + [sum(kinds[k]["transfer"]) for k in labels[1:]])
-    result = {}
-    for name, prior, noise in [
-        ("equal", np.ones(7), 1.0),
-        ("skeptical", [0.25, 0.1, 0.1, 0.01, 0.52, 0.01, 0.01], 1.5),
-    ]:
-        result[name] = dict(
-            zip(labels, softmax(np.log(prior) + score / (2 * noise**2)), strict=True)
-        )
+    result = {"held_out_delta_chi2": {k: sum(v["transfer"]) for k, v in kinds.items()
+                                      if k != "kms"}}
     periods = json.loads((CACHE / "forecast.json").read_text())["period"]
     radii = []
     for m, n in [(0.55, 0.013), (0.80, 0.025), (1.0, 0.045)]:

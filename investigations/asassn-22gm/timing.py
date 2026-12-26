@@ -5,6 +5,7 @@ an input period. The period comes from counting cycles between ingresses.
 All elapsed seconds refer to the TDB scale at the solar-system barycentre.
 """
 
+import sys
 import gzip
 import hashlib
 import json
@@ -18,7 +19,17 @@ from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data/cache/wd-fast/j1956"
-CACHE.mkdir(exist_ok=True, parents=True)
+if "--offline" not in sys.argv:
+    CACHE.mkdir(exist_ok=True, parents=True)
+
+
+def load_forecast():
+    if "--offline" in sys.argv:
+        ledger = Path(__file__).with_name("evidence.json")
+        return json.loads(ledger.read_text(encoding="utf-8"))["clock"]
+    return json.loads((CACHE / "forecast.json").read_text())
+
+
 ID = "6670750931346599936"
 RA, DEC = 299.230125, -48.344549
 BASE = 2459000.5

@@ -75,13 +75,7 @@ def bins():
     return q
 
 
-def spectral_panels(fig):
-    """Keep the original sizing of the photometry and add two common-scale views."""
-    import json
-
-    from spectrum import OUT
-
-    data = json.loads((OUT / "spectrum.json").read_text())
+def spectral_panels(fig, data):
     ratio = 12.7 / 17.2
     fig.set_size_inches(14.1, 17.2)
     for ax in fig.axes:
@@ -151,7 +145,7 @@ def spectral_panels(fig):
     )
 
 
-def render():
+def render(record):
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -166,7 +160,7 @@ def render():
     fig.text(
         0.065,
         0.957,
-        "ASASSN-22gm   /   ESTABLISHED ECLIPSES   /   PROBABLE HELIUM ACCRETION",
+        "ASASSN-22gm   /   OUTBURST AND DEEP ECLIPSES   /   PROBABLE HELIUM ACCRETION",
         fontsize=11.5,
         color=GREEN,
         weight="bold",
@@ -184,10 +178,10 @@ def render():
     ax.set_title(
         "A   Gaia resolved the eclipse edges", loc="left", fontsize=14, weight="bold", pad=13
     )
-    data = dataset()
+    data = [np.asarray(row) for row in record["af"]]
     t, y, e, group = data
     tx = np.linspace(-69, 94, 820)
-    f = pd.read_csv(CACHE / "geometric.csv")
+    f = pd.DataFrame(record["geometry"])
     f = f[(f.limb == 0.35) & (f.floor == 0.03) & (f.omit == -1) & ~f.offset]
 
     def track(r):
@@ -215,7 +209,7 @@ def render():
             alpha=0.86,
             zorder=5,
         )
-    n = neighbor()
+    n = np.asarray(record["neighbor"], dtype=float)
     ax.scatter(
         phase(n[:, 0].ravel(), M),
         n[:, 1].ravel(),
@@ -304,7 +298,7 @@ def render():
         weight="bold",
         pad=13,
     )
-    aux = pd.read_csv(CACHE / "auxiliary.csv")
+    aux = pd.DataFrame(record["auxiliary"])
     aux = aux[(aux.k == 6) & aux.use]
     ax.axhline(0, c=FADE, lw=0.7)
     ax.plot(tx, track(f.iloc[10]), color=GREEN, lw=2.1)
@@ -378,7 +372,7 @@ def render():
     ax.set_title(
         "D   TESS saw the dip at the predicted time", loc="left", fontsize=14, weight="bold", pad=13
     )
-    z = bins()
+    z = pd.DataFrame(record["binned"])
     ax.axhline(0, lw=0.65, color=FADE)
     ax.errorbar(
         z.t,
@@ -420,11 +414,12 @@ def render():
         fontsize=11,
         color=FADE,
     )
-    spectral_panels(fig)
+    spectral_panels(fig, record["spectra"])
     fig.savefig(Path(__file__).with_name("eclipse.png"), dpi=155)
-    fig.savefig(CACHE / "preview.png", dpi=100)
+
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    render()
+    import json
+    render(json.loads(Path(__file__).with_name("evidence.json").read_text(encoding="utf-8")))
