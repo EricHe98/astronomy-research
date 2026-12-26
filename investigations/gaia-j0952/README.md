@@ -56,7 +56,7 @@ Then came the test that settled whether the signal was real. Before measuring J0
 
 *Figure 3. The 2010 La Silla test. Green bands are the ten exposures flagged from timestamps before measuring the star.*
 
-The La Silla images test the Gaia prediction with a different telescope at an earlier epoch. The interval was also shrinking by 0.23 milliseconds per year, or 2.2 milliseconds total over the 9.3-year baseline (4.4 milliseconds for a 12.73-minute orbit). Across 769,000 cycles those tiny shifts pile up to a 7.7-minute (461-second) offset relative to the 2017 reference clock, and nearly 14 minutes relative to a fixed 2010 clock. This is further evidence against a constant interval between dips.
+The La Silla images test the Gaia prediction with a different telescope at an earlier epoch. The interval was also shrinking by 0.23 milliseconds per year, or 2.2 milliseconds total over the 9.3-year baseline (4.4 milliseconds for a 12.73-minute orbit). The 2010 observation falls 461 seconds (7.7 minutes) from the prediction obtained by running the steady 2017 reference clock backwards. Starting instead with the 2010 interval and running it forward over the full 9.3 years gives about 835 seconds (nearly 14 minutes) of accumulated drift. These comparisons use different reference clocks. This is further evidence against a constant interval between dips.
 
 The sky mapper, a separate Gaia detector, also saw the predicted signal. The planned combination with blue and red photometry failed, largely because one flagged blue reading was nine times the median. We kept that failure in the record rather than cleaning it away after the fact. TESS observed the field too, but its 200-second exposures dilute the dip to a few percent and its pixels can't isolate the star. It decided nothing either way.
 
@@ -66,7 +66,7 @@ DECam agrees more quietly. Its long exposures dilute a 17-second dip into a few 
 
 The leading explanation is a detached white dwarf binary. Two similar white dwarfs orbit every 12.73 minutes and take turns blocking each other, so we see a dip every 6.36 minutes. Model atmospheres can reproduce the brightness, colours and eclipse depths together (Figure 4).
 
-**How compact are the stars?** Tides stretch a star, changing its apparent area twice per orbit. For a 12.73-minute orbit the fitted ellipsoidal semi-amplitude is **0.22 ± 0.72%**, consistent with zero. This fit uses 884 readings more than 35 s from either conjunction. A large, distorted, extremely low-mass white dwarf like the one in J0651 would be easier to see this way. The flat light between dips favors two compact stars. Two carbon–oxygen white dwarfs of about 0.5 M☉ each spiraling toward merger would fit that picture. The light curve alone cannot establish their core composition or eventual fate.
+**How compact are the stars?** Tides can stretch a star and vary its apparent area twice per orbit. On the 12.73-minute interpretation, 884 readings more than 35 s from conjunction give a twice-per-orbit cosine amplitude of **0.22 ± 0.72%**, consistent with zero. The once-per-orbit sine term is an unexplained **1.46 ± 0.57%** in the −sin convention. The sky mapper does not reproduce it, and several harmonics and cuts were tested. Two compact carbon–oxygen white dwarfs of about 0.5 M☉ each could fit these data. Without a comparable amplitude model for a larger, extremely low-mass star like J0651’s, this null measurement alone cannot distinguish the two pictures or determine core composition.
 
 **How long should a dip last?** In equal-mass examples where gravitational radiation drives all the decay, a central eclipse lasts about **37 s at 12.73 minutes** and **73 s at 6.36 minutes** from first to last contact. The observed **17 s** is the full width at half depth (FWHM). That width measures only the deeper part of the dip, and a crossing off center can shorten it further. These scales motivate a resolved eclipse profile. They cannot rule out a shorter orbit with a different mass or geometry.
 
@@ -193,11 +193,11 @@ AI coding agents and large language models assisted with archival data analysis,
 | Gaia DR4 variability | Class score 0.947; 115.38 min sinusoid | Absent from eclipsing and short-timescale tables |
 | ZTF J0722−1839 benchmark | Recovered 711.27445 s | Half of 1,422.548655 s, no period supplied |
 | J0651 (Hermes et al. 2012, Brown et al. 2026) | 765.206543 s in the early timing study. Orbital derivative (−9.20 ± 0.06) × 10⁻¹² s/s from 15 years of velocities | Compare with twice J0952’s dip derivative only for the two-eclipse model |
-| Burdge & Householder (2026) | arXiv:2612.20959, 1.64 billion time series | J0952 absent from the 88 other unequal-minima sources in Table 6 |
+| Burdge & Householder (2026) | arXiv:2612.20959, 1.64 billion time series | J0952 absent from the 88 unequal-minima sources in Table 6 |
 
 **Priority check, 26 December 2026 UTC.** We checked Philip P. Devine’s [6 December preprint](https://doi.org/10.5281/zenodo.24904919) ([version 24904920](https://zenodo.org/records/24904920)). We searched the nine-page PDF, LaTeX source and bibliography for `5432156408416880256`, `J0952−3827` with minus-sign variants and the coordinate stem `095254`, and inspected both figures. We also searched all 48 CSV tables in the [companion release](https://doi.org/10.5281/zenodo.24903799) for the Gaia ID and name. We found no mention of the target.
 
-In the compact-binary and white dwarf transit/dipper tables, no listed position lay within 10″ of (148.226079°, −38.451840°). The nearest of 32 compact-binary positions was 30.19° away. The nearest of 56 transit and dipper positions was 19.13° away. Nine additional named binary controls lacked coordinates.
+The positional check covered only the compact-binary and white dwarf transit/dipper tables. In those tables, no listed position lay within 10″ of (148.226079°, −38.451840°). The nearest of 32 compact-binary positions was 30.19° away. The nearest of 56 transit and dipper positions was 19.13° away. Nine additional named binary controls lacked coordinates.
 
 SIMBAD lists the two Gentile Fusillo references. Neither reports this clock. **Priority remains provisional** because unpublished or unindexed analyses could overlap.
 
@@ -273,4 +273,12 @@ An equal-mass illustration has 0.51 M☉ stars, radii near 9,600 km, a 126,000 k
 | 2027 Mar 15 | 01:58:12 / 2461479.586767 | ±42 / ±84 s | 01:58:09.6 / 2461479.586735 | 13.0 s / ±26 s | +6 s | −2 s |
 | 2028 Feb 15 | 04:01:57 / 2461816.672376 | ±51 / ±101 s | 04:01:54.2 / 2461816.672339 | 15.4 s / ±31 s | +175 s | −33 s |
 
-The joint February 2027 timing uncertainty (1σ) becomes 9.1 s with a 1 s La Silla clock allowance and 19.6 s with 15 s. January best separates the triple; the steady rival separates more clearly in 2028. Record neighbouring cycles in either case. The repository holds [prediction.json](prediction.json) for the frozen clock, [evidence.json](evidence.json) for figure data and tests, [JOURNAL.md](JOURNAL.md) for the research record, [REPRODUCE.md](REPRODUCE.md) for replay instructions and [eclipses.png](eclipses.png) for the summary figure. The handoff asks a southern group for at least an hour of 1–3 s multicolour photometry, then phase-resolved spectroscopy.
+The joint February 2027 timing uncertainty (1σ) becomes 9.1 s with a 1 s La Silla clock allowance and 19.6 s with 15 s. January best separates the triple; the steady rival separates more clearly in 2028. Record neighbouring cycles in either case. The repository holds [prediction.json](prediction.json) for the frozen clock, [evidence.json](evidence.json) for figure data and tests, [JOURNAL.md](JOURNAL.md) for the research record, [REPRODUCE.md](REPRODUCE.md) for replay instructions and [eclipses.png](eclipses.png) for the summary figure.
+
+## External Handoff
+
+- The maintainer could share the timing table and finding coordinates with the Sheffield–Warwick ULTRACAM team for the NTT at La Silla.
+- Ask for at least one hour of simultaneous multicolour exposures lasting 1–3 s each, with independently verified timestamps.
+- Cover both January predictions and adjacent dips. Compare alternating depths, colours and arrival times.
+- The MIT Burdge group could test the orbit with phase-resolved spectra covering both candidate periods.
+- Share the measured velocities and times with Thomas Kupfer’s LISA verification-binary group before interpreting the drift as orbital decay.

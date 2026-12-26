@@ -1,0 +1,208 @@
+{
+ "n_controls": 2000,
+ "n_injections": 9000,
+ "thresholds": {
+  "8": {
+   "control_fpr": 0.0235,
+   "control_n": 47,
+   "recovery": {
+    "ASASSN-14li|0.05": 0.08,
+    "ASASSN-14li|0.1": 0.164,
+    "ASASSN-14li|0.2": 0.456,
+    "ASASSN-14li|0.35": 0.826,
+    "ASASSN-14li|0.5": 0.948,
+    "ASASSN-14li|0.75": 0.992,
+    "AT2019qiz-early|0.05": 0.024,
+    "AT2019qiz-early|0.1": 0.026,
+    "AT2019qiz-early|0.2": 0.06,
+    "AT2019qiz-early|0.35": 0.13,
+    "AT2019qiz-early|0.5": 0.244,
+    "AT2019qiz-early|0.75": 0.75,
+    "AT2019qiz-late|0.05": 0.032,
+    "AT2019qiz-late|0.1": 0.066,
+    "AT2019qiz-late|0.2": 0.15,
+    "AT2019qiz-late|0.35": 0.328,
+    "AT2019qiz-late|0.5": 0.642,
+    "AT2019qiz-late|0.75": 0.942
+   }
+  },
+  "10": {
+   "control_fpr": 0.007,
+   "control_n": 14,
+   "recovery": {
+    "ASASSN-14li|0.05": 0.02,
+    "ASASSN-14li|0.1": 0.082,
+    "ASASSN-14li|0.2": 0.272,
+    "ASASSN-14li|0.35": 0.702,
+    "ASASSN-14li|0.5": 0.924,
+    "ASASSN-14li|0.75": 0.982,
+    "AT2019qiz-early|0.05": 0.002,
+    "AT2019qiz-early|0.1": 0.004,
+    "AT2019qiz-early|0.2": 0.012,
+    "AT2019qiz-early|0.35": 0.042,
+    "AT2019qiz-early|0.5": 0.14,
+    "AT2019qiz-early|0.75": 0.574,
+    "AT2019qiz-late|0.05": 0.008,
+    "AT2019qiz-late|0.1": 0.014,
+    "AT2019qiz-late|0.2": 0.062,
+    "AT2019qiz-late|0.35": 0.186,
+    "AT2019qiz-late|0.5": 0.456,
+    "AT2019qiz-late|0.75": 0.926
+   }
+  },
+  "12": {
+   "control_fpr": 0.002,
+   "control_n": 4,
+   "recovery": {
+    "ASASSN-14li|0.05": 0.002,
+    "ASASSN-14li|0.1": 0.024,
+    "ASASSN-14li|0.2": 0.162,
+    "ASASSN-14li|0.35": 0.532,
+    "ASASSN-14li|0.5": 0.876,
+    "ASASSN-14li|0.75": 0.976,
+    "AT2019qiz-early|0.05": 0.0,
+    "AT2019qiz-early|0.1": 0.0,
+    "AT2019qiz-early|0.2": 0.002,
+    "AT2019qiz-early|0.35": 0.016,
+    "AT2019qiz-early|0.5": 0.072,
+    "AT2019qiz-early|0.75": 0.396,
+    "AT2019qiz-late|0.05": 0.0,
+    "AT2019qiz-late|0.1": 0.002,
+    "AT2019qiz-late|0.2": 0.018,
+    "AT2019qiz-late|0.35": 0.118,
+    "AT2019qiz-late|0.5": 0.28,
+    "AT2019qiz-late|0.75": 0.848
+   }
+  },
+  "15": {
+   "control_fpr": 0.0,
+   "control_n": 0,
+   "recovery": {
+    "ASASSN-14li|0.05": 0.0,
+    "ASASSN-14li|0.1": 0.004,
+    "ASASSN-14li|0.2": 0.078,
+    "ASASSN-14li|0.35": 0.334,
+    "ASASSN-14li|0.5": 0.706,
+    "ASASSN-14li|0.75": 0.96,
+    "AT2019qiz-early|0.05": 0.0,
+    "AT2019qiz-early|0.1": 0.0,
+    "AT2019qiz-early|0.2": 0.0,
+    "AT2019qiz-early|0.35": 0.002,
+    "AT2019qiz-early|0.5": 0.016,
+    "AT2019qiz-early|0.75": 0.17,
+    "AT2019qiz-late|0.05": 0.0,
+    "AT2019qiz-late|0.1": 0.0,
+    "AT2019qiz-late|0.2": 0.004,
+    "AT2019qiz-late|0.35": 0.028,
+    "AT2019qiz-late|0.5": 0.108,
+    "AT2019qiz-late|0.75": 0.568
+   }
+  },
+  "18": {
+   "control_fpr": 0.0,
+   "control_n": 0,
+   "recovery": {
+    "ASASSN-14li|0.05": 0.0,
+    "ASASSN-14li|0.1": 0.002,
+    "ASASSN-14li|0.2": 0.028,
+    "ASASSN-14li|0.35": 0.17,
+    "ASASSN-14li|0.5": 0.5,
+    "ASASSN-14li|0.75": 0.946,
+    "AT2019qiz-early|0.05": 0.0,
+    "AT2019qiz-early|0.1": 0.0,
+    "AT2019qiz-early|0.2": 0.0,
+    "AT2019qiz-early|0.35": 0.0,
+    "AT2019qiz-early|0.5": 0.002,
+    "AT2019qiz-early|0.75": 0.054,
+    "AT2019qiz-late|0.05": 0.0,
+    "AT2019qiz-late|0.1": 0.0,
+    "AT2019qiz-late|0.2": 0.0,
+    "AT2019qiz-late|0.35": 0.004,
+    "AT2019qiz-late|0.5": 0.034,
+    "AT2019qiz-late|0.75": 0.312
+   }
+  }
+ },
+ "is_lead_gate": {
+  "conditional_on": "reaching the pixel stage; the catalogue screen is not applied to injections or controls",
+  "controls": {
+   "leads": 8,
+   "total": 2000
+  },
+  "recovery": {
+   "ASASSN-14li|0.05": {
+    "leads": 8,
+    "total": 500
+   },
+   "ASASSN-14li|0.1": {
+    "leads": 36,
+    "total": 500
+   },
+   "ASASSN-14li|0.2": {
+    "leads": 131,
+    "total": 500
+   },
+   "ASASSN-14li|0.35": {
+    "leads": 323,
+    "total": 500
+   },
+   "ASASSN-14li|0.5": {
+    "leads": 447,
+    "total": 500
+   },
+   "ASASSN-14li|0.75": {
+    "leads": 489,
+    "total": 500
+   },
+   "AT2019qiz-early|0.05": {
+    "leads": 1,
+    "total": 500
+   },
+   "AT2019qiz-early|0.1": {
+    "leads": 1,
+    "total": 500
+   },
+   "AT2019qiz-early|0.2": {
+    "leads": 5,
+    "total": 500
+   },
+   "AT2019qiz-early|0.35": {
+    "leads": 26,
+    "total": 500
+   },
+   "AT2019qiz-early|0.5": {
+    "leads": 69,
+    "total": 500
+   },
+   "AT2019qiz-early|0.75": {
+    "leads": 287,
+    "total": 500
+   },
+   "AT2019qiz-late|0.05": {
+    "leads": 1,
+    "total": 500
+   },
+   "AT2019qiz-late|0.1": {
+    "leads": 5,
+    "total": 500
+   },
+   "AT2019qiz-late|0.2": {
+    "leads": 28,
+    "total": 500
+   },
+   "AT2019qiz-late|0.35": {
+    "leads": 97,
+    "total": 500
+   },
+   "AT2019qiz-late|0.5": {
+    "leads": 208,
+    "total": 500
+   },
+   "AT2019qiz-late|0.75": {
+    "leads": 439,
+    "total": 500
+   }
+  },
+  "note": "Exact lead cuts from hunt.is_lead; thresholds above are score-only."
+ }
+}
