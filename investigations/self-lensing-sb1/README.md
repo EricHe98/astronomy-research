@@ -1,8 +1,8 @@
 # White dwarfs as magnifying glasses · no convincing new lens in the primary search
 
-A white dwarf passing in front of a star can bend extra light toward us. We used the stars’ motion to predict when to look. **TESS recovered both known lenses. Among 6,835 other binaries with two or more predicted events, 48 brightenings repeated, but none fit the expected lens.** The most instructive impostor was a star returning to normal after an eclipse.
+A white dwarf passing in front of a star can bend extra light toward us. We used the stars’ motion to predict when to look. **TESS recovered both known control lenses. Among 6,835 other binaries with two or more predicted events, 48 brightenings repeated, but none fit the expected lens.** In the clearest false alarm, an eclipse ended just as we expected a brightening.
 
-**What this rules out is narrower than it sounds.** For pulses that would add one part in a thousand to the light, the original test gives a conservative, model-dependent 95% upper bound of **6.23%** on their incidence in this selected sample. Treating four more symmetric signals as possible lenses instead of all 48 gives **1.14%** in a retrospective test. Neither number measures how many stars have a white dwarf. Most such companions would miss the face of the star or produce a much smaller signal.
+**The main limitation is sensitivity.** For pulses that would add one part in a thousand to the light, the original test gives a conservative, model-dependent 95% upper bound of **6.23%** on their incidence in this selected sample. Treating four more symmetric signals as possible lenses instead of all 48 gives **1.14%** in a retrospective test. Neither number measures how many stars have a white dwarf. Most such companions would miss the face of the star or produce a much smaller signal.
 
 ![Two known lenses, a false pulse exposed by aperture photometry, and recovery versus brightness](pulses.png)
 
@@ -29,11 +29,11 @@ The most favorable simple profile was a shifted dip in 44 cases, a sharp rise wi
 | 230052716 | 21.570 | 1.87 / 4.38 | 0.59 | 0.022 / 0.557 ± 0.072 | The only centered fit ranked first by shape. A fading pulse costs just 2.1 more in the descriptive fit. It fails the two-sided test. |
 | 101574066 | 43.456 | 0.92 / 0.93 | 0.59 | 0.435 / 5.37 ± 0.46 | Closest to the generous ceiling. One baseline is in a roughly 1.5% eclipse in both epochs. |
 
-For TIC 264171075 the 21 discovery and 18 validation events give a compelling-looking formal signal. Across the 17 and 15 usable public aperture comparisons the median central excess was actually **−0.42 and −0.48 ppt**. The processed flux gives +0.54 and +0.36 ppt. In the other five sectors, the image losing light is 0.03–0.46 TESS pixels from the target position. No Gaia source brighter than G = 20 lies within 27 arcsec of it. The location is consistent with the target, though it cannot exclude an unresolved neighbor. A fit to 46 individual Gaia velocities recovers 23.4636 days. An accurate orbital clock can predict an eclipse just as well as a lens.
+For TIC 264171075 the 21 discovery and 18 validation events give a compelling-looking formal signal. Across the 17 and 15 usable public aperture comparisons the median central excess was actually **−0.42 and −0.48 ppt**. The processed flux gives +0.54 and +0.36 ppt. In the other five sectors, the image losing light is 0.03–0.46 TESS pixels from the target position. No Gaia source brighter than G = 20 lies within 27 arcsec of it. The location is consistent with the target, though it cannot exclude an unresolved neighbor. A fit to 46 individual Gaia velocities recovers 23.4636 days. The repeated feature falls more than ten days from periastron, disfavoring a tidal flash at closest approach. An accurate orbital clock can predict an eclipse just as well as a lens.
 
 ## Methods and limits
 
-**Sample.** [Frozen selection](sample.adql) and [assignments](split.csv) precede target light curves. Gaia DR4 supplied 31,427 rows before the mass cut. Require G < 13, period 20–400 days, significance >10, goodness of fit <5, positive parallax at >10 times its uncertainty and eccentricity <0.5. Of 14,933 unique binaries, 4,440 had no nominal conjunction in the footprint and 3,658 had only one. For 35 targets with two or more events in a single sector the test separates cycles only. No timing cycle occurs in both partitions.
+**Sample.** [Frozen selection](sample.adql) and [assignments](split.csv) precede target light curves. Gaia DR4 supplied 31,427 rows before the mass cut. Require G < 13, period 20–400 days, significance >10, goodness of fit <5, positive parallax at >10 times its uncertainty and eccentricity <0.5. Of 14,933 unique binaries, 4,440 had no nominal conjunction in the footprint and 3,658 had only one. For 35 targets with two or more events in a single sector the test separates cycles only. No timing cycle occurs in both partitions. The primary decisions used 17,678 sector products or partition reads, including 1,542 cutouts. In 36 discovery and two validation records a sector was unavailable or unusable. These losses remain in the denominator.
 
 | Primary stratum | Selected | ≥2 nominal events | Scorable discovery | Sent to validation | Scorable validation | Joint passes | Balanced |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -46,7 +46,7 @@ For TIC 264171075 the 21 discovery and 18 validation events give a compelling-lo
 
 **Controls.** IDs and approximate periods were known. No literature pulse times, inclinations or astrometric orbit parameters set either prediction. SLB5’s stand-alone SB1 yielded 1.025 ± 0.108 and 0.794 ± 0.064 ppt in discovery and validation. **SLB6 has no stand-alone SB1.** A blind period search of 31 Gaia velocities yielded 21.7058 days and TESS gave 0.251 ± 0.024 and 0.253 ± 0.022 ppt. This second recovery checks the sign and RV fit, not the catalogue covariance.
 
-**Physics.** Solve the mass function at 90° using Gaia FLAME primary masses and radii, with photometric proxies where absent. At conjunction separation r, use R_E² = 4GM₂r/c² and [Agol’s large-source approximation](https://arxiv.org/abs/astro-ph/0303457), (2R_E² − R_WD²)/R₁², with a cold white dwarf mass–radius relation. For the generous comparison raise the primary mass by 50%, reduce its radius by 35%, remove occultation and allow a central brightness 1.5 times the disk average. This stress test is not a universal upper bound. No candidate reaches a credible mass and duration match. No white dwarf temperature or secondary eclipse is inferred.
+**Physics.** Solve the mass function at 90° using Gaia FLAME primary masses and radii, with photometric proxies where absent. At conjunction separation r, use R_E² = 4GM₂r/c² and [Agol’s large-source approximation](https://arxiv.org/abs/astro-ph/0303457), (2R_E² − R_WD²)/R₁², with a [cold white dwarf mass–radius relation](https://doi.org/10.1086/151568). For the generous comparison raise the primary mass by 50%, reduce its radius by 35%, remove occultation and allow a central brightness 1.5 times the disk average. This stress test is not a universal upper bound. No candidate reaches a credible mass and duration match. No white dwarf temperature or secondary eclipse is inferred.
 
 ### How often could we have seen one?
 
@@ -67,7 +67,7 @@ Each column assumes the stated apparent height and the same incidence across the
 ## External Handoff
 
 - For the search and control recoveries, Hajime Kawahara’s Gaia–TESS self-lensing team.
-- For the occurrence comparison, Na'ama Hallakoun and the Gaia white dwarf binary population community.
+- For the occurrence comparison, the Yamaguchi et al. TESS self-lensing occurrence team.
 - Share the selection, assignment table, recovery ledger and figure together.
 - Request independent aperture photometry before prioritizing any apparent lens.
 - No candidate is recommended for registration or follow-up from the primary test.

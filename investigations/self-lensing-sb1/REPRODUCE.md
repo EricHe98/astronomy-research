@@ -46,3 +46,24 @@ Run the last three commands on a working copy. They rebuild the derived ledger a
 - [TESS-SPOC](https://archive.stsci.edu/hlsp/tess-spoc), [QLP](https://archive.stsci.edu/hlsp/qlp), standard short cadence and [TESSCut](https://mast.stsci.edu/tesscut/) use the product selection and masks documented in the journal. Science hashes cover the selected flux column, times, quality flags, identity and cadence for light curves. Cutout hashes include the image cube, time corrections, quality, sky-to-pixel position, cadence and target identity. Values are little-endian float64 with canonical NaNs or int64 for flags. Container headers, ZIP metadata and download timestamps never set acceptance.
 - The compressed JSON is a derived record. `stars` is keyed by decimal Gaia ID. Each row contains the orbit, discovery fit D, optional validation V and input digests. An absent V means no discovery trigger. A null fit means inadequate support. `failed` lists unavailable sectors, including detector-edge failures. Every original joint pass gets an audit. The two controls have a separate ledger. Figure profiles are rows of normalized time, brightness in parts per thousand, approximate error, cadence count and sector count.
 - For each sampled star, the three phase trials record scoreable D and V, a discovery flag, original pass and balanced pass. Injection rows at 0.2, 0.4, 0.7, 1.0, 1.5 ppt and the physical prediction contain discovery, original pass, correct timing, and correct timing plus balance. `geometry` weights the last response by the transit probability. A missing upper limit means that the conservative bound reaches or exceeds the entire population.
+
+## Additional checks and secondary run
+
+For three illustrative targets, [vet.py](vet.py) also records aperture light curves, when present, by hashing the unfiltered SAP values separately. It tests the individual Gaia velocities and the G < 20 neighboring field within 108 arcsec, retaining neighbors within 63 arcsec. The center and dip windows are retrospective. The first two panel fits are descriptive. Panel C shows median points with 800 sector resamples. Panel D shows the larger of the one-standard-error target scatter and a jackknife by first discovery sector. That error check does not remove shared calibration across later sectors.
+
+The optional second run starts after establishing the primary record. It reads local QLP catalogues again for a separate ID match. Its manifest is recreated outside Git and checked against the digest committed in the journal. The combined TAP clause exceeded the anonymous timeout, so the code evaluates the same cuts in disjoint ranges. The secondary scan does not adjust primary counts or fit a new rate.
+
+```sh
+python3 sectors.py --secondary
+python3 identify.py --secondary
+for group in fast faint
+do
+  python3 hunt.py "$group" complete 6
+  python3 hunt.py "$group" final 4
+  python3 hunt.py "$group" validate 4
+  python3 hunt.py "$group" validate_final 3
+  python3 vet.py "$group"
+done
+python3 verify.py --assemble --secondary
+python3 verify.py
+```
