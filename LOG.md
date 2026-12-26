@@ -22,9 +22,12 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 | 2026-12-26 | White dwarf self-lensing | Gaia DR4 and TESS, 21,237 selected, 12,486 with two opportunities or more | No convincing lens among 200 repeat triggers. 199 exceeded the generous brightness estimate and the other favored a dip. [Search and decisions](negative-results/self-lensing-sb1/README.md) |
 | 2026-12-26 | TIC 264171075 | Same self-lensing search, 32 usable aperture comparisons | All 32 showed a dip ending near the supposed pulse. |
 | 2026-12-26 | TIC 70301206 | Same self-lensing search, two cycles in TESS sector 91 | The sole brightness exception. Both cycles showed a displaced dip and failed the two-sided pulse check. [Profiles](negative-results/self-lensing-sb1/README.md) |
+| 2026-12-26 | DESI serendipitous tidal disruptions | DESI DR1, 49,794 screened of 6,435,196; 1,049 ZTF light curves | Known 2022emf ranked third of 4,025 profile-fitted survivors, retrospectively. Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, but 94 of 124 ledger rows remain untested, including 53 green thirty-day flares outside the top forty. [Negative result](negative-results/desi-tde/README.md) · [Decision ledger](negative-results/desi-tde/dispositions.csv) |
 
 ## Catalogue and pipeline notes
 
 2026-12-23 · Three SkyMapper batches returned XML errors with HTTP status 200. Rerunning recovered 608 missing southern targets. Only 204 additional stars met the quality and sampling cuts, including three readings per retained filter and five usable nights overall, raising the screened count from 15,707 to 15,911. The extra trigger showed cataclysmic-variable outbursts.
 
 2026-12-23 · Of 35,080 southern white dwarfs, 768 EDR3 identifiers had no exact DR4 match. Cross-matching through `dr3_neighbourhood` recovered 754 probable matches. Of those, 38 passed relaxed cuts and none became a strong lead. Fourteen IDs remained unmatched.
+
+2026-12-26 · FastSpecFit recorded no broad-line fit for the known TDE 2022emf, so a screen that trusts catalogue broad lines misses real events. Balmer emission with absent [O III] retrieved it.
