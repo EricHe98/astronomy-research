@@ -6,11 +6,11 @@ Use Python 3.12 and the repository's [locked dependencies](../../../requirements
 python -m venv .venv
 # Activate the environment, then run
 python -m pip install -r requirements.lock
-python investigations/lmc/spacing/check.py
-python investigations/lmc/spacing/replay.py --with-inputs
+python negative-results/lmc/spacing/check.py
+python negative-results/lmc/spacing/replay.py --with-inputs
 ```
 
-The first test checks the compact records offline. The full run replays the [earlier localization study](../REPRODUCE.md) and obtains 136 additional WFI14 stamps in the ignored cache under `data/cache/lmc/pair/`. A cold replay transfers several gigabytes from public archives even though the stored cutouts are much smaller. Use `python investigations/lmc/spacing/replay.py` to run just the timing stages if the previous study's inputs are present. Review the changed-file list and Git diff before interpreting discrepancies. Replay writes new derived files in place.
+The first test checks the compact records offline. The full run replays the [earlier localization study](../REPRODUCE.md) and obtains 136 additional WFI14 stamps in the ignored cache under `data/cache/lmc/pair/`. A cold replay transfers several gigabytes from public archives even though the stored cutouts are much smaller. Use `python negative-results/lmc/spacing/replay.py` to run just the timing stages if the previous study's inputs are present. Review the changed-file list and Git diff before interpreting discrepancies. Replay writes new derived files in place.
 
 ## Files and tests
 
@@ -21,6 +21,6 @@ The first test checks the compact records offline. The full run replays the [ear
 - [clock.py](clock.py) fixes individual eclipse shapes within the four intervals and fits the original I-band fluxes. The model center is a common drift plus or minus half the instantaneous spacing offset. Time is measured in Julian years relative to HJD 2458000. Scan 300 frequencies between 1/100 and 1/2 per year and locally refine the troughs. Compare constant, linear, quadratic and sinusoidal offsets along with alternative common drift and mean terms. Report soft-L1 costs only for descriptive comparison. Season removal in this scan retains nuisance shapes from the full sample. These are conditional sensitivity checks.
 - [visits.py](visits.py) reconstructs [the locked selection](visits.json) from metadata. [roman.py](roman.py) verifies the identifiers before fetching images using the [same range reader](../../../scripts/roman_cutout.py) as the earlier study. The [manifest](manifest.json) gives dataset identifiers, versions, UTC midpoints, HJD corrections in the form of corrected times, origins, WCS transformations, header and plane hashes. The code verifies each cached plane. The [photometry table](photometry.json) retains the light curves, comparison normalizations, registration shifts and phases. The adopted 0.01 normalized-flux scale controls robust weighting. See [the fixed gates](PREDICTION.md) for the separate block resampling.
 - [gaps.py](gaps.py) is a post-test diagnostic. It locates the nearest observations on either side of each fitted center, allows unequal widths and compares the reserved sample with pooled photometry. The zero-offset trials hold the actual times fixed, place both symmetric light profiles at a common shift and apply random signs to residuals in blocks of three. These trials address sampling under the assumed shapes only.
-- [plot.py](plot.py) generates the figure. [check.py](check.py) checks the reported numbers without access to the archives. Run `git diff --stat -- investigations/lmc/spacing` to compare results. Updated archive versions and platform-dependent floating-point and rendering differences may change exact file hashes.
+- [plot.py](plot.py) generates the figure. [check.py](check.py) checks the reported numbers without access to the archives. Run `git diff --stat -- negative-results/lmc/spacing` to compare results. Updated archive versions and platform-dependent floating-point and rendering differences may change exact file hashes.
 
 The new public Level 2 image reads transferred about 2.12 GB in addition to the earlier localization study. The input images are not distributed in Git. The cached timing replay regenerated 11 products without a difference.

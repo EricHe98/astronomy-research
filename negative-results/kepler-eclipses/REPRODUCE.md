@@ -7,7 +7,7 @@ Start at the repository root. The calculations use Python 3.12 and the [locked d
 From a checkout containing only tracked files, after installing dependencies, run
 
 ```sh
-python investigations/kepler-eclipses/check.py
+python negative-results/kepler-eclipses/check.py
 ```
 
 The check uses the saved measurements to test membership, numerical contrasts, uncertainties, control decisions and links. Its artificial example checks the arithmetic under a change of phase or a constant blend. It supplies no sky evidence.
@@ -16,7 +16,7 @@ The check uses the saved measurements to test membership, numerical contrasts, u
 
 ```sh
 python -m pip install -r requirements.lock
-cd investigations/kepler-eclipses
+cd negative-results/kepler-eclipses
 python preflight.py
 python metadata.py
 python ztf_inventory.py

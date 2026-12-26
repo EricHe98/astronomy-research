@@ -31,10 +31,10 @@ KOI-2093 was inspected because of its short-period candidate. The 2.08″ imagin
 From the public checkout, install the root requirements lock in a Python 3.12 environment. Run the following in order. The first three commands retrieve public data. Large local files stay under the ignored cache.
 
 ```sh
-python investigations/kepler/footprints.py
-python investigations/kepler/neighbors.py
-python investigations/kepler/roman.py
-python investigations/kepler/geometry_check.py
+python negative-results/kepler/footprints.py
+python negative-results/kepler/neighbors.py
+python negative-results/kepler/roman.py
+python negative-results/kepler/geometry_check.py
 ```
 
 The [Roman manifest](evidence/roman.json) gives the original ASDF object versions and hashes of the header and all three extracted planes. The [catalog measurements](evidence/neighbors.json) contain the VizieR query parameters for Gaia DR3 and [Furlan et al.](https://doi.org/10.26093/cds/vizier.51530071). The hashes there cover the table text without dynamic comments, with LF separators and no final LF. The [sample manifest](evidence/sample.json) gives DR25, STScI and MAST provenance.
