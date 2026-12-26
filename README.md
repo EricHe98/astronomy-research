@@ -49,6 +49,10 @@ A failed test can leave a narrower finding intact. Each archived report explains
 |---|---|---|
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
+| Survey | What was tested | Why it stopped |
+|---|---|---|
+| [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
+
 #### Earlier archival studies (pre-charter)
 
 | Object | What the evidence supports | What remains open |
