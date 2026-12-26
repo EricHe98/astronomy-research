@@ -74,7 +74,14 @@ def check():
             assert min(z["injected_correct"])>=63
             assert not z["observed"]["primary"]["excluded"]
     out = evaluate_all()
-    assert out==read("gates")
+    expected = read("gates")
+    assert out.keys() == expected.keys()
+    for key, rows in out.items():
+        for actual, saved in zip(rows, expected[key], strict=True):
+            # The normalized offsets can differ by a few ulps across NumPy builds.
+            assert len(actual["half_z"]) == len(saved["half_z"])
+            assert np.all(np.isclose(actual["half_z"], saved["half_z"], rtol=0, atol=1e-12))
+            assert {**actual, "half_z": saved["half_z"]} == saved
     for rows in out.values():
         assert [r["models"] for r in rows[:3]]==[[-1],[-1],[0]]
         assert not any(1 in r["models"] or -1 in r["models"] for r in rows[3:])

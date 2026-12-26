@@ -4,6 +4,8 @@
 
 [Investigations](investigations/) document independently tested findings. [Leads](leads/) need a telescope to settle the main question. [Negative results](negative-results/) explain which tests failed or why a study stopped. The [sweep log](LOG.md) records what we searched and how many objects were tested.
 
+As a historical exception, the pre-charter M13G report remains at the repository root in [FINDINGS.md](FINDINGS.md) to preserve its release links.
+
 ### Investigations
 
 #### Featured discovery candidate · [J0952−3827](investigations/gaia-j0952/README.md)
@@ -34,7 +36,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | What we can see | What would settle it |
 |---|---|---|
-| [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra across two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. |
+| [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721 · open PR #23](https://github.com/EricHe98/astronomy-research/pull/23) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat calcium spectroscopy could test whether the line profile persists. Sharper infrared images could separate a neighbour. |
 
 ### Negative results and retired studies
