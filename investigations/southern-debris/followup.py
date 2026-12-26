@@ -139,6 +139,24 @@ def fetch_many(jobs, workers=6):
         return list(ex.map(lambda j: fetch(**j), jobs))
 
 
+# Rodriguez et al. (2024) Eq. 1: a tenth of the boundary-layer power
+# emerges, 30% lands in the eROSITA band, half the accretion power goes
+# to the boundary layer, and epsilon_out = 0.5. Dropping either half
+# would halve every accretion-rate limit.
+MDOT_EFFICIENCY = 0.1 * 0.3 * 0.5 * 0.5
+
+
+def csv_header_ok(content):
+    """Check decoded text, as search.py does; bytes has no isidentifier."""
+    if not content or content.lstrip().startswith((b"<", b"{")):
+        return False
+    try:
+        header = content.splitlines()[0].decode()
+    except UnicodeDecodeError:
+        return False
+    return "," in header or header.strip().isidentifier()
+
+
 def post_csv(url, data, path):
     stem = os.path.splitext(os.path.basename(path))[0]
     path = query_path(stem, str(sorted(data.items())), ".csv")
@@ -148,8 +166,7 @@ def post_csv(url, data, path):
     for attempt in range(6):
         try:
             r = requests.post(url, data=data, timeout=180)
-            header = r.content.splitlines()[0] if r.content else b""
-            if r.ok and not r.content.lstrip().startswith((b"<", b"{")) and (b"," in header or header.strip().isidentifier()):
+            if r.ok and csv_header_ok(r.content):
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 open(path, "wb").write(r.content)
                 return path
@@ -318,7 +335,7 @@ def gaia_ccd(name="J2352"):
     fade = rows[(rows.g_dm > 0.08) & rows.mjd.between(*ev)]
     quiet = rows[(rows.mjd < ev[0]) | (rows.mjd > ev[1])]
     # How much extra intra-transit scatter could the fade visits still hide?
-    # Scale their errors until the pooled chi2 sits at its 99th percentile.
+    # Scale their errors until the pooled chi2 sits at its 1st percentile.
     excess = excess_rms(fade.chi2.sum(), fade.dof.sum(), fade.med_err.median())
     return dict(
         n_transits=len(d), n_usable_visits=len(rows),
@@ -432,20 +449,18 @@ def erass():
                         band_rec["exposure_map_mean_s"] = float(z[r < 40].mean())
             rec["bands"][label] = band_rec
         soft = rec["bands"]["soft_0.2_2.3keV"]
-        # Accretion rate on Rodriguez et al.'s fiducial scaling, where a
-        # half of the power goes to the boundary layer, a tenth of that
-        # emerges, and 30% of that lands in the eROSITA band (0.015 total). The efficiency is the soft part of this
-        # number, so it's recorded next to the limit it produces.
+        # Accretion rate on Rodriguez et al.'s Eq. 1, with both the
+        # boundary-layer half and epsilon_out = 0.5 (0.0075 total).
         gm_r = 6.674e-8 * t["mass"] * 1.9885e33 / (t["radius"] * 6.378e8)
         rec["mdot_limit_msun_yr"] = float(
-            soft["luminosity_limit"] / (0.015 * gm_r) * 3.156e7 / 1.9885e33)
-        rec["mdot_limit_if_all_xray"] = float(rec["mdot_limit_msun_yr"] * 0.015)
+            soft["luminosity_limit"] / (MDOT_EFFICIENCY * gm_r) * 3.156e7 / 1.9885e33)
+        rec["mdot_limit_if_all_xray"] = float(rec["mdot_limit_msun_yr"] * MDOT_EFFICIENCY)
         # How likely is an empty aperture if the star were the sort of
         # cataclysmic variable this could actually be? A quarter of the
         # weight goes to the measured 150 pc sample and three quarters to
         # a low-luminosity tail, because a star on the cooling sequence
         # that never outbursts isn't a random draw from that sample.
-        absorb = 1.0  # Gentile Fusillo+ A_V is 0.02-0.07 at these distances
+        absorb = 1.0  # neglected, not computed: local A_V is only 0.02-0.07
         k = soft["counts_upper_limit"] / soft["luminosity_limit"] / absorb
         bkg = soft["background"]
         n = soft["counts"]
@@ -1006,9 +1021,10 @@ def decam():
                                           & (de.dq_ap_flag.fillna(0) == 0)).sum()),
                    fade_frames=int(((de.qc == "pass") & (de.dm > 0.12)).sum()),
                    passing_fade_including_j0954_g=int(
-                       (((de.qc == "pass") & (de.dm > 0.12))
-                        | ((de.source_id == TARGETS["J0954"]["sid"]) & (de.band == "g")
-                           & (de.qc == "pass"))).sum()),
+                       ((((de.qc == "pass") & (de.dm > 0.12))
+                         | ((de.source_id == TARGETS["J0954"]["sid"]) & (de.band == "g")
+                            & (de.qc == "pass")))
+                        & (de.dq_ap_flag.fillna(0) == 0)).sum()),
                    frames_with_flagged_annulus=int((de.dq_ann_flag.fillna(0) > 0).sum())),
         coverage=coverage, new_frames=measured.round(4).to_dict("records"), vr=vr,
         _vr_stars=a if stars else None)
@@ -1020,8 +1036,8 @@ def chandra():
 
     There's no exposure map in the archive distribution, so counts come
     first and a rough flux scale comes from the one usable eRASS1
-    calibrator in each pointing, which sits on a different CCD from the
-    target. Without exposure maps or off-axis enclosed-energy
+    calibrator in each pointing, which doesn't establish a same-CCD
+    transfer. Without exposure maps or off-axis enclosed-energy
     corrections, Chandra stays qualitative and carries no odds weight.
     """
     jobs = [("J2352", "26925", "5", "acisf26925N002_evt2.fits.gz"),
@@ -1127,11 +1143,12 @@ def archive_inventory():
             rec["eso"] = dict(n=0)
         out[name] = rec
     out["notes"] = dict(
-        splus="no coverage at any of the three positions",
+        splus="no coverage found at the three positions when checked",
         atlas="forced photometry needs a registered account, so it wasn't used",
-        rubin_dp1="seven commissioning fields, none of them these",
-        tess="21 arcsecond pixels and brighter neighbours inside them",
-        legacy_surveys="the same DECam exposures already measured directly")
+        rubin_dp1="the seven commissioning fields weren't these fields",
+        tess="21 arcsecond pixels with brighter neighbours inside them",
+        legacy_surveys="largely the same DECam exposures already measured directly",
+        status="manual archive checks, not query output")
     return out
 
 
@@ -1453,10 +1470,17 @@ def physical():
                                       speed_km_s=float(2 * np.pi * a / (hours * 3600) / 1e5),
                                       crossing_s=float(2 * radius
                                                        / (2 * np.pi * a / (hours * 3600))))
-        depth = float(1 - 10**(-.4 * fade.dm.max()))
+        # J0954's 0.70 mag visit has signal-to-noise of only 21, so its
+        # physical scale comes from the median fade visit instead. The
+        # deepest visit stays recorded, labelled for what it is.
+        typical = float(fade[fade.dm > 0.08].dm.median()) if name == "J0954" else float(fade.dm.max())
+        depth = float(1 - 10**(-.4 * typical))
         out[name] = dict(
             luminosity_erg_s=float(luminosity), deepest_gaia_dm=float(fade.dm.max()),
-            blocked_fraction=depth,
+            deepest_visit_note=("one weak visit, signal-to-noise 21 and flat BP; "
+                                "blocked fraction and dust mass use the median fade"
+                                if name == "J0954" else None),
+            physical_scale_dm=typical, blocked_fraction=depth,
             fade_visits=int((fade.dm > 0.08).sum()), event_visits=len(fade),
             duty_cycle_gaia=float((fade.dm > 0.08).mean()),
             baseline_sd=float(quiet.dm.std()), baseline_max=float(quiet.dm.max()),

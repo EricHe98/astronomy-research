@@ -45,7 +45,9 @@ for row, (sid, name, zoom, lim) in zip(grid, leads):
     row[1].plot([zoom[0] + 20] * 2, [0, .8], color="0.5", lw=3,
                 label="1-hr eclipse, to scale")
 grid[0][0].legend(ncol=2, fontsize=8, loc="lower left")
-grid[0][1].legend(fontsize=7, loc="lower left")
+handles, labels = grid[0][1].get_legend_handles_labels()
+grid[0][1].legend([h for h, l in zip(handles, labels) if "eclipse" in l],
+                  [l for l in labels if "eclipse" in l], fontsize=7, loc="lower left")
 # X-ray limits against the measured nearby CVs, in the spare corner.
 ax = fig.add_axes([0.40, 0.035, 0.52, 0.075])
 cvs = np.array([5.02,1.15,.18,6.75,1.32,1.08,2.66,1.21,.34,.17,.47,5.83,21.87,.14,
@@ -53,8 +55,9 @@ cvs = np.array([5.02,1.15,.18,6.75,1.32,1.08,2.66,1.21,.34,.17,.47,5.83,21.87,.1
 ax.scatter(cvs, np.zeros(len(cvs)), s=18, color="0.5", label="Rodriguez CVs")
 for j, name in enumerate(("J2352", "J0954", "J0646")):
     limit = follow["erass"]["targets"][name]["bands"]["soft_0.2_2.3keV"]["luminosity_limit"]
-    ax.errorbar([limit], [j + 1], xerr=[[limit * .8], [0]], fmt="v", ms=6,
-                color="#1f4e79")
+    ax.errorbar([limit], [j + 1], xerr=[[limit * .8], [0]], fmt="none",
+                color="#1f4e79", xuplims=True, capsize=4, elinewidth=1.4)
+    ax.plot([limit], [j + 1], marker="<", ms=7, color="#1f4e79")
     ax.text(limit, j + 1.18, name, fontsize=7)
 ax.set_title("eROSITA 99.87% soft limits vs Rodriguez CVs", fontsize=9, loc="left")
 ax.set_xscale("log"); ax.set_yticks([]); ax.set_xlabel("soft X-ray luminosity (erg/s)", fontsize=8)

@@ -46,7 +46,22 @@ class SouthernDebrisTest(unittest.TestCase):
         quiet = followup.excess_rms(98.0, 104, 0.034)
         loud = followup.excess_rms(174.8, 120, 0.062)
         self.assertGreater(loud, quiet)
-        self.assertGreater(loud, 0)
+        # An ordering check alone passes the old inverted ppf(0.99) formula,
+        # so pin the value the journal quotes for J0954.
+        self.assertAlmostEqual(loud, 0.062, places=3)
+
+    def test_post_csv_header_accepts_single_column_bytes(self):
+        sys.argv = ["followup.py", str(ROOT / "data" / "cache" / "test")]
+        followup = load("followup")
+        self.assertTrue(followup.csv_header_ok(b"source_id\n123\n"))
+        self.assertTrue(followup.csv_header_ok(b"source_id,ra\n1,2\n"))
+        self.assertFalse(followup.csv_header_ok(b"<xml>error</xml>"))
+        self.assertFalse(followup.csv_header_ok(b""))
+
+    def test_accretion_efficiency_matches_rodriguez(self):
+        sys.argv = ["followup.py", str(ROOT / "data" / "cache" / "test")]
+        followup = load("followup")
+        self.assertAlmostEqual(followup.MDOT_EFFICIENCY, 0.1 * 0.3 * 0.5 * 0.5)
 
 
 if __name__ == "__main__":

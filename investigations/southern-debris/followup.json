@@ -7243,7 +7243,7 @@
      58985.022,
      58985.189
     ],
-    "mdot_limit_msun_yr": 3.298979864860165e-12,
+    "mdot_limit_msun_yr": 6.59795972972033e-12,
     "mdot_limit_if_all_xray": 4.948469797290247e-14,
     "cv_likelihood": {
      "absorption_factor": 1.0,
@@ -7476,7 +7476,7 @@
      59005.392,
      59005.559
     ],
-    "mdot_limit_msun_yr": 1.9568133847992888e-12,
+    "mdot_limit_msun_yr": 3.9136267695985776e-12,
     "mdot_limit_if_all_xray": 2.935220077198933e-14,
     "cv_likelihood": {
      "absorption_factor": 1.0,
@@ -7782,7 +7782,7 @@
      58904.206,
      58904.372
     ],
-    "mdot_limit_msun_yr": 1.0228887751591285e-12,
+    "mdot_limit_msun_yr": 2.045777550318257e-12,
     "mdot_limit_if_all_xray": 1.5343331627386926e-14,
     "cv_likelihood": {
      "absorption_factor": 1.0,
@@ -34805,17 +34805,20 @@
    }
   },
   "notes": {
-   "splus": "no coverage at any of the three positions",
+   "splus": "no coverage found at the three positions when checked",
    "atlas": "forced photometry needs a registered account, so it wasn't used",
-   "rubin_dp1": "seven commissioning fields, none of them these",
-   "tess": "21 arcsecond pixels and brighter neighbours inside them",
-   "legacy_surveys": "the same DECam exposures already measured directly"
+   "rubin_dp1": "the seven commissioning fields weren't these fields",
+   "tess": "21 arcsecond pixels with brighter neighbours inside them",
+   "legacy_surveys": "largely the same DECam exposures already measured directly",
+   "status": "manual archive checks, not query output"
   }
  },
  "physical": {
   "J2352": {
    "luminosity_erg_s": 5.589197290824928e+30,
    "deepest_gaia_dm": 0.44613,
+   "deepest_visit_note": null,
+   "physical_scale_dm": 0.44613,
    "blocked_fraction": 0.3369473730944268,
    "fade_visits": 14,
    "event_visits": 41,
@@ -34849,13 +34852,15 @@
   "J0954": {
    "luminosity_erg_s": 1.8911361590264423e+30,
    "deepest_gaia_dm": 0.7021,
-   "blocked_fraction": 0.4762066263465159,
+   "deepest_visit_note": "one weak visit, signal-to-noise 21 and flat BP; blocked fraction and dust mass use the median fade",
+   "physical_scale_dm": 0.29086999999999996,
+   "blocked_fraction": 0.23501661963118015,
    "fade_visits": 16,
    "event_visits": 20,
    "duty_cycle_gaia": 0.8,
    "baseline_sd": 0.02920520500835137,
    "baseline_max": 0.04564,
-   "dust_mass_g": 294471340526725.25,
+   "dust_mass_g": 145326955149286.4,
    "orbits": {
     "4": {
      "a_rstar": 96.25879411638279,
@@ -34882,6 +34887,8 @@
   "J0646": {
    "luminosity_erg_s": 6.23564062715883e+30,
    "deepest_gaia_dm": 1.36173,
+   "deepest_visit_note": null,
+   "physical_scale_dm": 1.36173,
    "blocked_fraction": 0.7146959084007464,
    "fade_visits": 10,
    "event_visits": 10,
