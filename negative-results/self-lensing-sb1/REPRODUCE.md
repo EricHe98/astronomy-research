@@ -1,8 +1,12 @@
 # Reproducing the self-lensing search
 
+From the repository root, run `cd negative-results/self-lensing-sb1`.
+
 ## Check the results without a cache
 
 From this investigation directory run `python3 verify.py` with Python 3.12 and its standard library. Run without optimization. The verifier reads the committed files, checks both assignment hashes and both control forecasts, recomputes every inverse-variance stack, reconstructs the fixed validation predictions, checks the discovery-record fingerprints and tabulates the simulations and primary upper bounds. For each repeat, an independent Newton solver checks the companion mass and recomputes the crossing time, lensing height and generous brightness comparison. The verifier also evaluates the five saved fits against the binned discovery and validation data and checks the winning shapes for all 200 repeats. This tests the numbers downstream of extraction. It cannot validate the telescope or re-read an absent light curve.
+
+The 8.93 MB compressed [decision ledger](evidence.json.gz) is the offline input. It contains per-star orbit and event summaries for both samples, the injections, the two control forecasts and the binned comparisons for repeat triggers. Keeping just the 200 triggers would prevent reconstruction of the denominator, event stacks and sensitivity. The pixel cutouts and full time series stay outside Git.
 
 ## Replay from the archives
 

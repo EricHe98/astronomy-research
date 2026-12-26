@@ -1,3 +1,6 @@
+> **Why this stopped** · Among 12,486 stand-alone Gaia DR4 single-lined binaries with mass functions of 0.02–0.15 M☉, all 200 repeating TESS brightenings failed physical lensing checks. Of these, 199 exceeded even generous lensing amplitudes. TIC 70301206 favored a displaced dip.<br>
+> Higher-precision multi-year photometry (PLATO or deeper TESS stacks) or improved conjunction times from new velocities could improve sensitivity below roughly 0.7–1.0 parts per thousand.
+
 # White dwarfs as magnifying glasses · no convincing new lens in 12,486 binaries
 
 A white dwarf passing in front of a star can bend extra light toward us. We used the stars’ motion to predict when to look. **The search recovered both known lenses used as controls. Of 21,237 other binaries, 12,486 had at least two chances for TESS to catch a crossing. Of the 12,114 with usable discovery data, 200 showed apparent brightenings that repeated in withheld observations. None made a convincing case for lensing.**

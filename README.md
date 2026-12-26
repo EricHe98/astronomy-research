@@ -45,6 +45,10 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 [ZTF J2228+4949 · open PR #19](https://github.com/EricHe98/astronomy-research/pull/19) passed the Gaia timing test. After a time-standard correction, the Pan-STARRS data fell short of the separate test for smooth change back to 2010. A change in the light cycle alone cannot establish orbital evolution.
 
+| Survey | What was tested | Why it stopped |
+|---|---|---|
+| [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
+
 #### Earlier archival studies (pre-charter)
 
 | Object | What the evidence supports | What remains open |
