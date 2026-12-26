@@ -19,12 +19,15 @@ python3 -m venv .venv
 .venv/bin/python negative-results/desi-tde/exposures.py
 .venv/bin/python negative-results/desi-tde/figure.py
 .venv/bin/python negative-results/desi-tde/classify.py
-.venv/bin/python negative-results/desi-tde/rates.py
 ```
 
 The ZTF check runs through `check_many.py`. Its archive rate varies a lot,
 so the cached light curves under `data/raw/ztf/` determine exactly which
-leads were tested in this run, and `ztf-cached.csv` records their summaries.
+leads were tested in this run. `check_many.py` writes `ztf-many.csv`, and
+`exposures.py` turns the cached curves into `exposures.csv`.
+`dispositions.csv` joins the top forty vetted leads to those exposures,
+broker alerts and known classifications, while `archives.csv` records the
+archive verdict for each deciding object.
 Real ASASSN-14li and AT2019qiz spectra come from WISeREP, while known DESI
 transients come from the Transients Survey Zenodo table.
 

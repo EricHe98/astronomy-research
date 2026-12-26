@@ -122,5 +122,12 @@
     "AT2019qiz-late|0.75": 0.312
    }
   }
+ },
+ "is_lead_gate": {
+  "controls": "8/2000 = 0.4%",
+  "ASASSN-14li|0.35": "323/500 = 65%",
+  "ASASSN-14li|0.5": "447/500 = 89%",
+  "AT2019qiz-early|0.35": "26/500 = 5%",
+  "note": "Exact lead cuts from hunt.py; thresholds above are score-only."
  }
 }

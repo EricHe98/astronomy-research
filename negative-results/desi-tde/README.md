@@ -1,4 +1,3 @@
-
 > **Why this stopped** — No lead inside the stated boundary survived as a new tidal disruption; the top flare faded like a supernova and longer flares sat on active nuclei.<br>
 > DESI forced photometry, a later spectrum, or coverage for rank 4 could reopen individual leads.
 
@@ -99,9 +98,7 @@ can't claim to have tested every credible spectrum.
 
 ## What this does and doesn't prove
 
-This isn't a claim that DR1 contains no unreported disruption. `rates.py` is only a
-back-of-envelope illustration, with unsourced inputs and an optimistic case
-the search plainly didn't reach, so it supports no expectation. Seven of
+This isn't a claim that DR1 contains no unreported disruption. Seven of
 the top forty have no thirty-day ZTF point in any band, 51 checked leads
 have a green excess of at least 0.4 magnitudes, and most profile-fitted
 leads were never checked in imaging. The weakest
