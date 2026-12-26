@@ -98,8 +98,7 @@ def eclipse_test(o,d,v):
  from astropy.time import Time
  import hashlib
  sid=o['id'];tic=d["tic"];fit=d['fit']
- period=o["period"]+fit["dp"];w=fit["width"]
- ref=o["tc"]+fit["dt"]
+ w=fit["width"]
  rv=rvfit(sid)
  field=tap("field",[o['ra'],o['dec'],.03],f"field{sid}")
  delta=np.hypot((field.ra-o["ra"])*np.cos(np.deg2rad(o["dec"])),field.dec-o["dec"])*3600

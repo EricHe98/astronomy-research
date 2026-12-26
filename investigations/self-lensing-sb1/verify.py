@@ -170,7 +170,7 @@ def controls(z):
  assert sum(a for t in trials for a,b in t["null"])==85 and not any(b for t in trials for a,b in t["null"])
  assert [sum(int(ok) for t in trials for h,_,_,ok in t["injected"] if h==float(level)) for level in LEVELS[:5]]==[3,17,51,71,85]
 
-def collect(groups=("dwarf","other"),partial=False):
+def collect(groups=("dwarf","other"),partial=False,extension=False):
  from calibrate import plan
  from orbits import P, TIC
  from hunt import rows, frozen
@@ -217,8 +217,15 @@ def collect(groups=("dwarf","other"),partial=False):
   if sid not in result["stars"]:continue
   r=result["stars"][sid]
   r["inspection"]=eclipse_test(r["orbit"],r["D"],r["V"])
+ if extension:result["secondary"]=extension_record()
  if FILE.exists():
   old=json.loads(gzip.decompress(FILE.read_bytes()))
+  if "secondary" in old:
+   if extension:
+    for sid,r in old["secondary"]["stars"].items():
+     for key in ("D","V"):
+      assert r.get(key,{}).get("inputs")==result["secondary"]["stars"][sid].get(key,{}).get("inputs"),("secondary",sid)
+   else:result["secondary"]=old["secondary"]
   assert set(old["stars"])==set(result["stars"])
   for sid,star in result["stars"].items():
    original=old["stars"][sid]
@@ -238,12 +245,43 @@ def collect(groups=("dwarf","other"),partial=False):
  FILE.write_bytes(gzip.compress(data,compresslevel=7,mtime=0))
  return result
 
+def extension_record():
+ from orbits import P
+ from calibrate import plan,SECONDARY
+ from hunt import rows,frozen
+ roster=plan("fast")
+ stars={}
+ for g in SECONDARY:
+  for sid in rows(g):
+   name=str(sid)
+   d=json.loads(frozen(sid,g).read_text())
+   rec=dict(group=g,orbit=roster[name],D=d)
+   if d["fit"] and d["fit"]["snr"]>=4:
+    v=json.loads((P/f"{g}_V"/f"{sid}.json").read_text())
+    rec["V"]=v
+    if v["joint"]["passed"]:rec["audit"]=json.loads((P/"audits"/f"{sid}.json").read_text())
+   stars[name]=rec
+ return dict(manifest=(P/"secondary_split.csv").read_text(),stars=stars)
+
+def check_extension(record,primary):
+ import io
+ text=record["manifest"]
+ assert "Secondary manifest SHA-256 "+sha(text.encode()) in (HERE/"JOURNAL.md").read_text(encoding="utf8")
+ entries=list(csv.DictReader(io.StringIO(text)))
+ rows={r["source_id"]:r for r in entries}
+ assert len(rows)==len(entries)==6304 and not set(rows)&set(primary)
+ stars=record["stars"]
+ assert set(stars)=={sid for sid,row in rows.items()if row["status"]=="split"}
+ for sid,r in stars.items():checkstar(r,rows[sid])
+ print("Verified secondary",len(entries),"systems,",len(stars),"assignments,",sum(r.get("V",{}).get("joint",{}).get("passed",False) for r in stars.values()),"repeats")
+
 def verify():
  z=json.loads(gzip.decompress(FILE.read_bytes()))
  assert sha(raw_manifest())==FROZEN==z["split_sha"]
  with (HERE/"split.csv").open() as f:entries=list(csv.DictReader(f))
  assert len(entries)==len({e["source_id"] for e in entries})==14935
  split={r["source_id"]:r for r in entries if r['status']=='split' and r['group']!='benchmark'}
+ if "secondary" in z:check_extension(z["secondary"],[r["source_id"]for r in entries])
  stars=z["stars"];assert set(stars)==set(split)
  assert sum('simulation' in r for r in stars.values())==768
  controls(z)
@@ -255,5 +293,5 @@ def verify():
 
 if __name__=="__main__":
  if not __debug__:raise RuntimeError("Run verification without -O")
- if "--assemble" in sys.argv:collect()
+ if "--assemble" in sys.argv:collect(extension="--secondary" in sys.argv)
  verify()
