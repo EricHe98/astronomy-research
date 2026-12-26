@@ -7,7 +7,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from threading import local
 
-import numpy as np
 import pandas as pd
 import requests
 from astropy.table import Table
@@ -17,10 +16,8 @@ IR = "https://irsa.ipac.caltech.edu/"
 GA = "https://gea.esac.esa.int/tap-server/tap/"
 local_session = local()
 sample = pd.read_csv("sample.csv", dtype={"dr3": str}).set_index("wd")
-priority=sample.index[sample.pilot].tolist()
-names=priority+[i for i in sample.index if i not in priority]
-if __name__=='__main__' and 'pilot' in sys.argv:
-    names=priority
+priority = sample.index[sample.pilot].tolist()
+names = priority + [i for i in sample.index if i not in priority]
 
 
 def session():
@@ -75,8 +72,8 @@ def pos(name):
 
 
 def inventory(name):
-    g=sample.loc[name]
-    xy=f"{g.ra4:.9f} {g.dec4:.9f}"
+    g = sample.loc[name]
+    xy = f"{g.ra4:.9f} {g.dec4:.9f}"
     urls = {}
     for release in ("dr1", "qr3"):
         p = get(
@@ -98,7 +95,8 @@ def open_image(p):
         return fits.open(p, memmap=False)
     raw = p.read_bytes()
     return fits.open(
-        io.BytesIO(raw[:-64] + (C / (raw[-64:].decode("ascii") + ".cal")).read_bytes()), memmap=False
+        io.BytesIO(raw[:-64] + (C / (raw[-64:].decode("ascii") + ".cal")).read_bytes()),
+        memmap=False,
     )
 
 
@@ -137,11 +135,16 @@ def gaia(j):
         time.sleep(4)
         phase = session().get(url + "/phase", timeout=30).text.strip()
         if phase == "PENDING":
-            session().post(url + "/phase", data={"PHASE": "RUN"}, timeout=30).raise_for_status()
+            session().post(
+                url + "/phase", data={"PHASE": "RUN"}, timeout=30
+            ).raise_for_status()
         elif phase == "COMPLETED":
             data = session().get(url + "/results/result", timeout=100)
             data.raise_for_status()
-            if "source_id," not in data.text[:120] or len(data.text.splitlines()) >= 100000:
+            if (
+                "source_id," not in data.text[:120]
+                or len(data.text.splitlines()) >= 100000
+            ):
                 raise ValueError(data.text[:200])
             p.write_bytes(data.content)
             print(p, len(data.text.splitlines()), flush=True)
@@ -162,21 +165,30 @@ catalogs = {
         106,
         "ra,dec,designation,j_m,j_msigcom,h_m,h_msigcom,k_m,k_msigcom,jdate,ph_qual,cc_flg",
     ),
-    "irac": ("slphotdr4", 90, "ra,dec,objid,i1_f_ap2,i1_df_ap2,i2_f_ap2,i2_df_ap2,crowded"),
+    "irac": (
+        "slphotdr4",
+        90,
+        "ra,dec,objid,i1_f_ap2,i1_df_ap2,i2_f_ap2,i2_df_ap2,crowded",
+    ),
 }
 
 
 def catalog(job):
     n, k = job
     table, r, cols = catalogs[k]
-    p = C / n / ("signed.csv" if k == "neo" else k + ".csv")
+    p = C / n / (k + ".csv")
     q = f"select {cols} from {table} where {cone(n, r)}"
 
     def check(b):
         if b"ra,dec," not in b[:150]:
             raise ValueError(b[-380:])
 
-    get(p, IR + "TAP/sync", {"REQUEST": "doQuery", "QUERY": q, "LANG": "ADQL", "FORMAT": "csv"}, check)
+    get(
+        p,
+        IR + "TAP/sync",
+        {"REQUEST": "doQuery", "QUERY": q, "LANG": "ADQL", "FORMAT": "csv"},
+        check,
+    )
     print(n, k, p.stat().st_size, flush=True)
 
 
@@ -185,7 +197,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "catalog":
         failures = parallel(catalog, [(n, k) for n in names for k in catalogs], 4)
     elif sys.argv[1] == "gaia":
-        failures = parallel(gaia, [(v, i) for i in range(0, len(names), 5) for v in [3, 4]], 2)
+        failures = parallel(
+            gaia, [(v, i) for i in range(0, len(names), 5) for v in [3, 4]], 2
+        )
     else:
         raise SystemExit("choose gaia or catalog")
     if failures:

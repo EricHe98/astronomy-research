@@ -23,6 +23,7 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 | 2026-12-26 | TIC 264171075 | Same self-lensing search, 32 usable aperture comparisons | All 32 showed a dip ending near the supposed pulse. |
 | 2026-12-26 | TIC 70301206 | Same self-lensing search, two cycles in TESS sector 91 | The sole brightness exception. Both cycles showed a displaced dip and failed the two-sided pulse check. [Profiles](negative-results/self-lensing-sb1/README.md) |
 | 2026-12-26 | DESI serendipitous tidal disruptions | DESI DR1, 49,794 screened of 6,435,196; 1,049 ZTF light curves | Known 2022emf ranked third of 4,025 profile-fitted survivors, retrospectively. Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, but 94 of 124 ledger rows remain untested, including 53 green thirty-day flares outside the top forty. [Negative result](negative-results/desi-tde/README.md) · [Decision ledger](negative-results/desi-tde/dispositions.csv) |
+| 2026-12-26 | [Dusty discs and binary companions](negative-results/post-agb-dr4/README.md) | 69 Galactic post-AGB candidates (18 disc, 29 shell, 22 stellar), Gaia DR4 and SPHEREx DR1 + QR3 | Inconclusive. Six, two and three stars flagged respectively. Neither matched excess passed. No new orbit verified. All disc stars failed the infrared screen. [Full ledger](negative-results/post-agb-dr4/ledger.csv) |
 
 ## Catalogue and pipeline notes
 

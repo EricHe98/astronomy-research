@@ -24,7 +24,9 @@ def projected(t, pos, yr):
 
 
 def sources(n, ver):
-    t = pd.read_csv(C / f"dr{ver}_{names.index(n) // 5 * 5}.csv", dtype={"source_id": str})
+    t = pd.read_csv(
+        C / f"dr{ver}_{names.index(n) // 5 * 5}.csv", dtype={"source_id": str}
+    )
     r = sample.loc[n]
     loc = np.array([r.ra, r.dec])
     t["sep"] = np.linalg.norm(projected(t, loc, 2026), axis=1)
@@ -39,15 +41,23 @@ def gaia(n):
     g = t.iloc[0]
     pos = np.array([g.ra, g.dec])
     for v in [a, b]:
-        v["sep"] = np.linalg.norm(projected(v, pos, 2026) - projected(t, pos, 2026), axis=1)
+        v["sep"] = np.linalg.norm(
+            projected(v, pos, 2026) - projected(t, pos, 2026), axis=1
+        )
     a = a.sort_values("sep").reset_index(drop=True)
     b = b.sort_values("sep").reset_index(drop=True)
-    assert b.iloc[0].sep < 0.25 and abs(g.phot_g_mean_mag - b.iloc[0].phot_g_mean_mag) < 0.5
+    assert (
+        b.iloc[0].sep < 0.25
+        and abs(g.phot_g_mean_mag - b.iloc[0].phot_g_mean_mag) < 0.5
+    )
     return a, b, pos
 
 
-def scene(n):
+def scene(n, target_only=False):
     a, b, pos = gaia(n)
+    assert b.iloc[0].source_id == str(sample.loc[n, "dr3"])
+    if target_only:
+        a, b = a.iloc[:1], b.iloc[:1]
     # Include DR3-only neighbours. Match releases at 2016 to avoid extrapolating
     # uncertain faint proper motions across a decade.
     lost = cdist(projected(a, pos, 2016), projected(b, pos, 2016)).min(axis=1) > 0.7
@@ -63,7 +73,13 @@ def scene(n):
     plx = np.maximum(g.parallax.fillna(0).values, 0) / 1000
     ids = g.source_id.tolist()
     ir = np.zeros(len(g))
-    for cat, date, radius in [("irac", 2010.0, 2.1), ("mass", 2000.0, 2.1), ("wise", 2010.5, 3.2)]:
+    for cat, date, radius in [
+        ("irac", 2010.0, 2.1),
+        ("mass", 2000.0, 2.1),
+        ("wise", 2010.5, 3.2),
+    ]:
+        if target_only:
+            break
         p = C / n / (cat + ".csv")
         t = pd.read_csv(p, dtype={"source_id": str})
         if not len(t):
@@ -80,7 +96,8 @@ def scene(n):
             # SEIP can contain the moving target at a different epoch.
             if cat == "irac":
                 delta[0] = min(
-                    np.linalg.norm(xy[0] + pm[0] * (u - 2016) - where) for u in range(2003, 2021)
+                    np.linalg.norm(xy[0] + pm[0] * (u - 2016) - where)
+                    for u in range(2003, 2021)
                 )
             k = np.argmin(delta)
             if delta[k] < radius:
@@ -103,13 +120,16 @@ def scene(n):
     grid = grid[np.linalg.norm(grid, axis=1) < 53] + now[0]
     dist = cdist(grid, now).min(axis=1)
     blank = []
-    for i in range(3):
+    for _ in range(3):
         w = grid[dist.argmax()]
         blank.append(w)
         dist = np.minimum(dist, 0.8 * np.linalg.norm(grid - w, axis=1))
     ra, dec = np.radians(pos)
     proj = np.array(
-        [[np.sin(ra), -np.cos(ra), 0], [np.cos(ra) * np.sin(dec), np.sin(ra) * np.sin(dec), -np.cos(dec)]]
+        [
+            [np.sin(ra), -np.cos(ra), 0],
+            [np.cos(ra) * np.sin(dec), np.sin(ra) * np.sin(dec), -np.cos(dec)],
+        ]
     )
     # Daily barycentric positions, interpolated on exact exposure times.
     mj = np.arange(60600.0, 62001.0, 2.0)

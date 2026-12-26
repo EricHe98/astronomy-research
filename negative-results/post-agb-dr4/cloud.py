@@ -10,7 +10,7 @@ import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
 
-from archive import C, inventory, names, parallel, sample, session
+from archive import C, inventory, parallel, priority, sample, session
 
 warnings.filterwarnings("ignore", category=FITSFixedWarning)
 calibrations = {}
@@ -18,7 +18,10 @@ calibrations = {}
 
 def ranged(url, off, length):
     with session().get(
-        url, headers={"Range": f"bytes={off}-{off + length - 1}"}, timeout=(10, 40), stream=True
+        url,
+        headers={"Range": f"bytes={off}-{off + length - 1}"},
+        timeout=(10, 40),
+        stream=True,
     ) as r:
         r.raise_for_status()
         if r.status_code != 206 or not r.headers["Content-Range"].startswith(
@@ -45,7 +48,13 @@ def image(url, xy):
     flag = start + header.data_size_padded
     fb = ranged(url, flag, 46080)
     fh = fits.Header.fromstring(fb)
-    assert (fh["ZCMPTYPE"], fh["ZTILE1"], fh["ZTILE2"], fh["NAXIS1"], fh["ZNAXIS1"]) == (
+    assert (
+        fh["ZCMPTYPE"],
+        fh["ZTILE1"],
+        fh["ZTILE2"],
+        fh["NAXIS1"],
+        fh["ZNAXIS1"],
+    ) == (
         "RICE_1",
         2040,
         1,
@@ -54,7 +63,11 @@ def image(url, xy):
     )
     fh_len = len(fh.tostring())
     var = flag + fh_len + fh.data_size_padded
-    ptr = np.frombuffer(fb, dtype=">i4", offset=fh_len, count=4080).reshape(-1, 2)[y0 : y0 + 32].copy()
+    ptr = (
+        np.frombuffer(fb, dtype=">i4", offset=fh_len, count=4080)
+        .reshape(-1, 2)[y0 : y0 + 32]
+        .copy()
+    )
     a = ptr[0, 1].item()
     count = ptr[:, 0].sum().item()
     assert np.all(np.diff(ptr[:, 1]) == ptr[:-1, 0]) and "THEAP" not in fh
@@ -68,7 +81,9 @@ def image(url, xy):
     with fits.open(io.BytesIO(packed), memmap=False) as h:
         flags = h[1].data[:, x0 : x0 + 32].copy()
     vh = fits.Header.fromstring(ranged(url, var, 20160))
-    assert vh["EXTNAME"] == "VARIANCE" and vh.data_size_padded == header.data_size_padded
+    assert (
+        vh["EXTNAME"] == "VARIANCE" and vh.data_size_padded == header.data_size_padded
+    )
 
     def plane(loc, h):
         assert h["BITPIX"] == -32 and "BZERO" not in h and "BSCALE" not in h
@@ -137,7 +152,9 @@ def fetch(arg):
     xy = sample.loc[n, ["ra", "dec"]].values.astype(float)
     for i in range(4):
         try:
-            data = image("https://nasa-irsa-spherex.s3.us-east-1.amazonaws.com/" + key, xy)
+            data = image(
+                "https://nasa-irsa-spherex.s3.us-east-1.amazonaws.com/" + key, xy
+            )
             tmp = p.with_suffix(".partial")
             tmp.write_bytes(data)
             tmp.replace(p.with_suffix(".cut"))
@@ -151,9 +168,9 @@ def fetch(arg):
 
 
 if __name__ == "__main__":
-    t=time.time()
-    for n in sys.argv[1:] or names:
-        rows=inventory(n)
-        print(n,len(rows),round(time.time()-t),flush=True)
-        if parallel(fetch,[(n,u) for u in rows],12):
+    t = time.time()
+    for n in sys.argv[1:] or priority:
+        rows = inventory(n)
+        print(n, len(rows), round(time.time() - t), flush=True)
+        if parallel(fetch, [(n, u) for u in rows], 12):
             raise RuntimeError("Cutouts missing. Run again to resume.")
