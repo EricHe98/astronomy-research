@@ -100,16 +100,20 @@ def profiles(u, r, model, inst):
 
 def compare(r, inst, draws, model, amplitude=12.0, error_factor=1.0, predict=False):
     if model == "null":
-        return dict(log_evidence=0.0)
+        return dict(log_evidence=0.0, gain_chi2=0.0)
     inv = np.linalg.inv(r["cov"]) / error_factor**2
     rhs = inv @ r["y"]
     scores = []
+    gain = 0.0
     parameters = []
     for u in np.array_split(draws, max(1, len(draws) // 512)):
         p, params = profiles(u, r, model, inst)
         # Gaussian integral against a half-normal prior on the mean equivalent width.
         b = p @ rhs
-        prec = np.einsum("ij,ij->i", p @ inv, p) + 1 / amplitude**2
+        # Unpenalized improvement over zero for a free, nonnegative amplitude.
+        power = np.einsum("ij,ij->i", p @ inv, p)
+        gain = max(gain, np.max(np.maximum(b, 0)**2 / power))
+        prec = power + 1 / amplitude**2
         z = b / np.sqrt(prec)
         scores.append(0.5 * z * z + log_ndtr(z) + np.log(2 / amplitude) - 0.5 * np.log(prec))
         if params:
@@ -126,7 +130,7 @@ def compare(r, inst, draws, model, amplitude=12.0, error_factor=1.0, predict=Fal
         z = (p @ rhs) / np.sqrt(prec)
         amp = (z + np.exp(-0.5 * z * z - 0.5 * np.log(2 * np.pi) - log_ndtr(z))) / np.sqrt(prec)
         return (amp @ p) / len(amp)
-    result = dict(log_evidence=norm - np.log(len(logs)), ess=1 / (wt @ wt))
+    result = dict(gain_chi2=gain, log_evidence=norm - np.log(len(logs)), ess=1 / (wt @ wt))
     if parameters:
         for key, v in zip(["outer", "inner", "center"], np.concatenate(parameters).T):
             order = np.argsort(v)
@@ -148,11 +152,8 @@ def run(power=14, seed=2123, factor=1.0, degree=2, amp=12.0, use=range(6), lsf=1
 def pool(out):
     # Shape parameters and strengths can vary between epochs. Only the model family is shared.
     s = np.sum([[d[k]["log_evidence"] for k in MODELS] for d in out.values()], axis=0)
-    q = dict(delta_log=s - s[0])
-    for label, prior in [("equal", 1 / 6), ("skeptical", 0.01)]:
-        l = s + np.log([prior] + [(1 - prior) / 5] * 5)
-        q[label] = np.exp(l - logsumexp(l))
-    return q
+    gain = np.sum([[d[k]["gain_chi2"] for k in MODELS] for d in out.values()], axis=0)
+    return dict(delta_log=s - s[0], gain_chi2=gain, delta_chi2=gain[0] - gain)
 
 
 def ensemble(power=16, seed=2123, factor=1.0, degree=2, lsf=1.0, pa=1.0, refine=True, plot=False):
@@ -220,6 +221,9 @@ def sensitivity():
             settings=opt,
             epochs=visits,
             all_six=pool(visits),
+            strong=pool({LABELS[i]: visits[LABELS[i]] for i in (1, 3, 4)}),
+            strong_unselected=pool({LABELS[i]: visits[LABELS[i]] for i in (1, 3)}),
+            weak=pool({LABELS[i]: visits[LABELS[i]] for i in (0, 2, 5)}),
             without_selection=pool({k: v for k, v in visits.items() if "SDSS-V" not in k}),
             source_sha=digest,
         )
@@ -228,15 +232,8 @@ def sensitivity():
         )
         print(
             name,
-            np.round(result["all_six"]["delta_log"], 2),
-            np.round(
-                [
-                    result[s][t][0]
-                    for s in ["all_six", "without_selection"]
-                    for t in ["equal", "skeptical"]
-                ],
-                4,
-            ),
+            np.round(result["strong"]["delta_chi2"], 2),
+            np.round(result["strong_unselected"]["delta_chi2"], 2),
             flush=True,
         )
 

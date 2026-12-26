@@ -64,11 +64,22 @@ def region(data, centers=CA, degree=2, exclude=23, strict=False, sky=False):
     if not sky and (np.any(line[a] <= 0) or np.median(line[a] * np.sqrt(wt[a])) < 0.4):
         raise ValueError("continuum")
     norm = line[a] if not sky else np.full(a.sum(), 1.0)
-    # Propagate sideband covariance into every pixel. Permit a separate 2% continuum
-    # error per member, even for spectra with very small formal pixel errors.
-    noise = scale**2 * (np.diag(1 / wt[a]) + X[a] @ cov @ X[a].T) / np.outer(norm, norm)
+    # The detection statistic tests zero excess. In that null hypothesis F=C.
+    # For EW and profile fits use d(F/C-1)/dC=-F/C**2, including the independent
+    # 2% continuum floor per line. Freeze a common local signal estimate across
+    # all profile families so the Gaussian normalizations remain comparable.
+    same = j[a, None] == j[a][None, :]
+    direct = scale**2 * np.diag(1 / wt[a] / norm**2)
+    cont = scale**2 * (X[a] @ cov @ X[a].T) / np.outer(norm, norm)
+    ratio = np.ones_like(norm)
     if not sky:
-        noise += 0.02**2 * (j[a, None] == j[a][None, :])
+        cont += 0.02**2 * same
+        kernel = same * np.exp(-0.5 * ((v[a, None] - v[a][None, :]) / 100.0) ** 2)
+        smooth = kernel * (wt[a] * norm**2)
+        ratio = (smooth @ (y[a] / norm)) / smooth.sum(1)
+    # Sky spectra are additive residuals, with no division by a fitted continuum.
+    null_cov = direct + cont
+    noise = direct + cont * np.outer(ratio, ratio)
     left = b[:-1][valid][a]
     right = b[1:][valid][a]
     return dict(
@@ -77,6 +88,8 @@ def region(data, centers=CA, degree=2, exclude=23, strict=False, sky=False):
         w=w[a],
         y=(y[a] - line[a]) / norm,
         cov=noise,
+        null_cov=null_cov,
+        flux_ratio=ratio,
         scale=scale,
         dl=right - left,
         step=step,
@@ -91,7 +104,7 @@ def measures(r):
     v = r["v"]
     y = r["y"]
     j = r["j"]
-    cov = r["cov"]
+    cov = r["null_cov"]
     pred = np.exp(-0.5 * ((v[:, None] - np.array([-450.0, 450.0])) / 155.0) ** 2).sum(1)
     L = np.linalg.cholesky(cov)
 
@@ -109,7 +122,7 @@ def measures(r):
 
     mat = np.array([r["dl"] * (j == k) for k in range(3)])
     ew = mat @ y
-    err = np.sqrt(np.diag(mat @ cov @ mat.T))
+    err = np.sqrt(np.diag(mat @ r["cov"] @ mat.T))
     total = np.sum(mat, axis=0)
     return dict(
         gls=gls(True),
@@ -119,7 +132,8 @@ def measures(r):
         ew=ew,
         err=err,
         total=ew.sum(),
-        sigma=np.sqrt(total @ cov @ total),
+        sigma=np.sqrt(total @ r["cov"] @ total),
+        sigma_null=np.sqrt(total @ cov @ total),
         snr=r["snr"],
         scale=r["scale"],
         pixel_widths=mat.sum(1),

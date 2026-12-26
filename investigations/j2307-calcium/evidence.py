@@ -60,6 +60,45 @@ def local_line(data, l):
     return [ew, np.sqrt(err2 + (0.03 * dl.sum()) ** 2)]
 
 
+def calcium_k(data):
+    """Retrospective net absorption near Ca K (vacuum Å), positive for absorption."""
+    w, flux, iv, mask = data
+    x = w - 3934.777
+    # Avoid He I 3926 and the H epsilon / Ca H complex. Use pixel overlaps.
+    from gas_measure import edges
+
+    b = edges(x)
+    width = np.maximum(0.0, np.minimum(4, b[1:]) - np.maximum(-4, b[:-1]))
+    ok = (iv > 0) & np.isfinite(flux + iv)
+    use = ok & (width > 0)
+    dl = width[use]
+    if dl.sum() < 7.5:
+        return dict(coverage_A=dl.sum(), usable=False)
+
+    def fit(left, right):
+        side = ok & (((x >= -left) & (x < -14)) | ((x > 10) & (x <= right)))
+        assert (side & (x < 0)).sum() >= 5 and (side & (x > 0)).sum() >= 5
+        X = np.column_stack((np.ones(len(x)), x))
+        B = X[side].T * iv[side]
+        cov = np.linalg.inv(B @ X[side])
+        c = X @ (cov @ (B @ flux[side]))
+        assert np.min(c[use]) > 0
+        scale = max(1., np.sqrt(np.sum((flux[side]-c[side])**2 * iv[side]) / (side.sum()-2)))
+        ew = dl @ (1 - flux[use] / c[use])
+        grad = (dl * flux[use] / c[use]**2) @ X[use]
+        var = ((dl/c[use])**2 / iv[use]).sum() + grad @ cov @ grad
+        return ew, scale * np.sqrt(var)
+
+    ew, err = fit(27, 23)
+    variants = [fit(24, 19)[0], fit(31, 26)[0]]
+    systematic = max(abs(ew - a) for a in variants)
+    floor = 0.02 * abs(dl.sum() - ew)
+    sigma = np.hypot(err, np.hypot(systematic, floor))
+    return dict(usable=True, coverage_A=dl.sum(), ew_A=ew, sigma_A=sigma,
+                noise_A=err, floor_A=floor, alternatives_A=variants,
+                flagged_pixels=int(np.count_nonzero(mask[use])), upper3_A=max(ew, 0)+3*sigma)
+
+
 def bins(r, fit):
     # Common 120 km/s bins. Predict the same mask and inverse-variance average as the data.
     out = []
@@ -110,6 +149,7 @@ def visit(data, fit):
     diff = r["dl"] * (~pa) / 3.0 - dl
     # Compare at Pa14 using exactly the same continuum fit as the other three windows.
     q.update(
+        ca_k_absorption=calcium_k(data),
         shoulders=shoulder(data, inflate),
         offsets=u,
         scatter_floor=inflate,
@@ -146,6 +186,14 @@ def location():
     out["swan"] = star[
         "WDJname specType specType_confidence model TEFF TEFF_err LOGG LOGG_err mass distance distance_err EBminusV RV RV_error".split()
     ].to_dict()
+    from gas_source import DAILY, OLD, fits
+
+    out["sdss_subclass"] = {}
+    for file in [S / sources(OLD[1])[0], *(P / row[0] for row in DAILY)]:
+        with fits.open(file) as h:
+            r = h[2].data[0]
+            out["sdss_subclass"][str(r["MJD"])] = r["SUBCLASS"].strip()
+    assert out["sdss_subclass"] == {"55478": "CV", "59847": "WDcooler", "60612": "CV"}
     p = g["parallax"]
     e = g["parallax_error"]
     # Show sensitivity to the archive's tentative parallax bias separately.
@@ -287,7 +335,9 @@ def build(full):
         files[f.name] = sha(f)
     s = test(*extract("70865248", "apo25m")[:3])
     record = dict(
-        schema=2,
+        schema=3,
+        profile_statistic="gain_chi2 = chi2(null) - minimum chi2 on sampled shapes with free nonnegative strength. delta_chi2 = rival minus annulus.",
+        subsets=dict(strong=[2010, 2021, 2022], strong_unselected=[2010, 2021], weak=[2000, 2015, 2024]),
         analysis_sha=analysis_sha,
         alignment=alignment(),
         selection_spectrum=s,

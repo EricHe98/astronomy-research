@@ -26,6 +26,13 @@ def draw():
     d = json.loads((HERE / "evidence.json").read_text(encoding="utf-8"))
     obs = d["epochs"]
     main = ["BOSS 2010", "DESI 2021", "SDSS-V 2022"]
+    assert len(obs) == 6 and all(abs(r["ca_k_absorption"]["ew_A"]) < 2*r["ca_k_absorption"]["sigma_A"] for r in obs.values())
+    for case in d["profiles"].values():
+        for tag, names in [("strong", main), ("strong_unselected", main[:2]),
+                           ("weak", [k for k in obs if k not in main])]:
+            gain = np.array([[case["epochs"][n][k]["gain_chi2"]
+                              for k in d["conditional_models"]] for n in names]).sum(axis=0)
+            np.testing.assert_allclose(gain[0]-gain, case[tag]["delta_chi2"], atol=2e-5)
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -48,7 +55,7 @@ def draw():
     text(
         0.045,
         0.932,
-        "Broad emission is established. A ring of gas around the white dwarf is the leading explanation.",
+        "Broad emission repeats. A rotating ring and a three-component profile fit almost equally well.",
         13,
         MUTE,
     )
