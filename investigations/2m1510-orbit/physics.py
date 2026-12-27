@@ -109,4 +109,22 @@ def stats(d):
         np.mean((abs(rv(t, u)) - y)[s == 1] ** 2) ** 0.5,
     )
     precession(d)
-    print("peaks", aliases(t, y, s)[:5])
+    peaks = aliases(t, y, s)
+    assert abs(peaks[0][1] - u[0]) < 1.0e-5 and peaks[1][0] > 600
+    print("peaks", peaks[:5])
+    t0 = d.bjd.to_numpy()
+    dense = t0[:, None] + d.seconds.to_numpy()[:, None] / 86400 * np.linspace(-0.5, 0.5, 31)
+    print("midpoint bias", np.max(abs(rv(dense, u).mean(axis=1) - rv(t0, u))))
+    signed = y * np.sign(d.groupby("night").red_blue.mean().to_numpy() - 1)
+    assert np.all(np.sign(signed) == np.sign(rv(t, u)))
+    print("signed fit", fit(t, signed, s, sign=True)[0])
+    # Contrast ordering is inferred from the same spectra. Check for harmonics
+    # without putting the eclipsing period in an initial guess.
+    from scipy.signal import lombscargle
+
+    freq = np.linspace(0.01, 0.5, 45001)
+    power = lombscargle(
+        t - t[0], signed, 2 * np.pi * freq, floating_mean=True, normalize=True, weights=1 / s**2
+    )
+    print("signed sinusoid peak", 1 / freq[power.argmax()], power.max())
+    print("central line vs RV", np.max(abs(rv(t, u) - rv(t, fit(t, signed, s, sign=True)[0]))))

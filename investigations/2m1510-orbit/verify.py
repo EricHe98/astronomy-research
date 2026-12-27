@@ -23,6 +23,33 @@ KECK = np.array(
 )
 
 
+def identities():
+    # Gaia DR3, propagated from J2016.0 to telescope pointing at exposure start.
+    stars = [
+        (227.698805746, -28.305079131, -118.79379, -47.81074),
+        (227.697760827, -28.306719213, -116.89086, -45.06300),
+    ]
+    a = pd.read_csv("velocities.csv")
+    assert a.id.nunique() == len(a) == 34
+    assert len(set("+".join(a.raw).split("+"))) == 36
+    for name, group in a.groupby("target"):
+        dt = (group.start - 57388.5) / 365.25
+        sep = np.stack(
+            [
+                np.hypot(
+                    (group.ra - ra) * 3600 * np.cos(np.deg2rad(dec)) - pmra * dt / 1000,
+                    (group.dec - dec) * 3600 - pmdec * dt / 1000,
+                )
+                for ra, dec, pmra, pmdec in stars
+            ]
+        )
+        print(name, "min/max pointing distance to AB,C", sep.min(axis=1), sep.max(axis=1))
+        assert np.all(np.argmin(sep, axis=0) == int(name == "S1510B"))
+        if name == "S1510B":
+            assert (group.split < 15).all()
+    print("wide fields", a.query("target=='S1510B'").split.to_numpy())
+
+
 def data():
     a = pd.read_csv("velocities.csv")
     d = a[a.target == "S1510A"].copy()
@@ -271,6 +298,7 @@ def verify():
     d = data()
     a = d[d.start > 60000]
     f = json.loads(Path("forecast.json").read_text())
+    identities()
     assert list(a.id) == f["id"] and np.max(np.abs(a.bjd - f["time"])) < 1e-7
     assert (len(d), d.night.nunique(), len(a), a.night.nunique()) == (32, 29, 13, 10)
     for k, v in predict(early(), np.array(f["time"])).items():

@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.optimize import least_squares
+from scipy.optimize._numdiff import approx_derivative
 
 PE = 20.897782
 PR = 20.907495
@@ -69,9 +70,16 @@ def fit(t, y, err=1.0, p=None, anchor=False, rate=0.0, guess=None, sign=False):
         v = rv(t, unpack(s))
         return ((v if sign else abs(v)) - y) / err
 
+    # Tiny differences in a rate expressed in arcsec/yr get lost when added to
+    # a 5-digit epoch. Use central steps for the post-forecast drift fits.
+    def drift_jac(x):
+        step = np.array([1.0e-6, 1.0e-5, 1.0e-6, 1.0e-4, 1.0e-4, 1.0])[free]
+        return approx_derivative(resid, x, abs_step=step)
+
     l = least_squares(
         resid,
         ini[free],
+        jac=drift_jac if rate is None else "2-point",
         x_scale="jac",
         bounds=(
             np.array([18, T0 - 10, 0.01, 130, 15, -7000])[free],

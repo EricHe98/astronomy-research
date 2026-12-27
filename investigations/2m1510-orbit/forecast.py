@@ -1,7 +1,6 @@
 """Predictions for the unopened red spectra, with a full covariance per clock."""
 
 import json
-from pathlib import Path
 
 import pandas as pd
 from orbit import BAY, PE, PR, fit, np, rv
@@ -49,14 +48,14 @@ def early():
 
 
 if __name__ == "__main__":
-    from archive import bjd, roster
+    from archive import C, bjd, roster
 
     r = roster().query("t_min>60000")
     t = bjd((r.t_min + r.t_exptime / 172800).to_numpy()) - 2400000
     info = predict(early(), t)
     for k, y in info.items():
         print(k, np.round(y["params"], 5), np.round(y["forecast"], 2))
-    Path("forecast.json").write_text(
+    (C / "forecast.json").write_text(
         json.dumps(dict(id=r.id.tolist(), time=t.tolist(), model=info), indent=1, allow_nan=False)
         + "\n"
     )
