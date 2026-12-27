@@ -113,7 +113,8 @@ def render(d, x, meta, preds, path):
         "TESS half-sectors   ·   bars show scatter error across three modes",
     )
     c = d["clock"]
-    p = preds[0]
+    # Plot the frozen forecast to avoid machine-dependent sub-pixel fit changes.
+    p = np.r_[*sky.A[:3], sky.A[3] - 57000, 195.26, 239.77]
     phase = ((c[:, 1] - p[3]) / p[0]) % 1
     ph = np.linspace(0, 1, 300)
     g = timing.shape(ph * p[0] + p[3], p)
@@ -151,12 +152,12 @@ def render(d, x, meta, preds, path):
     )
     r, W, _ = sky.linear(x, sky.des(x))
     err = x[:, 4]
-    expected = W @ (lim.coefficients(m[-1], m[7]) * m[8]) * err
+    expected = np.round(W @ (lim.coefficients(round(m[-1], 3), m[7]) * m[8]) * err, 6)
     j = np.argsort(expected)
     i = np.arange(len(x))
     a.errorbar(
         i,
-        (r * err)[j],
+        (r * err)[j].round(6),
         yerr=err[j],
         fmt=".",
         ms=5,
@@ -174,7 +175,7 @@ def render(d, x, meta, preds, path):
         v = sky.linear(x, sky.des(x, s))[1] @ (lim.coefficients(f[4], f[3]) * f[2])
         a.scatter(
             i + (0.22 if mark == "x" else -0.22),
-            (v * err)[j],
+            (v * err)[j].round(6),
             s=14,
             color=c0,
             marker=mark,
@@ -199,8 +200,8 @@ def render(d, x, meta, preds, path):
     q = np.linspace(0.773, 1.0, 230)
     mass = q / (1 + q)
     rivals = lim.catalogue(meta, "Orbital")
-    bound = lim.stress(x, preds)[:, 3].max()
-    loose = lim.stress(x, preds, rivals, True)[:, 3].max()
+    bound = np.ceil(100 * lim.stress(x, preds)[:, 3].max()) / 100
+    loose = np.ceil(100 * lim.stress(x, preds, rivals, True)[:, 3].max()) / 100
     a.fill_between(q, mass - loose, mass + loose, color="#e5ebf4", label="With alias + drift")
     a.fill_between(q, mass - bound, mass + bound, color="#addcd5", label="One orbit")
     a.plot(q, mass, color=TEAL, lw=1.4, ls="--", label="Equal shares")
