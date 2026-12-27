@@ -13,7 +13,9 @@ import requests
 C = Path("../../data/cache/pinwheel")
 C.mkdir(parents=True, exist_ok=True)
 ESA = "https://gea.esac.esa.int/"
-def download(p, url, params, token, timeout=110):
+
+
+def download(p, url, params, token, timeout=240):
     if not p.exists():
         for i in range(8):
             try:
@@ -36,7 +38,7 @@ def download(p, url, params, token, timeout=110):
     return p
 
 
-def data(ids, kind="EPOCH_ASTROMETRY"):
+def data(ids, kind):
     from hashlib import sha256
 
     code = kind + "_" + sha256(",".join(ids).encode()).hexdigest()[:20]
@@ -73,36 +75,157 @@ def data(ids, kind="EPOCH_ASTROMETRY"):
     return d
 
 
-IDS = {53:"5868384073377056384",57:"5850593970891000576",69:"5875086524484367232",70:"5882096598319863936",76:"5942970269284633856",81:"5963218085100054656",95:"4053759222599074048",103:"4042922573453831936",113:"4153716198275554176",117:"4255995179389985664",118:"4155846540722266496",119:"4155241083467432960",121:"4258284534415364224",135:"2058985262750809088",155:"2006888825592397440",104:"4069167258796371712", -104:"4069167263106869632"}
-def get(kind,control=True):
-    ids=[x for k,x in IDS.items() if (abs(k)!=104)==control]
+IDS = {
+    53: "5868384073377056384",
+    57: "5850593970891000576",
+    69: "5875086524484367232",
+    70: "5882096598319863936",
+    76: "5942970269284633856",
+    81: "5963218085100054656",
+    95: "4053759222599074048",
+    103: "4042922573453831936",
+    113: "4153716198275554176",
+    117: "4255995179389985664",
+    118: "4155846540722266496",
+    119: "4155241083467432960",
+    121: "4258284534415364224",
+    135: "2058985262750809088",
+    155: "2006888825592397440",
+    104: "4069167258796371712",
+    -104: "4069167263106869632",
+}
+
+
+def get(kind, control=True):
+    ids = [x for k, x in IDS.items() if (abs(k) != 104) == control]
     from concurrent.futures import ThreadPoolExecutor
+
     def one(i):
-        return data([i],kind)
+        return data([i], kind)
+
     with ThreadPoolExecutor(3) as pool:
-        d=pd.concat(list(pool.map(one,ids)),ignore_index=True)
-    d['wr']=d.source_id.map({v:k for k,v in IDS.items()})
+        d = pd.concat(list(pool.map(one, ids)), ignore_index=True)
+    d["wr"] = d.source_id.map({v: k for k, v in IDS.items()})
     return d
 
+
 # Every eighth object in descending BP-RP order from the control query
-FIELD=['4066150027090216960', '4069047794294634496', '4066141304043307648', '4069065145966203008', '4069058892490280064', '4066143498739501184', '4069049065605226112', '4069050852311390336']
+FIELD = [
+    "4066150027090216960",
+    "4069047794294634496",
+    "4066141304043307648",
+    "4069065145966203008",
+    "4069058892490280064",
+    "4066143498739501184",
+    "4069049065605226112",
+    "4069050852311390336",
+]
 
-def reduce(d,p,refs):
-    import measure as m
-    u=d.merge(p[['transit_id','wr','g_n_obs','g_obs_time','g_mag','g_flux_over_error','bp_mag','rp_mag']],on=['wr','transit_id'],validate='1:1',how='outer')
-    use=(u.g_n_obs>=5)&(u.g_flux_over_error>=20)
-    a=pd.DataFrame(dict(wr=u.wr,t=u.g_obs_time,g=u.g_mag.where(use),bp_mag=u.bp_mag,rp_mag=u.rp_mag,
-                       key=u.transit_id,window=u.window_class))
-    for b in ['bp','rp']:
-        ref=np.median([m.reference(m.spectra(x,b))for x in refs],axis=0)
-        s=m.spectra(u,b)
-        a[b],a[b+'cont'],a[b+'tilt']=m.index(s,ref)
-        a[b+'gate']=u[b+'_gate']
-        a[b+'flag']=u[b+'_ccd_proc_flags']
-    return a
 
-def selection(d,b):
-    # Retained stars need a median emission hump above field-star curvature.
+# Catalogue G values for the field spectra are used only in the sensitivity
+# calculation for a fully transmitted outer companion.
+FIELD_G = [13.141874, 13.092403, 13.067782, 12.858922, 12.936667, 13.258115, 13.221978, 12.564451]
+
+
+def pack():
+    from concurrent.futures import ThreadPoolExecutor
+
+    import keck
     import measure as m
-    q=d.dropna(subset=['t','g'])
-    return m.group(q).dropna(subset=[b])
+
+    out = {}
+
+    def make(k):
+        return pd.concat([get(k, True), get(k, False)], ignore_index=True)
+
+    d = make("EPOCH_SPECTRUM_XP")
+    p = make("EPOCH_PHOTOMETRY")
+    u = d.merge(
+        p[["transit_id", "wr", "g_n_obs", "g_obs_time", "g_mag", "g_flux_over_error"]],
+        how="outer",
+        on=["wr", "transit_id"],
+        validate="1:1",
+    )
+    u = u.sort_values(["wr", "g_obs_time", "transit_id"]).reset_index(drop=True)
+    a = data([IDS[104]], "EPOCH_ASTROMETRY")
+    theta = {}
+    for r in a.itertuples():
+        z = m.v(r.scan_pos_angle)
+        theta[r.transit_id] = np.nanmedian(z) if np.any(np.isfinite(z)) else np.nan
+    out["transit"] = u.transit_id.to_numpy(dtype="int64")
+    out["visits"] = np.column_stack(
+        [
+            u.wr,
+            u.g_obs_time,
+            u.g_mag,
+            u.g_n_obs,
+            u.g_flux_over_error,
+            u.transit_id.where(u.wr == 104).map(theta),
+            u.window_class,
+            u.rp_gate,
+            u.rp_ccd_proc_flags,
+            u.bp_gate,
+            u.bp_ccd_proc_flags,
+        ]
+    )
+    refs = [data([i], "EPOCH_SPECTRUM_XP") for i in FIELD]
+    for b in ("bp", "rp"):
+        out[b] = m.spectra(u, b).astype("f4")
+        out[b + "_field"] = np.vstack([m.spectra(q, b) for q in refs]).astype("f4")
+    out["field"] = np.repeat(np.arange(len(FIELD)), [len(q) for q in refs])
+    # Project contaminant templates onto the real sample coordinates.
+    # No charge or outlier rejection is undone for the index measurement.
+    grid = np.arange(0, 61, 0.25)
+
+    def resample(row):
+        x = m.v(row.rp_pseudo_wavelength)
+        if len(x) != 60:
+            return np.full(len(grid), np.nan)
+        return np.interp(grid, x, m.v(row.rp_flux), left=np.nan, right=np.nan)
+
+    templates = []
+    for q in refs:
+        y = np.array([resample(row) for row in q.itertuples() if m.line(row, "rp") is not None])
+        templates.append(pd.DataFrame(y).median().fillna(0).to_numpy())
+    out["templates"] = np.array(templates).astype("f4")
+    out["field_g"] = np.array(FIELD_G)
+    out["primary_rp"] = np.array([resample(r) for r in u[u.wr == 104].itertuples()]).astype("f4")
+    out["asas"] = keck.asas().to_numpy()
+    for k in ("lris", "nirspec"):
+        rows = keck.roster(k)
+        with ThreadPoolExecutor(4) as pool:
+            paths = list(pool.map(keck.raw, rows.itertuples()))
+        tab, prof = keck.measurements(paths)
+        tab["hjd"] = keck.dates(tab)
+        tab = tab.merge(
+            rows[["koaid", "ra", "dec"]], left_on="key", right_on="koaid", validate="1:1"
+        )
+        out[k + "_key"] = tab.key.to_numpy(dtype="U30")
+        out[k + "_frame"] = tab[
+            ["hjd", "xc", "yc", "peak", "counts", "error", "slit", "ra", "dec", "clip"]
+        ].to_numpy()
+        out[k] = np.stack([prof[s] for s in tab.key]).astype("f4")
+        if k == "lris":
+            out["spatial"] = np.stack(
+                [keck.spatial(keck.C / r.key, r) for r in tab.itertuples()]
+            ).astype("f4")
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+
+    products = pack()
+    if sys.argv[1:] == ["--write"]:
+        np.savez_compressed("observations.npz", **products)
+    elif sys.argv[1:] == ["--check"]:
+        with np.load("observations.npz") as known:
+            assert set(known.files) == set(products)
+            for k, v in products.items():
+                if v.dtype.kind == "f":
+                    np.testing.assert_allclose(known[k], v, rtol=2e-7, atol=2e-8, err_msg=k)
+                else:
+                    np.testing.assert_array_equal(known[k], v, err_msg=k)
+    else:
+        raise SystemExit("choose --write or --check")
+    print("Archive reduction passed", len(products), "arrays")
