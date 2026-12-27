@@ -35,7 +35,7 @@ def read(url, dst, params, image=False):
                 dst.write_bytes(payload)
                 break
             except Exception as exc:
-                if image and i==0 and isinstance(exc,requests.RequestException):
+                if image and "neowiser/" in url and i==0 and isinstance(exc,requests.RequestException):
                     raise
                 if i==3:
                     raise
@@ -82,8 +82,12 @@ def get(key, row):
     url = (IRSA+'ibe/data/wise/neowiser/p1bm_frm/'+
            f'{row.scangrp}/{row.scan_id}/{row.frame_num:03d}/{dest.name}')
     if row.mjd_obs<56000:
-        url = url.replace('neowiser/p1bm_frm','merge/merge_p1bm_frm')
-        read(url,dest,dict(center=','.join(map(str,POS[key])),size=.20),True)
+        release = 'allsky/4band_p1bm_frm' if row.image_set==4 else 'postcryo/2band_p1bm_frm'
+        url = url.replace('neowiser/p1bm_frm',release)
+        try:
+            read(url,dest,dict(center=','.join(map(str,POS[key])),size=.20),True)
+        except requests.RequestException:
+            read(url.replace(release,'merge/merge_p1bm_frm'),dest,{},True)
         return dest
     try:
         read(url,dest,dict(center=','.join(map(str,POS[key])),size=.20),True)
