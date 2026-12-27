@@ -52,6 +52,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|
+| [Dust around 52 white dwarfs](negative-results/spherex-wd-disks/README.md) | Do the five disks that reddened as they brightened show more cool dust? | **Inconclusive.** A single temperature can mimic a mixture over 2–5 µm. The DR1 + QR3 exposure atlas survives for all 52 disks. |
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 | [DESI tidal disruptions](negative-results/desi-tde/README.md) | 49,794 screened DESI DR1 spectra, with ZTF imaging for 1,049 leads | Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, leaving only the known 2022emf, whose rank is retrospective. Ninety-four leads remain untested, so this isn't a null for DR1. |
 
