@@ -39,3 +39,20 @@ Retain the nominal ±850 km/s integration, splitting any overlap at the nearest 
 The table has 28 rows from 27 nights. Fit constant + sinusoid at 459, 502, 464 and 495 d using Table 2 only. Smooth each prediction over ±3 d Gaussian period uncertainty (also a sensitivity assumption at the map periods) and propagate the full joint coefficient covariance. The four training RMS values are 49, 36, 49 and 40 km/s. In addition to measurement errors allow 35 km/s independent and 30 km/s common to a calendar year (46 km/s total extra). Compute twice the difference in integrated log predictive density, including the log determinant. Use 2022–24 first, excluding same-night pseudoreplication. Separately score the 2020 FORS2 bridge (four target stacks, ignore offset extractions). Repeat for period spread 8 d, double scatter and excluding 2011. For the new-only period search keep all frequency modes, without enforcing either old candidate. The last four 2025 X-shooter observations are unopened.
 
 The predictions point in opposite directions on all four reserved dates. The 459 d model gives −173, −203, −227, −217 km/s versus +161, +194, +229, +227 for 502 d. An intermediate period, drifting phase or loss of contrast can defeat both.
+
+## Second lock · before any 2025 spectrum
+
+The 2020 bridge shifts the old free-period minimum from 500.7 to 457.7 d. In 2022–24 the 459 d forecast wins over 502 d by 96.63 in twice log predictive density, remaining ahead by 14.0–146.5 on dropping any year. But the absolute fit is concerning. The 14 new nights alone prefer 381.5 d (local Δχ² ≤1 interval 369.7–394.6), close enough to an annual signal to worry about seasonal sampling. A joint sinusoid gives 95.93/40 at 438.8 d. A second harmonic gives 85.89/38. Allowing a full shape and phase reset at a common period gives 44.06/37. These are exploratory results. No 2025 spectrum has been retrieved.
+
+**Reserved comparison.** Use all four nights together and their shared year covariance. The following predictions are in km/s. The dispersions in [reserve.json](reserve.json) cover the fitted mean before adding new measurement and pattern noise. Average over all frequency modes with profile likelihood weights on an evenly spaced frequency grid from 1/1000 to 1/200 per day. The locked older families retain their earlier weights.
+
+| Training / rival | MJD 60797 | 60815 | 60854 | 60872 |
+|---|---:|---:|---:|---:|
+| 2022–24 alone | +230 | +235 | +184 | +136 |
+| Exact year, 2022–24 | +223 | +190 | +60 | −13 |
+| All through 2024, one clock | −70 | −22 | +82 | +124 |
+| Through 2020 only | −190 | −215 | −227 | −211 |
+
+To support continued modern recurrence require ≥9 twice-log predictive gain against both the old winner (459) and all-years single clock, then squared joint residual ≤9.49 using total predictive covariance. This last screen is approximate for a mixture. Compare explicitly against a year and 502 d even if the older test rejects that family. A seasonal tie precludes a unique rate. If fewer than four nights pass, report the measurements without a four-night pass. Compare the actual profiles and wavelength control. A failure cannot be rescued by choosing a new period after inspection.
+
+**Interpretation.** To test different recurrence rates, compare one frequency allowing a phase, amplitude and offset reset in 2022 against independently fitted frequencies, repeating with two harmonics and omitting the lone 2011 and bridge seasons. Calibrate the period search with simulated common clocks at the real cadence and whole-year perturbations. Check individual lines and alternative reductions. A change in the light distribution does not itself establish changing apsidal motion.

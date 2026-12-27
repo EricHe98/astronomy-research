@@ -1,0 +1,111 @@
+"""Timing and profile alternatives. Inputs are night groups, not pixels."""
+import numpy as np
+import pandas as pd
+from scipy.signal import find_peaks
+from scipy.optimize import minimize_scalar
+from scipy.special import logsumexp
+from forecast import design,fit,kernel,collapse,season,published,mixture,score,PERIODS
+
+def nights(rows,key='median_v',cut=None):
+    good=[r for r in rows if r['passed'] and r['group'] in ('bridge','new','reserve')]
+    a=pd.DataFrame(good)
+    if key.startswith('line'):
+        a['value']=[x[int(key[-1])-1] for x in a.half]
+    elif key in ('700','1000','linear','cubic','strict'):
+        a['value']=[x[key][0] if x[key] is not None else np.nan for x in a.alt]
+    else:a['value']=a[key]
+    if cut:a=a[a.group.isin(cut)]
+    return collapse(a[np.isfinite(a.value)])
+
+def series(old,fresh):
+    return pd.concat([old,fresh],ignore_index=True).sort_values('mjd').reset_index(drop=True)
+
+def past(d):
+    out={}
+    for name,s,w,c,old in [('base',3.,35.,30.,published()),('omit11',3.,35.,30.,published().iloc[1:]),
+                           ('wide',8.,35.,30.,published()),('extra',3.,70.,60.,published())]:
+        v={}
+        for p in PERIODS:
+            m=mixture(old,p,d.mjd.values,s,w,c)
+            v[str(p)]={'all':score(m,d,white=w,common=c)}
+            years=season(d.mjd)
+            if len(set(years))>1:
+                for yr in sorted(set(years)):
+                    v[str(p)][str(yr)]=score(m,d,years!=yr,w,c)
+        out[name]=v
+    return out
+
+def profile(d,periods,h=1,white=35.,common=30.,split=False):
+    # Batch GLS. Optionally refit the whole shape, including phase, in
+    # each era at the SAME period. Reject changes of shape only if forced.
+    t=d.mjd.to_numpy()
+    y=d.value.to_numpy()
+    W=np.linalg.inv(kernel(t,d.sigma,white,common))
+    chi=[]; coef=[]; cov=[]
+    for ps in np.array_split(periods,1+len(periods)//800):
+        a=2*np.pi*(t[None,:]-58000)/ps[:,None]
+        X=np.stack([np.ones_like(a)]+[f(j*a) for j in range(1,h+1) for f in (np.cos,np.sin)],axis=-1)
+        if split:
+            g=t>=59580
+            X=np.concatenate([X*(~g)[None,:,None],X*g[None,:,None]],axis=-1)
+        Q=X.transpose(0,2,1)@W
+        E=np.linalg.inv(Q@X)
+        b=(E@Q)@y
+        r=y-(X@b[:,:,None])[:,:,0]
+        chi.extend(np.sum((r@W)*r,axis=1))
+        coef.extend(b)
+        cov.extend(E)
+    return np.array(chi),np.array(coef),np.array(cov)
+
+def scan(d,h=1,white=35.,common=30.,split=False):
+    ps=np.arange(200.,1000.01,.1)
+    z,b,e=profile(d,ps,h,white,common,split)
+    ix=find_peaks(-z)[0]
+    ix=np.union1d(ix,[np.argmin(z)])
+    minima=ix[np.argsort(z[ix])][:6]
+    i=minima[0]
+    inside=z<=z[i]+1
+    left=np.flatnonzero(~inside & (ps<ps[i]))
+    right=np.flatnonzero(~inside & (ps>ps[i]))
+    return dict(n=len(d),p=ps[i],lo=ps[1+left[-1]] if len(left) else ps[0],
+        hi=ps[right[0]-1] if len(right) else ps[-1],chi=z[i],dof=len(d)-b.shape[1]-1,
+        coeff=b[i],modes=np.stack([ps[minima],z[minima]],axis=1),
+        fixed={str(x):q for x,q in zip([365.25]+PERIODS,
+        profile(d,np.array([365.25]+PERIODS),h,white,common,split)[0])})
+
+def forecast(d,t,annual=False):
+    # Profile likelihood weights per unit frequency. Include all local
+    # maxima rather than guessing which frequency count is correct.
+    p=np.array([365.25]) if annual else 1/np.linspace(1/1000,1/200,8001)
+    chi,b,cov=profile(d,p)
+    w=np.exp(-.5*(chi-chi.min()))
+    w/=w.sum()
+    use=w>w.max()*1.e-10
+    w=w[use];w=w/w.sum()
+    a=2*np.pi*(t[None,:]-58000)/p[use,None]
+    X=np.stack([np.ones_like(a),np.cos(a),np.sin(a)],axis=-1)
+    return w,(X@b[use,:,None])[:,:,0],X@cov[use]@X.transpose(0,2,1)
+
+def summarize(mix):
+    prob,mu,cov=mix
+    m=prob@mu
+    V=np.tensordot(prob,cov,axes=1)+((mu-m).T*prob)@(mu-m)
+    return dict(mean=m,cov=V,scale=np.sqrt(np.diag(V)))
+
+def predictions(data,t):
+    bridge=data[data.group=='bridge']
+    new=data[data.group=='new']
+    old=published()
+    joint=series(old,data)
+    tests={'modern':forecast(new,t),'annual':forecast(new,t,annual=True),
+           'one_clock':forecast(joint,t),'old_plus_bridge':forecast(series(old,bridge),t)}
+    for p in PERIODS:tests[str(p)]=mixture(old,p,t)
+    return tests
+
+def reserve_lock(data,t):
+    ext=data[data.group=='new']
+    a=series(published(),data)
+    return dict(mjd=t,tests={k:summarize(v) for k,v in predictions(data,t).items()},
+        historical=past(ext),bridge=past(data[data.group=='bridge']),
+        early=scan(published()),early_bridge=scan(series(published(),data[data.group=='bridge'])),
+        extension=scan(ext),joint=scan(a),second=scan(a,h=2),separate_shapes=scan(a,split=True))
