@@ -156,6 +156,10 @@ def run(data, extended):
     result["oc"] = joint.timing(r, g)
     result["external"] = physics.check(data["external"], g)
     result["physics"] = physics.mass(g, grid[15]["0.0"])
+    # Prior analyst's sharpness exclusion. This is a sensitivity check only.
+    legacy = r[r.id != 214529131]
+    assert len(legacy) == len(r) - 1
+    result["sharpness_check"] = joint.compare(legacy, jack=False)["v"][2]
     result["fits"] = {}
     for k, v in fits.items():
         keep = ("ground", "steady", "wobble", "free", "free0")
@@ -192,6 +196,20 @@ def check(a, b, path=""):
         assert len(a) == len(b)
         for x, y in zip(a, b):
             check(x, y, path)
+    elif path.startswith("/outer/") and path.endswith("/v"):
+        # The linear ephemeris and a long-period sine have correlated
+        # coefficients. Compare what they actually predict over the baseline.
+        from clocks import P0, phase
+
+        years = int(path.split("/")[2])
+        t = np.linspace(55236, 60949, 500)
+        np.testing.assert_allclose(
+            phase(t, a, years) * P0, phase(t, b, years) * P0, rtol=0, atol=0.02, err_msg=path
+        )
+        np.testing.assert_array_equal(np.asarray(a)[[2, 5]], np.asarray(b)[[2, 5]])
+    elif path == "/fits/gaia/range":
+        # The shortest single-survey deletion fits have shallow minima.
+        np.testing.assert_allclose(a, b, rtol=0, atol=0.001, err_msg=path)
     elif isinstance(b, (str, int, bool)) or b is None:
         assert a == b, (path, a, b)
     else:
