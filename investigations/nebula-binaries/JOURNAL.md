@@ -224,3 +224,14 @@ for bitmasks, valid JSON and deterministic sort keys ending in `source_id`.
 and I'll run `git diff --check` before opening anything. Amendments to this
 section get appended below with their date and reason. The frozen text above
 doesn't get edited.
+
+### Amendment 1 · 27 December 2026, after the sample build, before any outcome
+
+The union came out at 2,389 sources, and 83 of them have no probable DR4 match.
+Thirty-nine of those 83 still carry their EDR3 identifier in
+`dr3_neighbourhood`, just without the probable flag, usually because the
+source moved or split. The frozen primary sample stays at the 2,306 probable
+matches. I'll query the 39 same-identifier sources as a labelled sensitivity
+set and report anything found there separately, so a reader can see what the
+strict mapping cost us. Nothing from that set can join the headline census,
+the alignment test or Part B.
