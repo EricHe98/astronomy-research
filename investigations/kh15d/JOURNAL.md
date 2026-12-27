@@ -35,3 +35,7 @@ The forest of lines gives centers near (−16, +61) in UVES 2001 Dec 14 and (−
 ## Retrospective checks after inspecting the fits
 
 Lithium did not settle the interpretation. Before comparing the weak night in more detail, keep its two-peak fit out of the orbit test. At the actual Keck March 10 noise level, inject the single-star standard profile twice at **each** published geometry's velocities with a red-to-blue peak ratio of 1, 1/2 or 1/4. Ask how often a trough as weak as observed is possible, conditional on width and peak height. No new selection or significance test. Also exclude the region of Herbst et al.'s published correlation by dropping complete wavelength blocks (the 6440–6450 Å band plus a velocity margin) on all three nights. Compare this to the two unseeded half-spectrum searches. Reproduction on different lines is a control for dependence on that spectral interval, not a new eclipse.
+
+### Spatial control before extracting off-axis correlations
+
+The 2004 Keck pointing headers differ by several arcseconds from today's coordinates. The two-dimensional C5 frames have the same 7″ slit, 1×2 binning and rotator setting near 90°. A superposed neighbor at a different position along the slit could create a second spectrum. Test the two *already fitted* velocities on the same trace at offsets −6, −4, −2, 0, +2, +4 and +6 binned pixels, keeping the sky strips fixed. An off-center signal would weaken association. This cannot exclude an unresolved interloper or photons scattered inside the seeing disk.
