@@ -2,7 +2,7 @@
 
 import numpy as np, pandas as pd
 from scipy.optimize import minimize_scalar
-from clocks import C
+from clocks import C, distinct
 from scipy.optimize import least_squares
 
 from pathlib import Path
@@ -102,10 +102,11 @@ def broad(d, floor=12, extra=10, high=80, n=24, os=10):
     k = np.flatnonzero(
         (pow >= np.r_[-np.inf, pow[:-1]]) & (pow >= np.r_[pow[1:], -np.inf])
     )
-    return sorted(
+    ranked = sorted(
         [solve(d, 1440 / grid[j], floor, extra) for j in k[np.argsort(-pow[k])[:n]]],
         key=lambda z: z[-1],
     )
+    return distinct(ranked, lambda z: z[0][0], np.ptp(t))
 
 
 def amp(x):
@@ -131,3 +132,61 @@ def swing(d):
     w = 1 / (d.err.values**2 + 100)
     g = np.where(k, -w / w[k].sum(), w / w[~k].sum())
     return g @ d.v, np.sqrt(g @ cov(d) @ g)
+
+
+def early_test(x, early, primary):
+    # A single 2000 night has no absolute leverage with a free zero point.
+    # Integrate a common N(0,sigma^2) velocity shift into its covariance.
+    d = pd.concat([x, early], ignore_index=True)
+    z = d.site.eq("I").to_numpy(float)
+    w = 1 / (early.err.to_numpy()**2 + 100)
+    v = np.average(early.v, weights=w)
+    expected = np.average(basis(early, primary["P"]) @ primary["coeff"][1:4], weights=w)
+    out = dict(observed=v, expected=expected, sigma_no_offset=np.sqrt(144+1/w.sum()))
+    for sigma in (0, 20, 50):
+        L = np.linalg.inv(np.linalg.cholesky(cov(d) + sigma**2 * np.outer(z, z)))
+        y = L @ d.v.to_numpy()
+
+        def cost(p):
+            X = L @ basis(d, p)
+            return np.sum((y - X @ np.linalg.lstsq(X, y, rcond=None)[0])**2)
+
+        modes = []
+        for center in (primary["P"], 2957.86):
+            grid = np.arange(center-1.3, center+1.3, 0.005)
+            chi = np.array([cost(p) for p in grid])
+            for i in np.where((chi[1:-1] < chi[:-2]) & (chi[1:-1] < chi[2:]))[0] + 1:
+                r = minimize_scalar(lambda dp: cost(grid[i]+dp), bounds=(-.005,.005),
+                                    method="bounded", options={"xatol": 1e-9})
+                assert r.success
+                modes.append([grid[i]+r.x, r.fun])
+        out[str(sigma)] = sorted(modes, key=lambda a:a[1])
+    return out
+
+
+def eccentric(x, primary):
+    # Local Kepler fit in e cos(omega), e sin(omega), mean longitude at epoch.
+    # Average across each integration with Gaussian quadrature.
+    u = primary["coeff"]
+    node, wt = np.polynomial.legendre.leggauss(8)
+    dt = (x.time.to_numpy()[:,None]-59933)*1440 + x.s.to_numpy()[:,None]*node/120
+    L = np.linalg.inv(np.linalg.cholesky(cov(x)))
+    offsets = basis(x, u[0])[:, [0,3,4]]
+
+    def resid(z):
+        period, k, lon, h, g = z[:5]
+        e, omega = np.hypot(h,g), np.arctan2(g,h)
+        mean = 2*np.pi*dt/period + lon - omega
+        E = mean.copy()
+        for _ in range(8):
+            E -= (E-e*np.sin(E)-mean)/(1-e*np.cos(E))
+        anomaly = np.arctan2(np.sqrt(1-e**2)*np.sin(E), np.cos(E)-e)
+        velocity = k*((np.cos(anomaly+omega)+h) @ wt)/2
+        return L @ (x.v.to_numpy()-velocity-offsets @ z[5:])
+
+    init = [u[0], primary["K"], np.arctan2(-u[2],u[3]), 0.,0.,u[1],*u[4:]]
+    assert np.isclose(np.sum(resid(init)**2), primary["chi"])
+    r = least_squares(resid, init, bounds=([u[0]-1,0,-7,-.6,-.6]+[-np.inf]*3,
+                                           [u[0]+1,300,7,.6,.6]+[np.inf]*3))
+    assert r.success
+    return [np.hypot(*r.x[3:5]), primary["chi"] - 2*r.cost]

@@ -1,9 +1,11 @@
 from forecast import HERE, swing
+import json
 import numpy as np
 import matplotlib.pyplot as plt
 
 
-def plot(x, out):
+def plot(x):
+    out = json.loads((HERE / "checks.json").read_text())
     fig, (a, b) = plt.subplots(
         1, 2, figsize=(11, 4.5), width_ratios=[1.22, 1], layout="constrained"
     )
@@ -34,7 +36,7 @@ def plot(x, out):
             alpha=0.86,
         )
     a.set(
-        xlabel="Phase on the 46.52 h fit",
+        xlabel=f"Phase on the {k['P']/60:.2f} h joint fit",
         ylabel="Velocity relative to fitted offset (km/s)",
         xlim=(-0.03, 1.03),
     )
@@ -44,7 +46,7 @@ def plot(x, out):
     for j, s in enumerate(["B", "D"]):
         v, e = swing(x[x.site == s])
         b.errorbar(
-            j - 0.21,
+            j - 0.285,
             v,
             e,
             color=dark,
@@ -52,11 +54,13 @@ def plot(x, out):
             capsize=4,
             label="Observed" if not j else None,
         )
-        for i, (c, p) in enumerate([(blue, "46.52 h"), (orange, "49.29 h")]):
-            r = out["Sloan"][i]
+        for i, (c, minutes) in enumerate([(blue, 2791), (orange, 2958), ("#77589c", 948)]):
+            r = min(out["Sloan"], key=lambda row: abs(row["P"] - minutes))
+            assert abs(r["P"] - minutes) < 2
+            p = f"{r['P']/60:.2f} h"
             _, lo, mid, hi = r[s]
             b.errorbar(
-                j + 0.04 + 0.21 * i,
+                j - 0.095 + 0.19 * i,
                 mid,
                 yerr=[[mid - lo], [hi - mid]],
                 fmt="s",
@@ -70,9 +74,9 @@ def plot(x, out):
         xticklabels=["BOSS • 1 day apart", "DESI • 36 days apart"],
         ylabel="Second velocity minus first (km/s)",
         xlim=(-0.46, 1.46),
-        ylim=(-245, 215),
+        ylim=(-255, 275),
     )
-    b.legend(frameon=False, fontsize=8, ncol=3, loc="upper right")
+    b.legend(frameon=False, fontsize=8, ncol=4, loc="upper center", title="Sloan-only forecasts vs measured changes", title_fontsize=9, columnspacing=0.7, handletextpad=0.3)
     b.set_title("B   Which way did the velocity change?", loc="left", weight="bold")
     for ax in [a, b]:
         ax.spines[["top", "right"]].set_visible(False)

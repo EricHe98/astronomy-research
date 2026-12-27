@@ -1,6 +1,5 @@
 from pathlib import Path
 from astropy.io import fits
-from pypdf import PdfReader
 import pandas as pd, numpy as np, re, io, os
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -10,6 +9,7 @@ spectra = Path(os.getenv("WD_DESI", old / "wd-fast/spectra"))
 
 
 def data():
+    from pypdf import PdfReader
     txt = "\n".join(p.extract_text() for p in PdfReader(C / "2509.02906.pdf").pages)
     rows = re.findall(r"(?m)^(\d{18,19}) (J\d{4}[+−-]\d{4}) (\S+)", txt)
     assert len(rows) == 63

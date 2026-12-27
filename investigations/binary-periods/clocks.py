@@ -91,6 +91,15 @@ def evaluate(t, s, v, w, g, f):
     return A * xv + B * yv, np.hypot(A, B)
 
 
+def distinct(ranked, period, baseline):
+    """Collapse numerical copies, keeping nearby independent cycle counts."""
+    out = []
+    for r in ranked:
+        if all(abs(1440 / period(r) - 1440 / period(q)) * baseline > 1e-4 for q in out):
+            out.append(r)
+    return out
+
+
 def fit(d, os=8, lo=0.5, hi=80, noise=15, top=8):
     d = d.copy()
     t = d.time.values
@@ -126,7 +135,7 @@ def fit(d, os=8, lo=0.5, hi=80, noise=15, top=8):
         ).x
         gain, K = calc([f + delta])
         arr.append((1440 / (f + delta), null - gain[0], K[0]))
-    return null, sorted(arr, key=lambda u: u[1])[:top]
+    return null, distinct(sorted(arr, key=lambda u: u[1]), lambda q: q[0], np.ptp(t))[:top]
 
 
 def search(rv, ids, output):
@@ -141,7 +150,7 @@ def search(rv, ids, output):
             name=d.name.iloc[0],
             n=len(d),
             days=len(set(np.floor(d.time))),
-            desi=(d.site == "D").sum(),
+            desi_used=(d.site == "D").sum(),
             null=null,
             p=peaks[0][0],
             chi=peaks[0][1],

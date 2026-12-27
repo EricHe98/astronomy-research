@@ -9,7 +9,8 @@ def calibrate(d, nsim=64):
     step = 1 / (12 * np.ptp(t))
     s = d.s.values / 86400
     w = 1 / (d.err.values**2 + 225)
-    rng = np.random.default_rng(3190 + len(d))
+    assert d.id.nunique() == 1
+    rng = np.random.default_rng([3190, int(d.id.iloc[0])])
     p = np.exp(rng.uniform(np.log(30), np.log(480), nsim))
     f0 = 1440 / p
     phase = rng.uniform(-np.pi, np.pi, len(p))
