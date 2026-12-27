@@ -14,12 +14,18 @@ C = Path("../../data/cache/cepheids")
 C.mkdir(parents=True, exist_ok=True)
 ESA = "https://gea.esac.esa.int/"
 IDS = {
- "V1334": "1964855904803120640", "SU":"2031776202613700480", "V350":"4080122796947250176",
- "FN":"5307761545524640256",
+    "V1334": "1964855904803120640",
+    "SU": "2031776202613700480",
+    "V350": "4080122796947250176",
+    "FN": "5307761545524640256",
 }
 
 
+USED = set()
+
+
 def download(p, url, params, token, timeout=230):
+    USED.add(p)
     if not p.exists():
         for i in range(8):
             try:
@@ -43,12 +49,17 @@ def download(p, url, params, token, timeout=230):
 
 
 def tap(name, sql):
+    path = C / (name + ".csv")
+    query = path.with_suffix(".adql")
+    if query.exists() and query.read_text(encoding="utf8") != sql:
+        raise ValueError(f"Stale SQL cache for {name}. Use a fresh cache.")
     p = download(
-        C / (name + ".csv"),
+        path,
         ESA + "tap-server/tap/sync",
         dict(REQUEST="doQuery", LANG="ADQL", QUERY=sql, FORMAT="csv"),
         b"source_id",
     )
+    query.write_text(sql, encoding="utf8")
     return pd.read_csv(p, dtype={"source_id": str})
 
 
@@ -71,6 +82,7 @@ def meta(name):
 
 def data(ids, kind="EPOCH_ASTROMETRY"):
     from hashlib import sha256
+
     code = kind + "_" + sha256(",".join(ids).encode()).hexdigest()[:20]
     p = download(
         C / (code + ".bin"),
@@ -169,3 +181,140 @@ def packets(ids, photo=None):
     return {sid: reduce_scan(b, photo) for sid, b in d.groupby("source_id")}
 
 
+def archive():
+    import json
+    from hashlib import sha256
+
+    USED.clear()
+
+    import eso
+
+    ids = list(IDS.values())
+    group = ",".join(ids)
+    fn = IDS["FN"]
+    rv = data([fn], "EPOCH_PARAMETERS_RVS_SINGLE")
+    assert len(rv) == 32 and rv.rv_validity_flag.all()
+    out = {
+        "rv": rv[["obs_time_rv", "radial_velocity", "radial_velocity_error"]].to_numpy()
+        + [55197.5, 0, 0]
+    }
+    counts = {}
+    for subset in [ids[:3], [fn]]:
+        ph = data(subset, "EPOCH_PHOTOMETRY")
+        raw = data(subset)
+        for k, i in IDS.items():
+            if i not in subset:
+                continue
+            g = raw[raw.source_id == i]
+            counts[k] = [len(g), len(ph[ph.source_id == i])]
+            out[k] = reduce_scan(g, ph)
+    src = tap("src", f"SELECT * FROM gaiadr4.gaia_source WHERE source_id IN ({group})")
+    orb = tap("nss", f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id IN ({group})")
+    cols = [
+        "source_id",
+        "solution_type",
+        "period",
+        "period_error",
+        "eccentricity",
+        "inclination",
+        "inclination_error",
+        "pos_ascending_node",
+        "arg_periastron",
+        "semi_major_axis",
+        "semi_major_axis_error",
+        "parallax",
+        "parallax_error",
+    ]
+    var = tap("vari_cepheid", f"SELECT * FROM gaiadr4.vari_cepheid WHERE source_id = {fn}")
+    field = tap(
+        "field",
+        "select source_id,ra,dec,phot_g_mean_mag,bp_rp from gaiadr4.gaia_source where 1=contains(point('ICRS',ra,dec),circle('ICRS',147.17282,-55.51953,0.00556))",
+    )
+    assert set(src.source_id) == set(orb.source_id) == set(ids)
+    assert var.source_id.tolist() == [fn]
+
+    def rows(d):
+        return json.loads(d.to_json(orient="records", double_precision=15))
+
+    info = src[
+        [
+            "source_id",
+            "ra",
+            "dec",
+            "phot_g_mean_mag",
+            "bp_rp",
+            "ipd_frac_multi_peak",
+            "tentative_parallax_bias",
+            "blended",
+        ]
+    ]
+    target = info[info.source_id == fn].iloc[0]
+    assert abs(target.ra - 147.17288) < 0.0002 and abs(target.dec + 55.51956) < 0.0002
+    control = meta("FN")
+    fs = list(control.source_id)
+    md_controls = {}
+    for name, tbl in [
+        ("c_nss", "nss_two_body_orbit"),
+        ("c_src", "gaia_source"),
+        ("c_acc", "nss_acceleration_astro"),
+    ]:
+        raw = tap(name, f"select * from gaiadr4.{tbl} where source_id in ({','.join(fs)})")
+        use = [
+            "source_id",
+            "solution_type",
+            "period",
+            "period_error",
+            "ipd_frac_multi_peak",
+            "ruwe",
+            "semi_minor_axis",
+            "semi_major_axis",
+            "gof",
+        ]
+        md_controls[name] = rows(raw[raw.columns.intersection(use)])
+    assert all(set(r["source_id"] for r in v) <= set(fs) for v in md_controls.values())
+    assert len(md_controls["c_src"]) == len(fs)
+    samples = {}
+    for i in range(0, len(fs), 6):
+        samples.update(packets(fs[i : i + 6]))
+    for i, s in enumerate(fs):
+        out[f"field{i}"] = samples[s][:, :9]
+    assert np.isfinite(out["rv"]).all()
+    md = dict(
+        field_check=md_controls,
+        ids=IDS,
+        counts=counts,
+        orbits=rows(orb[cols]),
+        sources=rows(info),
+        nearby=rows(field),
+        photometry=rows(
+            var[
+                [
+                    "source_id",
+                    "type_best_classification",
+                    "mode_best_classification",
+                    "fund_freq1",
+                    "peak_to_peak_g",
+                ]
+            ]
+        ),
+        controls=rows(control[["source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "metric"]]),
+    )
+    mass = tap("masses", f"select * from gaiadr4.nss_masses where source_id = {fn}")
+    md["prior"] = rows(
+        mass[["source_id", "m1", "m1_lower", "m1_upper", "m2", "m2_lower", "m2_upper", "m1_ref"]]
+    )
+    out.update(eso.extract(C, download))
+    md["download_sha256"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(USED)}
+    out["meta"] = json.dumps(md, allow_nan=False)
+    return out
+
+
+if __name__ == "__main__":
+    import argparse
+
+    arg = argparse.ArgumentParser()
+    arg.add_argument("destination", type=Path)
+    path = arg.parse_args().destination
+    if path.exists():
+        raise FileExistsError(path)
+    np.savez_compressed(path, **archive())
