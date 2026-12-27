@@ -279,6 +279,31 @@ def annual(gd, tag, band, year):
     ]
 
 
+def harmonic(t, y, dt, ground=None):
+    """Add twice the beat to the four-frequency fit, preserving the original estimates."""
+    from timing import DAY, ORB, phase, orbit, trig
+
+    x, v = design(t, y, dt, ground)
+    a = trig(2 * (phase(t, H) - orbit(t))) * np.sinc(2 * dt * (1 / H[1] - 1 / ORB) / DAY)
+    a = center(t, a) if ground is None else a / ground["e"][:, None]
+    b, cuts = coef(t, np.column_stack([x, a]), v, n=2)
+    z = complex(*b)
+    return [abs(z), jk(np.linalg.norm(cuts, axis=1)), turn(z)]
+
+
+def seasonal(gd):
+    """Exploratory signed g means and fitted fast amplitudes. Equal weight per year."""
+    from scipy.stats import spearmanr
+
+    rows = []
+    for year in range(2018, 2027):
+        a, n = [annual(gd, tag, "g", year) for tag in ["curve", "neighbor"]]
+        v = features(gfit(a)[0])
+        rows.append([year, a["f"].mean(), *v[:2], n["f"].mean(), v[1]/a["f"].mean()])
+    data = np.array(rows)
+    return data, [np.corrcoef(data[:,1], data[:,3])[0,1],
+                  spearmanr(data[:,1], data[:,3]).statistic, np.corrcoef(data[:,1], data[:,2])[0,1]]
+
 def long_test(gd):
     """Descriptive coherence of spin + beat, allowing time-varying slow light.
 

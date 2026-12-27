@@ -73,16 +73,28 @@ def archive(a):
             "beat_peak_cycles",
             "ratio",
             "ratio_scale",
-            "beat_alt_reduction",
+            "beat_alt_reduction", "spin_minus_2orb", "spin_minus_2orb_SE",
+            "spin_minus_2orb_peak_cycles", "spin_plus_orb", "spin_plus_orb_SE",
+            "spin_plus_orb_peak_cycles", "twice_beat", "twice_beat_SE", "twice_beat_peak_cycles",
+            "mean_g", "neighbor_mean_g",
         ]
     )
 
-    def add(src, key, n, unit, v, e, ratio="", scale="", alt=""):
-        nums = [v[0], e[0], v[1], e[1], v[4], v[5], ratio, scale, alt]
+    def add(src, key, n, unit, v, e, ratio="", scale="", alt="", sample=None, means=("", "")):
+        if unit == "e/s":
+            harmonic = m.harmonic(*series(tess, key))
+            near(harmonic[:2], {67:[1.766,.387],94:[3.204,.430],104:[1.291,.098]}[key],.001)
+        else:
+            harmonic = m.harmonic(sample["t"], sample["f"], 90, sample)
+        nums = [v[0], e[0], v[1], e[1], v[4], v[5], ratio, scale, alt,
+                v[2], e[2], v[6], v[3], e[3], v[7], *harmonic, *means]
         wr.writerow([src, key, n, unit] + ["" if x == "" else f"{x:.6f}" for x in nums])
 
     tess, gd = a
+    ratios, scales = [], []
     for s, n, v, e, fl, h, r in m.tess_rows(tess):
+        ratios.append(v[8])
+        scales.append(fl)
         add("TESS", s, n, "e/s", v, e, v[8], fl)
         print(s, "TESS, day SE", v, e, "ratio scale, halves, variants", fl, h, r)
         near(v[8], {67: 0.17972, 94: 1.12842, 104: 0.35332}[s], 0.00008)
@@ -90,9 +102,16 @@ def archive(a):
         for tag in ["curve", "neighbor", "sub"]:
             p = m.asn(gd, tag, np.mean(m.window(tess, s)))
             b, k = m.gfit(p)
-            add(tag + " g", f"S{s} +/-60d", len(p), "mJy", m.features(b), m.error(b, k))
+            add(tag + " g", f"S{s} +/-60d", len(p), "mJy", m.features(b), m.error(b, k), sample=p)
+    near(ratios[1] - np.array(ratios[::2]), [.949, .775], .001)
+    near(np.hypot(scales[1], scales[::2]), [.165, .178], .001)
+    annual, corr = m.seasonal(gd)
+    near(corr, [.889, .900, -.144], .001)
+    print("g annual flux, spin, beat, neighbor and fractional beat", annual, corr)
     for band, yr, n, v, e, w in m.history(gd):
-        add("ASAS-SN " + band, yr, n, "mJy", v, e, alt=w[1])
+        means = annual[yr-2018,[1,4]] if band=="g" and yr>=2018 else ("","")
+        add("ASAS-SN " + band, yr, n, "mJy", v, e, alt=w[1],
+            sample=m.annual(gd,"curve",band,yr), means=means)
     return f.getvalue()
 
 
@@ -146,6 +165,7 @@ def report(tess, gd, detail):
     v = m.features(central[1][0])
     near(v[[0, 1, 5]], [0.0377, 0.0935, 0.3194], 0.0001)
     near(tests[0][0], [1.8351, 0.0800, 0.0774], 0.0001)
+    near(tests[0][1][-1], .01650, .0001)
     print(
         "ground projected ratio, projected flux, absolute flux contrasts vs pooled, 2023, 2026",
         tests,
@@ -180,7 +200,7 @@ def report(tess, gd, detail):
     for d in [7, 14]:
         print("sign block", d, m.randomize(a["t"], *m.design(a["t"], a["f"], 90, a), days=d))
     alias = m.aliases(a["t"], a["f"], 90, 1, a)
-    assert alias[0, 1] > 44 and alias[1, 3] < 5.1
+    near([alias[0,1], alias[1,3]], [44.152, 5.052], .001)
     print("ground alias", alias)
     print("expanded sidebands", m.features(m.extra(a["t"], a["f"], 90, a)))
     for duration in (75, 90, 105):

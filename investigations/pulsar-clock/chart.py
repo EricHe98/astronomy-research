@@ -38,19 +38,12 @@ def folded(a):
     g = np.floor(t)
     use = np.ones(len(t), bool)
     err = jk(np.array([curve(g != i) for i in np.unique(g)]))
-    # Rival frequency reflected through the 200 s sampling rate. Refit all nuisance terms.
-    mirror = 432 - (1 / np.sqrt(H[1] ** 2 + 4 * H[2] * (t.mean() - H[0])) - 1 / ORB)
-    alias = trig((t - t.mean()) * mirror) / e[:, None]
-    alt = regress(np.column_stack([nuisance, alias]), y)[0]
-    # Compare in the very same residuals, including the difference in fitted nuisance terms.
     b = regress(x, y)[0]
-    fake = (alias @ alt[-2:] + nuisance @ (alt[:-2] - np.delete(b, j))) * e
     u = np.linspace(0, 1, 400)
     return (
         np.arange(0.05, 1, 0.1),
         curve(use),
         err,
-        bins(fake, use),
         u,
         trig(u) @ b[j] * np.sinc(90 * (1 / H[1] - 1 / ORB) / 86400),
     )
@@ -82,7 +75,7 @@ def chart(z, gd, path):
     fig.text(
         0.066,
         0.943,
-        "J1912−4410   /   A second pulse grew as strong as the spin pulse",
+        "J1912−4410   /   The fundamental beat grew stronger in 2025",
         fontsize=21,
         weight="bold",
     )
@@ -93,7 +86,7 @@ def chart(z, gd, path):
         fontsize=12,
         color=GREY,
     )
-    head(0.066, 0.842, "A    Two pulses in the same TESS passband")
+    head(0.066, 0.842, "A    Fundamental amplitudes in one TESS band")
     ax = fig.add_axes([0.076, 0.566, 0.39, 0.246])
     rows = list(tess_rows(z))
     ax.axhline(1, ls="--", color=GREY, lw=1.3)
@@ -128,10 +121,9 @@ def chart(z, gd, path):
     head(0.548, 0.842, "B    Ground observers saw the same 2025 peak")
     ax = fig.add_axes([0.562, 0.566, 0.398, 0.246])
     a = asn(gd, "curve", np.mean(window(z, 94)))
-    x, y, e, alt, u, line = folded(a)
+    x, y, e, u, line = folded(a)
     ax.axvline(0.318406, color="#c77e5e", alpha=0.7, lw=1.6, label="TESS peak")
     ax.plot(u, line, color=RUST, lw=2.3, label="326.6 s fit")
-    ax.plot(x, alt, "--", color=GREY, lw=1.7, label="516 s alias")
     ax.errorbar(x, y, e, fmt="o", color=INK, ms=5, capsize=3, lw=1.2, label="ASAS-SN g")
     ax.set(
         xlim=(0, 1),
@@ -143,14 +135,14 @@ def chart(z, gd, path):
         frameon=False,
         loc="upper center",
         fontsize=8.8,
-        ncol=4,
+        ncol=3,
         columnspacing=1.05,
         handlelength=1.65,
     )
     fig.text(
         0.562,
         0.504,
-        "Beat phase in cycles  ·  260 measurements within 60 days of the sector midpoint",
+        "Fit scores  •  326.6 s beat 44.2   /   best 516 s alias 5.1   •   260 measurements",
         color=GREY,
         fontsize=9.3,
     )
@@ -159,7 +151,7 @@ def chart(z, gd, path):
     for i, filt in enumerate(["V", "g"]):
         rec = [a for a in history(gd) if a[0] == filt]
         for k, label, col in [(1, "Beat", RUST), (0, "Spin", BLUE)]:
-            years = [r[1] + (i - 0.5) * 0.25 + (1 - 2 * k) * 0.09 for r in rec]
+            years = [r[1] + 0.5 + (i - 0.5) * 0.25 + (1 - 2 * k) * 0.09 for r in rec]
             ys = [r[3][k] for r in rec]
             errs = [max(r[4][k], abs(r[5][k] - r[3][k])) for r in rec]
             ax.errorbar(
@@ -179,7 +171,7 @@ def chart(z, gd, path):
         ylim=(0, 0.245),
         xticks=np.arange(2014, 2027, 2),
         ylabel="ASAS-SN semiamplitude  (mJy)",
-        xlim=(2013.35, 2026.75),
+        xlim=(2013.9, 2027.15),
     )
     ax.legend(frameon=False, ncol=2, fontsize=9.5, loc="upper right")
     fig.text(
@@ -196,7 +188,7 @@ def chart(z, gd, path):
         ax = fig.add_axes([0.548 + 0.176 * i, 0.141, 0.173, 0.262])
         ax.grid(False)
         im = ax.imshow(
-            maps[i], vmin=-0.12, vmax=1.0, origin="lower", cmap="magma", interpolation="nearest"
+            maps[i], vmin=-0.25, vmax=1.0, origin="lower", cmap="magma", interpolation="nearest"
         )
         ax.plot(x0, y0, "+", ms=19, lw=1.2, mew=1.1, color="white")
         ax.scatter(*centres[i], s=120, edgecolor="#77e7f4", facecolor="none", lw=1.4)
@@ -217,7 +209,7 @@ def chart(z, gd, path):
     fig.text(
         0.55,
         0.075,
-        "TESS cannot resolve the faint star 7.6″ north of J1912.",
+        "TESS cannot resolve the faint star 7.6″ from J1912.",
         color=GREY,
         fontsize=9.5,
     )
