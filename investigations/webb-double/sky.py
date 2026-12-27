@@ -5,7 +5,7 @@ import numpy as np
 EPOCH = 57936.875
 RAD = np.pi / 180.0
 TAU = np.pi * 2
-AU = 1731.45684
+LIGHT_AU = 499.004784  # light seconds per AU
 
 
 def elements(p, e, w, tp):
@@ -23,7 +23,7 @@ def orbit(t, z):
     return x * np.cos(w) - y * np.sin(w), x * np.sin(w) + y * np.cos(w)
 
 
-def select(a, floor=.15, allccd=False):
+def select(a, floor=0.15, allccd=False):
     x = np.array(a).copy()
     if allccd:
         x[:, 3:5] = x[:, 6:8]
@@ -49,12 +49,12 @@ def fit(x, extra):
     return r @ r, v, r
 
 
-def scan(x):
+def scan(x, lo=100):
     A = plate(x) / x[:, 4, None]
     q = np.linalg.qr(A)[0]
     y = x[:, 3] / x[:, 4]
     r = y - q @ (q.T @ y)
-    f = np.linspace(1 / 2500, 1 / 100, 3601)
+    f = np.linspace(1 / 2500, 1 / lo, 3601 if lo == 100 else 30001)
     ph = TAU * f[:, None] * (x[:, 0] - EPOCH)
     H = np.stack([np.sin(ph), np.cos(ph)], axis=-1) / x[:, 4, None]
     B = np.concatenate([H * A[None, :, j, None] * x[None, :, 4, None] for j in [0, 1]], axis=-1)
@@ -139,11 +139,63 @@ def fit_orbit(x, W, nuis=None):
     return np.array([chi, p[4], abs(a), inc, (n / RAD + 180 * (a < 0)) % 360, gain]), e
 
 
+BENCH = {
+    "B1": (25.208958, 0.10166, 313.07, 51786.908, 61.56),
+    "B2": (57.32178, 0.30626, 357.40, 51353.813, 99.364),
+}
 
-BENCH={"B1":(25.208958,.10166,313.07,51786.908,61.56),"B2":(57.32178,.30626,357.40,51353.813,99.364)}
 
-def check_bench(a,k):
-    z=elements(*BENCH[k][:4])
-    for use in (False,True):
-        x=select(a,allccd=use)
-        print(k,len(x),np.round(np.median(x[:,4]),3),orient(x,z).round(3),fit_orbit(x,ti(x,z))[0].round(3))
+def check_bench(a, k):
+    z = elements(*BENCH[k][:4])
+    for use in (False, True):
+        x = select(a, allccd=use)
+        print(
+            k,
+            len(x),
+            np.round(np.median(x[:, 4]), 3),
+            orient(x, z).round(3),
+            fit_orbit(x, ti(x, z))[0].round(3),
+        )
+
+
+A = (382.6554, 0.2562, 307.910, 59513.0884)
+B = (385.4117, 0.1869, 312.712, 59515.6357)
+
+
+def des(x, spec=A):
+    return ti(x, elements(*spec))
+
+
+def quad(x):
+    return plate(x)[:, :2] * ((x[:, 0, None] - EPOCH) / 1000) ** 2
+
+
+def pole(x, spec=A, inc=32.0, nuis=None):
+    W = des(x, spec)
+    r, Z, b = linear(x, W, nuis)
+    ci = np.cos(inc * RAD)
+    H = Z[:, :2] + ci * Z[:, [3, 2]] * [1, -1]
+    t = np.linalg.lstsq(H, r, rcond=None)[0]
+    resid = r - H @ t
+    k = np.array([*t, -ci * t[1], ci * t[0]])
+    p = b[:, 0] - b[:, 1:] @ k
+    return np.r_[
+        resid @ resid,
+        p[4],
+        np.linalg.norm(t),
+        inc,
+        np.degrees(np.arctan2(*t[::-1])) % 360,
+        r @ r - resid @ resid,
+    ], resid
+
+
+def unique_visits(x):
+    # Several transit IDs can describe nearly the same crossing. Use one
+    # weight per group within one minute, retaining the largest error.
+    ix = np.flatnonzero(np.diff(x[:, 0]) > 1 / 1440) + 1
+    groups = np.split(x, ix)
+    for a in groups:
+        assert np.ptp(a[:, 1]) < 0.1 and np.ptp(a[:, 2]) < 0.001
+    m = np.stack([a.mean(axis=0) for a in groups])
+    m[:, 4] = [max(a[:, 4]) for a in groups]
+    return m

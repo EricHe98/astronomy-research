@@ -13,7 +13,7 @@ import requests
 C = Path("../../data/cache/webb")
 C.mkdir(parents=True, exist_ok=True)
 ESA = "https://gea.esac.esa.int/"
-IDS = {"HD": "1434752727380965760","B1":"292069737612587648","B2":"2067948245320365184"}
+IDS = {"HD": "1434752727380965760", "B1": "292069737612587648", "B2": "2067948245320365184"}
 USED = set()
 
 
@@ -174,46 +174,256 @@ def packets(ids, photo=None):
     return {sid: reduce_scan(b, photo) for sid, b in d.groupby("source_id")}
 
 
-
 def fields():
     import json
-    req={"service":"Mast.Caom.Filtered","params":{"columns":"obsid,obs_id,t_min,t_max,t_exptime,sequence_number,provenance_name,target_name,dataURL","filters":[{"paramName":"obs_collection","values":["TESS"]},{"paramName":"target_name","values":["198456033"]}]},"format":"json","pagesize":2000,"page":1}
-    path=download(C/"mast.json","https://mast.stsci.edu/api/v0/invoke",dict(request=json.dumps(req)),b'COMPLETE')
-    rows=json.loads(path.read_bytes())["data"]
-    expect={*range(14,27),40,41,*range(47,61),*range(73,87)}
-    out={}
+
+    req = {
+        "service": "Mast.Caom.Filtered",
+        "params": {
+            "columns": "obsid,obs_id,t_min,t_max,t_exptime,sequence_number,provenance_name,target_name,dataURL",
+            "filters": [
+                {"paramName": "obs_collection", "values": ["TESS"]},
+                {"paramName": "target_name", "values": ["198456033"]},
+            ],
+        },
+        "format": "json",
+        "pagesize": 2000,
+        "page": 1,
+    }
+    path = download(
+        C / "mast.json",
+        "https://mast.stsci.edu/api/v0/invoke",
+        dict(request=json.dumps(req)),
+        b"COMPLETE",
+    )
+    rows = json.loads(path.read_bytes())["data"]
+    expect = {*range(14, 27), 40, 41, *range(47, 61), *range(73, 87)}
+    out = {}
     for r in rows:
-        s=r["sequence_number"]
-        name=(r['dataURL']or'').split('/')[-1]
-        if s not in expect or r['t_exptime']!=120 or not name.endswith('_lc.fits'):continue
-        assert r["target_name"]=="198456033" and r["provenance_name"]=="SPOC"
+        s = r["sequence_number"]
+        name = (r["dataURL"] or "").split("/")[-1]
+        if s not in expect or r["t_exptime"] != 120 or not name.endswith("_lc.fits"):
+            continue
+        assert r["target_name"] == "198456033" and r["provenance_name"] == "SPOC"
         assert s not in out
-        out[s]=name
-    assert set(out)==expect
+        out[s] = name
+    assert set(out) == expect
     return dict(sorted(out.items()))
 
+
 def tess(item):
-    from astropy.io import fits
     from hashlib import sha256
-    s,name=item
-    url=f'https://stpubdata.s3.amazonaws.com/tess/public/tid/s{s:04d}/0000/0001/9845/6033/{name}'
-    p=download(C/name,url,{},b"SIMPLE")
+
+    from astropy.io import fits
+
+    s, name = item
+    url = f"https://stpubdata.s3.amazonaws.com/tess/public/tid/s{s:04d}/0000/0001/9845/6033/{name}"
+    p = download(C / name, url, {}, b"SIMPLE")
     with fits.open(p) as h:
-        assert h[0].header["TICID"]==198456033 and h[0].header["SECTOR"]==s
-        assert h[1].header["BJDREFI"]==2457000 and h[1].header["TIMESYS"]=="TDB"
-        arr=np.array([h[1].data[k]for k in ["TIME","PDCSAP_FLUX","PDCSAP_FLUX_ERR","SAP_FLUX","QUALITY"]],dtype='<f8').T
-    good=(arr[:,4]==0)&np.isfinite(arr[:,:3]).all(axis=1)&(arr[:,2]>0)
-    z=arr[good,:4].copy()
-    assert len(z)>100 and np.all(np.diff(z[:,0])>0)
-    sha=sha256(z.tobytes()).hexdigest()
-    for j in [1,3]:
-        m=np.nanmedian(z[:,j])
-        if j==1:z[:,2]*=1.e6/m
-        z[:,j]=1.e6*(z[:,j]/m-1)
-    return np.c_[z,np.full(len(z),s)], [name,len(arr),len(z),sha]
+        assert h[0].header["TICID"] == 198456033 and h[0].header["SECTOR"] == s
+        assert h[1].header["BJDREFI"] == 2457000 and h[1].header["TIMESYS"] == "TDB"
+        arr = np.array(
+            [
+                h[1].data[k]
+                for k in ["TIME", "PDCSAP_FLUX", "PDCSAP_FLUX_ERR", "SAP_FLUX", "QUALITY"]
+            ],
+            dtype="<f8",
+        ).T
+    good = (arr[:, 4] == 0) & np.isfinite(arr[:, :3]).all(axis=1) & (arr[:, 2] > 0)
+    z = arr[good, :4].copy()
+    assert len(z) > 100 and np.all(np.diff(z[:, 0]) > 0)
+    sha = sha256(z.tobytes()).hexdigest()
+    for j in [1, 3]:
+        m = np.nanmedian(z[:, j])
+        if j == 1:
+            z[:, 2] *= 1.0e6 / m
+        z[:, j] = 1.0e6 * (z[:, j] / m - 1)
+    return np.c_[z, np.full(len(z), s)], [name, len(arr), len(z), sha]
+
 
 def light():
     from concurrent.futures import ThreadPoolExecutor
+
     with ThreadPoolExecutor(5) as th:
-        z,records=zip(*th.map(tess, fields().items()))
-    return np.vstack(z),records
+        z, records = zip(*th.map(tess, fields().items()))
+    return np.vstack(z), records
+
+
+def speeds(sid):
+    from scipy.ndimage import gaussian_filter1d
+
+    d = data([sid], "EPOCH_PARAMETERS_RVS_SINGLE").sort_values("obs_time_rv")
+    f = data([sid], "EPOCH_SPECTRUM_RVS").set_index("transit_id").loc[d.transit_id]
+    assert d.transit_id.is_unique and len(d) == len(f) == 50
+    assert np.allclose(f.obs_time_rv, d.obs_time_rv, atol=1e-6, rtol=0)
+    assert d.rv_validity_flag.all() and not f.is_contaminated.any()
+    flux = np.array(list(map(vector, f.flux)))
+    assert flux.shape == (50, 961)
+    lam = 846 + np.arange(961) * 0.025
+    # First-order Doppler shifts of the mean profile. Three Ca+Paschen
+    # blends and one mostly hydrogen trough. Allow continuum slope and depth.
+    v = gaussian_filter1d(np.nanmedian(flux, axis=0), 1.5)
+    grad = -np.gradient(v, lam) * lam / 299792.458
+    windows = [
+        (lam > 846.4) & (lam < 869.6),
+        *[abs(lam - c) < 1.68 for c in (850.12, 854.45, 860.05, 866.5)],
+    ]
+    out = [
+        d.obs_time_rv + 55197.5,
+        d.radial_velocity,
+        d.radial_velocity_error,
+        d.rad_vel_bary_corr,
+        d.vbroad,
+        d.vbroad_error,
+    ]
+    for ok in windows:
+        w = lam[ok]
+        M = np.c_[grad[ok], np.ones(len(w)), w - w.mean(), v[ok]]
+        vals = []
+        for row in flux[:, ok] - v[ok]:
+            i = np.isfinite(row)
+            assert i.sum() > 0.9 * len(w)
+            vals.append(np.linalg.lstsq(M[i], row[i], rcond=None)[0][0])
+        out.append(vals)
+    return np.array(out).T
+
+
+def passband():
+    # MAST BOSZ 2024 R=500 ATLAS9 models (MARCS at 7250 K), solar mixture, zero microturbulence.
+    base = "https://archive.stsci.edu/hlsps/bosz/bosz2024/"
+    path = C.parent / "sizing45"
+    path.mkdir(parents=True, exist_ok=True)
+    p = download(
+        path / "pass.zip",
+        "https://anonftp.cosmos.esa.int/pub/GAIA_PUBLIC_DATA/Gaia_DR4/gaia-dr4-passbands-20261218.zip",
+        {},
+        b"PK",
+    )
+    with zipfile.ZipFile(p) as z:
+        band = np.loadtxt(
+            io.BytesIO(
+                z.read("gaia-dr4-passbands/GaiaDR4_G_GBP_GRP_Passbands/ExtPhotSystemDR4_v3.5.txt")
+            )
+        )
+    wave = download(path / "wave", base + "wavelength_grids/bosz2024_wave_r500.txt", {}, b"500")
+    x = np.loadtxt(wave) / 10  # angstrom to nm
+    h = np.interp(x, band[:, 0], np.where(band[:, 1] < 2, band[:, 1], 0), left=0, right=0)
+    ok = h > 0
+    out = []
+    for t in range(7250, 9251, 250):
+        for g in [4.0, 4.5]:
+            family = "mp" if t < 7500 else "ap"
+            name = f"bosz2024_{family}_t{t}_g+{g:.1f}_m+0.00_a+0.00_c+0.00_v0_r500_resam.txt.gz"
+            p = download(path / name, base + "r500/m+0.00/" + name, {}, b"\x1f\x8b")
+            f = np.loadtxt(p)[:, 0]
+            bb = x[ok] ** -5 / np.expm1(1.43877688e7 / (x[ok] * t))
+            weights = x[ok] * h[ok]
+
+            def photons(spec, shift=0):
+                return np.trapezoid(spec * weights * (x[ok] / 600) ** shift, x[ok])
+
+            out.append(
+                [
+                    t,
+                    g,
+                    *[1.0e6 * photons(f[ok], j) / t**4 for j in (0, -1, 1)],
+                    1.0e25 * photons(bb) / t**4,
+                ]
+            )
+    return np.array(out)
+
+
+def build():
+    import hashlib
+    import json
+
+    from coherent import normal
+    from timing import compress
+
+    target = IDS["HD"]
+    pool = meta("HD")
+    ids = pool.source_id.to_list()
+    scans = packets([target], data([target], "EPOCH_PHOTOMETRY"))
+    scans.update(packets([IDS["B1"], IDS["B2"]]))
+    for j in range(0, len(ids), 6):
+        scans.update(packets(ids[j : j + 6]))
+    assert len(scans) == 27
+    ar = {k: scans[v] for k, v in IDS.items()}
+    ar.update({f"C{j}": scans[sid] for j, sid in enumerate(ids)})
+    cat = {}
+    for name in [
+        "gaia_source",
+        "nss_two_body_orbit",
+        "nss_multiple_orbits",
+        "nss_acceleration_astro",
+        "vari_classifier_feature",
+    ]:
+        sql = f"select * from gaiadr4.{name} where source_id in ({','.join([*IDS.values(), *ids])})"
+        frame = tap(name, sql)
+        if name == "nss_two_body_orbit":
+            cols = "source_id solution_type period period_error eccentricity arg_periastron t_periastron pos_ascending_node inclination inclination_error semi_major_axis semi_major_axis_error parallax gof flags".split()
+            cat[name] = json.loads(frame[cols].to_json(orient="records", double_precision=12))
+        elif name == "gaia_source":
+            cols = "source_id ra dec phot_g_mean_mag bp_rp parallax parallax_error astrometric_gof_al ipd_frac_multi_peak".split()
+            cat[name] = json.loads(frame[cols].to_json(orient="records", double_precision=12))
+        else:
+            cat[name] = frame.source_id.to_list()
+    n = tap(
+        "neighbors",
+        "select source_id,ra,dec,phot_g_mean_mag,bp_rp from gaiadr4.gaia_source where 1=contains(point('ICRS',ra,dec),circle('ICRS',261.52007,58.65197,0.01)) order by phot_g_mean_mag",
+    )
+    assert n.iloc[0].source_id == target
+    nb = tap(
+        "neighbors_all",
+        "select * from gaiadr4.gaia_source where source_id in (" + ",".join(n.source_id) + ")",
+    )
+    cat["neighbors"] = json.loads(
+        nb[
+            "source_id ra dec phot_g_mean_mag parallax pmra pmdec visibility_periods_used ipd_gof_harmonic_amplitude phot_g_mean_flux_over_error".split()
+        ].to_json(orient="records", double_precision=12)
+    )
+    lightcurves, records = light()
+    ar.update(
+        clock=compress(lightcurves),
+        sap=compress(lightcurves, 3),
+        blocks=normal(lightcurves),
+        rv=speeds(target),
+        band=passband(),
+    )
+    assert all(np.isfinite(v).all() for v in ar.values())
+    meta_data = dict(
+        ids=IDS,
+        controls=ids,
+        tess=records,
+        catalogue=cat,
+        sha256={
+            p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(USED)
+            if p.suffix != ".fits"
+        },
+    )
+    ar["meta"] = json.dumps(meta_data, sort_keys=True, allow_nan=False)
+    np.savez_compressed(C / "rebuilt.npz", **ar)
+    with np.load("observations.npz", allow_pickle=False) as ref:
+        assert set(ar) == set(ref.files)
+        old = json.loads(str(ref["meta"]))
+        for key in ("ids", "controls", "tess"):
+            assert json.loads(ar["meta"])[key] == old[key], key
+        for name, rows in cat.items():
+
+            def ordered(records):
+                return sorted(json.dumps(r, sort_keys=True) for r in records)
+
+            assert ordered(rows) == ordered(old["catalogue"][name]), name
+        for key in ref.files:
+            if key != "meta":
+                np.testing.assert_allclose(ar[key], ref[key], rtol=1e-9, atol=2e-6, err_msg=key)
+        print("Verified TESS science digests, catalogue records and numerical arrays.")
+        print(
+            "Different container hashes",
+            [p for p, v in meta_data["sha256"].items() if old["sha256"].get(p) != v],
+        )
+
+
+if __name__ == "__main__":
+    build()
