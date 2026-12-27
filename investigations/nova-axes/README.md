@@ -2,9 +2,9 @@
 
 RS Ophiuchi erupts when a white dwarf collects gas from a red giant. One way to weigh the white dwarf is to watch how fast its gravity swings the giant around. **Which part of the rainbow you watch changes the answer.**
 
-On 35 nights the Very Large Telescope saw red absorption lines swing back and forth while a deep trough near magnesium stayed close to the system's average speed. The difference in orbital motion was **18.9 ± 1.3 km/s**. Before opening a second set of spectra, we [predicted the sign and approximate size](https://github.com/EricHe98/astronomy-research/commit/1bdad0eb6fffc1291220cb2cfd611d8000f7054c) of that difference. Four ARAS observers using other telescopes in later years gave **15.1 ± 3.0 km/s**. These are amplitudes, half the peak-to-peak swing.
+On 35 nights the Very Large Telescope saw red absorption lines swing back and forth while a deep trough near magnesium stayed close to the system's average speed. The difference in orbital motion was **18.9 ± 1.3 km/s**. Before opening a second set of spectra, we [predicted the sign and approximate size](https://github.com/EricHe98/astronomy-research/commit/1bdad0eb6fffc1291220cb2cfd611d8000f7054c) of that difference. A later series of 42 spectra contributed by four ARAS observers gave **15.1 ± 3.0 km/s**. These are amplitudes, half the peak-to-peak swing.
 
-**Probable** — including the slow feature pulls some estimates of the giant’s speed down. **Suggestive** — gas around the binary may produce part of the trough. Blended stellar absorption and emission can do this too. **Inconclusive** — the exact white-dwarf mass. The red lines could also overstate the motion of the giant’s center. Priority remains unresolved.
+**Probable** — including the slow feature pulls some estimates of the giant’s speed down. **Suggestive** — gas around the binary may produce part of the trough. Blended stellar absorption and emission can do this too. **Inconclusive** — the exact white-dwarf mass. The red lines could overstate the motion of the giant’s center. Priority remains unresolved.
 
 ![Opposite sides of the orbit show different motions near magnesium and calcium. The independent ARAS difference follows the predicted phase.](nova.png)
 
@@ -46,7 +46,7 @@ For a circular orbit, f = P K³/(2πG) = Mwd³ sin³(i)/(Mwd + Mgiant)². Varyin
 
 - Omitting one observer gives 13.5–16.2 km/s. The two main observers separately give 16.3 and 15.9. A single spectrum from FTE contributes no slope after fitting its offset.
 - None of 8,192 shuffled night phases matched the positive signal. That is a finite control count. Only six observing seasons contribute, including 27 spectra in 2020. All six season score contributions have the predicted sign, giving one equally extreme configuration in 64 sign flips under independent symmetric season errors.
-- The jackknife error rises from 2.2 by night to 2.9 by season. We add 0.84 from moving ordinary-star controls and 0.06 from switching wavelength corrections in quadrature. The 3.0 km/s total is an empirical uncertainty, with limited calibration of long-term effects. Direct calcium minus magnesium gives 16.5 km/s. A nearby blue-line comparison is less precise.
+- The jackknife error rises from 2.2 by night to 2.9 by season. We add 0.84 from moving ordinary-star controls and 0.06 from switching wavelength corrections in quadrature. The 3.0 km/s total is an empirical uncertainty, with limited calibration of long-term effects. Direct calcium minus magnesium gives 16.5 ± 4.5 km/s by season. A nearby blue-line comparison is less precise.
 - The decisive next test is simultaneous optical and infrared spectroscopy at both velocity extremes. If isolated photospheric lines share the slow trough’s motion, or resolving the blend erases the contrast, the case for gas outside the photosphere weakens. If red and infrared speeds diverge, do not use the red K alone for a mass.
 
 [Velocity table](velocities.csv) · [Decisions, failures and priority](JOURNAL.md) · [Offline replay, archive credits and column definitions](REPRODUCE.md)
