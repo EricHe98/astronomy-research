@@ -29,6 +29,8 @@ def cut(job):
                 return p
         except Exception as e:
             print(p.name, str(e)[:80])
+            if i == 1:
+                raise RuntimeError(f"TESSCut failed for {name} sector {sector}") from e
 
 
 import json
@@ -63,6 +65,8 @@ def download(names, start=27, end=1000):
         for n in coverage((k, targets[k]))
         if start <= n < end
     ]
+    if set(names) != {job[0] for job in jobs}:
+        raise ValueError("Empty sector list for a requested target")
     with ThreadPoolExecutor(4) as t:
         list(t.map(cut, jobs))
 
@@ -89,6 +93,8 @@ def spoc(job):
                 root, params={"list-type": "2", "prefix": prefix}, timeout=35
             )
             r.raise_for_status()
+            if "<ListBucketResult" not in r.text or "<IsTruncated>true" in r.text:
+                raise ValueError("Incomplete SPOC listing")
             keys = [
                 z
                 for z in re.findall("<Key>(.*?)</Key>", r.text)
@@ -105,6 +111,8 @@ def spoc(job):
             return
         except Exception as e:
             print(k, n, str(e)[:48])
+            if attempt == 2:
+                raise RuntimeError(f"SPOC lookup or download failed for {k} sector {n}") from e
 
 
 def high(names, start=27, end=1000):

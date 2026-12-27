@@ -16,7 +16,7 @@ def draw():
     u = fig.add_subplot(g[0, 0])
     v = fig.add_subplot(g[1, 0])
     r = fig.add_subplot(g[0, 1])
-    lower = g[1, 1].subgridspec(2, 2)
+    lower = g[1, 1].subgridspec(3, 2)
     blue = "#11638e"
     teal = "#008679"
     orange = "#c25a23"
@@ -31,16 +31,13 @@ def draw():
         )
         color = colors[n]
         name = ["81", "83", "85 • review"][n]
-        u.errorbar(
-            24 * b.t,
-            b.y,
-            yerr=b.se,
-            fmt=".-",
-            lw=1.2,
-            markersize=4,
-            color=color,
-            label=name,
-        )
+        # Do not join points across missing two-hour bins.
+        for j, (_, seg) in enumerate(b.groupby((b.index.to_series().diff()>1).cumsum())):
+            u.errorbar(24*seg.t, seg.y, yerr=seg.se, fmt=".-", lw=1.2,
+                       markersize=4, color=color, label=name if j==0 else None)
+        if n == 1:
+            u.axvspan(7.58,12.85, color=teal, alpha=.07)
+            u.text(10.2,-5,"83 gap",ha="center",color=teal,fontsize=8)
         z = m.loc[k]
         v.errorbar(
             np.array([-9, 9, 27]) + 1.1 * (n - 1),
@@ -70,10 +67,10 @@ def draw():
     v.set(
         ylabel="Semi-amplitude (electrons/s)",
         xlabel="Hours from the halfway point of the rise",
-        ylim=(-0.25, 2.94),
+        ylim=(-.75, 2.94),
     )
     v.text(
-        -17, 2.65, "Open diamonds  •  if the wave tracked the mean light", fontsize=9
+        -17, 2.65, "Open diamonds  •  if the wave tracked the excess light", fontsize=9
     )
     for ax in [u, v]:
         ax.axvspan(18, 36, color="#e1f1f6", zorder=-10)
@@ -106,11 +103,14 @@ def draw():
     r.text(48, 73, "Solid   18–36 h", fontsize=9)
     r.text(48, 65, "Dashed   −18–0 h", fontsize=9)
     r.spines[["top", "right"]].set_visible(False)
-    for row, k in enumerate(ids[1:]):
+    columns = [[], []]
+    maps = [None, None]
+    for row, k in enumerate(ids):
         for col, data in enumerate([images.loc[k].values, w.loc[k].values[2:]]):
             ax = fig.add_subplot(lower[row, col])
             lim = 10 if not col else 0.45
-            ax.imshow(
+            columns[col].append(ax)
+            maps[col] = ax.imshow(
                 data.astype(float).reshape(7, 7),
                 origin="lower",
                 cmap="RdBu_r",
@@ -134,9 +134,13 @@ def draw():
                     size=11,
                 )
             if not col:
-                ax.set_ylabel(["83", "85 • review"][row])
+                ax.set_ylabel(["81", "83", "85 • review"][row],fontsize=9)
+    for col, artist in enumerate(maps):
+        cb = fig.colorbar(artist, ax=columns[col], shrink=.78, pad=.03, extend="both")
+        cb.set_label("electrons/s per pixel",fontsize=9)
+        cb.ax.tick_params(labelsize=8)
     fig.suptitle(
-        "KL Dra   /   A 25.5-minute rhythm stands out 18–36 hours after the rise",
+        "KL Dra   /   Does the 25.5-minute wave grow faster than the disk brightens?",
         weight="bold",
         fontsize=16,
     )

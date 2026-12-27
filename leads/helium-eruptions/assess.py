@@ -8,7 +8,7 @@ from scipy.ndimage import median_filter
 import hashlib
 
 
-def save():
+def save(dest):
     rises_log = []
     series = []
     fields = []
@@ -49,7 +49,10 @@ def save():
                     else:
                         status = "holdout"
                     lo, hi = mid - 2.65, mid + 3.35
-                    for kind, q in [("ffi", d), ("sap", sap(name, n, n + 1))]:
+                    windows = [("ffi", d), ("sap", sap(name, n, n + 1))]
+                    if name == "kl" and n == 85:
+                        windows.append(("corner", reduce(file, omit_corner=True)))
+                    for kind, q in windows:
                         if q is None:
                             continue
                         k = q[(q.t > lo) & (q.t < hi)]
@@ -66,7 +69,7 @@ def save():
     pd.DataFrame(
         inventory,
         columns=["name", "sector", "samples", "first", "last", "masked", "digest"],
-    ).to_csv(HERE / "coverage.csv", index=False)
+    ).to_csv(dest / "coverage.csv", index=False)
     pd.DataFrame(
         rises_log,
         columns=[
@@ -80,14 +83,14 @@ def save():
             "shape",
             "status",
         ],
-    ).to_csv(HERE / "rises.csv", index=False)
+    ).to_csv(dest / "rises.csv", index=False)
     pd.DataFrame(fields, columns=["event"] + list(range(49))).to_csv(
-        HERE / "images.csv", index=False
+        dest / "images.csv", index=False
     )
-    pd.concat(series).to_csv(HERE / "events.csv.gz", index=False, float_format="%.10g")
+    pd.concat(series).to_csv(dest / "events.csv.gz", index=False, float_format="%.10g")
     # Ground photometry can time high states independent of the FFI wave.
     pd.concat([ground(k) for k in targets if k != "cr"]).to_csv(
-        HERE / "ground.csv.gz", index=False
+        dest / "ground.csv.gz", index=False
     )
 
 
@@ -100,15 +103,25 @@ def point(d, t, k, shift=0, band=0, col="y"):
     return window(d, t + shift, 0.75, (f - 1.5, f + 1.501), col)
 
 
-def sim(d, t, k, late, n=256):
+def sim(d, t, k, late, n=256, fraction=None):
     a = d[(d.t >= t - 0.75) & (d.t < t)].copy()
     if len(a) < 20 or late is None:
         return np.nan
     base = a.y.to_numpy().copy()
+    amplitude = late[-2]
+    if fraction is not None:
+        # Inject a fixed fraction of smoothed light above quiescence, integrated
+        # over one cadence. No negative luminosity in the pre-rise trough.
+        dt = np.median(np.diff(d.t))
+        excess = envelope(d, t)
+        amplitude = fraction * np.maximum(0, excess[(d.t >= t-.75) & (d.t < t)])
+        amplitude *= np.sinc(dt * late[-3])
+        if not np.isfinite(amplitude).all():
+            return np.nan
     rng = np.random.default_rng(78)
     count = 0
     for phase in rng.uniform(0, 2 * np.pi, n):
-        a["y"] = base + late[-2] * np.sin(2 * np.pi * late[-3] * (a.t - t) + phase)
+        a["y"] = base + amplitude * np.sin(2 * np.pi * late[-3] * (a.t - t) + phase)
         w = point(a, t - 0.375, k)
         if w is None:
             return np.nan
@@ -171,6 +184,27 @@ def measure(e, d):
     return out
 
 
+def envelope(d, t):
+    dt = np.median(np.diff(d.t))
+    base = d.loc[(d.t >= t-2.3) & (d.t < t-1.5), "y"].median()
+    return median_filter(d.y.to_numpy(), size=2*int(.04/dt)+1) - base
+
+
+def plateau(d, t):
+    # Post-hoc sensitivity only. The first occupied bin above 85% is an
+    # observational anchor, not an interpolated time inside a gap.
+    dt = d.t - t
+    bins = d.groupby(np.floor(dt * 20) / 20 + .025).y.median()
+    base, high = bins.loc[-2.3:-1.5].median(), bins.loc[.75:1.5].median()
+    q = bins.loc[-1:1.5]
+    sel = q[q >= base + .85*(high-base)]
+    if not len(sel) or high <= base:
+        return np.nan, np.nan
+    start = float(sel.index[0])
+    hit = point(d, t+start+.375, "kl")
+    return start*24, hit[-1] if hit else np.nan
+
+
 def shape_check(d, e):
     # Retrospective fractional amplitude. Fit a varying envelope so the rise itself
     # cannot by construction turn on a constant fractional wave.
@@ -186,7 +220,7 @@ def shape_check(d, e):
     if not np.isfinite(base):
         return {}
     dt = np.median(np.diff(t))
-    sm = median_filter(y, size=(int(0.04 / dt) * 2 + 1)) - base
+    sm = envelope(d, t0)
     ans = {}
     for label, a in [("rise", 0), ("peak", 0.75)]:
         j = (t >= a) & (t < a + 0.75)
@@ -223,16 +257,16 @@ def shape_check(d, e):
     return ans
 
 
-def results():
-    raw = pd.read_csv(HERE / "events.csv.gz")
-    cat = pd.read_csv(HERE / "rises.csv")
+def results(dest=HERE):
+    raw = pd.read_csv(dest / "events.csv.gz")
+    cat = pd.read_csv(dest / "rises.csv")
     rows = []
     for e in cat.itertuples():
         if e.status in ["gap", "screen"]:
             continue
         d = raw[raw.event == e.event]
         r = measure(pd.Series(e._asdict()), d[d.kind == "ffi"])
-        for key, dt in [("sap_pre", -0.375), ("sap_late", 1.125)]:
+        for key, dt in [("sap_pre", -0.375), ("sap_first", .375), ("sap_late", 1.125)]:
             l = point(d[d.kind == "sap"], e.time + dt, e.name)
             r[key] = l[-1] if l else np.nan
         if e.name == "kl":
@@ -245,7 +279,12 @@ def results():
                     )
                 )
             )
+            r["t85_h"], r["plateau_first"] = plateau(ff, e.time)
+            if e.sector == 85:
+                r["corner_late"] = point(d[d.kind=="corner"], e.time+1.125,"kl")[-1]
             if e.status == "holdout":
+                r["first_shift"] = point(ff,e.time+.375,"kl",shift=.15)[-1]
+                r["fraction053"] = sim(ff,e.time,"kl",point(ff,e.time+1.125,"kl"),fraction=.053)
                 for ratio in [0.5, 0.75]:
                     z = point(ff, e.time + 1.125, "kl")
                     z[-2] *= ratio
@@ -284,15 +323,15 @@ def spatial(file, e):
         return [x, y, *z.ravel()]
 
 
-def maps():
+def maps(dest):
     out = []
-    for e in pd.read_csv(HERE / "rises.csv").itertuples():
+    for e in pd.read_csv(dest / "rises.csv").itertuples():
         if e.status in ["screen", "gap"]:
             continue
         p = C / f"{e.name}_{e.sector}.fits"
         out.append([e.event, *spatial(p, pd.Series(e._asdict()))])
     pd.DataFrame(out, columns=["event", "x", "y"] + list(range(49))).to_csv(
-        HERE / "wave.csv", index=False
+        dest / "wave.csv", index=False
     )
 
 

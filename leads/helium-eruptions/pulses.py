@@ -5,7 +5,7 @@ from astropy.io import fits
 from scipy.ndimage import median_filter
 
 
-def reduce(p):
+def reduce(p, omit_corner=False):
     name, sector = p.stem.split("_")
     with fits.open(p) as h:
         assert h[1].header["BJDREFI"] == 2457000 and h[1].header["TIMESYS"] == "TDB"
@@ -23,7 +23,12 @@ def reduce(p):
         t = t[ok]
         cube = cube[ok]
         delta = cube - np.nanmedian(cube, axis=0)
-        sky = np.median(delta[:, r > 5], axis=1)
+        sky_mask = r > 5
+        if omit_corner:  # retrospective S85 check, north is not assumed
+            corner = (j >= 5) & (i < 2)
+            sky_mask &= ~corner
+            psf[corner] = 0
+        sky = np.median(delta[:, sky_mask], axis=1)
         m = delta - sky[:, None, None]
         f = (m * psf).sum((1, 2)) / (psf**2).sum()
         side = m[:, r > 5].mean(1) * 5
@@ -43,7 +48,7 @@ def reduce(p):
 
 
 def wave(t, y, freq):
-    # Project out quadratic baseline on each short window, then fit a sinusoid.
+    # Project out cubic baseline on each short window, then fit a sinusoid.
     ts = t - t.mean()
     sc = ts / np.ptp(ts)
     x = np.c_[sc * 0 + 1, sc, sc**2, sc**3]

@@ -1,18 +1,33 @@
 """Numerical checks from the committed slices. No network on the default path."""
 
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 from assess import HERE, results, morphology, save, maps
 
 
+def rebuild():
+    # Compare every new product with the committed reference before using it.
+    # Neither a successful rebuild nor a failed comparison changes the references.
+    with TemporaryDirectory() as tmp:
+        dest = Path(tmp)
+        save(dest)
+        maps(dest)
+        for name in ["coverage.csv", "rises.csv", "images.csv", "wave.csv",
+                     "events.csv.gz", "ground.csv.gz"]:
+            def ordered(root):
+                data = pd.read_csv(root / name)
+                keys = [k for k in ("name","sector","event","kind","t","filtercode") if k in data]
+                return data.sort_values(keys, kind="stable").reset_index(drop=True)
+            pd.testing.assert_frame_equal(ordered(dest), ordered(HERE), check_exact=False,
+                                          atol=1e-8, rtol=1e-8, obj=name)
+        return results(dest)
+
+
 def run():
-    if "--rebuild" in sys.argv:
-        save()
-        maps()
-    d = results()
-    if "--rebuild" in sys.argv:
-        d.to_csv(HERE / "measurements.csv", index=False, float_format="%.8g")
+    d = rebuild() if "--rebuild" in sys.argv else results()
     expected = pd.read_csv(HERE / "measurements.csv")
     assert list(expected.event) == list(d.event) and list(expected.status) == list(
         d.status
@@ -24,11 +39,27 @@ def run():
     log = pd.read_csv(HERE / "rises.csv")
     c = pd.read_csv(HERE / "coverage.csv")
     assert len(c) == 48 and len(log) == 60 and c.masked.sum() == 2
+    assert log.status.isin(['screen','gap']).sum() == 46
     assert set(log[log.status == "gap"].sector) == {50}
     assert len(d[d.status == "train"]) == 7
     v = d[d.status == "holdout"]
     assert list(v.sector) == [81, 83] and ((v.late >= 20) & (v.late > v.pre)).all()
     assert (v.recovered == 256).all() and list(v["injected0.5"]) == [164, 103]
+    assert (v.fraction053 == 0).all()
+    np.testing.assert_allclose(v.first_shift, [23.812,19.793], atol=.002)
+    assert d.plateau_first.count()==11 and (d.plateau_first>=20).sum()==10
+    assert (d.loc[d.status=="holdout","plateau_first"]>60).all()
+    indexed = d.set_index("event")
+    np.testing.assert_allclose(indexed.loc["kl85_36302",["late","corner_late"]].astype(float),
+                               [18.29,22.03],atol=.01)
+    assert abs(indexed.loc["zt83_35653","sap_first"]-22.03)<.01
+    data = pd.read_csv(HERE / "events.csv.gz")
+    hours = 24*(data.query("event=='kl83_35777' and kind=='ffi'").t.to_numpy()
+                -log.set_index("event").loc["kl83_35777","time"])
+    early = hours[(hours>=0)&(hours<18)]
+    assert len(early)==230
+    j = np.diff(early).argmax()
+    np.testing.assert_allclose(early[j:j+2],[7.58,12.85],atol=.005)
     assert (v.superhump > 80).all() and (v.orbit < 4).all()
     assert (v[["shift-0.15", "shift0.15"]].min(axis=1) > 55).all()
     assert (v[["side", "off-10", "off-5", "off5", "off10"]].max(axis=1) < 8).all()
@@ -55,7 +86,7 @@ def run():
         z = g[(g.name == "kl") & (abs(g.t - e.time) < 3.35)]
         assert z.mag.min() < 17 and z.mag.max() > 18
         print(e.sector, list(zip(z.filtercode, z.mag.round(2))))
-    if "--figure" in sys.argv or "--rebuild" in sys.argv:
+    if "--figure" in sys.argv:
         from figure import draw
 
         draw()

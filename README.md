@@ -31,7 +31,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
 | [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
-| [KL Dra](investigations/helium-eruptions/README.md) | Superhumps were known on bright plateaus. | **Established** 25.5-minute wave 18–36 h after the rise in both reserved eruptions passing image checks. | The third eruption weakens the case for a fixed delay. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J0852+5142](investigations/binary-periods/README.md) | Adamane Pallathadka et al. proposed 46.52 hours. | Two 2014 nights show a 176 ± 28 km/s velocity fall consistent with the later Sloan orbit. | **Probable** period. A 49-hour rival remains sensitive to night errors. |
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
@@ -42,6 +41,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | What we can see | What would settle it |
 |---|---|---|
+| [KL Dra](leads/helium-eruptions/README.md) | **Suggestive** growth of the 25.5-minute wave relative to excess disk light. Different precursors and detection limits can mimic a delay. | Align 20 s TESS data to precursor and plateau separately, or obtain resolved exposures shorter than two minutes. |
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
 
