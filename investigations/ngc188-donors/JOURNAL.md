@@ -33,3 +33,18 @@ Use the long-period single-lined subset of Narayan et al.'s current blue straggl
 The blind control search crosses Δχ² = 25 twice. Keep both in the empirical denominator. WOCS 4535 is itself a newer blue straggler (outside the 2015 roster). Narayan Table 2 lists SM, projected rotation 103 km/s and observed/internal scatter 2.90. Linck & Mathieu (2026) specifically identify the system as variable with unknown period and origin. Its Gaia DR4 Orbital solution already gives 977.3 ± 13.3 d. WOCS 4661 has an OrbitalPoorlyConstrained solution. These are known astrometric signals. The question is whether the sky orbits explain the spectra.
 
 The WIYN rows for the controls were downloaded with the rest of the survey and part of the 4535 series inspected. Before fitting or folding these velocities, specify a separate retrospective test. Predict the radial-velocity curve from each sky orbit alone assuming negligible extra light. Allow a constant systemic velocity and both choices of the ascending node. Compare with no orbit, time-shuffled velocity seasons and a free period search. Report both controls. Fit a joint solution only for coherent systems. Keep the amplitude independent of sky scale in that fit, compare with the dark prediction, propagate the primary-mass ambiguity, check stability across epochs, and withhold priority. Neither control can enter the original five.
+
+## Supplement · a separate forecast before opening Gaia RVS epochs
+
+4535 gives a 1006 d WIYN-only peak and the 977 d published sky solution selects the negative radial-velocity branch. The 4661 velocities do not support its nominal orbit. Archive flags indicate epoch spectroscopy for 4535. Freeze a separate test with the RVS instrument for 4535 and the five qualifying current members wherever available. At JD − 2400000 = 57500 use these period (days), mean longitude (rad), e cos ω, e sin ω and signed K (km/s) values. These are the WIYN fits for the five and joint sky + WIYN fit for 4535. No Gaia radial velocities used yet.
+
+| WOCS | P | λ | h | k | K |
+|---|---:|---:|---:|---:|---:|
+|4348|1145.605872|4.017017|−0.096237|−0.092974|6.777719|
+|4581|546.596155|0.559169|−0.210806|−0.165539|8.443796|
+|4970|1002.510411|0.966949|0.078630|−0.043887|7.698406|
+|5434|1287.524792|2.821342|−0.541117|−0.102112|7.776843|
+|8104|3491.780410|1.303840|0.070186|0.130345|5.262118|
+|4535|990.095611|3.222032|−0.124102|−0.091334|−6.279804|
+
+Use recommended good single-transit velocities with finite positive errors and no residual rejection. Compare the fixed signed predictions against a constant, allowing one independent velocity zero point per star. Also fit one amplitude multiplier with season uncertainty. Test all available systems, preserve nulls and failures. The different instrument sees the same epochs as the Gaia astrometry, and extreme rotation and faintness can destroy velocity precision. Treat an imprecise test as inconclusive.
