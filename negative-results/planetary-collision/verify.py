@@ -34,8 +34,8 @@ def phot(maps, mags, exclude=-1):
     return lin(maps[0], psf, second), psf, bank
 
 
-def fit_visits():
-    data = np.load(root / "visits.npz")
+def fit_visits(path=root / "visits.npz"):
+    data = np.load(path)
     rows = []
     stacks = []
     for j, (mjd, b, n) in enumerate(data["meta"]):
@@ -243,7 +243,7 @@ import math
 
 target = "2995576720721521280"
 known = "4066318531598567424"
-stars = {str(v["source_id"]): v for v in json.loads((root / "ir.json").read_text())}
+stars = {str(v["source_id"]): v for v in json.loads(gzip.decompress((root / "ir.json.gz").read_bytes()))}
 runs = json.loads((root / "runs.json").read_text())
 with (root / "leads.csv").open(newline="") as f:
     old = {r["source_id"] for r in csv.DictReader(f) if r["scored"] == "True"}
@@ -374,6 +374,13 @@ def dust(df, changes):
     for t in (6200, 7500, 8000):
         shape = wl**-3 / np.expm1(14387.77 / (wl * t))
         print("AllWISE / J-normalized star", t, (f / f[0] / shape * shape[0]).round(2))
+        # Integrate nu F_nu over log wavelength. The common c cancels.
+        star = f[0] * shape / shape[0]
+        x = 14387.77 / (wl[0] * t)
+        bol = f[0] / wl[0] * np.pi**4 / 15 * np.expm1(x) / x**4
+        ratio = np.trapezoid(((f - star) / wl)[1:], np.log(wl[1:])) / bol
+        print("Blended 3.4–22 micron excess / bolometric star", ratio)
+        assert 0.036 < ratio < 0.059
 
 
 def sweep():
@@ -408,6 +415,11 @@ def sweep():
     assert counts == [42, 551, 543, 3]
     print("No visits, insufficient baseline, with AllWISE, other", counts)
     assert len(actual[actual.scored]) == 960
+    clean = actual[actual.clean_baseline]
+    assert len(clean) == 880 and clean.scored.all()
+    assert clean.iloc[0].source_id == 6029709019267704320
+    assert np.isclose(clean.iloc[0].bright2_2nd, 0.101) and clean.iloc[0].bright1 < 0
+    print("Clean tier count and maximum second W2 gain", len(clean), clean.bright2_2nd.max())
     first = actual[actual.scored].iloc[3]
     assert str(first.source_id) == target and np.isclose(first.bright2_2nd, 0.117)
     inj = pd.read_csv(root / "injections.csv")
@@ -485,13 +497,21 @@ def check_ir():
         )
     assert np.array_equal(sc[:, 1], [190, 189])
     assert np.allclose(
-        sc[:, 3:], [[0.017204, 0.023795], [0.020895, 0.028074]], atol=2e-6
+        sc[:, 3:], [[0.014894, 0.020718], [0.019636, 0.026704]], atol=2e-6
     )
     sn = changes[:, 2] / np.tile(sc[:, 3:].max(axis=1), 2)
-    assert (sn > 3).tolist() == [True, True, False, True]
+    assert (sn > 3).tolist() == [True, True, True, True]
     assert df.n.sum() == 419
     assert len(df) == 42 and frames["meta"][:, 2].sum() == 596
     assert sum(len(x.split(",")) for x in frames["frames"]) == 503
+    alt = pd.DataFrame(frames["cubic_fits"], columns=frames["cubic_names"])
+    assert np.array_equal(alt[["t", "band"]], df[["t", "band"]])
+    gains = (alt.primary / alt.primary.shift(4) - 1)[alt.t.between(58530, 58760)]
+    alt_sn = gains.to_numpy() / np.tile(scatter(alt)[:, 3:].max(axis=1), 2)
+    radii = np.linalg.norm(frames["cubic_offsets"], axis=1)
+    print("Local cubic 4x4 sensitivity: gains, ratios, offsets", gains.to_numpy(), alt_sn, radii)
+    assert np.allclose(alt_sn, [3.381, 3.910, 2.145, 2.977], atol=0.001)
+    assert (radii < 1).all() and alt.n.sum() == 250
     dust(df, changes)
     return df, changes, sc
 
@@ -534,9 +554,9 @@ def checks():
     )
     assert len(ob["rv"]) == 38 and not any(r["emission_lines"] for r in ob["rv"])
     df, ch, sc = check_ir()
-    assert np.allclose(ch[:, 6], [0.5243, 0.8123, 0.6093, 0.1566], atol=0.004)
+    assert np.allclose(ch[:, 6], [0.4126, 0.3953, 0.3991, 0.3028], atol=0.004)
     assert np.all(ch[:, 6] < 2) and np.all(ch[:, 7] > 1)
-    assert np.allclose(ch[:, 2], [0.0892, 0.1029, 0.0559, 0.0912], atol=0.0002)
+    assert np.allclose(ch[:, 2], [0.1047, 0.0965, 0.0625, 0.1007], atol=0.0002)
     assert len(pd.read_csv(root / f"spherex-{target}.csv")) == 125
     return ranked, df, ch, sc
 

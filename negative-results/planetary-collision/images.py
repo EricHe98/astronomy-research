@@ -91,7 +91,24 @@ def refs():
     return w[good & isolate].reset_index(drop=True)
 
 
-def measure(path, w):
+def cubic(data, y, x):
+    """Sensitivity only. Keys convolution (a=-1/2), all 16 pixels required."""
+    # Local polynomial weights avoid the nonlocal spline prefilter.
+    def basis(t):
+        return (-0.5*t*(1-t)**2, 1-2.5*t*t+1.5*t**3,
+                0.5*t+2*t*t-1.5*t**3, -0.5*t*t*(1-t))
+
+    i, j = np.floor(y).astype(int), np.floor(x).astype(int)
+    assert i.min() >= 1 and j.min() >= 1
+    assert i.max()+2 < data.shape[0] and j.max()+2 < data.shape[1]
+    out = np.zeros_like(y)
+    for a, wy in enumerate(basis(y-i), -1):
+        for b, wx in enumerate(basis(x-j), -1):
+            out += wy * wx * data[i+a, j+b]  # NaNs propagate even at zero weight
+    return out
+
+
+def measure(path, w, *, sensitivity=False):
     data, h = fits.getdata(path, header=True)
     ww = WCS(h)
     sky = np.array([[RA, DEC], *w[["ra", "dec"]].values])
@@ -132,16 +149,24 @@ def measure(path, w):
     # Never treat flagged detector samples as zero-flux measurements.
     validpix = np.isfinite(data)
     grid = [Y + off[1], X + off[0]]
-    m = map_coordinates(np.where(validpix, data, 0.0), grid, order=3)
-    # Reject interpolants whose four bracketing detector pixels are not all valid.
-    m[map_coordinates(validpix.astype(float), grid, order=1) < 0.99999] = np.nan
-    m -= np.nanmedian(m[:, np.hypot(xx, yy) > 9], axis=1)[:, None, None]
+    # Both arrays use the same bilinear stencil. No spline prefilter can
+    # spread a masked sample beyond the four bracketing detector pixels.
+    if sensitivity:
+        m = cubic(np.where(validpix, data, np.nan), *grid)
+    else:
+        m = map_coordinates(np.where(validpix, data, 0.0), grid, order=1)
+        masked = map_coordinates((~validpix).astype(float), grid, order=1, cval=1.0)
+        m[masked > 0] = np.nan
+    sky_ring = m[:, np.hypot(xx, yy) > 9]
+    usable = np.isfinite(sky_ring).any(axis=1)
+    m[~usable] = np.nan
+    m[usable] -= np.nanmedian(sky_ring[usable], axis=1)[:, None, None]
     out = np.full((len(w) + 1, 21, 21), np.nan)
     out[ids] = m * 10 ** (-0.4 * (h["MAGZP"] - 10)) / scale
     return out
 
 
-def export(a):
+def export(a, *, sensitivity=False):
     w = refs()
     print(w.designation.to_list(), flush=True)
     maps = []
@@ -156,7 +181,7 @@ def export(a):
                 stem = f"{r.scan_id}{r.frame_num:03d}-w{b}-int-1b.fits"
                 if not (C / stem).exists():
                     raise FileNotFoundError(stem)
-                m = measure(C / stem, w)
+                m = measure(C / stem, w, sensitivity=sensitivity)
                 if m is not None:
                     crops.append(m)
                     names.append(stem[:9])
@@ -169,7 +194,7 @@ def export(a):
             frames.append(",".join(names))
             meta.append((g.mjd.median(), b, len(g)))
     np.savez_compressed(
-        "visits.npz",
+        C / "sensitivity.npz" if sensitivity else "visits.npz",
         maps=np.array(maps, dtype="float32"),
         counts=counts,
         meta=meta,
@@ -179,8 +204,24 @@ def export(a):
     )
 
 
+def bundle_sensitivity():
+    # Keep the alternative visit fits and four localizations. Full sensitivity
+    # stamps can be regenerated from the same frames and stay in the cache.
+    from verify import fit_visits, diffs
+
+    df, stacks = fit_visits(C / "sensitivity.npz")
+    changes, _ = diffs(df, stacks)
+    with np.load("visits.npz") as f:
+        arrays = dict(f)
+    arrays.update(cubic_fits=df.to_numpy(), cubic_names=np.array(df.columns, dtype="U"),
+                  cubic_offsets=changes[:, 4:6])
+    np.savez_compressed("visits.npz", **arrays)
+
+
 if __name__ == "__main__":
     a = sample()
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(grab, [(r, b) for r in a.itertuples() for b in (1, 2)]))
     export(a)
+    export(a, sensitivity=True)
+    bundle_sensitivity()

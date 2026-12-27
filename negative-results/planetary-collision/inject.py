@@ -28,6 +28,7 @@ for p in files:
    from scipy import stats
    var=(m.max()-med>=.18 and med-m.min()<=.12 and stats.skew(m)>=1.2 and np.median(np.abs(m-med))<=.06 and m.quantile(.95)-m.quantile(.05)>=.12)
    rows.append(dict(depth=depth,dur=dur,rec=bool(f and f['qual']),var=bool(var),nfaint=f['nfaint'] if f else 0,span=f['span'] if f else 0))
+if used != 300: raise RuntimeError('Requires 300 quiet pilot curves, not the Stage 2 cache')
 d=pd.DataFrame(rows); print('quiet curves',used)
 d['both']=d.rec&d['var']; print(d.groupby(['depth','dur']).agg(n=('rec','size'),epoch=('rec','mean'),preselect=('var','mean'),both=('both','mean')).round(3).to_string())
 d.to_csv('negative-results/planetary-collision/injections.csv',index=False)

@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import pandas as pd
 # For every qualifying Gaia run: baseline = NEOWISE visits ending at least
 # 2 years before the dip; event = 2 years before the dip through 1 year
 # after it ends. Stars without 3 baseline visits are reported, not scored.
-ir = {r["source_id"]: r for r in json.load(open(root / "ir.json"))}
+ir = {r["source_id"]: r for r in json.loads(gzip.decompress((root / "ir.json.gz").read_bytes()))}
 runs = json.load(open(root / "runs.json"))
 c = pd.read_csv(
     root / "classified.csv"
@@ -106,7 +107,23 @@ def build(origin=55197.0):
         "dip_mjd",
         "aw_ccf",
     ]
-    d = d[cols].sort_values("bright2_2nd", ascending=False)
+    d = d[cols].sort_values(
+        ["bright2_2nd", "source_id"], ascending=[False, True],
+        kind="mergesort", na_position="last",
+    )
+    # Descriptive triage only. Do not redefine the frozen ranking.
+    d["disposition"] = np.select(
+        [~d.scored, d.source_id.eq(4066318531598567424),
+         d.source_id.eq(5076722404106123264), d.source_id.eq(4068713817747203328),
+         d.source_id.eq(2995576720721521280), d.source_id.eq(6029709019267704320),
+         d.source_id.eq(467113569310860672), d.source_id.eq(4892933709766599808),
+         d.bright2_2nd.le(0), d.bright1.le(0)],
+        ["insufficient coverage", "HD 166191 benchmark", "saturation risk and unstable baseline",
+         "crowded flagged field and opposite W1", "dusty recurrent dipper, impact inconclusive",
+         "clean tier leader but opposite W1", "flagged and unstable baseline",
+         "opposite W1", "no sustained W2 rise", "no W1 rise at W2 peak"],
+        default="lower score, no individual inference",
+    )
     return d
 
 
