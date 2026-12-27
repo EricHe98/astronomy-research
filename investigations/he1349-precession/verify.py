@@ -121,12 +121,14 @@ if __name__ == "__main__":
                 assert expected["stable_sha256"] == actual["stable_sha256"], actual["file"]
                 # The new raw digest stays in the new bundle for provenance.
                 if expected["sha256"] != actual["sha256"]:
+                    assert expected["delivery_stamp"] and actual["delivery_stamp"]
+                    expected["delivery_stamp"] = actual["delivery_stamp"]
                     stamps += 1
                     expected["sha256"] = actual["sha256"]
             for reader in (read, read_nods):
                 for (_, a), (_, b) in zip(reader(), reader(args.archive), strict=True):
                     assert np.array_equal(a, b, equal_nan=True)
-            print(f"Exact arrays. {stamps} product(s) differ only in ESO runtime stamps.")
+            print(f"Exact arrays. {stamps} product(s) differ only in ESO hotfly delivery stamps.")
         compare(ref, data)
     for key in ("fundamental", "harmonic"):
         x = data[key]
