@@ -143,10 +143,11 @@ def oldvp(x):
         u = r - 2.3 * 2.93 * t
         return u @ u
 
-    def li(z):
+    def li(z, dilution):
         a = 2.4 * 4.04 * model([5200.4, 0.31, TAU * (EPOCH - 61365.03) / 5200.4, 200.6, *z[:2]])
         b = 2.4 * 4.94 * model([15099.0, 0.60, TAU * (EPOCH - 68204.31) / 15099.0, 232.1, *z[2:]])
-        t = a + b
+        # Sensitivity to common, flux-dependent dilution. Not a dynamical quadruple fit.
+        t = (a + b) * (1 - dilution * (1 + inverse(x)))
         t -= q @ (q.T @ t)
         return (r - t) @ (r - t)
 
@@ -158,8 +159,11 @@ def oldvp(x):
         popsize=8,
         tol=1.0e-5,
     )
-    double = differential_evolution(li, one * 2, seed=121, popsize=9, tol=1.0e-5)
-    return r @ r, qian.fun, qian.x, double.fun, double.x
+    fits = [
+        differential_evolution(li, one * 2, args=(dilution,), seed=121, popsize=9, tol=1.0e-5)
+        for dilution in (0.0, 0.15, 0.30)
+    ]
+    return r @ r, qian.fun, qian.x, fits[0].fun, fits[0].x, [a.fun for a in fits[1:]]
 
 
 def control(x, z):

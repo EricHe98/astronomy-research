@@ -14,7 +14,6 @@ from astrometry import (
     clockfit,
     compare_fit,
     control,
-    elements,
     errors,
     fake,
     fixed_terms,
@@ -29,7 +28,19 @@ from astrometry import (
     sem,
 )
 from clocks import measure, sky_clock, timing
-from geometry import AU, BH3, LIGHT, TAU, fit, orient, projected, scan, select, sky
+from geometry import (
+    AU,
+    BH3,
+    LIGHT,
+    TAU,
+    elements,
+    fit,
+    orient,
+    projected,
+    scan,
+    select,
+    sky,
+)
 from spectra import score
 
 
@@ -132,8 +143,8 @@ def validate(d):
                 sum(control(a, old)[-1] > 5 for a in controls),
             )
             tests = oldvp(x)
-            show("VP fixed blend only, Qian, Li and fitted angles", *tests)
-            assert tests[1] > 250 and tests[3] < 175
+            show("VP fixed blend only, Qian, Li and angles, then Li with dilution", *tests)
+            assert tests[1] > 250 and tests[3] < 175 and max(tests[5]) < 180
     x = star("CY")
     v, z, q, r = compare_fit(x)
     show("CY chi, P,e,Tp,w,i,node,plx,a96,lambda,projected AU,mass,fraction", v)
