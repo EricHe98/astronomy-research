@@ -6,6 +6,32 @@ HERE = Path(__file__).resolve().parent
 C = HERE.parents[1] / "data/cache/scars"
 
 
+# Fixed field controls outside the discovery roster. The eighth DR3 position
+# (5548127049466896000) returned no DR4 epoch series under that identifier.
+FIELD = ["5548080118369905280","5548127053774835712","5548080496327019520","5548080084010173952","5548127053774822272","5548080084010175744","5548080118370477952"]
+
+
+def catalogue():
+    for table in ("vari_classifier_feature", "vari_classifier_result", "vari_rotation_modulation"):
+        sql = f"select * from gaiadr4.{table} where source_id=5548080118369905408"
+        r = requests.get("https://gea.esac.esa.int/tap-server/tap/sync",
+                         params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=sql), timeout=90)
+        r.raise_for_status()
+        path = C / ("review-"+table+".csv")
+        path.write_bytes(r.content)
+        d = pd.read_csv(path, dtype={"source_id":str})
+        if table == "vari_rotation_modulation":
+            assert len(d)==0 and "source_id" in d
+        else:
+            assert list(d.source_id)==["5548080118369905408"]
+            if table=="vari_classifier_feature":
+                np.testing.assert_allclose(d.iloc[0][["ls_frequency","hybrid_frequency",
+                    "ls_frequency_fap_log10_g_fov"]].to_numpy(float), [.11234065,.11233065,-31.900295])
+            else:
+                assert d.classifier_best_class_name.iloc[0]=="SOLARLIKE"
+                assert np.isclose(d.classifier_best_class_prob.iloc[0], .92135864)
+
+
 def get(s):
     p = C / (str(s) + ".csv")
     if p.exists():
@@ -67,7 +93,6 @@ def ztf():
                 print(label, "missing follow-up", exc)
                 continue
         if label == "0735":
-            from profile2 import best
 
             d = (
                 pd.read_csv(path)
@@ -79,8 +104,9 @@ def ztf():
                 d.mag.median() - d.mag.values,
                 np.hypot(0.01, d.magerr.values),
             )
-            p, _ = best(v, p0, 1, 0.000045)
-            print("0735 all r, targeted and tuned", len(d), at(*v, p0), p, at(*v, p))
+            for cut in [np.inf, 0.5]:
+                keep = abs(v[1]) < cut
+                print("0735 fixed r", keep.sum(), at(*(u[keep] for u in v), p0)[:3])
         d = pd.read_csv(path).query("catflags==0 and magerr<.1").sort_values("hjd")
         for k, g in d.groupby("filtercode"):
             if len(g) < 8:
@@ -89,11 +115,13 @@ def ztf():
             y = -g.mag.values + g.mag.median()
             e = np.hypot(0.01, g.magerr.values)
             m = abs(y) < 0.2
-            print(label, k, m.sum(), at(t[m], y[m], e[m], p0)[:2])
+            print(label, k, m.sum(), at(t[m], y[m], e[m], p0)[:3])
 
 
 if __name__ == "__main__":
     download(pd.read_csv(HERE / "stars.csv", dtype=str).id.dropna())
+    download(FIELD)
+    catalogue()
     import space
 
     space.download()

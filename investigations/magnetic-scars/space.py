@@ -111,12 +111,8 @@ def reduce(name="wd", pos=(124.668988, -31.175807, 237.736, -786.034)):
 
 
 def lines():
-    import sys
-
-    sys.path.insert(0, str(HERE.parents[1] / "investigations/wd-velocity"))
-    import archive
-
-    archive.HOSTS.reverse()
+    root = C / "spectra"
+    root.mkdir(exist_ok=True, parents=True)
     out = []
     for file in [
         "spec-103021-60380-63050395167393589.fits",
@@ -125,9 +121,16 @@ def lines():
         "spec-015370-59363-4347186803.fits",
         "spec-015370-59382-4347186803.fits",
     ]:
-        p = archive.S / file
+        p = root / file
         if not p.exists():
-            archive.fetch(file)
+            _, field, mjd, _ = file.split("-")
+            url = ("https://data.sdss.org/sas/dr20/spectro/boss/redux/v6_2_1/"
+                   f"spectra/daily/full/{field[:3]}XXX/{field}/{mjd}/{file}")
+            response = requests.get(url, timeout=60)
+            response.raise_for_status()
+            if not response.content.startswith(b"SIMPLE") or len(response.content)%2880:
+                raise ValueError(f"Incomplete spectrum {file}")
+            p.write_bytes(response.content)
         name = "1214" if "103021" in file else "1729"
         with fits.open(p) as h:
             for hd in h[5:]:

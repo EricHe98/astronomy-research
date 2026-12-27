@@ -49,8 +49,15 @@ def draw(z, r):
             if not i:
                 yfit += u[3] * np.cos(g * 4 * np.pi) + u[4] * np.sin(g * 4 * np.pi)
             x.plot(g, s * yfit, "-", color="#182838", lw=1.5)
-            x.set(xlim=(-0.025, 1.025), ylim=[(-2.85, 2.85), (-51, 86), (2.3, 6.85)][i])
-            x.text(0.025, 0.88, "χ² = %.1f" % chi, transform=x.transAxes, fontsize=9)
+            x.set(xlim=(-0.025, 1.025), ylim=[(-4.75, 3.55), (-51, 86), (2.3, 6.85)][i])
+            if i == 2 and j == 0:
+                jgap = np.argmax(np.diff(np.sort(f)))
+                lo, hi = np.sort(f)[jgap:jgap+2]
+                x.axvspan(lo, hi, color="#edcc85", alpha=.24, lw=0)
+                x.text((lo+hi)/2, 2.60, "No iron spectra", ha="center", fontsize=8)
+            dof = len(t) - len(u) - int(i == 0 and j == 0)
+            x.text(.025, .87, f"χ² = {chi:.1f} / {dof} dof", transform=x.transAxes,
+                   fontsize=9, bbox=dict(facecolor="white",alpha=.8,edgecolor="none",pad=.5))
             if j == 0:
                 x.set_ylabel(
                     ["Gaia G change (%)", "Field (kG)", "Iron strength (Å)"][i]
