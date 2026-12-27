@@ -92,7 +92,49 @@ def summary(d,o):
         print(kw,json.dumps(gain(d,o,**kw),default=float),flush=True)
 
 
+def simulate(z, g, o, n=256):
+    """Cadence-conditional false selections, using the frozen forecast widths."""
+    from inject import inject
+    from model import Fit, mesh
+    y = inject(Fit(pd.concat([z, g.assign(oid=0, filtercode='G',
+               night=np.floor(g.t-.5).astype(int)+100000)])),n)
+    a = g.t.to_numpy()<58119
+    s = Fit(z)
+    x = mesh()[0]
+    qs = np.array([0., RATE])
+    scores = s.grid(x,qs,y[:len(z)])
+    t, dt, e = g.t.to_numpy(), g.exptime.to_numpy(), np.hypot(g.magerr.to_numpy(),.15)
+    b = group(t[a])
+    w = 1/(e[a]**2*np.bincount(b)[b])
+    yg = y[len(z):].T
+    losses = []
+    for col, k in enumerate(['steady','reported']):
+        j = scores[:,col,:].argmin(axis=0)
+        assert np.all((j>0)&(j<len(x)-1))
+        l,m,r = [scores[j+i,col,np.arange(3*n)] for i in (-1,0,1)]
+        best = x[j]+.025*(l-r)/(l-2*m+r)
+        pred = np.zeros_like(yg[:,a])
+        for (u,q),weight in nodes(o,k):
+            p = (best+u-o['grid'][k][0][0])[:,None]
+            X = basis(clock(t,p,q),dt,BASE+.001*p)
+            L = X[:,~a]/e[~a,None]
+            beta = np.linalg.pinv(L)@(yg[:,~a]/e[~a])[:,:,None]
+            pred += weight*(X[:,a]@beta)[:,:,0]
+        losses.append(((yg[:,a]-pred)**2)@w)
+    delta = losses[0]-losses[1]
+    observed = gain(g,o,reps=0)['gain']
+    for k,label in enumerate(['steady','reported','moving_spots']):
+        d = delta[k*n:(k+1)*n]
+        print(label,'positive',sum(d>0),'at least observed',sum(d>=observed),
+              'gain percentiles',np.percentile(d,[5,50,95]))
+
+
 if __name__ == "__main__":
     d = pd.read_csv(HERE/"gaia.csv")
     o = json.loads((HERE/"forecast.json").read_text())
     summary(d,o)
+    from calibrate import photometry
+    from obtain import TARGET
+    from model import setup
+    z = setup(photometry(*next(iter(TARGET.items()))))
+    simulate(z[~z.event],d,o)
