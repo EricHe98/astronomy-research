@@ -86,6 +86,8 @@ def check(db, details):
             )
             if bench and details:
                 print(name, y.round(4))
+            if name == "VW B":
+                assert np.isnan(y[12:]).all()
             if name == "AW Per":
                 assert y[9] == 0 and np.all(abs(y[[4, 12, 13]] - 85) < 6) and y[5] > y[10]
             if rec["type"] == "CEP":
