@@ -1,0 +1,226 @@
+# Binary orbits inside planetary nebulae · decisions before testing
+
+## 27 December 2026 · frozen before downloading any outcome table or epoch
+
+The maintainer commissioned this quest directly, with its archive, benchmarks and
+checks spelled out. That commission is the approval the charter asks for, so I
+haven't re-pitched it. The commission also named several objects and quoted
+inclinations for some of them (NGC 3132, WeBo 1, Hen 2-187, Fr 2-2, Fr 2-15,
+M 3-4), which means the analyst isn't blind and this report won't pretend
+otherwise. Only the solvers are blind: no period, inclination or identity from
+the commission or the literature gets passed to a fitting routine, and every
+object in the sample goes through the same code. At this point I've read the
+charter, the VizieR column headers and Gaia's DR4 table schema and epoch
+documentation. No science rows have been downloaded.
+
+The question is physical. A dying star throws off a glowing shell, and a
+companion can shape that shell into rings and lobes. Gaia DR4 may now resolve
+the companion's orbit in three dimensions, which lets us ask whether the orbit
+and the nebula share a plane. Part A tests DR4's published orbits against the
+raw epochs. Part B looks for short-period eclipses or irradiation that no
+catalogue has listed yet. The two parts have separate denominators and separate
+claims, and a null in either one stays in the report.
+
+### Frozen sample
+
+The parent sample is the union, by Gaia EDR3 identifier, of Chornay & Walton
+(2021, VizieR `J/A+A/656/A110/tablea1`) with `Rel >= 0.5` and
+González-Santamaría et al. (2021, `J/A+A/656/A51/tablea1`) Groups A and B.
+Nothing else filters it. In particular I won't cut on RUWE, excess noise,
+magnitude, colour or nebula status, because several of those are outcomes or
+close cousins of outcomes. Where the two catalogues disagree on a name for one
+identifier, both names stay in the ledger. If one nebula appears under two
+different EDR3 identifiers, both sources stay too, flagged as a disputed
+counterpart rather than quietly resolved.
+
+I'll map EDR3 to DR4 through `gaiadr4.dr3_neighbourhood`, taking the unique
+`probable_match`. Sources with no probable match, or with more than one, remain
+in the denominator as unmatched. I won't rescue them with a cone search, since a
+rescue rule chosen after seeing which stars failed would bias the census. The
+one exception is identity auditing, described below, and audited neighbours
+never enter the denominator.
+
+Identity matters more here than in most Gaia work. A catalogue "central star"
+can be the hot ionizing white dwarf, a bright resolved companion, or a blend
+that Gaia never separated, and the companion-mass arithmetic flips depending on
+which star is moving. So for every source with any DR4 orbit, acceleration or
+eclipsing solution, plus both named NGC 3132 sources
+(`5420219732228461184`, HD 87892, and `5420219732233481472`, the faint ionizing
+star), I'll list every DR4 neighbour within 10 arcsec with its magnitude,
+colour, parallax and proper motion. Each hit then gets a recorded identity —
+ionizing star, probable ionizing star, resolved companion, or unresolved blend —
+with the reasoning in the ledger. Colour alone won't settle it, because
+extinction and nebular contamination both redden a hot star.
+
+### Stage 1 · calibration, before the hunt
+
+The benchmarks are LoTr 5, MPA J1508-6455 and LoTr 1, the known long-period
+binary central stars whose periods come from ground-based spectroscopy. If a
+benchmark isn't in the frozen union it joins a calibration-only set and never
+enters the census. Calibration queries touch the benchmarks only. Recovery
+means a DR4 main-table period, or a blind raw-epoch refit period, within 10% of
+the published value, with harmonics reported as misses rather than successes. A
+missed benchmark doesn't cancel the hunt, but it does block us from reading
+absence of an orbit as absence of a companion, and it caps how much weight the
+same kind of solution can carry elsewhere.
+
+Synthetic injections run on real cadences in both parts. For astrometry I'll
+inject Keplerian photocentre motion into the benchmarks' actual transit times,
+scan angles and errors, across periods from a few hundred days to beyond the
+DR4 baseline and a range of amplitudes and inclinations, then measure recovery
+of period and inclination. For photometry I'll inject irradiated sinusoids and
+narrow eclipses into real Gaia cadences drawn deterministically from the sample.
+Narrow eclipses are where a sinusoidal search is weakest, so the injection grid
+has to show that weakness instead of hiding it.
+
+### Part A · DR4 orbits, refit from raw epochs
+
+The primary tables are `nss_two_body_orbit`, `nss_acceleration_astro`,
+`nss_non_linear_spectro`, `nss_multiple_orbits`, `vari_eclipsing_binary`,
+`vari_compact_companion`, `vari_classifier_result` and
+`vari_classifier_feature`. I'll also query `nss_masses`, `nss_resolved_pair`,
+`nss_vim_fl` and the `_supp` supplementary tables, but those are sensitivity
+material only. A supplementary solution can't promote a star into the headline
+census. Catalogue absence means Gaia published no solution, never that the star
+is single.
+
+Novelty gets decided against Gaia DR3 (`nss_two_body_orbit` and
+`vari_eclipsing_binary`), David Jones's binary central-star catalogue, and the
+literature. Each hit lands in one of three bins: known binary with a known
+period, known binary with a new period, or no prior binary evidence found. The
+third bin is a statement about our search, not about the sky, and it loses its
+novelty wording if priority can't be resolved. Gaia's pipeline extracted these
+orbits and the report will say so wherever that's true. Our contribution starts
+at validation.
+
+Every main-table astrometric orbit gets refit from raw `epoch_astrometry`,
+whether or not its catalogue diagnostics look pretty. The reduction takes transit
+medians of CCDs Gaia used (`used_by_agis_al`), with the published centroid
+errors. Those errors exclude the single-star source excess noise, which is what
+we want when the model itself contains an orbit. The fit carries five
+astrometric offsets plus a Keplerian orbit, with Thiele-Innes constants solved
+linearly and period, eccentricity and periastron time searched nonlinearly.
+I'll run it blind from a circular periodogram and again from the catalogue
+solution, and report both, because agreement between them is evidence and
+disagreement is more interesting evidence.
+
+Three failure modes get explicit tests. Scanning-law and parallax aliases show
+up as rival periodogram peaks, so I'll record the strongest rival and the
+profile of chi-squared against period, with 182.6, 365.25 and the precession
+scale marked. Parallax-orbit degeneracy bites hardest when the parallax is
+small and the orbit is large, so I'll refit with the parallax free, fixed at the
+catalogue value and fixed at zero, and report how much the orbit moves.
+Nebular contamination and crowding get checked through `gof`, `ruwe`,
+`ipd_frac_multi_peak`, image-parameter harmonic amplitude, neighbour distance
+and nebula angular radius. A high multi-peak fraction doesn't kill an orbit by
+itself, but an orbit that only exists in a crowded, multi-peak source won't
+carry a headline claim.
+
+An orbit survives Stage 3 only if the blind or catalogue-seeded raw refit
+recovers a consistent period and inclination, the orbit improves the fit over
+five parameters by a margin the injections say noise doesn't produce, and no
+alias or degeneracy test offers an equally good explanation. Accelerations
+without a closed orbit stay accelerations. They can't contribute inclinations,
+masses or alignment points.
+
+### Companion masses and nebula alignment
+
+The astrometric observable is photocentre motion, not the motion of either star.
+With mass ratio q, G-band flux ratio l, photocentre semimajor axis in AU and
+period in years, the constraint is
+`a_phot^3 / P^2 = M_total * |q/(1+q) - l/(1+l)|^3`. Assuming a dark companion
+when the companion actually contributes light understates its mass, so I won't
+do it by default. Each surviving orbit gets a mass bound as a function of l,
+with l constrained where possible by Gaia colours, 2MASS and CatWISE/AllWISE.
+Infrared fluxes in a planetary nebula often belong to the nebula, so WISE can
+bound a cool companion but rarely prove one. The assumed central-star mass
+range and the identity of the moving source will be stated per object, and where
+the moving source is a resolved companion the roles reverse. Uncertainties come
+from resampling the raw transits, which keeps the correlations among
+semimajor axis, parallax and period that formal errors throw away.
+
+Alignment compares the orbital inclination with published morpho-kinematic
+nebula inclinations for the same objects. Conventions are the trap here, since
+SHAPE-style models and Gaia don't always measure inclination from the same
+direction. I'll quote each paper's definition, convert everything to Gaia's
+convention (0 degrees face-on, 90 edge-on), fold the orbital inclination into
+0–90 degrees because a nebula can't tell i from 180-i, and show the conversion
+in the table. The pre-declared statistic is the mean absolute difference between
+folded orbital and nebula inclinations, tested against isotropic orbital
+orientations by Monte Carlo, with measurement errors included. Fewer than four
+usable pairs means no headline p-value, just the pairs themselves. Selection
+effects get stated plainly either way: astrometry and spectroscopy don't favour
+the same inclinations, and nebulae with published kinematic models aren't a
+random draw.
+
+### Part B · uncataloged short periods in raw epoch photometry
+
+The discovery set is the frozen sample minus anything already in DR4 or DR3
+`vari_eclipsing_binary`, minus Jones's catalogue matched by identifier, name or
+position, and minus sources whose identity audit shows the Gaia source isn't
+the nebula's star at all. Known benchmarks for this part come from the excluded
+set itself: the same search, run on catalogued eclipsing central stars, has to
+recover their periods at a stated rate before we trust it on the rest.
+
+The search uses G-band epoch photometry with at least five CCDs per visit and
+positive flux and error. I won't clip excursions, because the excursions are
+sometimes the eclipses. Eligible sources need at least 40 visits. The statistic
+is a floating-mean Lomb-Scargle periodogram over 0.1 to 20 days, oversampled
+at least five times per peak, after removing a linear trend so slow wind
+variability doesn't leak into the short-period band. Frequencies within five
+resolution elements of Gaia's six-hour spin harmonics (4, 8, 12... per day, the
+`0.25/n` day periods) are masked before any peak is chosen, and peaks are
+refined with a two-harmonic fit.
+
+False-positive calibration uses sign flips at the level of observing groups
+separated by more than a day, which preserves the cadence and the noise
+structure inside a group. Every searched source gets 32 flips of the full
+masked search. A source gets nominated when its masked power reaches 0.20 and
+no flip matches it, and I'll follow up at most the 25 strongest nominations,
+ranked by power, with ties broken by source identifier. Before calling anything
+new I'll check Gaia's own `vari_classifier_feature` frequencies and
+`vari_compact_companion`, since a period Gaia's classifier already found isn't
+ours to announce, even if no eclipsing-binary row exists.
+
+Nomination isn't discovery. Each nominated period gets tested in independent
+photometry — ZTF DR24 first, then ASAS-SN and TESS where coverage allows, with
+ATLAS only if access doesn't need an account we don't have. The test fixes the
+Gaia period and waveform and asks whether the independent data carry that
+waveform in phase, with a positive amplitude per filter. A free-phase amplitude
+that happens to be large doesn't count, because free phase at a fixed period
+still finds something in red noise. I'll also check nearby stars in the same
+independent data, since nebular background and a variable neighbour inside a
+ground-based aperture imitate a central-star period very well. Only a
+phase-coherent independent recovery promotes a candidate, and the number of
+nominations tested stays attached to any claim.
+
+### Orthogonal checks, priority and the PR gate
+
+For the top surviving candidates in each part, at most five per part, I'll look
+for independent spectra and velocities in DESI, SDSS, LAMOST and ESO archives,
+plus Gaia's own epoch radial velocities where they exist. Gaia velocities share
+the spacecraft but not the astrometric photons, so they're a weaker check than a
+ground-based spectrum and the report will rank them that way. An archival check
+that can't change the conclusion shrinks to one line here.
+
+Priority searches cover arXiv, Zenodo, OpenAlex, VizieR, SIMBAD and VSX by name,
+aliases, coordinates and Gaia identifiers, including the last 30 days of
+preprints. DR4 is new enough that somebody else may have run this exact
+crossmatch already, and finding that would change the framing, not the data. If
+a key paper or table can't be retrieved, priority stays unresolved and the
+novelty claim comes out.
+
+Claims use Established, Probable, Suggestive and Inconclusive, backed by
+chi-squared differences, empirical null distributions and injection recovery
+rather than invented odds. The science PR opens only if a candidate survives
+Stage 3. If nothing survives, the sweep gets its `LOG.md` row and, if the null
+is worth preserving in full, a maintainer-directed archival report under
+`negative-results/` instead of an investigation dressed up as one.
+
+Committed data comes verbatim from the committed scripts, gzipped where it's
+large, under 10 MB in total, with identifiers kept as text, nullable integers
+for bitmasks, valid JSON and deterministic sort keys ending in `source_id`.
+`python3 verify.py` has to pass in a clean clone with no cache and no network,
+and I'll run `git diff --check` before opening anything. Amendments to this
+section get appended below with their date and reason. The frozen text above
+doesn't get edited.
