@@ -211,6 +211,17 @@ def main():
     for tag, n in [("curve", 6065), ("sub", 5455), ("neighbor", 6125)]:
         assert len(c[tag]) == n and len(np.unique(c[tag]["t"])) == n
     check_gaia(a, args.blind)
+    if args.blind:
+        from astropy.timeseries import LombScargle
+
+        t, y = b["t104"], b["y104"]
+        ok = abs(y - np.median(y)) < 9 * np.median(abs(y - np.median(y)))
+        freq, power = LombScargle(t[ok], y[ok]).autopower(
+            minimum_frequency=0.5, maximum_frequency=360, samples_per_peak=6
+        )
+        best = freq[np.argmax(np.where(freq > 100, power, 0))]
+        print("S104 strongest 100–360 per day", best)
+        near(best, 270.50269, 0.0001)
     txt = archive((b, c))
     if args.table:
         if args.table.exists():

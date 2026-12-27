@@ -1,0 +1,55 @@
+# J1912−4410 · Established change in the strength of a white dwarf pulsar’s second pulse
+
+A white dwarf, the remnant of a dead star, turns once every **319.4 seconds**. Its companion moves a little farther round their orbit during each turn. It takes **326.6 seconds** for the same side of the white dwarf to face the companion again. Light arriving on this second rhythm, called the *beat*, was weak in July 2023. **By July 2025 it was about as strong as the spin pulse. By June 2026 it was weaker again.**
+
+TESS measured that change in one colour band. A separate ground survey saw a strong 2025 beat peaking at the same phase. The missing optical beat had puzzled the discovery team. It now looks like a feature that comes and goes in strength. A model of how these stars light up has to explain why the two rhythms change so differently.
+
+**What survived.** The changing optical signal is established. Its physical origin remains unresolved. We noticed the TESS pattern while testing a different question. We [wrote down the prediction](JOURNAL.md#unexpected-optical-beat-change--independent-test-frozen-before-asas-sn) before checking ASAS-SN. The ground data support a change in beat amplitude, but the predicted change in the **ratio** is inconclusive there. Our original attempt to measure the long-term slowing of the star also failed. **Priority unresolved.**
+
+![TESS beat and spin compared in three seasons, the separate ground detection against a sampling alias, 2014–26 history, and two TESS pulse maps](pulsar-clock.png)
+
+*Each pulse strength is the semiamplitude of its fundamental sinusoid, half the peak-to-trough swing. The ground points in B have other fitted waves removed. The two colours in C have different bandpasses. D shows the same sky pixels and scale for both waves.* [Numerical ledger](ledger.csv) · [Methods and checks](JOURNAL.md) · [Offline replay](REPRODUCE.md)
+
+## What the measurements add
+
+| Earlier work | What was known | Comparison here |
+|---|---|---|
+| [Pelisoli et al. 2023](https://arxiv.org/abs/2306.09272), Figs 2, 5 and supplementary Fig. 2 | Discovery. Optical spin and twice the beat, no clear beat fundamental. A possible flare. Their short-baseline spin estimate was 319.34903(8) s. | The fundamental is strong in 2025. The discovery frequency fits the later TESS data poorly. |
+| [Schwope et al. 2023](https://arxiv.org/abs/2306.09732) and [Pelisoli et al. 2024](https://arxiv.org/abs/2311.05558) | X-rays around 319.4 s. Hubble had already seen the lower beat in far-UV light. | The **visible** beat changes even in the same TESS passband. No claim to discovering the beat itself. |
+| [Woudt 2026, slides 23–25, timing by E. Meintjes](https://events.saao.ac.za/event/13/contributions/577/attachments/155/246/Woudt%20LowRes%20Transient%20and%20Compact%20Objects%20AfAS%202026.pdf) | Preliminary radio spin 5.32339227(5) min, period derivative (2.34 ± 0.64) × 10⁻¹² s/s. | The radio period supports the 319.404 s identification. The timing estimates need a common epoch for precision comparison. |
+| [Hodge et al. 2026](https://arxiv.org/abs/2611.34642v1), Eq. 1 and Appendix A | Optical derivative (4.13 ± 0.08) × 10⁻¹² s/s. Orbital waveform changes. Considered mixed spin and beat pulses. | We use their spin clock and measure the changing mixture. We cannot adjudicate the two derivatives. |
+
+| TESS window | Used / available | Spin | Beat | Beat / spin | First / second half |
+|---|---:|---:|---:|---:|---:|
+| 1–25 Jul 2023 · S67 | 8,731 / 11,719 | 3.06 ± 0.15 | 0.55 ± 0.18 | **0.18 ± 0.07** | 0.27 / 0.13 |
+| 29 Jun–24 Jul 2025 · S94 | 9,509 / 10,902 | 3.19 ± 0.18 | 3.60 ± 0.21 | **1.13 ± 0.15** | 1.28 / 0.98 |
+| 18 May–13 Jun 2026 · S104 | 16,008 / 19,167 | 2.13 ± 0.04 | 0.75 ± 0.05 | **0.35 ± 0.10** | 0.40 / 0.30 |
+
+Spin and beat are in extracted electrons/s with day-block errors. Throughput differs by aperture. Compare ratios across rows. Their uncertainty scale takes the largest of day and three-day deletion errors, half the split difference and extraction/model shifts. It is a sensitivity range. We cannot establish that the beat exceeded the spin. The weak S67 beat alone misses the four-frequency control threshold. The two older sectors retain only 5–6% of the spin wave after exposure averaging.
+
+### Independent check and strongest objection
+
+The 200 s camera sampling can turn a 326.6 s wave into an apparent **516 s** wave. S94 alone fits both nearly equally well. We therefore tested each frequency on the ground, where exposures arrive at different intervals. Across 260 ASAS-SN g measurements in 74 observing days within ±60 days of the S94 midpoint, the beat peaks at **0.319 ± 0.025 cycles** against **0.318 ± 0.011** in TESS. The competing 516 s signal fits poorly. TESS’s 120 s data in 2026 also separate the two.
+
+The 2025 ground beat semiamplitude is 0.093 ± 0.013 mJy by day deletion, 0.079 with image subtraction and 0.073–0.104 dropping one camera at a time. Its component along the TESS phase rises by **0.080 ± 0.020 mJy** relative to the pooled 2023 and 2026 windows, allowing up to fortnight blocks. The corresponding ratio contrast is only 1.84 ± 1.05 in the predicted direction. The 2023 ground spin amplitude is consistent with zero, so dividing by it is unstable. Restricting the check to the exact S94 dates leaves only 58 points and a weak 0.059 ± 0.047 mJy estimate. Independent support applies to the season.
+
+## Physical interpretation and method
+
+| Quantity | Value and interpretation |
+|---|---|
+| Distance | 237 ± 5 pc, about 773 light-years, from the discovery paper. DR4 parallax 4.34 mas gives ~230 pc by direct inversion. |
+| Stars | HST fit 11,485 ± 90 K and 0.59 ± 0.05 solar masses for the white dwarf, versus the earlier dynamical estimate of 1.2 ± 0.2. Companion roughly M4.5. Neither mass enters the pulse comparison. |
+| Orbit and beat | Orbit 4.035 h. Subtract its frequency from the spin frequency to get 264.556 cycles/day. The opposite sideband lies near 276.45 cycles/day. |
+| Light scale | The g beat corresponds to roughly 3–4 × 10³⁰ erg/s in isotropic-equivalent νLν at 480 nm and 237 pc. This is a modulation in one band, with extinction and anisotropy uncorrected. |
+
+We fitted sines and cosines together at spin, spin minus one and two orbital frequencies, and spin plus one orbital frequency. Four slow orbital harmonics, camera/field offsets or six-hour TESS levels absorb slower changes. All waves use barycentric arrival times, with exposure averaging on the fast waves. We retained signed fluxes, including 18 negative measurements in the 2025 ground window. Whole days were the basic resampling unit.
+
+A fixed pulse whose brightness simply varies around the orbit gives **equal** upper and lower first sidebands. S94 instead gives 0.85 versus 3.60 e⁻/s, a difference of 2.75 ± 0.31. Changing pulse shape, changing phase or light from a second region can all do this. Interaction with the companion is plausible. Accretion and magnetic emission remain viable. In a two-sinusoid illustration the changing mixture alone shifts the apparent peak by tens of seconds at many orbital phases. That matters for measuring spin loss from flash arrival times. It does not establish a bias in published pulse timings.
+
+## External Handoff
+
+1. Ingrid Pelisoli and Callum Hodge at Warwick could compare the 27–28 June 2025 ULTRACAM runs with the start of S94.
+2. Patrick Woudt and Emil Meintjes at Cape Town could supply a common-epoch MeerKAT radio spin prediction.
+3. Simultaneous fast optical polarimetry and radio timing over several complete orbits would separate pulse shape from rotation.
+4. Compare both sidebands and the spin against the same radio phase in strong and weak beat seasons.
+5. A stable radio pulse alongside moving optical crests would favour changing emission geometry.
