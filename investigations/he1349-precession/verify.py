@@ -114,6 +114,19 @@ if __name__ == "__main__":
         ref = json.loads(EVIDENCE.read_bytes())
         if not args.extended:
             del ref["noise"], ref["simulations"]
+        if args.archive:
+            stamps = 0
+            for expected, actual in zip(ref["measurements"], data["measurements"], strict=True):
+                assert expected["file"] == actual["file"]
+                assert expected["stable_sha256"] == actual["stable_sha256"], actual["file"]
+                # The new raw digest stays in the new bundle for provenance.
+                if expected["sha256"] != actual["sha256"]:
+                    stamps += 1
+                    expected["sha256"] = actual["sha256"]
+            for reader in (read, read_nods):
+                for (_, a), (_, b) in zip(reader(), reader(args.archive), strict=True):
+                    assert np.array_equal(a, b, equal_nan=True)
+            print(f"Exact arrays. {stamps} product(s) differ only in ESO runtime stamps.")
         compare(ref, data)
     for key in ("fundamental", "harmonic"):
         x = data[key]

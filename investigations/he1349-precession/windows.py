@@ -1,6 +1,7 @@
 """Small wavelength windows from public ESO Phase 3 products, no raw frames."""
 
 import hashlib
+import re
 
 import numpy as np
 from archive import POS, fetch
@@ -11,6 +12,27 @@ from astropy.utils import iers
 
 iers.conf.auto_download = False
 VLT = EarthLocation.from_geodetic(-70.4045, -24.627, 2635)
+
+
+def hashes(path):
+    """Preserve every byte except the runtime stamp in an ESO COMMENT card."""
+    raw = path.read_bytes()
+    # Match complete, aligned header cards. Never normalize science pixels,
+    # the pipeline version, other dates or any other header value.
+    stable = bytearray(raw)
+    with fits.open(path) as hd:
+        for hdu in hd:
+            info = hdu.fileinfo()
+            for i in range(info["hdrLoc"], info["datLoc"], 80):
+                m = re.fullmatch(
+                    rb"COMMENT processed by hotfly version [0-9.]+ on ([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+) UT *",
+                    raw[i : i + 80],
+                )
+                if m:
+                    stable[i + m.start(1) : i + m.end(1)] = b"0" * len(m[1])
+    return dict(
+        sha256=hashlib.sha256(raw).hexdigest(), stable_sha256=hashlib.sha256(stable).hexdigest()
+    )
 
 
 def reduce(row):
@@ -56,5 +78,5 @@ def reduce(row):
             exposure=row.t_exptime,
             res=h["SPEC_RES"],
             bc=bc,
-            sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+            **hashes(p),
         ), a
