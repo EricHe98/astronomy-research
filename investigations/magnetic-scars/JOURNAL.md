@@ -1,0 +1,7 @@
+# Are metal-rich regions visible as these white dwarfs spin?
+
+## Frozen before downloading epoch measurements on 27 December 2026 UTC
+
+Calibrate against WD 0816−310 and WD 2138−332 using the published field / iron changes and magnetic clock. Test whether independent Gaia DR4 photometry recovers the published phase or discriminates between published aliases. WD 1532+129 offers a long-period check against the published 288.7 day rotation. Check the proposed period and half/double alternatives. Compare projected field and metal strength. These are known cases, never new spot discoveries.
+
+Screen all DESI DR1 DZH and DAZH stars in the Swan catalogue. Extend to published magnetic DZ systems where cross-identifications permit. Check for stable periods in Gaia G over 0.04–20 days, retain weaker signals if supported by another instrument or line. Use visit errors with a calibration floor, split at the time midpoint and calibrate noise by shuffling whole short observing groups. Measure recovery of injected modulations. Validate leading clocks with separate photometry and independent time-resolved metal-line absorption where available. Inspect neighbouring continuum, field and blending alternatives. A spin detection alone cannot establish a metal scar. A claim of surface concentration requires repeated spectral variation locked to independent rotation, distinct from field-induced profile changes. Report insufficient phase coverage separately. No novelty claim without the priority check.
