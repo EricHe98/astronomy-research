@@ -39,3 +39,59 @@ Lithium did not settle the interpretation. Before comparing the weak night in mo
 ### Spatial control before extracting off-axis correlations
 
 The 2004 Keck pointing headers differ by several arcseconds from today's coordinates. The two-dimensional C5 frames have the same 7″ slit, 1×2 binning and rotator setting near 90°. A superposed neighbor at a different position along the slit could create a second spectrum. Test the two *already fitted* velocities on the same trace at offsets −6, −4, −2, 0, +2, +4 and +6 binned pixels, keeping the sky strips fixed. An off-center signal would weaken association. This cannot exclude an unresolved interloper or photons scattered inside the seeing disk.
+
+## Results · December 27
+
+### Original test and benchmark ledger
+
+The continuous B curve failed. No orbit or masses from this sample. The eclipse measurement is a separate retrospective question, registered for the Keck check after inspecting UVES. The old Keck eclipses were already known to the observers. The peak searches used no input velocity predictions. Neither the target identities nor their literature histories were blind.
+
+| Stream | Disposition |
+|---|---|
+| 21 GIRAFFE HR15N exposures, 19 nights | Offset 3.13″ versus median 0.10″ for 73 other field records. One comparison fibre (400007686) across the sequence has median peak contrast 10.09 near +20 km/s. The target maximum is 4.63. The three reserved peaks −15, +40, −13 have contrasts 2.29, 1.49, 2.31. No useful velocities. |
+| Three centered Gaia–ESO exposures | +9, −3, +90 with contrasts 3.24, 2.69, 2.28. No credible recovery of the predicted sequence. |
+| 13 Gaia RVS epochs including 7 bright | All invalid, reason 2048. Even exploratory stacks using [Blomme et al.'s grid](https://arxiv.org/abs/2612.04042) have weak maxima (+58 all, +62 bright). No orbit weight. |
+| 14 UVES products | Two benchmark spectra, two eclipse integrations and ten 2004 December ingress spectra. The ingress grid maxima run +6, 6, 8, 8, 8, 12, 12, 34, 30, 32 km/s. A reversal is ambiguous. The 2001 December egress midpoint JD 2452264.702 differs from the published 2452263.764. Use only as a rough check. |
+| 2004 March Keck | 15 full integrations plus two standards. Omit a 268 s March 12 exposure from the homogeneous 1800 s stacks (2.1% of that night's target time). One strong night of two. |
+| Four later Keck visits and one standard | 2013 January 27, 481 s, no reliable trace. Other three recovered. The +2.57, +1.62, +3.57 km/s corrections give +37.49 ± 3, +31.96 ± 3, +35.46 ± 3.57 versus B predictions +33.92, +30.85, +33.65 and A +0.22, +3.90, +0.55. March 2012 meets the 5 km/s benchmark even before correction (+34.92 vs +39.9). The later two epochs independently favor B **if direct**. |
+| Three FEROS checks | Header positions more than 36″ away. Identity uncertain. Excluded. |
+
+The controls have different jobs. The field fibre tests the instrument. The UVES bright profiles and HD 36003 test the velocity sign and scale. The Keck stacks test recurrence on separate nights and hardware. They do not validate the sizes of the UVES shifts at the same orbital phase.
+
+### Strength and sensitivity
+
+The trough rule and exact simulation were retrospective. Randomly flip whole mean-subtracted spectral blocks, retain their velocity covariance and add the Nov 29 A profile scaled to each night's peak, with 0/10/25 km/s additional Gaussian smoothing. Each column uses the same 8,192 residual draws. For the recovery check inject two copies of the A profile with 8 km/s extra smoothing, equal heights, at ± half the indicated separation. Require both locations within 12 km/s and a score above the worst per-width 99th percentile. These are profile-level sensitivity tests conditional on measured strength, not estimates of survey completeness.
+
+| Night | Single profiles scoring at least as high, by smoothing | Recovery 40 / 75 / 110 km/s | Wavelength-only split scatter | Fitted Gaussian widths, km/s |
+|---|---|---|---:|---|
+| Dec 14 | 0 / 0 / 0 | 99.1 / 100 / 100% | 1.78 | 15.1 / 25.0 |
+| Mar 10 | 2562 / 1152 / 144 | 49.3 / 99.9 / 100% | 2.33 | 13.7 / 8.8 |
+| Mar 12 | 0 / 0 / 0 | 40.3 / 99.9 / 99.8% | 2.44 | 14.1 / 13.7 |
+
+The widths include smoothing, the template and any scattered-light velocity field. They are unsuitable for estimating rotation. The single-profile simulations cannot model a coherent instrumental echo. The two disjoint wavelength halves independently put their grid peaks at (−16,+62) and (−18,+60) for UVES, (−34,+82) and (−32,+80) for March 12. Dropping the historical band gives trough scores 14.79, 2.02 and 8.04. Both March 12 peaks maximize on the continuum trace. At ±6 pixels the largest absolute residual is 12% of the corresponding central peak. A coincident blend remains possible.
+
+On **March 10**, counts with trough ≤ observed per 8,192 injections at red/blue height ratios 1, 1/2 and 1/4 were 490/6347/7219 (Poon), 0/28/3170 (Winn), 0/127/3774 (Silvia & Agol) and 0/94/3647 (reflected example). This strongly challenges an unchanged, equal-height pair on the wider orbits. It cannot rule out those velocities under differential extinction. The injections assume identical widths, shapes and within-night velocities. They do not test unequal broadening.
+
+**Lithium.** Use a 6707.8 Å center and ±3.4 Å, a local linear continuum and two σ = 12 km/s absorptions at the independently fitted metal velocities. Both depths are positive in all exposure halves. In each full stack, the improvement over the better single fixed component exceeds that at all 37 nearby overlapping control centers. A freely located, broadened single feature beats the fixed pair in all three full stacks (single minus pair residual sums of squares −0.109, −0.212, −0.374). Blending, continuum and extra freedom matter. No independent lithium confirmation.
+
+### Orbit and scattering stress tests
+
+Each published orbit enters with its own period, closest-approach time (JD − 2450000), eccentricity and argument in degrees. A fixed-mass 3⁴ grid varies each coordinate by zero or ± the tabulated increment (larger side for asymmetric errors). The ranges below are a sensitivity exercise. The parameters covary. No confidence interval or preference for one solution follows from the grid.
+
+| Reference | P, Tp, e, ω | Increments | Dec 14 / Mar 12 separation ranges, km/s |
+|---|---|---|---|
+| Winn | 48.381, 2351.90, 0.574, 13 | 0.005, 0.7, 0.017, 2 | 28–74 / 106–125 |
+| Silvia & Agol | 48.359, 2352.72, 0.510, 5.1 | 0.0012, 0.13, 0.008, 1.3 | 81–90 / 100–107 |
+| Poon | 48.3777, 2354.18, 0.5784, 11.8 | 0.0002, 0.02, 0.0009, 0.06 | 115–116 / 74–75 |
+
+Hamilton et al. (2012) Table 2 attributes its velocities to Winn model 3, but their tabulated ratios |A/B| ≈ 2.2 differ from the 1.2 mass ratio, and those differences do not reproduce our propagation of the printed elements. We keep both records separate. The quoted timing and velocity zero conventions cannot by themselves resolve this discrepancy.
+
+Moving only Poon's Tp to 2352.81 fits the two splits (cost 0.009) but raises the 12 historical A residual cost from 3.44 to 14.98. A six-parameter joint fit with period fixed at 48.3777 d gives Tp 2352.58, e 0.555, ω 7.57°, masses 0.644 and 0.749 solar and γ 18.57 km/s. Nominal cost 4.28 over 19 entries minus 6 parameters. A errors include 1 km/s extra, B uses at least 3, eclipse peaks another 3. Correlated systematics, restricted phase coverage and imposed bounds (0.57–0.76, 0.55–0.85 solar) preclude mass errors. Drop either strong night and a mass hits a bound, predicting 118 for March 12 or 94 for December. Including the weak shoulder pushes B to 0.85. Changing A's allowance from 0.5 to 2 changes e from 0.609 to 0.518. Fixing P to the photometric 48.365 d also works (cost 4.79). No new ephemeris adopted.
+
+A star plus its stationary axial reflection gives separation costs 70.1 (A) or 33.4 (B) on Poon's orbit. Reflection of **both** stars need not be axial. For a prograde far-side sector at azimuth θ and distance r, project the stellar velocities with ω + θ, reverse them about γ, then add √(GM/r) sin θ for the moving grains. Near 30° and 5 AU the latter adds 7.7 km/s. It gives (−17.0,+62.3) and (−26.2,+69.9), four-peak cost 1.21. At 1 AU that rises to 14.64. Fitting θ and r after inspection gives 31.6° and 5.21 AU, cost 0.99. These parameters demonstrate degeneracy. This is a direction illuminated at both epochs, not a persistent grain. The distant-scatterer limit ignores finite separation, delays, opacity, polarization, phase function and line strengths. The example does not explain which photons actually escape or why their weighting changes.
+
+### Literature and priority
+
+Checked 2026-12-27, including Nov 27–Dec 27. Used KH 15D / KH15D, V582 Mon / V0582 Mon, Gaia 3326686439745822336, Gaia–ESO 06411034+0928334 and the field at 100.293077°, +9.475951°. arXiv full texts and supplements include the papers in the [prior table](README.md#what-was-known), [Lawler et al. on sodium](https://arxiv.org/abs/1002.0302), [Windemuth & Herbst](https://arxiv.org/abs/1311.1472), [Fang et al. on double oxygen emission](https://arxiv.org/abs/1906.04723) and [Lamitina et al. on photometric evolution](https://arxiv.org/abs/2506.04914). Photospheric absorption must be distinguished from line-emitting gas. Star A disappeared by about 2009, B emerged around late 2011 and the central brightening has returned. Variability includes rotation and accretion as well as occultation.
+
+No matching new velocity solution surfaced in the recent arXiv or Zenodo searches. Checked [Zenodo 7592800](https://doi.org/10.5281/zenodo.7592800), VizieR Gaia and VSX (19410, V 15.4–21.5, 48.37 d), and the indexed SIMBAD history. **Priority unresolved**. Direct VSX returned 403, SIMBAD reference queries failed across mirrors and both broad and recent OpenAlex searches hit the public quota (429). The 2008 paper explicitly considered two reflected spectra. We do not claim first doubling, a first detection of star B or a first orbit. An archival measurement note could support a future observing paper. A phase-resolved double-lined orbit and a radiative-transfer test are still missing.
