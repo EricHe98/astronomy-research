@@ -43,7 +43,7 @@ def ztf():
     from signal2 import at
 
     for label, ra, dec, p0 in [
-        ("0735", 113.95505, 20.95566, 0.300762),
+        ("0735", 113.95505, 20.95566, 0.300761705),
         ("1330", 202.7446, 30.49766, 0.08328701),
         ("1729", 262.4488, 75.66965, 0.04330065),
         ("1214", 183.737, -2.57, 0.84223619),
@@ -55,7 +55,7 @@ def ztf():
                 r = requests.get(
                     "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves",
                     params=dict(
-                        POS=f"CIRCLE {ra} {dec} {5 / 3600}",
+                        POS=f"CIRCLE {ra} {dec} {(2 if label == '0735' else 5) / 3600}",
                         FORMAT="csv",
                         COLLECTION="ztf_dr24",
                     ),
@@ -66,6 +66,21 @@ def ztf():
             except requests.RequestException as exc:
                 print(label, "missing follow-up", exc)
                 continue
+        if label == "0735":
+            from profile2 import best
+
+            d = (
+                pd.read_csv(path)
+                .query('catflags==0 and filtercode=="zr"')
+                .sort_values("hjd")
+            )
+            v = (
+                d.hjd.values - 2400000.5,
+                d.mag.median() - d.mag.values,
+                np.hypot(0.01, d.magerr.values),
+            )
+            p, _ = best(v, p0, 1, 0.000045)
+            print("0735 all r, targeted and tuned", len(d), at(*v, p0), p, at(*v, p))
         d = pd.read_csv(path).query("catflags==0 and magerr<.1").sort_values("hjd")
         for k, g in d.groupby("filtercode"):
             if len(g) < 8:
