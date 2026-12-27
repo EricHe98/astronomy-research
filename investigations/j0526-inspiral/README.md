@@ -1,14 +1,14 @@
 # J0526+5934 · Probable apparent speedup over 15.6 years
 
-Two stars orbit each other in 20½ minutes. Gravity stretches the bright one, so we see its broad side twice per orbit. **Its brightness peaks are arriving early.** With ground telescopes alone, the apparent orbital period shortens by about **0.16–0.21 milliseconds per year** across our two main timing models. Small shifts accumulate into minutes over a decade.
+Two stars orbit each other in 20½ minutes. Gravity stretches the bright one, so we see its broad side twice per orbit. **Its brightness peaks show a gradual shift in timing.** With ground telescopes alone, the apparent orbital period shortens by about **0.16–0.21 milliseconds per year** across our two main timing models. Small shifts accumulate into minutes over a decade.
 
-[David Jiménez Alba](https://doi.org/10.5281/zenodo.25387193) already reported this effect in Gaia and ZTF. Here, **46 measurements on 20 nights in 2010–2015** recover a wave predicted before we opened those Pan-STARRS data. They let us take Gaia out of the timing fit entirely. The two analyses still share ZTF. The added evidence is an early observing baseline and a check on whether joining two particular instruments created the signal. Priority for this extension remains unresolved.
+[David Jiménez Alba](https://doi.org/10.5281/zenodo.25387193) already reported this effect in Gaia and ZTF. Here, **46 measurements on 20 nights in 2010–2015** recover a wave predicted before we opened those Pan-STARRS data. They let us take Gaia out of the timing fit entirely. The two analyses still share ZTF. That makes a mismatch between Gaia and ZTF alone an unlikely explanation. Priority for this extension remains unresolved.
 
 **The original test failed.** The early light could not decide whether gravitational radiation is shrinking the orbit or motion around another body changes the distance the light travels. The ground-only rate is a separate retrospective measurement. Letting the surveys differ in phase almost doubles its uncertainty. Aperture photometry with independent phases gives only weak support.
 
 ![The early brightness wave, ground timing residuals, independent velocities and sensitivity of the measured rate](timing.png)
 
-*A uses the frozen forecast, with data and predictions averaged at the same observation times. B–D use later fits. The broadest error bar in B belongs to the sparse, mostly far-red first eight measurements. The blue and dotted purple curves overlap for much of the record. C uses [Lin et al.'s released measurements](https://doi.org/10.5281/zenodo.8074854), with exposure smearing removed for display. The velocities establish which half of the brightness cycle corresponds to which direction of motion. They cover too little time to measure the speedup by themselves.*
+*A uses the frozen forecast, with data and predictions averaged at the same observation times. B–D use later fits. The broadest error bar in B belongs to the sparse, mostly far-red first eight measurements. The blue and dotted purple curves overlap for much of the record. C uses [Lin et al.'s released measurements](https://doi.org/10.5281/zenodo.8074854), with exposure smearing removed for display. The velocities distinguish the two halves of the orbit, which look nearly alike in brightness. They cover too little time to measure the speedup by themselves.*
 
 ## What the observations decide
 
@@ -27,6 +27,7 @@ Rates below are orbital period derivatives in **10⁻¹² seconds per second**. 
 | Work | Reported result | Comparison here |
 |---|---|---|
 | [Ren et al. 2023](https://doi.org/10.3847/1538-4365/aca09e) | ZTF short-period variable and candidate compact binary | Known target throughout |
+| [Lin et al. 2023, TMTS §4.5](https://arxiv.org/abs/2303.18050) | A 10.3-minute light cycle on 18 Dec 2020, with Keck and GTC supporting a 20.5-minute orbit | We use the velocity crossings to test phase. The discovery predates this work. |
 | [Kosakowski et al. 2023](https://doi.org/10.3847/1538-4357/ad0ce9) | 1,230.37467 ± 0.00007 s. Predicted −8.25 ± 2.88 from radiation and −8.66 ± 3.03 with tides | The [first preprint](https://arxiv.org/abs/2307.00645v1) quoted −11.6 ± 2.3. The published paper deferred a measurement. |
 | [Lin et al. 2024](https://doi.org/10.1038/s41550-023-02188-2) | 20.5062426 min, hot subdwarf interpretation | Their 0.36 + 0.735 solar-mass fit gives −6.69 for point masses |
 | [Rebassa-Mansergas et al. 2024](https://doi.org/10.1051/0004-6361/202449519) | Visible mass 0.26 ± 0.05 solar masses, favoring an extremely low-mass white dwarf | 0.26 + 0.71 predicts −4.86. Their ULTRASPEC epoch agrees with our ground clock within 2.2 s. |
