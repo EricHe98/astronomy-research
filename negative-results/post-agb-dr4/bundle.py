@@ -112,8 +112,11 @@ def gaia_pack():
     for k in fields:
         if k.startswith("nss_"):
             a = gaia(k)
+            selected = keys
+            if k == "nss_multiple_orbits":
+                selected = keys + "period2 period2_error eccentricity2 eccentricity2_error semi_amplitude_primary2 semi_amplitude_primary2_error".split()
             rows[k] = json.loads(
-                a[[x for x in keys if x in a]].to_json(
+                a[[x for x in selected if x in a]].to_json(
                     orient="records", double_precision=15
                 )
             )

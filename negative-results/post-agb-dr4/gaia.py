@@ -20,6 +20,7 @@ fields = {
     "nss_two_body_orbit": "*",
     "nss_acceleration_astro": "*",
     "nss_non_linear_spectro": "*",
+    "nss_multiple_orbits": "*",  # retrospective sensitivity only
     "nss_two_body_orbit_supp": "*",
     "nss_acceleration_astro_supp": "*",
 }

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-from compare import calibrate, census, contrasts, follow_up
+from compare import calibrate, census, contrasts, follow_up, paired_power
 from motion import astrometry, mass_function, near, scan, velocities
 from spectra import bins, phot, summary, synthetic
 
@@ -119,6 +119,8 @@ def unit():
         and near(200, 400, True)
     )
     assert scan(t[:9], t[:9], t[:9]) == {}
+    assert paired_power(5, 5, 5, 1.0, 0) == 0  # 1/32 fails the first Holm step
+    assert paired_power(6, 6, 6, 1.0, 0) == 1
     assert np.isclose(mass_function(1, 100, 0), 0.1036149)
     assert velocities([[1.1, 3, 2], [1.2, 7, 2], [2.0, 4, 3]])[1].tolist() == [5, 4]
     theta = t % 360
@@ -139,6 +141,17 @@ def replay(data):
         for label, m in zip(["shell", "stellar"], pair, strict=True):
             assert len(set(b for _, b in m["pairs"])) == m["n"]
             t[k + "_" + label] = t.index.map(dict(m["pairs"]))
+    for key, original in [("full_main", "base"), ("with_supp", "base"),
+                          ("balanced_full_main", "balanced"), ("balanced_with_supp", "balanced")]:
+        assert all(x["pairs"] == y["pairs"] for x, y in zip(results[key], results[original], strict=True))
+    assert set(t.index[t.full_main & ~t.flag]) == {"P145"}
+    assert set(t.index[t.with_supp & ~t.full_main]) == {"P002"}
+    assert t.at["P145", "non_single_star"] == 2
+    assert int((t.blind_hit & t.published_hit).sum()) == 3
+    assert set(t.index[t.blind_hit & ~t.published_hit]) == {"P002", "P144"}
+    assert t.groupby("sed").with_supp.sum().to_dict() == dict(disc=7, shell=2, stellar=4)
+    assert [(results[k][1]["disc"], results[k][1]["control"]) for k in
+            ("balanced", "balanced_full_main", "balanced_with_supp")] == [(4,3), (4,4), (5,4)]
     z = calibrate(data)
     t = t.join(z)
     t["above_null"] = (t.RV_power > t.threshold).astype("boolean")
@@ -156,6 +169,33 @@ def replay(data):
     same_window = {r["band"]: r["mjd"] for r in clocks["P037"] if r["v"] == 1}
     assert 15 < same_window[1] - same_window[2] < 15.2
     test = follow_up(data, o)
+    test["power"] = {}
+    for key in ("base", "balanced"):
+        a, b = results[key]
+        shared = len(set(dict(a["pairs"])) & set(dict(b["pairs"])))
+        test["power"][key] = dict(shared=shared, rates={
+            str(p): paired_power(a["n"], b["n"], shared, p) for p in (0.33, 0.60)
+        })
+    test["power"]["independent_equal_sizes"] = {
+        str(n): {str(p): paired_power(n, n, 0, p) for p in (0.33, 0.60)}
+        for n in (14, 18)
+    }
+    test["unique_products"] = len({k for star in data["stars"].values() for k in star["ir"]["inventory"]})
+    assert test["unique_products"] == 26687 and (t.dr1 + t.qr3).sum() == 28218
+    assert test["V534_flags"] == [49, 54, 55]
+    assert 13 < test["V534_axis_radii"] < 15
+    assert t.loc[["P024", "P113", "P014"], "singular"].tolist() == [323, 318, 310]
+    assert t.loc[t.sed.eq("disc"), "astrometric_excess_noise"].median().round(3) == 0.111
+    assert t.loc["P041", "permutation_holm"] < 0.012
+    assert set(t.index[t.sed.eq("disc") & t.flag & t.balanced_shell.isna()]) == {"P045", "P132", "P153"}
+    assert set(t.index[t.sed.eq("disc") & t.flag & t.balanced_stellar.isna()]) == {"P045", "P135"}
+    assert t.loc["P145","added_fit"] == "PulsationSB1"
+    assert o.loc[o.wd.eq("P145"), "Rlo"].item() > o.loc[o.wd.eq("P145"), "circular_max"].item()
+    shell = t[t.sed.eq("shell")]
+    test["shell_rv"] = [[len(g), int((g.N_RV >= 10).sum())] for g in
+                        (shell[shell.Teff > 9000], shell[shell.Teff <= 9000])]
+    assert test["shell_rv"] == [[14, 6], [15, 13]]
+    print("Expanded counts and joint power", t.groupby("sed").with_supp.sum().to_dict(), test["power"])
     return t, o, results, clocks, test
 
 
@@ -180,7 +220,7 @@ def products(data):
         for x, y in zip(t.RV_period, t.G_period, strict=True)
     ]
     t.index.name = "key"
-    cols = """name sed dr4 flag solution periods G_alias RV_alias published_hit inc_supp blind_hit
+    cols = """name sed dr4 flag full_main with_supp added_fit added_orbit_d pulsation_d solution periods G_alias RV_alias published_hit inc_supp blind_hit
     N_G amp G_period G_power G_alias_peak N_AL five_plx al_mad N_RV RV_period RV_power RV_alias_peak
     parallax parallax_error parallax_single parallax_error_single ruwe astrometric_excess_noise
     ipd_gof_harmonic_amplitude ipd_frac_multi_peak rv_nb_transits rv_std_dev rv_std_dev_robust rv_chisq_pvalue

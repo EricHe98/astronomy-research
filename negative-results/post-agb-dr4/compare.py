@@ -165,13 +165,25 @@ def census(data):
             for r in items
             if r["source_id"] == s.dr4
         ]
-        main = [r for k, r in nss if not k.endswith("_supp")]
+        # Retain the original outcome separately from the extended census.
+        full = [r for k, r in nss if not k.endswith("_supp")]
+        main = [r for k, r in nss if k in {
+            "nss_two_body_orbit", "nss_acceleration_astro", "nss_non_linear_spectro"
+        }]
+        extra = [r for k,r in nss if k == "nss_multiple_orbits" or k.endswith("_supp")]
         u = indicators(a)
         for k, r in nss:
+            if k == "nss_multiple_orbits":
+                # DR4 PulsationSB1: period is the pulsation. Only the second
+                # period and its K and eccentricity define the proposed orbit.
+                assert r["solution_type"] == "PulsationSB1"
+                r = dict(r, solution_type="SB1", period=r["period2"],
+                         period_error=r["period2_error"], eccentricity=r["eccentricity2"],
+                         semi_amplitude_primary=r["semi_amplitude_primary2"])
             orbits.append(
                 dict(
                     wd=s.wd,
-                    kind=r["solution_type"],
+                    kind="PulsationSB1 (orbit)" if k == "nss_multiple_orbits" else r["solution_type"],
                     supp=k.endswith("_supp"),
                     **physics(s, a, r),
                 )
@@ -186,6 +198,11 @@ def census(data):
                 **u,
                 **astrometry(a["al"]),
                 flag=bool(main),
+                full_main=bool(full),
+                with_supp=bool(nss),
+                added_fit="|".join(r["solution_type"] for r in extra),
+                added_orbit_d="|".join(format(r.get("period2") or r["period"], ".6f") for r in extra),
+                pulsation_d="|".join(format(r["period"], ".6f") for r in extra if r.get("period2")),
                 orbit=any(r.get("period") for r in main),
                 sb1=any(r["solution_type"].startswith("SB1") for r in main),
                 solution="|".join(r["solution_type"] for r in main),
@@ -193,7 +210,7 @@ def census(data):
                     format(r["period"], ".6f") for r in main if r.get("period")
                 ),
                 published_hit=any(map(match, main)),
-                inc_supp=any(match(r) for _, r in nss),
+                inc_supp=any(match(r) for k, r in nss if k != "nss_multiple_orbits"),
                 blind_hit=near(u.get("RV_period"), s.benchmark_d),
                 alias=near(u.get("RV_period"), s.benchmark_d, True),
             )
@@ -235,6 +252,8 @@ def match(t, label, parallax=False, balanced=False):
         loss=loss,
         rd=r.mean(),
         smd=smd.tolist(),
+        max_G_gap=float(np.abs(aa.G.to_numpy() - bb.G.to_numpy()).max() * 2.5),
+        max_distance_factor=float(2**np.abs(aa.d.to_numpy() - bb.d.to_numpy()).max()),
         p=binomtest(win, win + loss, alternative="greater").pvalue
         if win + loss
         else 1.0,
@@ -273,9 +292,13 @@ def contrasts(t):
         ("omit117", t.drop("P117")),
         ("balanced", t),
         ("single", t.assign(parallax=t.parallax_single)),
+        ("full_main", t.assign(flag=t.full_main)),
+        ("with_supp", t.assign(flag=t.with_supp)),
+        ("balanced_full_main", t.assign(flag=t.full_main)),
+        ("balanced_with_supp", t.assign(flag=t.with_supp)),
     ]:
         m = [
-            match(u, label, name in ("plx", "single"), name == "balanced")
+            match(u, label, name in ("plx", "single"), name.startswith("balanced"))
             for label in ["shell", "stellar"]
         ]
         low, high = sorted(m, key=lambda x: x["p"])
@@ -283,6 +306,40 @@ def contrasts(t):
         high["holm"] = max(low["holm"], high["p"])
         out[name] = m
     return out
+
+
+def paired_power(n1, n2, shared, disc, control=0.10):
+    """Exact probability both one-sided sign tests pass Holm.
+
+    Assume independent Bernoulli flags per star, counting a disc star in
+    both contrasts with the same outcome. Condition on flagged disc counts.
+    This measures only the statistical gate, conditional on fixed matching.
+    """
+    from math import comb
+    from scipy.stats import binom
+
+    def pmf(n, k, p):
+        return comb(n, k) * p**k * (1-p)**(n-k)
+
+    def tails(n):
+        # u = number of disc flags. Only discordant pairs enter the test.
+        w, l = np.indices((n+1, n+1))
+        p = binom.sf(w-1, w+l, 0.5)
+        result = []
+        for u in range(n+1):
+            a = binom.pmf(w, u, 1-control) * binom.pmf(l, n-u, control)
+            result.append([a[p <= alpha].sum() for alpha in (0.025, 0.05)])
+        return np.array(result)
+
+    def conditional(n):
+        a = tails(n)
+        return sum(pmf(n-shared, k, disc) * a[k:k+shared+1]
+                   for k in range(n-shared+1))
+
+    a, b = conditional(n1), conditional(n2)
+    # Smaller p <= 0.025 and larger <= 0.05. Count the overlap once.
+    both = a[:,0]*b[:,1] + a[:,1]*b[:,0] - a[:,0]*b[:,0]
+    return float(sum(pmf(shared, i, disc) * v for i, v in enumerate(both)))
 
 
 def calibrate(data):
@@ -296,8 +353,8 @@ def calibrate(data):
     return frame
 
 
-# Retrospective, after reading Gaia solutions. Independent BTA/NES spectra.
-# Klochkova et al. 2018, Table 1 column 6 (He I + S II + Si II), km/s.
+# Retrospective, after reading Gaia solutions. Independent BTA PFES and NES spectra.
+# Klochkova et al. 2018, Table 2 column 6 (He I + S II + Si II), km/s.
 BTA = [
     ("2000-07-08T17:23", -140),
     ("2010-04-06T01:18", -131),
@@ -326,11 +383,19 @@ def follow_up(data, o):
     )
     y = np.array([v for _, v in BTA])
     k = float(o.loc[o.wd == "P053", "K_photo"].item())
-    out = {"BTA_constant": np.std(y)}
+    s = pd.read_csv("sample.csv").set_index("wd").loc["P053"]
+    radius = 10**(s.logL / 2) * (5772 / s.Teff)**2
+    angular = radius / 215.032 * 1000 / s.pc
+    out = {"BTA_constant": np.std(y), "V534_radius_Rsun": radius,
+           "V534_radius_mas": angular, "V534_axis_radii": r["semi_major_axis"]/angular,
+           "V534_flags": [bit for bit in range(63) if int(r["flags"]) & (1 << bit)]}
     for n in [-1, 0, 1]:
         shape = kepler(t, r | dict(period=r["period"] + n * r["period_error"]), 2017.5)
         out[f"BTA_{n}"] = [np.std(y - sign * k * shape) for sign in [-1, 1]]
-    for name, p in [("P027", 37.9), ("P152", 22.508), ("P060", 130.0), ("P060", 710.0)]:
+    multi, = data["nss"]["nss_multiple_orbits"]
+    assert multi["source_id"] == data["stars"]["P145"]["cat"]["source_id"]
+    for name, p in [("P027", 37.9), ("P152", 22.508), ("P060", 130.0),
+                    ("P060", 710.0), ("P145", multi["period"]), ("P145", multi["period2"])]:
         a = data["stars"][name]
         g, y = np.array(a["g"]).T
         t, v, e = velocities(a["vel"])

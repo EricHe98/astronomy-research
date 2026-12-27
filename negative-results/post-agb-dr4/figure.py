@@ -46,7 +46,7 @@ def draw(t, data, info, dest):
     fig.text(
         0.055,
         0.903,
-        "69 evolved stars   /   The six disc stars with a Gaia orbit already had a published period. The matched comparisons are inconclusive.",
+        "69 evolved stars   /   All six disc stars with main-table Gaia orbits had published periods. The matched comparisons are inconclusive.",
         fontsize=11.5,
         color=MUTED,
     )
@@ -61,7 +61,7 @@ def draw(t, data, info, dest):
         0.083,
         0.535,
         "A   •   Extra Gaia flags among disc stars",
-        "Disc minus matched control. Bars show 95% paired bootstrap ranges.",
+        "Frozen outcome. Bars show 95% paired bootstrap ranges.",
     )
     a.axvline(0, color=MUTED, linestyle="--", lw=1.2)
     a.grid(axis="x", color=GRID, lw=0.6)
@@ -104,7 +104,7 @@ def draw(t, data, info, dest):
     b = ax(
         0.563,
         0.535,
-        "B   •   Three short orbits strain the size test",
+        "B   •   Three short fits in the frozen sample",
         "Stellar radii and generous circular Roche lobes¹ on a common scale.",
     )
     b.set_xlim(0, 560)
@@ -187,7 +187,7 @@ def draw(t, data, info, dest):
     q = ax(
         0.563,
         0.12,
-        "D   •   No disc passed the infrared screen",
+        "D   •   Our infrared veto excluded every disc",
         "Each tile is one star. Brighter W1 first within each row, missing W1 last.",
     )
     q.set(
@@ -240,7 +240,7 @@ def draw(t, data, info, dest):
     fig.text(
         0.056,
         0.021,
-        "¹ Generous Roche-lobe bound for a 0.9 solar-mass primary. Stellar sizes depend on luminosity and temperature. Infrared screening stopped after a veto.",
+        "¹ Generous Roche-lobe bound for a 0.9 solar-mass primary. Stellar sizes depend on luminosity and temperature. A core flag excluded the whole star.",
         fontsize=9.4,
         color=MUTED,
     )

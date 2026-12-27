@@ -1,24 +1,24 @@
-> **Why this stopped** — The matched Gaia comparisons were inconclusive. All six disc stars with a main-table orbit had a published period, and all 18 failed the infrared screen.\
-> More cycles of velocities and sky motion, better matched controls and unsaturated infrared spectra could reopen the test. The 69-star census and seven recovered periods survive.
+> **Why this stopped** — The matched Gaia comparisons were too small to settle whether disc stars have more companions. The infrared pilot failed our whole-star flag and crowded-field fit requirements.<br>
+> **What could reopen it** — A larger sample, repeated velocities and sky motion, plus calibrated infrared fits that can retain usable exposures. The 69-star census and seven main-table period recoveries survive.
 
 # Do dusty discs betray hidden companions? · Inconclusive
 
 A dying star can shed material in a shell, or leave warm dust circling the system. A second star could help trap the dust in a disc. If so, **can we pick out companions from the motion of the star with the disc?**
 
-Gaia reported possible orbital motion more often for stars with discs. But the disc stars were generally brighter, making subtle motion easier to see. After requiring close agreement in brightness, distance and optical variability, the difference amounted to **two extra flags in 14 pairs against shells and one in 14 against bare stars**. Those are retrospective comparisons. Neither the original test nor this stricter check settled the question.
+Gaia reported possible orbital motion more often for stars with discs. But the disc stars were generally brighter, making subtle motion easier to see. After improving the balance of the group means in brightness, distance and optical variability, the difference amounted to **two extra flags in 14 pairs against shells and one in 14 against bare stars**. Those are retrospective comparisons. If Gaia actually flagged 33% of disc stars and 10% of controls, this tighter design would pass both statistical tests only about **8%** of the time. A real excess could easily go undetected.
 
 The biggest limitation comes before the first measurement. The source survey favoured stars whose positions Gaia could already fit well, potentially losing binaries. It also identified 17 of the 18 disc stars as known or possible binaries. We measured what Gaia recognised in that particular list. A missing orbit says little about whether a star is alone.
 
 ![Matched comparisons, three giant stars too big for short orbits under the adopted model, the ambiguous velocity drift of V534 Lyr and infrared exclusions for every star](companions.png)
 
-**Reading the figure.** A gives disc and control flag counts per matched group. Its intervals resample pairs with the matches held fixed. B compares stellar radii with a generous estimate of the space available to a detached primary. C uses the better of two orbital orientations and only dates spanned by the velocities. D counts stars with a flagged central pixel. A single flag can be transient. An open circle does not guarantee a usable spectrum.
+**Reading the figure.** A uses the frozen three-table definition of a Gaia flag. Its intervals resample pairs with the matches held fixed. B compares stellar radii with a generous estimate of the space available to a detached primary. C uses the better of two orbital orientations and only dates spanned by the velocities. D counts stars with at least one overflow or bloom flag within 1.5 pixels of the target. We excluded the entire star after such a flag. A single flag can be transient. An open circle does not guarantee a usable spectrum.
 
 ## What survived
 
 | Confidence | Result |
 |---|---|
-| Established | Gaia main-table periods agree within 10% with seven of ten external benchmarks. Five of ten also pass a period-blind search of Gaia velocities. The two measurements share a mission. |
-| Suggestive | V534 Lyr shows sky motion on a roughly five-year timescale. Its velocities drift, but they do not demonstrate a repeating orbit. |
+| Established | Gaia main-table periods agree within 10% with seven of ten external benchmarks. The period-blind velocity search recovered five of ten. Three overlap the seven (HP Lyr, PS Gem and V421 CMa). The other two are 89 Her and V340 Ser. The two measurements share a mission. |
+| Suggestive | V534 Lyr shows sky motion on a roughly five-year timescale. Its velocities drift, but they do not demonstrate a repeating orbit. HD 93662 has a separate long-period signal in light and velocity that needs another cycle. |
 | Inconclusive | A population excess of companions, any previously unknown orbit, a compact companion, or a link between dust temperature and separation. No temperature test was possible. |
 
 ## Prior work and benchmarks
@@ -42,11 +42,11 @@ The analyst knew these stars and periods. The velocity solver received only time
 
 ## Methods and error budget
 
-**A · Companion indicators.** Count one flag per star with any main DR4 two-body, acceleration or nonlinear spectroscopic solution. Of 69, ten have two-body solutions, one has acceleration alone, none has a nonlinear spectroscopic trend. Keep even the questionable short fits. Excluding them after looking at the results would favour the disc group.
+**A · Companion indicators.** The frozen test counts one flag per star across three main DR4 tables covering two-body orbits, accelerations and nonlinear spectroscopy. Of 69, ten have two-body solutions, one has acceleration alone, none has a nonlinear spectroscopic trend. Keep even the questionable short fits. Excluding them after looking at the results would favour the disc group.
 
 | Infrared class | Any flag | Two-body | Includes single-lined velocity fit | Median RUWE | Median excess noise (mas) | Median velocity scatter (km/s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Disc | 6/18 | 6 | 2 | 1.231 | 0.112 | 4.67 (15) |
+| Disc | 6/18 | 6 | 2 | 1.231 | 0.111 | 4.67 (15) |
 | Shell | 2/29 | 1 | 0 | 1.102 | 0.060 | 14.22 (27) |
 | Stellar | 3/22 | 3 | 2 | 1.052 | 0.032 | 11.96 (21) |
 
@@ -61,9 +61,23 @@ Match without replacement on log published distance, Gaia G and log of the G 95t
 | Tighter, shell | 3 vs 1 of 14 | 3 vs 1 | +14 | 0.625 | 0.094 |
 | Tighter, stellar | 4 vs 3 of 14 | 4 vs 3 | +7 | 0.625 | 0.099 |
 
-¹ Absolute mean difference divided by the original pooled standard deviation. Brightness missed the frozen 0.25 limit in both comparisons. The retrospective match caps all three at 0.10. That changes which stars are represented. Neither comparison estimates an intrinsic binary fraction. The pair bootstrap illustrates counting uncertainty alone. The sign tests assume exchangeability within pairs, particularly doubtful for the brighter disc sample.
+¹ Absolute mean difference divided by the original pooled standard deviation. Brightness missed the frozen 0.25 limit in both comparisons. The retrospective match caps all three mean imbalances at 0.10. Individual pairs can still differ by 2.28 mag in G or a factor of 1.87 in distance. The tighter shell match drops flagged HD 108015, HP Lyr and V802 Car. The tighter stellar match drops HD 108015 and PS Gem. Neither comparison estimates an intrinsic binary fraction. The pair bootstrap illustrates counting uncertainty alone. The sign tests assume exchangeability within pairs, particularly doubtful for the brighter disc sample.
 
-**B · The infrared limit.** We inventoried 28,218 SPHEREx DR1 and QR3 products. A five-star pilot and four further fields frozen after that failure yielded no clean calibration spectrum. We therefore stopped at a coverage and quality atlas. Of 5,787 inspected images, 1,561 had central overflow or bloom. We left 22,431 images unexamined once their star was excluded. All 18 disc stars had repeated flags and 17 showed blooming. Even ignoring isolated overflows would not restore a disc comparison. The five stars without flags were four shells and one stellar source. No clipped spectrum is used. The 0.75–5 µm range would in any event miss the 10 µm silicate feature.
+**What the matching leaves out.** G variability includes eclipses and obscuration, so matching can remove part of a binary signal. We did not match temperature. Of 29 shells, 14 exceed 9,000 K. Only 6 of those 14 have ten usable velocity dates, versus 13 of the other 15. Unequal coverage affects which orbits Gaia can find.
+
+**Retrospective census.** We kept the same pairs throughout. Adding the main multiple-orbit table flags V360 Cyg. Adding the supplementary orbit of 89 Her then adds a matched disc star. Neither extension establishes an excess.
+
+| Tables counted | Disc / shell / stellar flags | Tighter disc vs shell | Tighter disc vs stellar |
+|---|---:|---:|---:|
+| Frozen three | 6 / 2 / 3 | 3 vs 1 | 4 vs 3 |
+| All four main tables | 6 / 2 / 4 | 3 vs 1 | 4 vs 4 |
+| Main plus supplementary | 7 / 2 / 4 | 4 vs 1 | 5 vs 4 |
+
+**How much could we detect?** At hypothetical flag rates of 33% versus 10%, two independent comparisons of 14–18 pairs would have roughly 4–9% power to pass both Holm tests. Reusing the actual disc stars gives 8.3% for the tighter design and 15.3% for the original one. Even at 60% versus 10%, these rise only to 64% and 81%. These calculations test the counting rule alone. The original matches already failed mean balance.
+
+**B · The infrared limit.** We found 28,218 star–product pairs across 26,687 distinct SPHEREx DR1 and QR3 products. Our frozen rule excluded an entire star if even one exposure had OVERFLOW or BLOOM within 1.5 pixels. The [SPHEREx photometry guidance](https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp.pdf#page=45) masks BLOOM in the fit and does not prescribe this whole-star OVERFLOW veto. A flag need not mean every spectrum is clipped.
+
+The five-star pilot and four additional fields produced no clean calibration star. In crowded fields P024, P113 and P014, respectively 323, 318 and 310 scene fits were singular. Of 5,787 star–product pairs inspected, 1,561 had at least one core flag. Screening stopped early for 58 stars, leaving 22,431 pairs unexamined. All 18 disc targets had repeated flags and 17 showed blooming. Four shell stars and one stellar control had no core flag. We retain a coverage and quality census. The temperature test never ran. The 0.75–5 µm range would also miss the 10 µm silicate feature.
 
 **C · Can the star fit inside the proposed orbit?** A detached giant must fit inside its Roche lobe, the region where gas remains bound to that star. Estimate radius from published luminosity and temperature. Apply [Eggleton’s lobe approximation](https://doi.org/10.1086/160960) over mass ratios 0.001–100,000, allowing a 0.9 solar-mass primary and even a circular orbit. These are model checks, with uncertainty in the stellar properties, not dynamical masses.
 
@@ -76,7 +90,11 @@ Match without replacement on log published distance, Gaia G and log of the G 95t
 
 For the first three, even the lower luminosity bounds at fixed temperature imply radii of 87, 53 and 52 solar radii. Their short clocks are implausible for detached stars with the published parameters. V421 CMa shows why this check must stay conditional. Its period is secure, yet the Gaia eccentric fit would squeeze the lobe to about 51 solar radii at closest approach. Oomen found a nearly circular orbit and a smaller velocity amplitude. Revisit stellar radii, extinction and line formation before inferring any companion mass.
 
-**The best unresolved case.** V534 Lyr (HD 172324, about 5,900 light-years at the published distance) has a 1,767 ± 164 day astrometric orbit. A total mass of 1.5 solar masses would imply a 3.27 AU relative semimajor axis. Over just 1.05 cycles, Gaia velocities have 12.95 km/s residual scatter under the nominal orbit versus 11.49 for a straight drift. Eight [independent spectra](https://arxiv.org/abs/1802.06615) do not distinguish the orbit from a constant once ephemeris uncertainty is considered. Line splitting and the star’s disputed evolutionary stage make this a poor anchor for a population claim.
+**The extra main-table flag.** V360 Cyg has a 35.191-day pulsation and a proposed 2.984-day spectroscopic orbit. Gaia brightness peaks at 35.27 days. At the published temperature even the lower luminosity bound implies 39 solar radii, against less than 7 available in the short orbit. We keep the flag but reject a detached giant on that clock under these assumptions.
+
+**Two unresolved stars.** HD 93662 has a roughly 1,701-day signal in both velocity and light (velocity Holm p = 0.011). Dust in a disc around both stars could periodically obscure the brighter star, as in [RVb variables](https://arxiv.org/abs/1711.03414). Barely one cycle is covered. The signal alone establishes neither an orbit nor a pulsation.
+
+V534 Lyr (HD 172324) has a 1,767 ± 164 day astrometric fit. The published distance is 1,807 pc (about 5,900 light-years). Gaia’s orbital parallax of 0.505 ± 0.018 mas separately implies about 1,980 pc by inversion. At the published distance the 0.620 mas motion is about 14 stellar radii, too large for convection confined to the photosphere. Gaia flags 49, 54 and 55 record a failed joint astrometric and spectroscopic fit with poor goodness of fit. A total mass of 1.5 solar masses would imply a 3.27 AU relative semimajor axis. Over just 1.05 cycles, Gaia velocities have 12.95 km/s residual scatter under the nominal orbit versus 11.49 for a straight drift. Eight [independently published spectra](https://arxiv.org/abs/1802.06615) do not distinguish the orbit from a constant when we vary the period by one formal error. Line splitting and the star’s disputed evolutionary stage make this a poor anchor for a population claim.
 
 See the [decisions, alternatives and source checks](JOURNAL.md), [69-star ledger](ledger.csv) and [offline replay](REPRODUCE.md). Priority remains unresolved. No discovery is claimed.
 
