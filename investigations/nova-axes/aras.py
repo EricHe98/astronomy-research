@@ -72,7 +72,7 @@ def terrestrial(ledger, records):
     return np.array([cc(clean(w, f), gaussian_filter1d(ref, s / 2.355), 50) for w, f, s in records])
 
 
-def reduce_amas(ledger):
+def reduce_aras(ledger):
     from hashlib import sha256
 
     from astropy.coordinates import EarthLocation, SkyCoord

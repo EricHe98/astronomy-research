@@ -130,3 +130,16 @@ def trough(y):
     z = gaussian_filter1d(y, 2.0, axis=-1)
     m = (VV >= -85) & (VV <= 5)
     return VV[m][z[..., m].argmin(-1)]
+
+
+def region(ledger):
+    """Median across nights, relative to each exposure's median in this region."""
+    g = np.linspace(5160, 5220, 1201)
+    nights = {}
+    for key, _, date, v, skip, *_ in ledger:
+        if not skip:
+            w, f, _ = source(key, v)
+            assert w[0] < g[0] and w[-1] > g[-1]
+            y = np.interp(g, w, f)
+            nights.setdefault(int(date), []).append(y / np.median(y))
+    return np.array([g, np.median([np.median(s, axis=0) for s in nights.values()], axis=0)])

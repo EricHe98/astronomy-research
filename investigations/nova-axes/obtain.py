@@ -172,29 +172,6 @@ def packets(ids, photo=None):
     return {sid: reduce_scan(b, photo) for sid, b in d.groupby("source_id")}
 
 
-HST = ["j9sga2030", "j9sga2040", "j9sga2050", "j9sga2060", "j9sg02020", "j9sg02010"]
-CHANDRA = [7457, 9952, 12403, 12404]
-
-
-def image_path(k):
-    if k in CHANDRA:
-        f = f"acisf{k:05d}N003_evt2.fits.gz"
-        return download(
-            C / f,
-            f"https://heasarc.gsfc.nasa.gov/FTP/chandra/data/byobsid/{k % 10}/{k}/primary/{f}",
-            {},
-            b"SIMPLE",
-        )
-    f = k + "_drz.fits"
-    return download(
-        C / f,
-        "https://mast.stsci.edu/api/v0.1/Download/file",
-        dict(uri="mast:HST/product/" + f),
-        b"SIMPLE",
-        135,
-    )
-
-
 def rvinput(k):
     r = data(ORBS[:2] if k != "V" else [IDS["V"]], "EPOCH_SPECTRUM_RVS")
     u = data(ORBS, "EPOCH_PARAMETERS_RVS_SINGLE")
@@ -247,17 +224,19 @@ def oldtable():
         for l in page.extract_text().splitlines():
             if not re.match(r"^\d{5}\.\d+ ", l):
                 continue
-            tok = l.split()
+            tok = re.sub(r"\s*±\s*", "±", l).split()
             t = float(tok[0])
             k = tok[-1]
             assert k in ["CASLEO", "DK94", "FJHS00"]
-            if k != "CASLEO" or "±" in tok[3]:
-                rows[k].append([t, float(tok[2])])
+            if k != "CASLEO" or "±" in tok[2]:
+                rows[k].append([t, float(tok[2].split("±")[0])])
             if k == "CASLEO":
-                if "±" not in tok[3]:
+                if "±" in tok[-3] and len(tok) >= 8:
+                    rows["cF"].append([t, float(tok[-3].split("±")[0])])
+                if "±" not in tok[2]:
                     rows["wings"].append([t, float(tok[2])])
-                elif len(tok) >= 9 and "±" not in tok[7]:
-                    rows["wings"].append([t, float(tok[6])])
+                elif len(tok) >= 8 and "±" not in tok[5]:
+                    rows["wings"].append([t, float(tok[5])])
     out = {}
     for k, x in rows.items():
         a = np.array(x)
@@ -273,7 +252,6 @@ def build():
     from hashlib import sha256
 
     import aras
-    import images
     import lines
     import tracers
     import uves
@@ -289,11 +267,12 @@ def build():
         legacy=uves.older_band(ledger),
         bands=tracers.test_bands(ledger),
         cores=tracers.cores(ledger),
+        region=tracers.region(ledger),
     )
     a["mag"] = tracers.mag(ledger)
     manifest["uv"] = ledger
     print("VLT complete", flush=True)
-    log, records, air = aras.reduce_amas(ledger)
+    log, records, air = aras.reduce_aras(ledger)
     manifest["aras"] = log
     a["air"] = air
     subset = [[None, None, r[2], "VLT"] for r in ledger if not r[4]]
@@ -312,8 +291,6 @@ def build():
             v = v[:, (np.arange(v.shape[1]) // 2) % 2 != (j - 1)]
         a[["blur", "injectA", "injectB"][j]] = aras.summarize(subset if j == 0 else log, v, h)[2]
     print("ARAS complete", flush=True)
-    stamps, plates, maps, manifest["images"] = images.cutouts()
-    a.update(stamps=stamps, cd=plates, xray=maps)
     a.update(oldtable())
     photo = data(ORBS, "EPOCH_PHOTOMETRY")
     main = packets(list(IDS.values()), photo)

@@ -4,11 +4,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import numpy as np
-from images import register
 from matplotlib import pyplot as plt
 from matplotlib.ticker import MultipleLocator
 from measure import (
-    astro,
     banddata,
     coeff,
     cycle,
@@ -142,7 +140,7 @@ def draw(a, path):
             marker=mk,
             color=c,
             alpha=0.83,
-            label=i,
+            label=i if r.sum() > 1 else f"{i} (0 dof)",
             zorder=3,
         )
     v.axhline(0, color=GRAY, ls=":", lw=1.5)
@@ -187,40 +185,23 @@ def draw(a, path):
     )
     e.text(17.5, 5.13, " 2009 combined", size=9, color=SLATE)
     e.text(3.8, -0.8, "Masked · excludes all three Mg b regions", size=9, color=SLATE)
-    h.set_title("F    The 2006 blast and the orbit’s pole", loc="left")
-    e0, n, f = register(a["stamps"], a["cd"])
-    img = f[:2].mean(0)
-    h.grid(False)
-    h.imshow(
-        np.arcsinh(img / 0.00003),
-        origin="lower",
-        extent=(-0.405, 0.405, -0.405, 0.405),
-        cmap="magma",
-        vmin=0,
-        vmax=5.6,
-        interpolation="nearest",
-    )
-    for pa, c, ls in [((astro(a)[2][0][-1] + 90) % 180, "#61ecdf", "-"), (85, "white", "--")]:
-        for sign in [-1, 1]:
-            r = np.array([0.10, 0.33]) * sign
-            h.plot(r * np.sin(np.deg2rad(pa)), r * np.cos(np.deg2rad(pa)), color=c, ls=ls, lw=1.5)
-    h.set(
-        xlim=(0.38, -0.38),
-        ylim=(-0.3, 0.3),
-        xticks=[0.3, 0, -0.3],
-        yticks=[-0.2, 0, 0.2],
-        xlabel="East offset (arcsec)",
-        ylabel="North (arcsec)",
-    )
-    h.text(0.04, 0.91, "Hubble · [O III] · day 155", color="white", transform=h.transAxes, size=9)
-    h.text(0.04, 0.15, "Solid · projected pole", color="#61ecdf", transform=h.transAxes, size=9)
-    h.text(
-        0.04, 0.055, "Dashed · published flow axis", color="white", transform=h.transAxes, size=9
-    )
+    h.set_title("F    Where the historical windows overlap", loc="left")
+    w, spectrum = a["region"]
+    h.plot(w, spectrum, lw=1.05, color=INK)
+    top = max(spectrum)
+    for x0, label, c in [(5190, "5190 Å", BLUE), (5200, "5200 Å", GREEN)]:
+        level = top + (0.22 if x0 == 5190 else 0.1)
+        h.plot([x0 - 22.5, min(5220, x0 + 22.5)], [level]*2, color=c, lw=2)
+        h.text(x0, level + 0.01, label, ha="center", va="bottom", color=c, fontsize=8)
+    for x0 in [5167.32, 5172.68, 5183.6, 5169.03, 5197.58]:
+        h.axvline(x0, color=AMBER if x0 in [5169.03,5197.58] else BLUE, ls=":", lw=1)
+    h.set(xlim=(5160,5220), ylim=(spectrum.min()-0.06,top+0.37),
+          xlabel="Barycentric wavelength (Å)", ylabel="Relative flux")
+    h.text(0.98,0.06,"Mg I b (blue) · Fe II (orange)", ha="right", transform=h.transAxes, size=9)
     fig.text(
         0.046,
         0.013,
-        "Each symbol in C and D is one night or exposure. D fits an offset per observer. E shows the larger night or season jackknife error. F shows the registered field.",
+        "C and D show individual nights or exposures. D fits observer offsets. E uses the larger jackknife error. F shows the UVES median and DK94 windows.",
         color=SLATE,
         size=9,
     )

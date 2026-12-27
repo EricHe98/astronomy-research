@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 from aras import paired
-from images import chandra, hst
 from lines import blind, rvfit
 from measure import (
     TC,
@@ -41,7 +40,7 @@ from motion import (
 from numpy.testing import assert_allclose
 from uves import compare, depth, nightly
 
-DIGEST = "090b5720344bbb4ca03778426218d12d040e4f06283f74d8a2f406cd2cf48f0c"
+DIGEST = "a9e9edd6581f401f4a3c711d979e5716dcb9c943a9e11ee863406ef39f619de7"
 
 
 def rows(a, path):
@@ -80,7 +79,7 @@ def rows(a, path):
                 ]
             )
 
-        for k in ["DK94", "FJHS00", "CASLEO"]:
+        for k in ["DK94", "FJHS00", "CASLEO", "cF"]:
             for date, v in a[k]:
                 line(k, "", date, v)
         for (date, v), (_, ha) in zip(uv, compare(ledger, a["alpha"])):
@@ -198,17 +197,15 @@ def check(a, details=False):
     ctrl = field([a["field" + str(j)] for j in range(24)])
     assert (abs(ctrl[:, 9] / P - 1) < 0.1).sum() == 20 and (abs(ctrl[:, 16] - 180) < 20).sum() == 20
     assert np.max(ctrl[:, 5]) < 0.21 and 1 - free(x, P, TC)[0] / fit(x)[0] > 0.79
-    h = hst(a["stamps"], a["cd"])
-    c = chandra(a["xray"])
-    assert_allclose(h[:, 0, 0], [96.4, 106.58, 128.32, 130.99, 161.07, 124.08], atol=0.04)
-    assert_allclose(c[:, 0, 0, 0], [121.88, 103.33, 96.64, 92.76], atol=0.02)
+    assert a["region"].shape == (2, 1201) and np.isfinite(a["region"]).all()
+    assert len(a["cF"]) == 20 and abs(coeff(a["cF"])[0] - 7.556) < 0.001
+    print("Brandi cF, nights and sine fit", len(a["cF"]), coeff(a["cF"]))
     if details:
         trials(a)
         for k, value in experiments(a["scanRS"], phase).items():
             print(k, value.round(4))
         for j, z in enumerate(ctrl):
             print("control", j, z.round(3))
-        print("HST", h.round(3), "Chandra", c.round(3))
         print("core extrema", np.sum((core <= -84) | (core >= 4), axis=0))
         print("proxy fits", [(k, round(solve(x, phase, i0=k)[0][0], 2)) for k in (39, 45, 54, 75)])
 
@@ -232,7 +229,7 @@ if __name__ == "__main__":
         for k in a.keys() - {"metadata"}:
             assert_allclose(a[k], b[k], rtol=1e-6, atol=1e-4, equal_nan=True, err_msg=k)
         x, y = [json.loads(d["metadata"].item()) for d in (a, b)]
-        for k in ("ids", "controls", "images", "uv", "aras"):
+        for k in ("ids", "controls", "uv", "aras"):
             assert x[k] == y[k], k
         print(
             "Changed download hashes",
