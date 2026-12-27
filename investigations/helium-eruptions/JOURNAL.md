@@ -1,0 +1,11 @@
+# When does the disk of a helium binary begin to beat?
+
+## Frozen before TESS exposures, 27 December 2026 UTC
+
+Test whether a recurring short brightness wave appears before, during or after the main sustained rise in KL Dra. Its presence would be consistent with a precessing eccentric disk. A nondetection bounds only the detectable oscillation. The interval between the first precursor and the main rise is separate. Use the other two helium superoutburst systems with observed TESS plateaus in COPAS Table 3, ASASSN-21in and ZTF18aaxuusk, for transport checks. CR Boo has no sector at its catalogue position in the MAST footprint query. Its published growing 25.44-minute signal is context, not a recovered benchmark.
+
+Use every available 200 s sector on these three targets plus KL Dra 600 s sectors for sensitivity. Thirty-minute images fail the Nyquist test. Seek fast products for weak or disputed events. Build a local background and weighted stellar extraction. Locate days-long high states from smoothed brightness alone. Time zero is halfway from the preceding low level to the sustained high level on the main rise. Flag gaps, already-bright starts and complex precursors. Require an observed low state, rise and at least two days of high-state coverage for clean timing. Record all incomplete events.
+
+Use KL Dra before sector 80 for calibration. Freeze the waveform test before opening sectors 80 and later. Hold out entire later eruptions. Recover the short clock on a plateau without supplying the exact period. Check offset frequencies, off-position pixels and inject sinusoidal modulations on real cadence to quantify visibility. Use local, short windows so period evolution is allowed. Estimate delays at eruption level. Check whether an earlier signal of the later amplitude would actually be visible. Keep marginal cases, test bin shifts, and distinguish detection times from astrophysical onset. Seek independent ZTF measurements of the eruption state. The two other targets test portability, not independent validation of the same event.
+
+Prior work already identifies superhumps on KL Dra plateaus and describes a timing analysis in preparation (Salazar Manzano et al., arXiv:2601.04323). COPAS, arXiv:2609.21150, reports 29.73 and 30.94 minute waves. No first detection, mass ratio or unique mechanism claimed.
