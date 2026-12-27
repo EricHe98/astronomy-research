@@ -38,3 +38,15 @@ No period supplied to the finder. The highest joint peak returned the full perio
 A preliminary pass treated the downloaded MJD as midpoint. Its heliocentric time was early by exactly half an integration (10–150 s), despite the [general timestamp note](https://irsa.ipac.caltech.edu/data/ZTF/docs/ztf_extended_cautionary_notes.pdf). This was caught before the target fit. Adding half the actual integration brings the computed heliocentric times within 0.016 s of the HJD column on all 3,615 control rows. The top periods were unchanged at the printed precision. The corrected convention must pass the same check per target.
 
 The pre-screen counted all catalogue observations. IRSA DR24 nobsrel gives 87 g and 307 r released points, of which 80 and 279 respectively pass catflags = 0, matching ngoodobsrel. The remaining 90 catalogue points are outside the public time series. All 359 good timestamps pass the HJD check to 0.003 s. These counts precede the eruption exclusion. Gaia epoch data remain unopened.
+
+### Synthetic clock recovery before inspecting the target timing solution
+
+The March–early April 2022 cut removes three observations, leaving 356 measurements. Using those times, bands, uncertainties and nightly groups, inject two unequal Gaussian pulses in linear flux and integrate over each exposure. Fit two harmonics in magnitudes. Each of three arms uses 256 realizations with free phases, colors, independent scatter and 0.07 mag nightly noise. The full grid resolves 0.05 ms and 0.5 × 10⁻¹² s/s plus the published value. Seed 8431.
+
+| Simulated underlying clock | Positive best grid derivative | Published rate beats steady | Gain >20 |
+|---|---:|---:|---:|
+| Constant, stable shape | 64 | 0 | 0 |
+| Published slowdown, stable shape | 256 | 256 | 256 |
+| Constant, shifting spots | 101 | 57 | 55 |
+
+The last arm deliberately shifts both peaks by a common Gaussian 0.035 cycle rms each season and varies their ratio. It can readily fool a timing-only interpretation. A successful forecast would support a coherent optical clock over the extended baseline. Inferring a secular spin torque additionally requires the profile and season checks. This calibration assumes complete observations at the retained cadence. It does not simulate phase-dependent loss at the detection limit. Gain >20 is a scale diagnostic, not the reserved Gaia gate.
