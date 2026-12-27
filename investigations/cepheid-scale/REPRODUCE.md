@@ -12,7 +12,7 @@ python3 verify.py --details --figure /tmp/fnvel.png --table /tmp/fnvel.csv
 diff --strip-trailing-cr controls.csv /tmp/fnvel.csv
 ```
 
-Expected ending includes **PASS** for the numerical checks and **FAILED** for the original scientific control gate. The verifier tests synthetic orbits with both poles, three independent benchmarks, all control gains and injections, the grouped errors, both temperature choices, the future RV extrema and both ESO checks. The figure is regenerated from the packet. Rasterization and font differences can change its encoding. The ledger is output only. The initial tests, benchmark decision and later external predictions are separate commits in this branch.
+Expected ending includes **PASS** for the numerical checks and **FAILED** for the original scientific control gate. The verifier tests synthetic orbits with both poles, three independent benchmarks, all control gains and injections, the grouped errors, both temperature choices, the future RV extrema and both ESO checks. The figure is regenerated from the packet. Rasterization and font differences can change its encoding. The ledger is output only. A Linux Python 3.12.14 clone without a cache passed both commands and gave a byte-identical ledger. We separately verified all 23 input file hashes and rebuilt the arrays and metadata from those saved inputs. The initial tests, benchmark decision and later external predictions are separate commits in this branch.
 
 ## Data definitions
 

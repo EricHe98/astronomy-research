@@ -95,6 +95,8 @@ def draw(dest, x, rv, controls, prior):
     ax = axs[0, 1]
     ax.set_title("B    The original control test failed")
     # A high raw gain can be won by another binary that fits very poorly.
+    # Stabilize marker placement across BLAS implementations at subpixel precision.
+    controls = np.round(controls, 7)
     frac = controls[:, 2] / (controls[:, 2] + controls[:, 3])
     ax.scatter(
         controls[:, 2],
