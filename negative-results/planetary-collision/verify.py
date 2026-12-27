@@ -396,6 +396,7 @@ def sweep():
         atol=1e-10,
     )
     assert len(ledger.c) == 5243 and len(stars) == len(runs) == 1556 and len(old) == 960
+    assert (actual.source_id < 6_000_000_000_000_000_000).sum() == 1350
     assert ledger.c.source_id.is_unique and actual.source_id.is_unique
     counts = [0] * 4
     for sid in runs.keys() - old:

@@ -26,7 +26,7 @@ The following exploratory scores used the earlier selection. See the corrected [
 | 2995576720721521280 | W2 +0.13 sustained, W1 +0.09, one 131-day dip | Bright pre-existing disc. The infrared visits bracket the Gaia bins. |
 | 5814265286387569920 | Repeated 0.29-mag eclipses | W2 alternates between two levels for a decade while W1 stays flat |
 
-The earlier footprint yielded 1,330 sustained-dip stars. Including the two missing identifier ranges and retaining all qualifying runs produced the final **1,556 distinct stars**, 226 more. Gaia can revisit an eclipsing binary at similar phases. Requiring every transit in a faint bin to be dim guards against single outliers but cannot exclude that alias.
+The exploratory log reported 1,330 before the footprint and run-selection revisions. The final all-run ledger has 1,350 stars below 6×10¹⁸ and 206 in the added ranges, **1,556 distinct stars**. The footprint alone therefore does not explain the difference. The earlier membership was not archived, so the other 20 cannot be attributed individually. Gaia can revisit an eclipsing binary at similar phases. Requiring every transit in a faint bin to be dim guards against single outliers but cannot exclude that alias.
 
 **SPHEREx.** The retained 125 measurements of TYC 5360-1167-1 use one point source plus sky and include a neighbour, so they cannot identify 2019 ejecta. The unused benchmark extracts were retired.
 
