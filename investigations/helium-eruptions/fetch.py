@@ -33,3 +33,25 @@ def download(names,start=27,end=1000):
  C.mkdir(parents=True,exist_ok=True)
  jobs=[(k,*targets[k],n,7) for k in names for n in coverage((k,targets[k])) if start<=n<end]
  with ThreadPoolExecutor(4) as t:list(t.map(cut,jobs))
+import re
+def spoc(job):
+ k,n=job
+ tic={'kl':1884076062,'in':452684182,'zt':1401083226}[k]
+ code=str(tic).zfill(16)
+ root='https://stpubdata.s3.amazonaws.com/'
+ prefix=f'tess/public/tid/s{n:04}/'+'/'.join(code[j:j+4] for j in [0,4,8,12])+'/'
+ p=C/f'sap-{k}-{n}.fits'
+ if p.exists():return
+ for attempt in range(3):
+    try:
+        r=requests.get(root,params={'list-type':'2','prefix':prefix},timeout=35)
+        r.raise_for_status()
+        keys=[z for z in re.findall('<Key>(.*?)</Key>',r.text) if z.endswith('-s_lc.fits')]
+        if not keys:print(k,n,'none');return
+        a=requests.get(root+sorted(keys)[-1],timeout=85);a.raise_for_status()
+        assert a.content.startswith(b'SIMPLE')
+        p.write_bytes(a.content);print(k,n,len(a.content));return
+    except Exception as e: print(k,n,str(e)[:48])
+def high(names,start=27,end=1000):
+ jobs=[(k,n) for k in names for n in coverage((k,targets[k])) if start<=n<end]
+ with ThreadPoolExecutor(4) as t:list(t.map(spoc,jobs))
