@@ -74,7 +74,21 @@ def check(row, offset=53000):
     ), direct
 
 
-def joint(row, drop=None, robust=False, m2=None, start=None, control_floor=3.5):
+def rotation_check(row):
+    """Local retrospective alias, not a second blind search."""
+    from scipy.optimize import minimize_scalar
+
+    t, y = np.asarray(row["vel"]).T
+    def loss(period):
+        a = 2*np.pi*t/period
+        X = np.c_[np.ones_like(t),np.sin(a),np.cos(a)]
+        return np.var(y-X@np.linalg.lstsq(X,y,rcond=None)[0])/np.var(y)
+    sol = minimize_scalar(loss, bounds=(0.65636,0.65644), method="bounded", options={"xatol":1e-12})
+    assert sol.success
+    return sol.x, 1-sol.fun, joint(row, rotation=sol.x)[0][6]
+
+
+def joint(row, drop=None, robust=False, m2=None, start=None, control_floor=3.5, rotation=None):
     # Sky and RV share Kepler shape. Solve the position, motion, parallax
     # and both components of the sky scale linearly at each trial. RV scale
     # and even its sign remain free, unless evaluating a specific mass.
@@ -117,7 +131,12 @@ def joint(row, drop=None, robust=False, m2=None, start=None, control_floor=3.5):
             )
         if info:
             return np.linalg.norm(w), K
-        return np.r_[r - B @ w, (v - b[5] - K * velocity(t, u)) / s, 1000 * max(0.0, e - 0.94)]
+        rv_resid = v - b[5] - K * velocity(t, u)
+        if rotation is not None:
+            ang = 2*np.pi*t/rotation
+            rot = np.c_[np.sin(ang), np.cos(ang)]
+            rv_resid -= rot @ np.linalg.lstsq(rot, rv_resid, rcond=None)[0]
+        return np.r_[r - B @ w, rv_resid / s, 1000 * max(0.0, e - 0.94)]
 
     w = velocity(t, z)
     gamma, A = np.linalg.lstsq(np.c_[np.ones_like(t), w], v, rcond=None)[0]

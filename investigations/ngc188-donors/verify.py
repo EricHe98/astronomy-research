@@ -67,7 +67,12 @@ def ledger(d, p, controls):
                 # an interpretable speed ratio. Keep the raw forecast intact.
                 vals[2:4] = ["", ""]
             if k in CASES:
-                vals[-3:] = np.round([m[0], *np.percentile(m, [16, 84])], 4)
+                vals[-3:] = np.round([m[0], *np.percentile(m[1:], [16, 84])], 4)
+                u = m[1:]
+                tails = np.array([sum(np.isinf(u)), sum(u>=1.1), np.percentile(u,95)])
+                print("mass tails", k, len(u), tails)
+                assert len(u) == 1024
+                same(tails[:2], {5434:[48,50],8104:[25,51],4348:[15,19]}.get(k,[0,0]))
         w.writerow(
             [
                 k,
@@ -219,11 +224,14 @@ def main():
         raise RuntimeError("Use Python without -O")
     assert (
         hashlib.sha256(Path("observations.json.gz").read_bytes()).hexdigest()
-        == "78b0629b87ee83630fd0195f5f1cb43329b6d2bf4d333bf8f21000a0d0962927"
+        == "5f1c4d39b7925c2e63ea0737032d5925e92a24b9b1ee0fb19adaf68e2a90ccaf"
     )
     d = load()
     assert len(set(r["sid"] for r in d.values())) == 63
     assert sum(len(r["al"]) for r in d.values()) == 5081
+    from dynamics import rotation_check
+    assert {k for k in [*MEMBERS,4535] if "mass_bounds" not in d[k]} == {5325,8104}
+    same(rotation_check(d[4535]), [.6564393,.72193,.22599], atol=.0001)
     p = predictions(d)
     compare_csv(table(d, p), "forecast.csv", 0.00011)
     physics(d, p)

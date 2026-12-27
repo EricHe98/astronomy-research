@@ -331,11 +331,37 @@ def spectroscopy(out):
         ).tolist()
 
 
+def nss_overlap(out):
+    from sky import MEMBERS
+
+    keys = [*MEMBERS, 4535]
+    ids = ",".join(str(out[k]["sid"]) for k in keys)
+    for tbl in ["nss_two_body_orbit", "nss_masses"]:
+        path = grab("review_"+tbl+".csv", ESA+"tap-server/tap/sync",
+                    dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv",
+                         QUERY=f"select * from gaiadr4.{tbl} where source_id in ({ids})"),
+                    b"source_id")
+        table = pd.read_csv(path, dtype={"source_id": str}).set_index("source_id", verify_integrity=True)
+        for k in keys:
+            r = out[k]
+            assert (r["sid"] in table.index) == ("nss" in r)
+            if "nss" not in r:
+                continue
+            source = table.loc[r["sid"]]
+            if tbl == "nss_masses":
+                assert pd.isna(source.m2) and source.combination_method == "ORBITAL_M1"
+                r["mass_bounds"] = [source.m1_ref, *map(float, [source.m1, source.m2_lower, source.m2_upper,
+                                                               source.fluxratio_lower, source.fluxratio_upper])]
+            else:
+                assert source.solution_type == "Orbital" and np.isclose(source.period, r["nss"]["period"])
+
+
 def bundle():
     import json
 
     out = initial()
     published(out)
+    nss_overlap(out)
     spectroscopy(out)
     batches0 = batches()
     obj = {row["sid"]: row for row in out.values()}

@@ -51,7 +51,7 @@ def draw(path, data, pred):
             "A    WOCS 4970  ·  Gaia sees the wobble",
             "B    How much of the motion survives?",
             "C    The mass depends on the visible star",
-            "D    WOCS 4535  ·  a surprise among controls",
+            "D    WOCS 4535  ·  a known Gaia orbit",
         ],
     ):
         ax.set_title(title, loc="left", weight="bold", fontsize=12, pad=27)
@@ -125,7 +125,7 @@ def draw(path, data, pred):
             capsize=3,
             lw=2,
         )
-        lo, hi = np.percentile(m, [16, 84])
+        lo, hi = np.percentile(m[1:], [16, 84])
         limits = masses(z[0], np.hypot(*z[2:4]), z[5], f["c"][0], np.array([1.1, 1.6]))[1]
         c.plot(limits, [j, j], color="#bdcdd7", lw=9, solid_capstyle="round")
         c.errorbar(
@@ -175,7 +175,7 @@ def draw(path, data, pred):
         ylabel="WIYN velocity (km/s)",
     )
     d.legend(ncol=3, loc="lower center", fontsize=8.8, framealpha=0.93, edgecolor="none")
-    note(d, "23 spectra  ·  circles before JD 2454000, squares later  ·  3.5 km/s floor")
+    note(d, "WIYN before/after JD 2454000 (circles/squares)  ·  3.5 km/s floor")
     d.set_ylim(min(y) - 9, max(y) + 5)
     a.set_ylim(
         min(obs[use] - s[use] / abs(cos[use])) - 0.23,

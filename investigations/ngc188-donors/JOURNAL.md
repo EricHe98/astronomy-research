@@ -109,3 +109,7 @@ Gaia RVS was inconclusive. Valid velocities numbered 0/34, 7/42, 2/31, 0/36, 0/3
 Read [Wang et al.](https://arxiv.org/abs/2612.07958) including their NGC 188 period comparison and discussion of spectroscopic masses. No accessible individual companion-mass supplement was located. [Linck & Mathieu](https://arxiv.org/abs/2605.14187) explicitly discuss the unclassified 4535. [Nine et al.](https://arxiv.org/abs/2405.20242) report no general barium confirmation in this old cluster. The [Zenodo mass budget](https://doi.org/10.5281/zenodo.24270623) describes an assumed half-solar-mass remnant. Its full manuscript download was unavailable. These checks justify no claim of being first.
 
 A focused research note could report the dynamical comparisons. Before submission, secure the missing prior-work checks, inspect the original 4348 and 4535 spectra, refit 5434 with the velocity observers, and test a broader range of primary-star evolutionary models. No submission or outreach.
+
+### Retrospective overlap and alias checks
+
+Requeried nss_two_body_orbit and nss_masses by the 11 Gaia IDs. Only 8104 among the five retained stars has no orbit. In the full ten-star roster 5325 also lacks one. The face-on counts retain all boundary fits and exclude the point estimate from percentiles. At 4535, refine the review’s short-period alias only over 0.65636–0.65644 d. Project its sine and cosine out of each trial’s velocity residuals. The resulting 0.226 M☉ depends on this extra nuisance wave. It is not an independent rotation measurement.
