@@ -162,6 +162,13 @@ def study(rows, spectra, nods):
         if offsets:
             x["sigma"] = max(x["sigma"], np.hypot(max(offsets), 10.0))
     raw = nights(alt)
+    from period import retrospective
+    mask_check["trend"] = retrospective(d, raw.sigma.to_numpy())
+    mask_check["enlarged"] = raw.sigma.tolist()
+    common_floor = raw.copy()
+    common_floor["sigma"] = np.maximum(95.0, raw.sigma)
+    mask_check["symmetric"] = holdout(series(d[d.group == "bridge"],common_floor))
+    mask_check["symmetric_gain"] = shape(e,common_floor)["gain"]
     test = shape(e, raw)
     mask_check["nod_floor"] = dict(
         period=test["modern"]["p"],

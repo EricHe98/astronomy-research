@@ -1,18 +1,18 @@
-# HE 1349−2305 · Established reversal in the light from a white dwarf’s gas disc
+# HE 1349−2305 · The 459- and 502-day forecasts miss a change in the gas disc
 
-**The gas moving away from us shone more brightly on 2 May 2025. By mid-July the approaching gas was brighter.** The two published cycles for this disc made opposite predictions, but each put the same side ahead throughout those 75 days. Both missed the switch.
+The calcium light favoured receding gas in May 2025 and approaching gas in July. Neither fixed-period forecast predicted that switch. **A smoothly changing period can account for all four signs**, in a model tried after seeing the result.
 
 The white dwarf is the remnant of a star about 428 light-years away. Gas from broken planetary material circles it. Calcium in that gas glows at three recognizable wavelengths. Motion stretches the light from one side of the disc toward red and squeezes the other toward blue. A shift in the balance tells us where the light comes from, even though we cannot resolve the disc on the sky.
 
 **Why it matters.** Astronomers use this unusually fast-changing disc to test what turns an eccentric ring around a dead star. [Manser et al. (2021), §5.1](https://arxiv.org/pdf/2110.05533#page=10) proposed using later spectra to choose between two periods, explicitly warning that the pattern might change. Their warning matters. Choosing the better of the two forecasts would give a misleading observing calendar.
 
-* **Established** · The calcium light reversed its asymmetry between the endpoints. Both original exposures on each date show it in all three lines. Its precise size depends on how interpolated pixels are handled. One intermediate night is particularly uncertain.
-* **Probable** · The earlier repeating pattern lost coherence. The data through 2020 favor about 458 days. The later observations look closer to a year. The fit changes appreciably when a whole season is removed.
+* **Suggestive** · The reversal appears across three lines in both independent detector positions, but the endpoints differ by only about 2.3 standard errors with extraction floors.
+* **Probable** · A fixed-period waveform fails over 48 nights. This does not require an abrupt break. A 464-day map forecast remains compatible with the four 2025 points alone.
 * **Inconclusive** · Whether the orbit’s orientation actually turns faster. Changing excitation can illuminate different gas. The observing season also hides much of the blue half of any roughly annual cycle. **No unique new period or priority claim.**
 
 ![Three calcium lines in the original exposures switch from a red peak in May to a blue peak in July. Four forecasts, the 48-night record and both period scans show where the clocks fail.](disk.png)
 
-*The height of a peak and the amount of light on that side are different measurements. A uses direct extractions of the two endpoint exposure pairs. B shows the untouched forecasts with their original predictive spreads. The data bars in B and C include larger retrospective extraction allowances. D uses the original errors. Lines between forecast dates guide the eye.*
+*A shows direct extractions. B uses retrospective forecasts with at least 95 km/s extraction uncertainty on every 2022–25 night, larger where required. Shading gives predictive scales. B bars show extraction errors. C adds 35 km/s independent and 30 km/s annual scatter in quadrature. D uses the original weights. Lines between forecast dates guide the eye.*
 
 ## Earlier measurements and this test
 
@@ -29,16 +29,18 @@ The particular measurement here is the test across **48 nights** through July 20
 
 We committed the [published-period forecasts](predictions.json) before measuring the extension, then the [additional predictions](reserve.json) before retrieving the 2025 spectra. Positive means the red side contains more light relative to the laboratory wavelength. The numbers are velocities in km/s at the halfway point of the integrated calcium light, called **V50**. They do not track motion of the star or one parcel of gas.
 
-| 2025 UTC midpoint | Observed V50 | 459 d | 502 d | 2022–24 fit | Exactly one year | Direct measurements from the two detector positions¹ |
-|---|---:|---:|---:|---:|---:|---|
-| 2 May | +148 ± 91 | −173 | +161 | +230 | +223 | +116, +73 |
-| 20 May | +92 ± 139 | −203 | +194 | +235 | +190 | incomplete, −1 |
-| 28 June | −81 ± 163 | −227 | +229 | +184 | +60 | −84, −183 |
-| 16 July | −157 ± 95 | −217 | +227 | +136 | −13 | −147, −232 |
+| 2025 UTC | V50 | 459 d | 502 d | 464 d | 495 d | 2022–24 fit | One year | Direct positions¹ |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 2 May | +148 ± 91 | −173 | +161 | −84 | +226 | +230 | +223 | +116, +73 |
+| 20 May | +92 ± 139 | −203 | +194 | −130 | +235 | +235 | +190 | incomplete, −1 |
+| 28 June | −81 ± 163 | −227 | +229 | −199 | +212 | +184 | +60 | −84, −183 |
+| 16 July | −157 ± 95 | −217 | +227 | −213 | +184 | +136 | −13 | −147, −232 |
 
 ¹ Five-pixel extractions, averaged across three transitions when all have positive area. Each pair shares sky subtraction. Errors in the observed column are conservative working scales including the largest shifts in retrospective mask and aperture tests. They are not Gaussian confidence limits. The original extraction errors were 41, 32, 32 and 32 km/s. Both dates at the ends keep the same sign across four aperture widths. The exact crossing date is unresolved.
 
 **The failed prediction is part of the result.** On 14 nights in 2022–24, the 459-day forecast beats 502 days by 96.6 units of twice log predictive density. This score rewards proximity and penalizes unnecessarily wide predictions. It still leads by 14.0–146.5 when any one year is omitted. The separate 2020 FORS2 spectra favor it by 20.3. Yet its 2025 prediction is already blue in May. The longer period stays red in July.
+
+On the original weights the absolute 2022–24 forecast χ² values are 130.6 and 203.1 for 14 nights. Both are poor. The table keeps the original forecasts with retrospective extraction errors. On the four 2025 nights, using the per-night envelope gives 10.31, 14.60, **4.88** and 10.95 for 459, 502, 464 and 495 d against a 9.49 screen. Imposing at least 95 km/s on *every* modern night gives 9.96, 14.52, **4.74** and 10.91. The flux-weighted means are −3, −1, −53 and −101 km/s. The sign change concerns the velocity dividing the light in half.
 
 The 2022–24 fit passed both numerical screens on the original errors, beating 459 days by 11.2 and the all-years fit by 56.5 against a required 9, with joint squared residual 8.45 against 9.49. It missed the last two signs. An exact year scored 0.55 better. With the larger extraction errors **both margins fall below 9** (4.5 and 8.7). There is no reliable forecasting victory.
 
@@ -57,6 +59,9 @@ We searched 200–1,000 days with weighted sine and cosine fits. A flexible comm
 | Separate periods | 457.7 and 357.2 | 27.3 / 40 |
 | Same period, reset shape and include a second harmonic | 454.2 | 64.5 / 37 |
 | Separate periods with a second harmonic | 457.4 and 702.3 | 17.4 / 36 |
+| Smoothly drifting period, retrospective | 499.6 d at MJD 58000, declining by 0.0598 d/day | **15.63 / 43** |
+
+Fit through 2024 only, smooth drift predicts +189.5, +130.6, −41.3 and −121.5 km/s. The four signs survive the common floor (+164, +98, −77, −153). This model was selected after inspection. The three FORS2 bridge nights alone shift the early preferred alias from 500.7 to 457.7 d. Manser et al. noted the 2011 antiphase behaviour and Dennihy et al. (2018) discussed density waves with changing cycles. Compare [Fröhlich & Regály 2024](https://arxiv.org/abs/2410.15084).
 
 The last fit describes two strong swings in about 702 days. A 358-day solution trails by only 1.3 in χ². A precise fundamental period is unjustified. In the single-wave model the price of sharing a period is Δχ² = 76.3. It stays 32.5 with the larger extraction errors and 22.5–76.3 deleting a year at a time with the original errors. The late period ranges from 346 to 382 days across those deletions. A year itself costs only 3.3 above the late minimum.
 
@@ -76,15 +81,15 @@ Gas can circle the star many thousands of times while the long axis of an eccent
 ## What could overturn this
 
 1. **Seasonal coverage is the strongest objection to a new period.** All 18 recent nights fall between January and August. A drifting or intermittent pattern can resemble an annual wave. The proposed periods also fail to predict every observed sign. Another season with coverage near the poorly observed blue maximum is needed.
-2. **The pipeline interpolates near the line peaks.** Measuring the original detector frames recovers the reversal. Relative to the pipeline, the direct red peak is much lower. A wavelength error would need to affect all three calcium profiles while leaving stellar Hα nearly still. A new calibrated extraction reversing either endpoint would undermine the main result.
+2. **Reduction and sky absorption.** Interpolation affects 17–53% of the 2025 line pixels (373/708 in July versus about 88 median in 2022–24). No molecfit correction removes terrestrial water absorption. Its annual modulation could imitate a seasonal pattern. Independent nod extractions preserve the endpoint signs but share the atmosphere.
 3. **A constant physical orbit can illuminate different gas.** Even a repeat of the late cycle would leave this explanation viable. Predict the velocity-resolved profiles of other ions and the full triplet with one rotating map before inferring a dynamical speed change.
 
-[Analysis and controls](JOURNAL.md) · [Offline reproduction](REPRODUCE.md) · [Measurements and simulations](evidence.json)
+[Analysis and controls](JOURNAL.md) · [Offline reproduction](REPRODUCE.md) · [48 nights](velocities.csv) · [Measurements and simulations](evidence.json)
 
 ## External Handoff
 
-1. Christopher Manser and the ESO 109.2383 team could compare the early maps with the later profiles.
-2. The Ramírez Ramírez team behind ESO 115.27XT could check both detector positions and the uncertain 20 May extraction.
-3. Erik Dennihy and the Warwick white dwarf group could test a fixed rotating map against changing illumination.
-4. Compare the five 2026 visits after their public release with the predictions recorded here, before refitting.
-5. Obtain monthly calcium spectra across the seasonal gap and measure a second gas tracer if detectable.
+1. Christopher Manser and the ESO 109.2383 team could compare the old maps with later line profiles.
+2. The ESO 115.27XT team could re-extract both nods with telluric modelling.
+3. Erik Dennihy’s team could test the density-wave interpretation.
+4. The Warwick white dwarf group could compare new profiles with both fixed and drifting clocks.
+5. Monthly spectra through the gap and another gas tracer could separate changing illumination from precession.

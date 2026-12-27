@@ -52,6 +52,52 @@ def past(d):
     return out
 
 
+def drift(d, times):
+    """Retrospective single smooth clock. Integrate cycles for P = p + slope*(t - 58000)."""
+    from scipy.optimize import least_squares
+
+    def design(t, q):
+        p, slope = q
+        u = (t - 58000) / p
+        a = 2*np.pi*(np.log1p(u*slope)/slope if abs(slope)>1.e-10 else u)
+        return np.column_stack([np.ones_like(t), np.cos(a), np.sin(a)])
+
+    t = d.mjd.to_numpy()
+    L = np.linalg.cholesky(kernel(t, d.sigma))
+    y = np.linalg.solve(L, d.value)
+    def solve(q):
+        x = np.linalg.solve(L, design(t,q))
+        b = np.linalg.lstsq(x, y, rcond=None)[0]
+        return y-x@b, b
+
+    fits = [least_squares(lambda q: solve(q)[0], [p,s], bounds=([280,-.065],[720,.065]),
+                          xtol=1e-12,ftol=1e-12, x_scale=[400,.03])
+            for p in range(300,711,40) for s in [-.05,-.025,0.,.025,.05]]
+    opt = min((f for f in fits if f.success), key=lambda f:f.cost)
+    return dict(p=opt.x.tolist(), chi=2*opt.cost,
+                prediction=(design(times,opt.x)@solve(opt.x)[1]).tolist())
+
+
+def retrospective(d, enlarged):
+    complete = series(published(), d)
+    out = {}
+    modern = complete.group.isin(["new","reserve"])
+    dates = complete.mjd[complete.group=="reserve"].to_numpy()
+    for name, floor in [("original",0),("symmetric",95.)]:
+        a = complete.copy()
+        if floor:
+            a.loc[modern,"sigma"] = np.maximum(floor, enlarged)
+        pre = a[a.group == "new"]
+        costs = {}
+        for p in PERIODS:
+            m = summarize(mixture(published(),p,pre.mjd.to_numpy()))
+            r = pre.value.to_numpy() - m["mean"]
+            costs[str(p)] = float(r @ np.linalg.solve(m["cov"]+kernel(pre.mjd,pre.sigma),r))
+        out[name] = dict(train=drift(a[a.group!="reserve"], dates), all=drift(a, dates),
+                         earlier=costs, sigma=a.sigma.tolist())
+    return out
+
+
 def profile(d, periods, h=1, white=35.0, common=30.0, split=False):
     # Batch GLS. Optionally refit the whole shape, including phase, in
     # each era at the SAME period. Reject changes of shape only if forced.

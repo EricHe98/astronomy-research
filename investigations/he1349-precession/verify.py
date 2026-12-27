@@ -27,9 +27,9 @@ def compare(a, b, path=""):
         for j, (x, y) in enumerate(zip(a, b)):
             compare(x, y, path + f"/{j}")
     elif type(a) is float:
-        # Only the independent H-alpha fit uses finite-difference optimization.
+        # H-alpha and retrospective drift use finite-difference optimization.
         # Linux and Windows differ by up to 0.000057 km/s in that control.
-        tol = 1.0e-4 if "/ha/" in path else 1.0e-6
+        tol = 1.0e-4 if "/ha/" in path or "/trend/" in path else 1.0e-6
         assert np.isclose(a, b, rtol=1.0e-9, atol=tol), (path, a, b)
     else:
         assert a == b, (path, a, b)
@@ -78,6 +78,9 @@ def run(src, extended):
     ff = widened["forecasts"]
     assert ff["modern"]["score"] - ff["459"]["score"] < 9
     assert widened["endpoint_sigma"][1] > 100
+    trend = result["mask_check"]["trend"]["original"]
+    np.testing.assert_allclose(trend["train"]["prediction"], [189.5,130.6,-41.3,-121.5],atol=.05)
+    assert abs(trend["all"]["chi"] - 15.634) < .001 and abs(ff["464"]["distance"] - 4.884)<.001
     result["measurements"] = rows
     result["nods"] = nods
     for i in (0, 1, 6, 7):
@@ -130,6 +133,10 @@ if __name__ == "__main__":
                     assert np.array_equal(a, b, equal_nan=True)
             print(f"Exact arrays. {stamps} product(s) differ only in ESO hotfly delivery stamps.")
         compare(ref, data)
+    from period import series
+    table = series(published(), nights(data["measurements"]))
+    table["symmetric_sigma"] = data["mask_check"]["trend"]["symmetric"]["sigma"]
+    assert table.to_csv(index=False, float_format="%.5f") == Path("velocities.csv").read_text()
     for key in ("fundamental", "harmonic"):
         x = data[key]
         print(

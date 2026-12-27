@@ -86,6 +86,10 @@ def measure(a, bc, width=850, degree=2, strict=False, shift=0.0, profile=False):
             half.append(np.nan)
             continue
         ix = np.flatnonzero(integral[j] >= area[j] / 2)[0]
+        if ix == 0:
+            step = v[j, 1] - v[j, 0]
+            half.append(v[j, 0] + step * (area[j] / (2 * integral[j, 0]) - 0.5))
+            continue
         step = v[j, ix] - v[j, ix - 1]
         half.append(
             v[j, ix]

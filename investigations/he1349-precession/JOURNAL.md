@@ -124,3 +124,7 @@ Five 2026 X-shooter products remained proprietary, with listed releases in March
 | 61234 | −134 ± 76 | −46 ± 62 |
 
 Errors are marginal predictive standard deviations assuming 32 km/s measurement noise plus shared-year and independent terms. Even the last two dates give limited separation. A focused archival measurement note could suit RNAAS after an independent full reduction, a check against the observers' analyses and another season. A physical precession claim needs forward modeling of all three profiles, including changing excitation.
+
+### Retrospective phase model
+
+Integrate 1/P(t) with P linear around MJD 58000. Profile the mean, sine and cosine by generalized least squares at 55 starts, retaining the same annual kernel. The period bounds at that date are 280–720 d and the slope bounds ±0.065 d/d. The optimum lies near the lower slope boundary. Do not extrapolate. An extra sensitivity imposes 95 km/s or the larger extraction envelope on all 18 modern nights. It gives χ² 12.52 for smooth drift and Δχ² 16.67 for forcing a common frequency across otherwise separate era fits. This cannot date a discontinuity. The earlier 91/139/163/95 envelope alone gives 2.3σ endpoint separation before additional annual and independent terms. Original locks stay untouched.

@@ -88,14 +88,14 @@ def render(data, spectra, dest, nods):
     fig.text(
         0.078,
         0.919,
-        "The brighter side of a white dwarf’s gas disc switched in 75 days",
+        "HE 1349−2305    /    Two fixed periods miss the 2025 switch",
         fontsize=22,
         fontweight="bold",
     )
     fig.text(
         0.078,
         0.884,
-        "The two published periods favored opposite sides for all four reserved dates. Neither predicted a reversal. The cause remains open.",
+        "The May and July spectra favor opposite sides. Smooth phase drift can fit the switch. The 464-day map remains viable on these four nights.",
         fontsize=11.5,
     )
     rows = data["measurements"]
@@ -128,10 +128,12 @@ def render(data, spectra, dest, nods):
     for k, col, ls, label in [
         ("502", PLUM, "--", "502 d"),
         ("459", GOLD, "--", "459 d"),
+        ("464", BLUE, "-.", "464 d"),
+        ("495", RED, "-.", "495 d"),
         ("modern", TEAL, "-", "2022–24 fit"),
         ("annual", GREY, ":", "One year"),
     ]:
-        v = data["reserve"][k]
+        v = data["mask_check"]["symmetric"][k]
         b, s = np.array(v["mean"]), np.array(v["sigma"])
         ax.plot(x, b, ls, color=col, lw=1.9, label=label)
         ax.fill_between(x, b - s, b + s, color=col, alpha=0.10)
@@ -139,7 +141,7 @@ def render(data, spectra, dest, nods):
     ax.errorbar(
         x,
         r.value,
-        yerr=data["mask_check"]["nod_floor"]["endpoint_sigma"],
+        yerr=data["mask_check"]["trend"]["symmetric"]["sigma"][-4:],
         fmt="o",
         ms=7,
         ecolor=INK,
@@ -159,7 +161,7 @@ def render(data, spectra, dest, nods):
         ylabel="Half-light velocity (km/s)",
         xlabel="2025  ·  X-shooter observations",
     )
-    ax.legend(ncol=4, fontsize=9.5, loc="upper center", columnspacing=1.1)
+    ax.legend(ncol=3, fontsize=8.8, loc="upper center", columnspacing=1.1)
     ax = fig.add_subplot(gs[1, :])
     style(ax, "C    How the balance of calcium light changed over 14 years")
     # Plot measurements only. No interpolated curve across unobserved years.
@@ -177,11 +179,9 @@ def render(data, spectra, dest, nods):
         d = early if z in ("table", "bridge") else late
         d = d[d.group == z]
         x = Time(d.mjd.to_numpy(), format="mjd").decimalyear
-        err = (
-            d.sigma.to_numpy()
-            if z != "reserve"
-            else np.array(data["mask_check"]["nod_floor"]["endpoint_sigma"])
-        )
+        err = d.sigma.to_numpy()
+        if z in ("new","reserve"):
+            err = np.array(data["mask_check"]["trend"]["symmetric"]["sigma"][-18:])[late.group == z]
         ax.errorbar(
             x,
             d.value,
