@@ -1,0 +1,234 @@
+"""Replay the pre-recorded comparisons and the explicitly retrospective tests."""
+
+import argparse
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+from astrometry import (
+    CY,
+    VP,
+    XU,
+    catalog,
+    clockfit,
+    compare_fit,
+    control,
+    elements,
+    errors,
+    fake,
+    fixed_terms,
+    forecast,
+    inverse,
+    luminosity,
+    nuisance,
+    oldvp,
+    refine,
+    scramble,
+    season_test,
+    sem,
+)
+from clocks import measure, sky_clock, timing
+from geometry import AU, BH3, LIGHT, TAU, fit, orient, projected, scan, select, sky
+from spectra import score
+
+
+def load():
+    return json.loads(gzip.decompress(Path(__file__).with_name("scans.json.gz").read_bytes()))
+
+
+def show(label, *args):
+    print(label, *(np.round(a, 4) for a in args))
+
+
+def check(val, expected, tol=0.05):
+    np.testing.assert_allclose(val, expected, atol=tol, rtol=0)
+
+
+def validate(d):
+    def star(k, allccd=False):
+        return select(d["gaia"][k][1], k == "VP", allccd)
+
+    for k, rows in d["controls"].items():
+        assert len({sid for sid, _ in rows}) == 16 and d["gaia"][k][0] not in [
+            sid for sid, _ in rows
+        ]
+    for k, p in [("BH1", 185.6), ("BH2", 1277.0), ("BH3", 4253.1)]:
+        x = star(k)
+        v = scan(x)
+        show(k, len(x), v)
+        if k != "BH3":
+            assert abs(v[0] - p) < 0.15 * p
+    x = star("BH3")
+    w = sky(x, BH3)
+    check(fit(x, w)[1][-1], 0.9911, 0.002)
+    check(orient(x, BH3)[-1], 110.58, 0.1)
+    assert fit(x, sub=-w)[0] > 1e6
+    for k, ref in [("CY", CY), ("VP", VP)]:
+        x = star(k)
+        z = np.array(d["prior"][k])
+        show(k + " circular scan, fixed tests", scan(x), clockfit(x, ref))
+        assert np.all(x[:, 10] > 0) and len(z) == 1024
+        for j, v in enumerate([ref, z]):
+            loss, rms, _, _ = forecast(x, v)
+            gain = loss[0] - np.median(loss[1:], axis=0)
+            show(
+                "later visits, RMS no motion vs 16/50/84, draws better, six gains",
+                sum(x[:, 0] >= 57902.5),
+                rms[0],
+                np.percentile(rms[1:], [16, 50, 84]),
+                sum(rms[1:] < rms[0]),
+                gain,
+            )
+            if k == "VP":
+                assert np.all(gain > 0) and np.all(rms[1:] < rms[0])
+            if k == "CY" and j == 1:
+                assert sum(rms[1:] < rms[0]) == 441
+        controls = [select(m, k == "VP") for s, m in d["controls"][k]]
+        h = np.array([control(a, ref) for a in controls])
+        assert len(h) == 16
+        show(
+            "control scale >5 SE before / after injection, later RMS wins",
+            sum(h[:, 3] > 5 * h[:, 4]),
+            sum(h[:, -1] > 5),
+            sum(np.diff(forecast(a, ref)[1])[0] < 0 for a in controls),
+        )
+        if k == "CY":
+            atten = ref.copy()
+            atten[6] *= 0.92
+            show(
+                "0.92 forecast RMS, free projection Xiao and Xu",
+                forecast(x, atten)[1],
+                orient(x, ref),
+                orient(x, XU),
+            )
+            cyfields = controls
+        else:
+            a = sky(x, VP)
+            gain = fit(x, np.c_[a, fixed_terms(x)])
+            scale = np.array(
+                [fit(x[sem(x) != j], a[sem(x) != j])[1][-1] for j in np.unique(sem(x))]
+            )
+            show(
+                "VP leave-half-year scale range, blend chi and scale",
+                scale.min(),
+                scale.max(),
+                gain[0],
+                gain[1][5:],
+            )
+            check([scale.min(), scale.max()], [0.830, 1.078], 0.005)
+            old = elements(
+                5.47 * 365.25,
+                0.45,
+                -63,
+                28213,
+                90,
+                0,
+                3.14 * TAU * AU / (5.47 * 365.25 * (1 - 0.45**2) ** 0.5),
+                2.4,
+            )
+            show(
+                "Qian fixed-template 5 SE injections",
+                sum(control(a, old)[-1] > 5 for a in controls),
+            )
+            tests = oldvp(x)
+            show("VP fixed blend only, Qian, Li and fitted angles", *tests)
+            assert tests[1] > 250 and tests[3] < 175
+    x = star("CY")
+    v, z, q, r = compare_fit(x)
+    show("CY chi, P,e,Tp,w,i,node,plx,a96,lambda,projected AU,mass,fraction", v)
+    check(
+        v,
+        [
+            17.566,
+            1988.586,
+            0.41827,
+            58080.390,
+            91.632,
+            83.217,
+            276.194,
+            3.0553,
+            3.2798,
+            0.18760,
+            1.26593,
+            0.66881,
+            0.05107,
+        ],
+        0.015,
+    )
+    check(v[-1], 0.05107, 0.0001)
+    # Round trip catches an ascending-node or SVD sign flip.
+    check(fit(x, sub=sky(x, q) * (1 - z[3] * inverse(x)) / (1 + z[3]))[0], v[0], 1.0e-7)
+    assert len(x) == 64
+    cat = catalog()
+    row = next(r for r in d["aux"]["nss"] if r["solution_type"] == "VIMO")
+    check(float(row["period"]), cat[0], 1.0e-6)
+    c = fit(x, sub=sky(x, cat) * (1 - float(row["flux_factor_cms_vim"]) * 360926 / x[:, 10]))[0]
+    show("DR4 VIMO fixed, paper projection s", c, projected(q) * LIGHT)
+    check(c, 20.008, 0.01)
+    show("formal, group jackknife, min, max", *errors(x, z, inverse(x)))
+    for name, row in nuisance(x, z).items():
+        show(name + " free, dark, difference, fraction", row)
+        assert 0.04 < row[-1] < 0.065 and row[2] > 22
+    show(
+        "broader CCD / robust",
+        refine(star("CY", True), z)[0][-1],
+        refine(x, z, loss="soft_l1")[0][-1],
+    )
+    cases = fake(x, z, cat, cyfields)
+    show(
+        "injected light detection null / signal",
+        sum(cases[:, 1] > 25),
+        sum((cases[:, 2] > 0) & (cases[:, 3] > 25)),
+    )
+    assert sum(cases[:, 1] > 25) == 0 and sum((cases[:, 2] > 0) & (cases[:, 3] > 25)) == 12
+    g = scramble(x, z)
+    b = season_test(x, z)
+    show(
+        "observed gain / largest rotation, CV totals and wins",
+        g[0],
+        g[1:].max(),
+        b[:, 2:].sum(0),
+        sum(b[:, 2] < b[:, 3]),
+    )
+    assert g[0] > g[1:].max() and sum(b[:, 2] < b[:, 3]) == 10
+    m, wd = luminosity(x, z, d["aux"])
+    show("inner mass, companion, fraction, G, absolute G", m)
+    show("WD mass, H, limiting MG, fraction, matching K and attenuated NUV", wd)
+    assert (
+        wd[:, 3].max() < 0.011 and wd[:, 5].max() < 15.2 and 17.1 < d["aux"]["uv"]["nuv_mag"] < 17.2
+    )
+    h = np.array(d["times"]["CY"])
+    draws = np.array(d["prior"]["CY"])
+    assert len(h) == 360 and len(d["times"]["VP"]) == 66
+    assert max(abs(b["recenter_shift"]) for b in d["tess"].values()) < 6
+    assert d["rv_flags"][d["gaia"]["CY"][0]] == [20, 0, 20]
+    assert list(d["tess"]) == ["18", "42", "43", "58", "70", "71", "85"]
+    e, pred, rms, loss = measure(d["tess"], draws, q, h)
+    show("TESS times primary secondary midpoint sigma narrow tilt PDC", e)
+    show("Xiao, timing, quadratic, sky ±", pred, rms, loss)
+    show(
+        "timing-only P/e/m, sky signs chi", timing(h)[1], sky_clock(h, q)[1], sky_clock(h, q, -1)[1]
+    )
+    check(e[3:, 3], [735.1, 830.8, 786.1, 330.8], 0.15)
+    assert (e[3:, 3] < pred[0, 3:]).all() and rms[2] > 3 * rms[0]
+    for width, deg in [(16, 6), (12, 6), (20, 6), (16, 8)]:
+        result = score(d["rvs"], q, width, deg)
+        show(f"RVS width {width}, polynomial {deg}", *result)
+        if width == 16 and deg == 6:
+            check(result[1], [3.623, 3.158, 2.583], 0.01)
+            assert 35 <= result[4] <= 48
+    return v, z, q, e
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--figure", type=Path)
+    args = parser.parse_args()
+    d = load()
+    results = validate(d)
+    if args.figure:
+        from figure import plot
+
+        plot(d, *results, args.figure)
+    print("PASS: benchmarks, both stars, 32 controls, seven TESS sectors, UV and RVS")
