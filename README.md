@@ -34,7 +34,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J0852+5142](investigations/binary-periods/README.md) | Adamane Pallathadka et al. proposed 46.52 hours. | Two 2014 nights show a 176 ± 28 km/s velocity fall consistent with the later Sloan orbit. | **Probable** period. A 49-hour rival remains sensitive to night errors. |
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
-| [FN Velorum](investigations/cepheid-scale/README.md) | Gaia published the orbit. Two stellar models give 4.53 and 6.40 solar masses. | Ground velocities and the hot companion's UV spectrum imply **roughly five to six Suns**, depending on reddening. | **Probable**, conditional on one hot companion. The new search screen failed. UV velocities could separate the models. |
 | [WD 0816−310](investigations/magnetic-scars/README.md) | Gaia DR4 extracted the 8.90-day frequency. Bagnulo et al. found a metal scar. | The **established** light cycle repeats in both halves and fits the published iron and magnetic measurements. | **Probable** spin. Two similar regions could hide a longer turn. Priority unresolved. |
 | [Southern fading white dwarfs](investigations/southern-debris/README.md) | Devine (2026) reported J2352−5459 as a southern episodic dipper. | SkyMapper, DECam, eROSITA, SPHEREx, and Gaia detectors characterize J2352−5459 as **Probable** debris, with J0954−4540 and J0646−7107 as provisionally novel southern leads. | No spectrum exists during a fade, and low-luminosity binaries or crowding could still explain the weaker two. |
 
@@ -42,6 +41,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | What we can see | What would settle it |
 |---|---|---|
+| [FN Velorum](leads/cepheid-scale/README.md) | Gaia’s published tilt and a pulsation-corrected velocity check support the Cepheid orbit. Two controls beat the search score. | Measure the hot star’s velocity in ultraviolet spectra and verify that it is a single companion. |
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
 

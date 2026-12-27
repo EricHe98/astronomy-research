@@ -8,10 +8,9 @@ from pathlib import Path
 
 import numpy as np
 import orbit as o
-from eso import optics
 from scipy.optimize import brentq
 
-DIGEST = "ab0fca5b4bd8d56de98b3979ef4962ee38974b43f089163a3dc60cd6fc562048"
+DIGEST = "96f50ba8b557c1eca8d7b4a88f745f437b9adf0d8d16f2e5480c07617fae0c34"
 
 
 def near(v, expected, tol=0.006):
@@ -25,6 +24,14 @@ def load():
         a = dict(raw)
     meta = json.loads(str(a.pop("meta")))
     assert len(meta["download_sha256"]) == 23
+    assert meta["vari_orbit_null"]
+    extra = meta["extra"]
+    assert all(not v for k,v in extra.items() if k != "rvs_two_body_orbit")
+    lia = extra["rvs_two_body_orbit"][0]
+    near([lia["semi_amplitude_primary"],lia["semi_amplitude_primary_error"]],[25.306,.318])
+    prior = meta["prior"][0]
+    assert prior["flag"]=="M" and prior["combination_method"]=="ORBITAL_M1"
+    near([prior[k] for k in ["fluxratio_lower","fluxratio_upper","m2_lower","m2_upper"]],[0,.34,2.81,7.14])
     assert meta["ids"]["FN"] == "5307761545524640256"
     assert len(meta["controls"]) == len(set(d["source_id"] for d in meta["controls"])) == 24
     return a, meta
@@ -111,7 +118,7 @@ def verify(args):
     rows = o.tests(a["FN"])
     near(
         [r[3] for r in rows.values()],
-        [62.874, 63.305, 63.426, 63.184, 63.911, 64.023, 62.884, 62.884, 62.874, 64.071],
+        [62.874, 63.305, 63.426, 63.184, 63.911, 64.023, 62.884, 62.884, 62.874, 63.957],
     )
     for name, row in rows.items():
         detail(name, row)
@@ -140,16 +147,17 @@ def verify(args):
     if args.table:
         ledger(meta, c, t, args.table)
     tab = next(r for r in meta["orbits"] if r["source_id"] == meta["ids"]["FN"])
+    assert tab["flags"] == sum(1 << k for k in (49,54,55))
     bias = next(r for r in meta["sources"] if r["source_id"] == meta["ids"]["FN"])[
         "tentative_parallax_bias"
     ]
     near(bias, -0.060009, 0.00001)
     near([tab["period"], tab["inclination"]], [472.538, 63.723])
-    near([o.masses(tab["inclination"], m) for m in (3.744, 4.09)], [5.134, 6.047])
-    near([o.masses(z[3], m) for m in (3.744, 3.89, 4.09, 4.31)], [5.036, 5.408, 5.934, 6.534])
+    near([o.masses(tab["inclination"], m) for m in (3.744, 4.09)], [5.155, 6.071])
+    near([o.masses(z[3], m) for m in (3.744, 3.89, 4.09, 4.31)], [5.056, 5.430, 5.958, 6.560])
     prior = meta["prior"][0]
     q = brentq(lambda m: o.masses(z[3], m) - prior["m1"], 1, 8)
-    near(q, 3.538)
+    near(q, 3.530)
     from itertools import product
 
     dates = o.extrema()
@@ -157,14 +165,14 @@ def verify(args):
         [
             o.extrema(
                 *(
-                    np.array([471.79, 0.218, 42.07, 2456407.87])
+                    np.array([471.793425, 0.218, 42.07, 2456407.87])
                     + np.array([0.06, 0.001, 0.21, 0.36]) * s
                 )
             )
             for s in product([-1, 1], repeat=4)
         ]
     )
-    near(dates, [2461561.88444, 2461753.48459], 0.0001)
+    near(dates, [2461561.92185, 2461753.52340], 0.0001)
     near(np.max(abs(lohi - dates), axis=0), [1.284, 1.533])
     detail(
         "JD extrema and largest one-error corner displacement",
@@ -173,8 +181,8 @@ def verify(args):
     )
     for i in [z[3], tab["inclination"], z[3] - 4.34, z[3] + 4.34]:
         detail("K2 model predictions", i, [o.companion_speed(i, m) for m in [prior["m1"], 6.40]])
-    near([o.companion_speed(z[3], m) for m in [prior["m1"], 6.4]], [28.03, 32.90])
-    near([o.companion_speed(tab["inclination"], m) for m in [prior["m1"], 6.4]], [28.325, 33.237])
+    near([o.companion_speed(z[3], m) for m in [prior["m1"], 6.4]], [28.092, 32.972])
+    near([o.companion_speed(tab["inclination"], m) for m in [prior["m1"], 6.4]], [28.389, 33.309])
     for dd in [-10.0, 0.0, 10.0]:
         detail("quadrature velocities per unit K", dd, o.rvterms(dates - 2400000 + dd)[:, 0])
     for period in [471.793425, 365.25, 235.89671, 943.58685, 463.6985]:
@@ -183,8 +191,8 @@ def verify(args):
     dist = o.spread(x, bias)
     for k, v in dist.items():
         detail(k, v)
-    near(dist["mass 15391"], [4.81, 5.91, 7.24], 0.025)
-    near(dist["mass 14535"], [4.10, 5.01, 6.09], 0.025)
+    near(dist["mass 15391"], [4.83, 5.93, 7.26], 0.025)
+    near(dist["mass 14535"], [4.12, 5.03, 6.12], 0.025)
     near([o.infer(z), o.infer(z, bias)], [-0.0111, 0.0470], 0.00015)
     for correction in [0, 0.045, -bias, 0.075, 0.123]:
         detail(
@@ -206,11 +214,6 @@ def verify(args):
     rms = np.mean((o.predict_rv(rv) - rv[:, 1]) ** 2, axis=1) ** 0.5
     near(rms, [1.567, 21.973, 43.675])
     detail("RV prediction rms", rms)
-    cc = a["cc"].argmax(axis=-1) - 75
-    near(cc, [[34, 9], [34, 9], [34, 10], [34, 10], [34, 10]], 0)
-    chi = optics(a, 0) + optics(a, 1)
-    near(chi[:3, 1:], [[120.465, 33.729], [120.906, 37.381], [121.132, 37.381]])
-    detail("PIONIER", optics(a, 0), optics(a, 1), "spectral shifts", cc)
     if args.figure:
         from figure import draw
 

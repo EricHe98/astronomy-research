@@ -201,7 +201,7 @@ def jack(x, func, idx=None):
 
 
 G_PERIOD = 1 / 0.18782299463911215
-FM = 0.480
+FM = 0.47773
 A1 = 0.9273
 
 
@@ -255,7 +255,7 @@ def tests(a):
         "F04": fit_case(x, 0.04),
         "F07": fit_case(x, 0.07),
         "F10": fit_case(x, 0.1),
-        "combined": fit_case(x, 0.07, nuis=np.hstack((g, c, c * x[:, 14, None], u))),
+        "combined": fit_case(x, 0.07, nuis=np.hstack((g, c, c * x[:, 14, None], c * al, u))),
     }
 
 
@@ -405,7 +405,7 @@ def predict_rv(rv):
     return np.array(out)
 
 
-def extrema(p=471.79, e=0.218, angle=42.07, tp=2456407.87):
+def extrema(p=471.793425, e=0.218, angle=42.07, tp=2456407.87):
     # Opposite radial extrema on the 11th orbit after Shetye's reference.
     nu = RAD * (np.array([0.0, 180.0]) - angle)
     E = np.arctan2(np.sqrt(1 - e**2) * np.sin(nu), e + np.cos(nu))

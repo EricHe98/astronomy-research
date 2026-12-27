@@ -11,7 +11,6 @@ import pandas as pd
 import requests
 
 C = Path("../../data/cache/cepheids")
-C.mkdir(parents=True, exist_ok=True)
 ESA = "https://gea.esac.esa.int/"
 IDS = {
     "V1334": "1964855904803120640",
@@ -25,6 +24,7 @@ USED = set()
 
 
 def download(p, url, params, token, timeout=230):
+    C.mkdir(parents=True, exist_ok=True)
     USED.add(p)
     if not p.exists():
         for i in range(8):
@@ -187,7 +187,6 @@ def archive():
 
     USED.clear()
 
-    import eso
 
     ids = list(IDS.values())
     group = ",".join(ids)
@@ -212,7 +211,7 @@ def archive():
     orb = tap("nss", f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id IN ({group})")
     cols = [
         "source_id",
-        "solution_type",
+        "solution_type", "flags",
         "period",
         "period_error",
         "eccentricity",
@@ -301,9 +300,16 @@ def archive():
     )
     mass = tap("masses", f"select * from gaiadr4.nss_masses where source_id = {fn}")
     md["prior"] = rows(
-        mass[["source_id", "m1", "m1_lower", "m1_upper", "m2", "m2_lower", "m2_upper", "m1_ref"]]
+        mass[["source_id", "m1", "m1_lower", "m1_upper", "m2", "m2_lower", "m2_upper", "m1_ref",
+              "flag", "fluxratio_lower", "fluxratio_upper", "combination_method"]]
     )
-    out.update(eso.extract(C, download))
+    md["extra"] = {}
+    for name in ["rvs_two_body_orbit","nss_multiple_orbits","nss_two_body_orbit_supp",
+                 "nss_acceleration_astro_supp","nss_masses_supp"]:
+        res = tap("audit_"+name, f"SELECT * FROM gaiadr4.{name} WHERE source_id={fn}")
+        md["extra"][name] = rows(res)
+    assert var[["source_orbital_period","orbit_k","orbit_tp","orbit_eccentricity","orbit_omega"]].isna().all().all()
+    md["vari_orbit_null"] = True
     md["download_sha256"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(USED)}
     out["meta"] = json.dumps(md, allow_nan=False)
     return out

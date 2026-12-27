@@ -134,7 +134,7 @@ def draw(dest, x, rv, controls, prior):
         xscale="log",
         xlim=(0.1, 3200),
         ylim=(-5, 105),
-        xlabel="Original score, Δχ² at 471.79 days  (log scale)",
+        xlabel="Original score, Δχ² at 471.793425 days (log scale)",
         ylabel="Fraction of residual power removed (%)",
     )
     ax.legend(loc="upper left", fontsize=9)
@@ -186,7 +186,7 @@ def draw(dest, x, rv, controls, prior):
     ax = axs[1, 1]
     ax.set_title("D    Temperature changes the answer")
     ang = np.linspace(40, 90, 301)
-    ax.axhspan(prior["m1_lower"], prior["m1_upper"], color="#ede6dc", label="Gaia stellar models")
+    ax.axvline(63.723, color=gray, ls="-.", lw=1.4, label="Published tilt 63.72°")
     ax.axhline(6.4, color=gray, ls="--", lw=1.2, label="Geneva period estimate")
     ax.axvspan(z[3] - 4.34, z[3] + 4.34, color=blue, alpha=0.10, lw=0)
     ax.axvline(z[3], color=blue, ls=":", lw=1.5)
