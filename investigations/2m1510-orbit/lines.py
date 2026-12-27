@@ -1,8 +1,9 @@
 """Two shifted late-M spectra. No orbit or timestamps in the extraction."""
 
 from functools import lru_cache
+from pathlib import Path
 
-from archive import download, fits, np, roster
+import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d as blur
 from scipy.optimize import minimize
@@ -10,6 +11,10 @@ from scipy.signal import correlate
 
 WOLF = "ADP.2021-09-14T10:52:55.728"
 PROX = "ADP.2020-06-26T07:42:51.717"
+STANDARD = {
+    WOLF: "6f149582ffae5350b8bb4cd8d2a48801915ea690e7c54ce150549a41e5bb6a19",
+    PROX: "35aefb2e9f7498996fa5d1b442f5039fa422a4a48c5ca83dc906a41a37d2a35c",
+}
 V = 299792.458
 LAM = np.exp(np.arange(0, np.log(9000 / 6900) * V) / V) * 6900
 BANDS = [(7000, 7140), (7390, 7500), (7740, 8070), (8340, 8580), (8610, 8890)]
@@ -17,7 +22,11 @@ MASK = np.array([(LAM > a) & (LAM < b) for a, b in BANDS])
 
 
 def read(key):
+    from archive import digest, download, fits
+
     with fits.open(download(key)) as h:
+        if key in STANDARD:
+            assert digest(h) == STANDARD[key]
         d = h[1].data[0]
         w, f, e = [np.asarray(d[k], float) for k in ("WAVE", "FLUX_REDUCED", "ERR_REDUCED")]
         assert h[0].header["SPECSYS"] == "TOPOCENT"
@@ -102,42 +111,60 @@ def estimate(xy, tt, center=None):
     return r.x
 
 
-def extract(i, d):
-    x, s, b = read(d.id)
-    xy, tt = products(x, template())
-    m, sep, ratio = estimate(xy.sum(0), tt.sum(0))
-    bands = [estimate(xy[ix].sum(0), tt[ix].sum(0), m)[1] for ix in [slice(0, 3), slice(3, None)]]
-
-    def other(t, offset=0):
-        xy, tt = products(x, t)
-        return estimate(xy.sum(0), tt.sum(0), m + offset)[1]
-
+def measure(xy, tt):
+    m, sep, ratio = estimate(xy[0].sum(0), tt[0].sum(0))
+    blue, red = [estimate(x, y, m)[1] for x, y in zip(xy[0], tt[0])]
+    prox, narrow, broad = [estimate(x.sum(0), y.sum(0), m)[1] for x, y in zip(xy[1:], tt[1:])]
     return dict(
         split=sep,
         red_blue=ratio,
         center=m,
-        blue=bands[0],
-        red=bands[1],
-        prox=other(np.roll(template(PROX), 30)),
-        narrow=other(template(WOLF, 5)),
-        broad=other(template(WOLF, 9)),
-        snr=np.median(s[MASK.any(axis=0)]),
+        blue=blue,
+        red=red,
+        prox=prox,
+        narrow=narrow,
+        broad=broad,
     )
 
 
-def run(test=False):
-    from archive import get, pd, provenance
+def compact(x):
+    out = []
+    for t in (template(), np.roll(template(PROX), 30), template(WOLF, 5), template(WOLF, 9)):
+        # Sufficient lag sums in the two independent wavelength ranges.
+        out.append([[a[:3].sum(0), a[3:].sum(0)] for a in products(x, t)])
+    return np.array(out).transpose(1, 0, 2, 3)
 
-    r = get(test)
-    rows = []
-    for i, d in r.iterrows():
-        rows.append({**provenance(d), **extract(i, d)})
+
+def run():
+    from archive import C, get, pd, provenance
+
+    r = get(True)
+    rows, xy = [], []
+    for d in r.itertuples():
+        x, s, _ = read(d.id)
+        q, tt = compact(x)
+        xy.append(q)
+        rows.append({**provenance(d), **measure(q, tt), "snr": np.median(s[MASK.any(axis=0)])})
     a = pd.DataFrame(rows)
-    a.to_csv("velocities.csv", index=False, float_format="%.9f")
-    return a
+    ref = pd.read_csv("velocities.csv")
+    for k in ref:
+        if not pd.api.types.is_numeric_dtype(ref[k]):
+            assert (ref[k] == a[k]).all(), k
+        else:
+            np.testing.assert_allclose(
+                ref[k], a[k], atol=0.01 if k in measure(q, tt) else 1e-7, rtol=0
+            )
+    np.savez_compressed(C / "correlations.npz", xy=xy, tt=tt, ids=r.id.to_numpy(dtype=str))
+    if Path("correlations.npz").exists():
+        ref = np.load("correlations.npz")
+        np.testing.assert_allclose(ref["xy"], xy, atol=1e-7)
+        np.testing.assert_allclose(ref["tt"], tt, atol=1e-7)
+    print("All 34 archive products and two standards agree.")
 
 
 def inject():
+    from archive import roster
+
     # Different star for synthesis. Superpose on the full structured target background
     # displaced by hundreds of km/s. Match the empirical cross-correlation strength.
     rng = np.random.default_rng(15102026)
@@ -183,14 +210,10 @@ def inject():
 
 
 if __name__ == "__main__":
-    import sys
-
-    run("--test" in sys.argv)
-    if "--check" in sys.argv:
-        np.savetxt(
-            "injections.csv",
-            inject(),
-            fmt="%d,%d,%.5f,%.5f",
-            header="index,truth,fit,center_error",
-            comments="",
-        )
+    run()
+    saved = np.loadtxt("injections.csv", delimiter=",", skiprows=1)
+    new = inject()
+    np.testing.assert_allclose(new[:, :2], saved[:, :2])
+    assert np.all((new[:, 2] >= 15) == (saved[:, 2] >= 15))
+    np.testing.assert_allclose(new[:, 2], saved[:, 2], atol=0.1)
+    print("456 injection classifications agree.")

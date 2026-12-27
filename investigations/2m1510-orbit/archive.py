@@ -75,9 +75,6 @@ def provenance(d):
         a = h[0].header
         assert d.target_name == a["OBJECT"] and abs(d.t_min - a["MJD-OBS"]) < 1e-6
         raw = "+".join(a[k].replace(".fits", "") for k in a if k.startswith("PROV"))
-        sig = hashlib.sha256()
-        for k in ("WAVE", "FLUX_REDUCED", "ERR_REDUCED"):
-            sig.update(np.array(h[1].data[0][k], "<f8").tobytes())
         mid = (a["MJD-OBS"] + a["MJD-END"]) / 2
         return dict(
             id=d.id,
@@ -88,5 +85,12 @@ def provenance(d):
             start=d.t_min,
             seconds=d.t_exptime,
             bjd=bjd(mid) - 2400000,
-            sha256=sig.hexdigest(),
+            sha256=digest(h),
         )
+
+
+def digest(h):
+    sig = hashlib.sha256()
+    for k in ("WAVE", "FLUX_REDUCED", "ERR_REDUCED"):
+        sig.update(np.array(h[1].data[0][k], "<f8").tobytes())
+    return sig.hexdigest()
