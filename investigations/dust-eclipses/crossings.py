@@ -1,6 +1,7 @@
 """Reduce Gaia epoch CCD data to sky and brightness measurements per crossing."""
 import numpy as np
-from obtain import vector
+def vector(x):
+    return np.asarray(str(x).strip("()").split(","),float)
 T0=57936.875
 
 def reduce(g,p):
@@ -35,9 +36,10 @@ def reduce(g,p):
         rows.append([np.nanmedian(t),np.nanmedian(a),row.parallax_factor_al,
                      *agg(good),*agg(good&agis),mag,col,rp,sn,row.nu_eff_used_in_astrometry,
                      np.nanmedian(gate),((int(row.transit_id)>>15)&3),int(row.blended),int(row.multipeak)])
-    return np.round(np.array(sorted(rows)),8)
+    return np.round(np.array(sorted(rows)).reshape(-1,20),8)
 
 def combine(z,accepted=False,floor=.15):
+    if len(z)==0:return np.empty((0,20))
     a=z.copy()
     if accepted:a[:,3:7]=a[:,7:11]
     out=[]
