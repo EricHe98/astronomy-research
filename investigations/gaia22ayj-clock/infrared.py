@@ -81,6 +81,10 @@ def get(key, row):
     dest = path(key,row)
     url = (IRSA+'ibe/data/wise/neowiser/p1bm_frm/'+
            f'{row.scangrp}/{row.scan_id}/{row.frame_num:03d}/{dest.name}')
+    if row.mjd_obs<56000:
+        url = url.replace('neowiser/p1bm_frm','merge/merge_p1bm_frm')
+        read(url,dest,dict(center=','.join(map(str,POS[key])),size=.20),True)
+        return dest
     try:
         read(url,dest,dict(center=','.join(map(str,POS[key])),size=.20),True)
     except (requests.RequestException, OSError):
@@ -110,6 +114,10 @@ def get(key, row):
 
 
 def frames(key, reserve=False, band=1):
+    if reserve==2:
+        d = read(IRSA+'ibe/search/wise/merge/merge_p1bm_frm',ROOT/'merge.csv',
+                 dict(POS='126.360534,-22.536761',INTERSECT='CENTER',ct='csv'))
+        return d[(d.mjd_obs<56000)&(d.band==band)&(d.qual_frame>0)].sort_values('mjd_obs')
     d = inventory(key)
     return d[(d.train!=reserve)&(d.band==band)&(d.qual_frame>0)]
 
@@ -146,7 +154,10 @@ def cc():
 
 
 if __name__=='__main__':
-    if '--bench' in sys.argv:
+    if '--2010' in sys.argv:
+        for band in [1,2]:
+            fetch('ayj',2,band)
+    elif '--bench' in sys.argv:
         cc()
         fetch('CC')
     else:
