@@ -74,7 +74,7 @@ def check(row, offset=53000):
     ), direct
 
 
-def joint(row, drop=None, robust=False, m2=None, start=None):
+def joint(row, drop=None, robust=False, m2=None, start=None, control_floor=3.5):
     # Sky and RV share Kepler shape. Solve the position, motion, parallax
     # and both components of the sky scale linearly at each trial. RV scale
     # and even its sign remain free, unless evaluating a specific mass.
@@ -91,7 +91,7 @@ def joint(row, drop=None, robust=False, m2=None, start=None):
     if drop is not None:
         cut = np.floor((t - 53000) / 365.25) != drop
         t, v = t[cut], v[cut]
-    s = max(row["precision"], 3.5) if "control" in row else row["precision"]
+    s = max(row["precision"], control_floor) if "control" in row else row["precision"]
     tx, _, _, sx, q, r = setup(x)
     sig = np.sign((v - v.mean()) @ velocity(t, z))
 
@@ -176,7 +176,19 @@ def estimates(row):
     p, e, amp, c = a[:, 0], np.hypot(a[:, 2], a[:, 3]), a[:, 6], a[:, 4]
     use = (e < 0.94) & (abs(c) < 1) & (p > 0)
     m = masses(p[use], e[use], amp[use], c[use], row["primary"][0])[1]
-    return info, np.sqrt(C.diagonal()), np.percentile(m, [16, 50, 84])
+    return info, np.sqrt(C.diagonal()), np.percentile(m, [16, 50, 84]), a[use]
+
+
+def future(b, draws):
+    # At the same dates a year apart. Propagate the covariance of the
+    # signed prediction, including the common velocity offset.
+    from datetime import date
+
+    dates = np.array([(date(y, 3, 15) - date(2000, 1, 1)).days + 51544.5 for y in (2027, 2028)])
+    z = np.vstack([b, draws])
+    v = velocity(dates, z) * z[:, 6, None] + z[:, 5, None]
+    m = np.c_[v, v[:, 1] - v[:, 0]]
+    return np.vstack([m[0], np.percentile(m[1:], [2.5, 97.5], axis=0)])
 
 
 def rvs_test(row, z, K, period=182.625):

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from compare import fit_stats, pool, profile, stress
 from controls import calibrate, describe
-from dynamics import check, estimates, joint, masses, rvs_test
+from dynamics import check, estimates, future, joint, masses, rvs_test
 from numpy.testing import assert_allclose as same
 from sky import BENCH, MEMBERS, D, basis, load, predict, predictions, scan, solve, table
 from velocities import ellipse, velocity
@@ -165,7 +165,7 @@ def extra(d, p):
     lines = Path("JOURNAL.md").read_text(encoding="utf8").split("## Supplement")[-1].splitlines()
     for k in CASES + [4535]:
         row = d[k]
-        info, se, m = estimates(row)
+        info, se, m, draws = estimates(row)
         trial = profile(row)
         print(
             "joint",
@@ -179,6 +179,12 @@ def extra(d, p):
         assert trial[-1] > 10.0
         if k == 4535:
             z = joint(row)[1]
+            for floor, period in ((2.0, 992.03), (5.8, 988.26)):
+                alternative = joint(row, control_floor=floor)[0]
+                same(alternative[[0, 6]], [period, 0.45], atol=0.01)
+            dates = future(z, draws)
+            same(dates[0], [-33.3, -45.5, -12.2], atol=0.08)
+            print("March 15, 2027 and 2028, difference, 95% model bounds", dates.round(2))
             same(info[[0, 4, 6]], [990.096, -6.280, 0.450], atol=0.004)
             assert abs(joint(row, robust=True)[0][0] - info[0]) < 1
         else:
@@ -235,7 +241,20 @@ def main():
     if opt.figure:
         from plot import draw
 
+        if Path(opt.figure).resolve() == Path("donors.png").resolve():
+            raise ValueError("Use a separate output path for figure verification")
         draw(opt.figure, d, p)
+        from PIL import Image
+
+        with Image.open(opt.figure) as generated, Image.open("donors.png") as reference:
+            diff = np.abs(
+                np.array(generated.convert("RGBA"), dtype=np.int16)
+                - np.array(reference.convert("RGBA"), dtype=np.int16)
+            )
+            print(
+                "Figure pixels changed vs committed rendering", int((diff > 0).any(axis=-1).sum())
+            )
+            assert diff.mean() < 1.0, "Check plotting environment or unexpected visual changes"
     print(
         "PASS • 21 historical systems + 42 controls, 5 frozen comparisons, 2 control orbits, 6 RVS forecasts, 756 injections"
     )
