@@ -235,3 +235,26 @@ matches. I'll query the 39 same-identifier sources as a labelled sensitivity
 set and report anything found there separately, so a reader can see what the
 strict mapping cost us. Nothing from that set can join the headline census,
 the alignment test or Part B.
+
+### Amendment 2 · 27 December 2026, from the DR4 documentation
+
+Reading the processing chapters changed two frozen choices, and I'm recording
+both before the supplementary tables or the full epoch set are in hand. An
+inverted epoch-flag filter lost mainly bright sources from the main
+non-single-star tables, so Gaia's documentation says the `_supp` astrometric
+solutions supersede the corresponding main-table ones. Treating a corrected
+solution as mere sensitivity material would publish a known-wrong orbit. The
+census therefore takes main plus supplementary, with supplementary winning
+where both exist, and the ledger marks which table each solution came from so
+the main-only count stays visible. Separately, the DPAC strongly recommends
+avoiding SM centroids because their errors are significantly underestimated,
+so transit medians will use AF1–AF9 only. I'll also read `gof` as what it is,
+the Gaussianized chi-squared F2 near zero for a good fit, rather than a
+reduced chi-squared.
+
+The same chapters cap what any of these orbits can mean. `OrbitalPoorlyConstrained`
+solutions are described as a bonus sample of which a significant portion may
+simply be noise, scanning-law cycles near 63 days and one year produce
+spurious solutions, and the photocentre defines the semimajor axis. Our raw
+refits and alias tests were designed for exactly these failure modes, but the
+labels will travel with every orbit in the tables.
