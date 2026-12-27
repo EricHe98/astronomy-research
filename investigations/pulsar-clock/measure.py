@@ -1,0 +1,366 @@
+"""Day/campaign inference for the retrospective TESS finding and its ground test."""
+
+import numpy as np
+from sectors import HS, H, baseline, center, matrix, series
+from timing import regress
+
+GOOD = (67, 94, 104)
+
+
+def window(z, s):
+    return tuple(z[f"t{s}"][[0, -1]])
+
+
+def asn(z, tag, mid, half=60, band="g", veto=-1):
+    a = z[tag]
+    return a[
+        (a["band"] == band) & (abs(a["t"] - mid) < half) & (a["e"] > 0) & ((a["q"] & veto) == 0)
+    ]
+
+
+def design(t, y, dt, ground=None, c=H, hs=HS):
+    x = np.column_stack([baseline(t), matrix(t, c, dt, hs)])
+    if ground is None:
+        return center(t, x), center(t, y)
+    u = np.unique(ground["cam"], return_inverse=True)[1]
+    x = np.column_stack([np.eye(u.max() + 1)[u], x])
+    return x / ground["e"][:, None], y / ground["e"]
+
+
+def coef(t, x, y, days=1, n=8):
+    g = np.floor(t / days)
+    b = regress(x, y)[0][-n:]
+    # Deleting a block may remove an entire camera. lstsq drops the empty column.
+    pieces = []
+    for k in np.unique(g):
+        mask = g != k
+        a = x[mask]
+        if np.linalg.matrix_rank(a[:, np.any(a != 0, axis=0)]) != np.any(a != 0, axis=0).sum():
+            raise ValueError("rank deficient deletion")
+        pieces.append(regress(a, y[mask])[0][-n:])
+    return b, np.array(pieces)
+
+
+def gfit(a, days=1, dt=90, c=H):
+    t = a["t"]
+    return coef(t, *design(t, a["f"], dt, a, c), days=days)
+
+
+def tf(t, y, d, days=1, c=H):
+    return coef(t, *design(t, y, d, c=c), days=days)
+
+
+def waves(b):
+    return b[..., ::2] + 1j * b[..., 1::2]
+
+
+def turn(z):
+    return np.angle(z) / (2 * np.pi)
+
+
+def ratio(b):
+    z = waves(b)
+    return z[..., 1] / z[..., 0]
+
+
+def features(b):
+    z = waves(b)
+    # Amplitudes, phases, beat/spin, phase difference, and sideband asymmetry.
+    return np.concatenate(
+        [
+            abs(z),
+            turn(z),
+            np.stack([abs(ratio(b)), turn(ratio(b)), abs(z[..., 1]) - abs(z[..., 3])], axis=-1),
+        ],
+        axis=-1,
+    )
+
+
+def jk(a):
+    return np.std(a, axis=0) * np.sqrt(len(a) - 1)
+
+
+def error(b, delete):
+    d = features(delete) - features(b)
+    d[..., 4:8] -= np.round(d[..., 4:8])
+    d[..., 9] -= np.round(d[..., 9])
+    return jk(d)
+
+
+def ground_test(tess, gd, tag="curve", days=1, veto=-1, half=60):
+    data = [asn(gd, tag, np.mean(window(tess, s)), half, veto=veto) for s in GOOD]
+    fits = [gfit(d, days) for d in data]
+    # Pool via a joint fit with a separate baseline and cadence selection in each season.
+    from scipy.linalg import block_diag
+
+    x0 = []
+    x1 = []
+    ys = []
+    ts = []
+    for a in data[::2]:
+        x, y = design(a["t"], a["f"], 90, a)
+        x0.append(x[:, :-8])
+        x1.append(x[:, -8:])
+        ys.append(y)
+        ts.append(a["t"])
+    x = np.column_stack([block_diag(*x0), np.vstack(x1)])
+    pool = coef(np.hstack(ts), x, np.hstack(ys), days=days)
+    refs = [tf(*series(tess, s))[0] for s in GOOD]
+    axis = ratio(refs[1]) - (ratio(refs[0]) + ratio(refs[2])) / 2
+    axis /= abs(axis)
+    unit = waves(refs[1])[1] / abs(waves(refs[1])[1])
+
+    def contrast(a, b):
+        return np.stack(
+            [
+                ((ratio(a) - ratio(b)) * np.conj(axis)).real,
+                ((waves(a)[..., 1] - waves(b)[..., 1]) * np.conj(unit)).real,
+                abs(waves(a)[..., 1]) - abs(waves(b)[..., 1]),
+            ],
+            axis=-1,
+        )
+
+    tests = []
+    mid, dmid = fits[1]
+    for other, dother in [pool, fits[0], fits[2]]:
+        value = contrast(mid, other)
+        sigma = np.hypot(jk(contrast(dmid, other)), jk(contrast(mid, dother)))
+        tests.append((value, sigma))
+    return fits, pool, tests
+
+
+def randomize(t, x, y, days=1, iterations=32768, seed=22716):
+    """Wild sign calibration with common signs for all tested waves in a day."""
+    rng = np.random.default_rng(seed)
+    idx = np.unique(np.floor(t / days), return_inverse=True)[1]
+    # Restricted fit under the null for each pair. Residualize against all other waves.
+    parts = []
+    for j in range(4):
+        cols = np.arange(x.shape[1] - 8 + 2 * j, x.shape[1] - 6 + 2 * j)
+        v = np.delete(x, cols, axis=1)
+        a = x[:, cols] - v @ regress(v, x[:, cols])[0]
+        q = np.linalg.qr(a, mode="reduced")[0]
+        r = y - v @ regress(v, y)[0]
+        z = np.zeros((idx.max() + 1, 2))
+        np.add.at(z, idx, q * r[:, None])
+        parts.append(z)
+    # Whiten each score using the second moment of its null sign distribution.
+    a = np.hstack([z @ np.linalg.inv(np.linalg.cholesky(z.T @ z).T) for z in parts])
+
+    def stat(z):
+        return np.sum(z.reshape(-1, 4, 2) ** 2, axis=2)
+
+    obs = stat(a.sum(0))[0]
+    cnt = np.zeros(4, int)
+    multi = np.zeros(4, int)
+    for start in range(0, iterations, 1024):
+        signs = 2 * rng.integers(0, 2, (min(1024, iterations - start), len(a))) - 1
+        h = stat(signs @ a)
+        cnt += (h >= obs - 1.0e-10).sum(0)
+        multi += (h.max(1)[:, None] >= obs - 1.0e-10).sum(0)
+    return obs, cnt, multi
+
+
+def imfit(z, s):
+    a = z[f"gram{s}"]
+    b = z[f"map{s}"]
+    x0, y0, dt = z[f"pos{s}"]
+    full = np.linalg.solve(a.sum(0), b.sum(0))[-8:]
+    leaves = np.linalg.solve(a.sum(0) - a, b.sum(0) - b)[:, -8:]
+    vals = np.concatenate([full[None, :, :], leaves], axis=0)
+    # Project sky-subtracted maps along the full aperture phase before estimating centres.
+    t, y, _ = z[f"ap{s}"]
+    v = waves(tf(t, y, dt)[0])[:2]
+    projected = ((vals[:, :4:2] + 1j * vals[:, 1:4:2]) * np.conj(v / abs(v))[None, :, None]).real
+    yy, xx = np.indices((11, 11))
+    k = (np.hypot(xx - x0, yy - y0) < 1.95).ravel()
+    xy = np.column_stack([xx.ravel(), yy.ravel()])
+    cent = projected[:, :, k] @ xy[k] / projected[:, :, k].sum(2, keepdims=True)
+    return projected[0].reshape(2, 11, 11), cent[0], jk(cent[1:]), jk(cent[1:, 1] - cent[1:, 0])
+
+
+def grid(t, y, d, frequencies, term=1, ground=None):
+    """Profile one frequency, refitting all companion waves at each trial."""
+    from timing import trig
+
+    x, v = design(t, y, d, ground)
+    base = np.delete(x, [x.shape[1] - 8 + term * 2, x.shape[1] - 7 + term * 2], axis=1)
+    q = np.linalg.qr(base, mode="reduced")[0]
+    r = v - q @ (q.T @ v)
+    out = []
+    for f in frequencies:
+        a = trig((t - t[0]) * f)
+        a = center(t, a) if ground is None else a / ground["e"][:, None]
+        a -= q @ (q.T @ a)
+        p = a.T @ r
+        out.append(p @ np.linalg.solve(a.T @ a, p) / (r @ r) * len(t))
+    return np.array(out)
+
+
+def aliases(t, y, d, term=1, ground=None):
+    from timing import ORB
+
+    freq = 1 / np.sqrt(H[1] ** 2 + 4 * H[2] * (np.mean(t) - H[0])) - HS[term] / ORB
+    guesses = [freq, 432.0 - freq]
+    result = []
+    for f in guesses:
+        a = f + np.arange(-100, 101) * 0.001
+        gain = grid(t, y, d, a, term, ground)
+        i = np.argmax(gain)
+        result.append((f, gain[100], a[i], gain[i]))
+    return np.array(result)
+
+
+def transfer(t, y, d, seed=1091):
+    """Inject the *same* weak beat into residuals at each actual observing window.
+
+    Use day signs for within-day correlation. Include non-sinusoidal pulses and
+    additional orbital sidebands omitted from the refit, with independent phases.
+    """
+    from timing import DAY, ORB, orbit, phase, trig
+
+    x, v = design(t, y, d)
+    pin = np.linalg.pinv(x)
+    b = pin @ v
+    r = v - x @ b
+    levels = np.unique(np.floor(t), return_inverse=True)[1]
+    daily = np.array([pin[-8:] @ (r * (levels == k)) for k in np.unique(levels)])
+    spin = abs(waves(b[-8:])[0])
+    rng = np.random.default_rng(seed)
+    n = 4096
+    # Range and pulse components are stress tests, not estimated astrophysical priors.
+    trial = rng.choice([-1.0, 1.0], (n, len(daily))) @ daily
+    for h, order, rel in [
+        (0, 1, 1),
+        (1, 1, 0.2),
+        (2, 1, 0.45),
+        (-1, 1, 0.3),
+        (0, 2, 0.8),
+        (2, 2, 0.8),
+        (3, 1, 0.4),
+        (0, 3, 0.5),
+    ]:
+        xx = trig(order * phase(t, H) - h * orbit(t)) * np.sinc(d * (order / H[1] - h / ORB) / DAY)
+        trial += spin * rel * trig(rng.random(n)) @ (pin[-8:] @ center(t, xx)).T
+    return np.quantile(abs(ratio(trial)), [0.025, 0.5, 0.975]), np.sum(abs(ratio(trial)) >= 1.0)
+
+
+def extra(t, y, d, ground=None):
+    from timing import DAY, ORB, orbit, phase, trig
+
+    x, v = design(t, y, d, ground)
+    a = []
+    for order in range(1, 4):
+        for h in range(-3, 4):
+            if order == 1 and h in HS:
+                continue
+            a.append(
+                trig(order * phase(t, H) - h * orbit(t))
+                * np.sinc(d * (order / H[1] - h / ORB) / DAY)
+            )
+    a = np.column_stack(a)
+    w = center(t, a) if ground is None else a / ground["e"][:, None]
+    return regress(np.column_stack([w, x]), v)[0][-8:]
+
+
+def annual(gd, tag, band, year):
+    import datetime as dt
+
+    def start(i):
+        return (dt.date(i, 1, 1) - dt.date(1858, 11, 17)).days
+
+    a = gd[tag]
+    return a[
+        (a["band"] == band)
+        & (a["t"] >= start(year))
+        & (a["t"] < start(year + 1))
+        & (a["e"] > 0)
+        & (a["q"] == 0)
+    ]
+
+
+def long_test(gd):
+    """Descriptive coherence of spin + beat, allowing time-varying slow light.
+
+    Only in this check are fast phasors held common across years of the same filter.
+    """
+    from scipy.linalg import block_diag
+    from sectors import LINE
+    from timing import DAY
+
+    byband = []
+    for filt in ["V", "g"]:
+        chunks = [
+            a for year in range(2014, 2027) if len(a := annual(gd, "curve", filt, year)) >= 30
+        ]
+        panels = []
+        for a in chunks:
+            x, y = design(a["t"], a["f"], 90, a)
+            panels.append(np.linalg.qr(x[:, :-8], mode="reduced")[0])
+        u = block_diag(*panels)
+        data = np.concatenate(chunks)
+        scale = data["e"]
+        y = data["f"] / scale
+        v = y - u @ (u.T @ y)
+        t = data["t"]
+
+        def power(c):
+            x = matrix(t, c, 90, hs=(0, 1)) / scale[:, None]
+            x -= u @ (u.T @ x)
+            return 1 - regress(x, v)[1] / (v @ v)
+
+        rows = []
+        shift = np.arange(-250, 251) * 0.000004
+        for c in (H, LINE):
+            gains = np.array([power((c[0], c[1] + dx / DAY, c[2])) for dx in shift])
+            rows.append((gains[len(shift) // 2], gains.max(), shift[gains.argmax()]))
+        byband.append([filt, len(t), rows])
+    return byband
+
+
+def timing_leverage(fits):
+    """Illustrative shift in the fundamental crest from the two main terms only."""
+    p = np.arange(1000) / 1000
+    r = np.array([ratio(b) for b in fits])
+    # flux = Re[(S + B exp(i 2π orbit)) exp(-i 2π spin)]
+    z = 1 + r[:, None] * np.exp(2j * np.pi * p)
+    keep = (abs(z) > 0.5).all(axis=0)
+    return keep.mean(), np.percentile(abs(turn(z[1, keep] / z[0, keep])) * H[1] * 86400, [50, 90])
+
+
+def tess_rows(tess):
+    for s in GOOD:
+        t, y, d = series(tess, s)
+        b, deletions = tf(t, y, d)
+        a = features(b)
+        e = error(b, deletions)
+        cut = np.mean(window(tess, s))
+        halves = np.array([features(tf(t[k], y[k], d)[0]) for k in [t < cut, t >= cut]])
+        t1, w, u = tess[f"ap{s}"]
+        dt = tess[f"pos{s}"][-1]
+        rivals = [features(tf(t1, q, dt)[0])[8] for q in (w, u)] + [features(extra(t, y, d))[8]]
+        if s == 104:
+            y1 = tess["pdc"]
+            k = np.isfinite(y1)
+            rivals.append(features(tf(tess["t104"][k], y1[k], d)[0])[8])
+        floor = max(
+            e[8],
+            error(*tf(t, y, d, 3))[8],
+            np.ptp(halves[:, 8]) / 2,
+            max(abs(a[8] - np.array(rivals))),
+        )
+        yield s, len(t), a, e, floor, halves[:, 8], rivals
+
+
+def history(gd):
+    for filt in ["V", "g"]:
+        for year in range(2014, 2027):
+            a = annual(gd, "curve", filt, year)
+            if len(a) < 30:
+                continue
+            b, k = gfit(a)
+            v = features(b)
+            err = np.maximum(error(b, k), error(*gfit(a, days=14)))
+            sub = annual(gd, "sub", filt, year)
+            w = features(gfit(sub)[0]) if len(sub) > 30 else np.full(len(v), np.nan)
+            yield filt, year, len(a), v, err, w
