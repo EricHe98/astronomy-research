@@ -30,3 +30,18 @@ Keep both stars regardless of archive fits or catalogue orbit flags. The questio
 ### Additional timing holdout · frozen before extracting new light curves
 
 The 360 published CY Ari minima end at BJD 2459498.71. MAST lists later coverage in sectors 58, 70, 71 and 85 and earlier overlap in 18, 42 and 43. TESS-SPOC light-curve product headers are available for all seven sectors (TIC 247003050). Use the earlier ones only for time-system and morphology calibration. Compare each later sector's primary and secondary midpoints to the published timing prediction with no free post-2021 timing zero point. Contrast with a secular quadratic from the earlier epochs alone and an orbit with timing fit independently of astrometry. Keep both signs of any alternating timing shift. A common delay should move both eclipses together. Allow for spot-dependent shapes, cadence integration, passband offsets and between-sector scatter. Use sectors, not each 0.38 d orbit, as the repeat unit. State failures and limit any extrapolation. V Pup's published timing record reaches sector 88, so its test is explicitly the new astrometry.
+
+### Before measuring sectors 58, 70, 71 and 85
+
+Gaia BH1/BH2 blind periods were 184.71 and 1308.66 d. BH3 gave the correct orientation and scale (0.991). The later Gaia forecasts improve in all six bins for V Pup, but CY Ari's published orientation fails in multiple bins. An exploratory CY Ari fit with Xu's timing elements shows a possible flux-dependent motion. This makes the shape of the independent delay curve particularly useful.
+
+The overlapping TESS sectors show that Xu’s tabulated O−C is in heliocentric days. Subtracting 71, 68 and 67 s from BJD midpoints gives the corresponding scale. Adopt 69 s with 5 s systematic for subsequent TESS. Primary and secondary show different offsets, so average both, keeping the difference as a systematic. Use SAP, four-day blocks, separate symmetric eighth-order eclipse fits within ±0.15 cycles of the linear ephemeris integrated over each cadence. Compare ±0.11 and a free local linear tilt. PDCSAP is a check only (severe distortion in sector 18). Take sector medians, with ≥50 s scatter allowance plus half the eclipse difference and the fit-variant spread. No new zero point. Indicative predictions in seconds at approximate sector centers are below. The refitted timing-only model uses a 50 s individual and 45 s seasonal noise floor, with the season floor applied to each year's weighted mean.
+
+| Sector | Xiao samples | Independent fit to published timings | Quadratic only |
+|---|---:|---:|---:|
+|58|899|804|−89|
+|70|964|935|28|
+|71|927|918|37|
+|85|587|575|181|
+
+The first two predictions share historical data and differ by less than plausible spot errors in most sectors. The test primarily distinguishes an orbital delay from the simple quadratic. No inference from counting adjacent eclipses as independent.
