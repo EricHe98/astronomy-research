@@ -68,12 +68,10 @@ def spectra(z):
     n = f.groupby(["night", "band"], as_index=False).median(numeric_only=True)
     # Leave the all-exposure measurement intact and check excluding clipped
     # or exceptionally faint traces before forming nightly estimates.
-    n["clean"] = (
-        f[(f["clip"] == 0) & (f.counts >= 500)].groupby("night").ew.median().reindex(n.night).values
-    )
-    n["n"] = f.groupby("night").size().loc[n.night].values
-    n["low"] = f.groupby("night").ew.min().loc[n.night].values
-    n["high"] = f.groupby("night").ew.max().loc[n.night].values
+    keys = ["night", "band"]
+    clean = f[(f["clip"] == 0) & (f.counts >= 500)].groupby(keys).ew.median()
+    n = n.merge(clean.rename("clean"), on=keys, how="left", validate="1:1")
+    n = n.merge(f.groupby(keys).ew.agg(n="size", low="min", high="max"), on=keys, validate="1:1")
     all_s = pd.DataFrame(z["asas"], columns=["hjd", "mag", "large", "err", "err1", "exact"])
     s = all_s[all_s.exact == 1]
     for label, span, mag, table in [
@@ -140,6 +138,31 @@ def signed_groups(q):
     return np.sum(abs(null) >= abs(values.sum()) - 1e-13), len(null)
 
 
+# Linear inverse interpolation of GaiaXPy TabulatedDispersionFunction-DR4-v461zv198u.csv
+# at 45.36 + GRID. The 17 exact sample positions are shared by both screen tests.
+WL = np.array([915.636729, 922.362162, 929.148704, 935.994505, 942.900277,
+               949.865734, 956.888575, 963.968750, 971.106169, 978.300144,
+               985.548763, 992.851906, 1000.209749, 1007.620536, 1015.083832,
+               1022.598793, 1030.165653])
+
+
+def angle_test(q):
+    """Retrospective scan adjustment. Forecast uses only early coefficients."""
+    w = q.dropna(subset=["rp", "offset", "g"])
+    x = np.column_stack([np.ones(len(w)), w.g - 12, w.offset])
+    y = 100 * w.rp.to_numpy()
+    early = (w.cycle < 35).to_numpy()
+    def loss(X):
+        b = np.linalg.lstsq(X[early], y[early], rcond=None)[0]
+        return np.mean((X[~early] @ b - y[~early])**2)
+    fit = np.linalg.lstsq(x, y, rcond=None)[0]
+    clean = w[w.offset < -7]
+    line = clean.rp * clean.rpcont
+    return np.array([fit[1], 1 - np.var(x @ fit - y)/np.var(y), loss(x[:, :2]),
+                     loss(x), m.fit(clean.g, -2.5*np.log10(line))[1],
+                     q.rptilt.corr(q.rp), w.offset.corr(w.rp)])
+
+
 def matched(z, d, ref):
     # A clean side of the dispersed overlap. Only within 5 degrees of
     # a faint scan and away from the neighbour's flux peak.
@@ -151,7 +174,7 @@ def matched(z, d, ref):
     ratio = 10 ** (0.4 * (z["field_g"] - 14.34))
     spectra = z["rp"].astype(float)
     for day, dim in v[(v.g >= 13) & (v.offset < -7)].groupby("date"):
-        bright = v[(v.g < 12) & (abs(v.theta - dim.theta.median()) < 5)]
+        bright = v[(v.g < 12) & (abs((v.theta - dim.theta.median() + 180) % 360 - 180) < 5)]
         all_cases = []
         for sub in (bright, dim):
             raw = spectra[sub.i]
@@ -179,11 +202,14 @@ def matched(z, d, ref):
         scale = low[:, 1] / base[:, 1]
         # Apply smooth differential extinguishing screens to observed
         # bright-state samples at the observed continuum ratio.
-        wl = np.interp(
-            m.GRID + 45.36,
-            np.arange(41.0, 51.0),
-            [924.3, 937.9, 951.8, 966.0, 980.3, 994.9, 1009.7, 1024.7, 1039.9, 1055.3],
-        )
+        wl = WL
+        # Fixed intrinsic line strength. First track G and infer the unattenuated
+        # continuum fraction from the measured continuum ratio alone.
+        tg = 10**(-0.4*(dim.g.median() - bright.groupby("date").g.median().median()))
+        floor = (scale[0] - tg) / (1 - tg)
+        # Alternative inversion, assuming WC provides 1/3 of the bright continuum.
+        twc = low[0, 0] * scale[0] / base[0, 0]
+        tob = (3 * scale[0] - twc) / 2
         screens = []
         for power in [0, 1, 2, 3, 4, 5, 6]:
             trial = spectra[bright.i] * scale[0] ** ((971.0 / wl) ** power)
@@ -198,6 +224,8 @@ def matched(z, d, ref):
                 bright=base[0, 0],
                 ratio=scale[0],
                 fixed=base[0, 0] / scale[0],
+                floor=floor, dust=base[0, 0] * tg / scale[0],
+                twc=twc, tob=tob, binary=base[0, 0]*3*twc/(twc+2*tob),
                 screen_lo=min(screens),
                 screen_hi=max(screens),
                 min_delta=np.min(base[:, 0] - low[:, 0]),
@@ -251,7 +279,7 @@ def overlap_null(z, d, ref, shift=False):
             assert y.min() > 0
         selection = (np.arange(len(y))[:, None] + np.arange(len(x))) % len(y)
         for power in (0, 3, 6):
-            extinction = att[:, None] ** ((971 / (971 + 14.3 * m.GRID)) ** power)
+            extinction = att[:, None] ** ((971 / WL) ** power)
             cases = y[selection] * extinction
             for i, leak in enumerate([np.zeros_like(shifts[0]), *shifts]):
                 v = m.index((cases + leak).reshape(-1, len(m.GRID)), ref)[0].reshape(len(y), len(x))

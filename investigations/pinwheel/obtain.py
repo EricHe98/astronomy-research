@@ -127,6 +127,14 @@ FIELD = [
 FIELD_G = [13.141874, 13.092403, 13.067782, 12.858922, 12.936667, 13.258115, 13.221978, 12.564451]
 
 
+def crowding(ids):
+    """Retain untreated RP neighbours in target transit order without rounding IDs."""
+    x = data([IDS[104]], "EPOCH_SPECTRUM_XP_CROWDING").set_index("transit_id", verify_integrity=True)
+    assert set(x.index) == set(map(str, ids))
+    x = x.loc[list(map(str, ids))]
+    return x[["rp_untreated_blending_sources", "rp_untreated_contaminating_sources"]].fillna("").to_numpy(dtype=str)
+
+
 def pack():
     from concurrent.futures import ThreadPoolExecutor
 
@@ -168,6 +176,7 @@ def pack():
             u.bp_ccd_proc_flags,
         ]
     )
+    out["crowding"] = crowding(out["transit"][u.wr == 104])
     refs = [data([i], "EPOCH_SPECTRUM_XP") for i in FIELD]
     for b in ("bp", "rp"):
         out[b] = m.spectra(u, b).astype("f4")

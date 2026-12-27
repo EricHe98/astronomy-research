@@ -42,7 +42,7 @@ def draw(path, z, q, r, pairs, f, n):
     fig.text(
         0.043,
         0.904,
-        "WR 104    /    The red carbon feature weakened during a deep fade. Older spectra show why brightness alone cannot predict it.",
+        "WR 104    /    Carbon loses contrast when the Pinwheel fades. Two forms of dilution can reproduce the dim spectra.",
         size=12,
         color=GREY,
     )
@@ -58,7 +58,7 @@ def draw(path, z, q, r, pairs, f, n):
     panel(
         a,
         "A",
-        "Gaia saw a weaker red feature in the dimmest visits",
+        "Scan direction shifts the measured contrast",
         "30 groups of scans, 2014–19   •   line shows the early fit",
     )
     d = c.visits(z)[0]
@@ -73,7 +73,9 @@ def draw(path, z, q, r, pairs, f, n):
     # rounding across platforms does not change the antialiasing.
     a.plot(x, np.round(100 * y, 8), color=INK, zorder=2, lw=1.7)
     a.axhline(q.rp[train].mean() * 100, color=GREY, linestyle="--", zorder=1, lw=1.5)
-    for use, col, mk, label in [(train, BLUE, "o", "Early · 16"), (~train, RED, "D", "Later · 14")]:
+    for use, col, mk, label in [(q.offset < -7, BLUE, "o", "Offset < −7"),
+                                 (q.offset > 0, RED, "D", "Offset > 0"),
+                                 (~((q.offset < -7) | (q.offset > 0)), GREY, "s", "Other")]:
         a.errorbar(
             q.g[use],
             100 * q.rp[use],
@@ -114,8 +116,8 @@ def draw(path, z, q, r, pairs, f, n):
     panel(
         b,
         "B",
-        "A steady wind line would stand out more",
-        "Two matched scan directions   •   retrospective, same faint interval",
+        "Two dilution models fit the faint spectra",
+        "Scan-matched groups 184 days apart   •   retrospective",
     )
     for i, row in pairs.iterrows():
         j = 1 - i
@@ -158,11 +160,14 @@ def draw(path, z, q, r, pairs, f, n):
             capsize=2,
             label="Dim" if i == 0 else None,
         )
+        for val, dy, col, symbol, lab in [(row.dust, -0.26, GREEN, "^", "G + floor"),
+                                            (row.binary, -0.35, BLUE, "s", "WC + OB fit")]:
+            b.scatter(100*val, j + dy, color=col, marker=symbol, s=38, label=lab if i == 0 else None)
     b.set(
         xlabel="971 nm blend contrast (%)",
         yticks=[0, 1],
         yticklabels=["−135°", "−45°"],
-        ylim=(-0.42, 1.85),
+        ylim=(-0.51, 1.90),
         xlim=(-1, 25),
     )
     b.xaxis.set_major_locator(MultipleLocator(5))
@@ -171,7 +176,7 @@ def draw(path, z, q, r, pairs, f, n):
         hh + [Line2D([0], [0], lw=6, color="#b6c6cd")],
         ll + ["Screen"],
         loc="upper center",
-        ncol=4,
+        ncol=3,
         columnspacing=0.97,
         handletextpad=0.4,
         fontsize=9,
@@ -217,7 +222,7 @@ def draw(path, z, q, r, pairs, f, n):
     )
     for band, col, marker, label in [
         ("LR", GREEN, "o", "5696 Å · 9 nights"),
-        ("NS", BLUE, "s", "9711 Å · 9 nights"),
+        ("NS", BLUE, "s", "9711 Å · 9 nights / 8 groups"),
     ]:
         a1 = n[(n.band == band) & n.V.notna()]
         h.errorbar(

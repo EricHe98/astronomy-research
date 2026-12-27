@@ -27,12 +27,15 @@ This separate online path downloads to the ignored repository-level data/cache/p
 
 ## Evidence dictionary
 
-Archive bytes stay outside Git. The committed **observations.npz** is a compact reduction. SHA-256 of this copy is `a641e2cc70ef6dd0c969a990128e5a7db99bb7448e9a4054b855992270882116`. The offline path starts after detector masks, extraction and resampling. It does not refit two-dimensional traces from raw images.
+Invert GaiaXPy’s TabulatedDispersionFunction-DR4-v461zv198u.csv by linear interpolation of wl_nm versus rp_pwl at 45.36 + GRID. Both screen tests use the resulting 17 wavelengths in compare.WL, centered on 971.106 nm.
+
+Archive bytes stay outside Git. The committed **observations.npz** is a compact reduction. SHA-256 of this copy is `6032b92087409ab81b9dbb9aab1a3487c5573cd282951375eb003ec03bbdc1fc`. The offline path starts after detector masks, extraction and resampling. It does not refit two-dimensional traces from raw images.
 
 | Arrays | What can be replayed |
 |---|---|
 | visits, transit | 1,415 rows with WR number (−104 denotes the outer star), BJD(TCB)−2455197.5 d, raw G mag, G sample count and signal/noise, scan angle in degrees, XP window class and RP then BP gate/processing flags. Separate int64 transit IDs. |
 | bp, rp, bp_field, rp_field, field | Local dispersed count rates, e⁻/s, 17 samples at offsets −4 to +4 in 0.5 pseudo-wavelength units. A rejected strip is NaN. The field index identifies the reference star for each of 516 crossings. |
+| crowding | DR4 EPOCH_SPECTRUM_XP_CROWDING, untreated RP blend and contaminant IDs joined by transit ID to the 58 target rows. |
 | templates, field_g, primary_rp | Field medians on a 0–60 grid at 0.25 pseudo-wavelength spacing and their catalogue G values. The 58 primary RP profiles on the same grid allow inspection of displaced light. Primary indices use the local strips directly. |
 | lris, nirspec and corresponding _key and _frame arrays | Local sky-subtracted counts at nominal, narrower and wider extraction widths. KOA IDs and rows with HJD(UTC)−2450000, trace centre x/y, 99.5th percentile detector count per coadd, median extracted counts, trace residual, rotator setting, pointing RA/Dec in degrees and clipped-pixel count in the LRIS line aperture. |
 | spatial, asas | LRIS spatial profiles along the slit, 65 pixels, six spectral strips per exposure as defined by spatial(). ASAS columns give HJD−2450000, MAG_0, MAG_1, corresponding frame errors and exact-designation indicator. |

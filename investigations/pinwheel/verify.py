@@ -27,6 +27,11 @@ def verify(path="observations.npz", details=False, table=None, figure=None):
     q = c.grouped(target)
     r = m.evaluate(q)
     assert len(target) == 58 and target.rp.count() == 53 and target.bp.count() == 55
+    blends, contaminants = z["crowding"].T
+    assert all("4069167263106869632" in b for b in blends)
+    extra = (blends != "(4069167263106869632)") | (contaminants != "")
+    assert extra.sum() == 4
+    print("No extra sources", m.evaluate(c.grouped(target[~extra]))["slope"])
     assert r["n"] == 30 and r["early"] == 16 and r["hits"] == 4
     np.testing.assert_allclose(
         [r[k] for k in ["slope", "jack", "bottom", "top", "b0", "b1", "loss", "constant"]],
@@ -45,7 +50,12 @@ def verify(path="observations.npz", details=False, table=None, figure=None):
     assert np.isclose(q.loc[q.g >= 13, "rp"].median(), 0.04859, atol=0.00001)
     assert np.isclose(q.loc[q.g < 12, "rp"].median(), 0.10587, atol=0.00001)
     pairs = c.matched(z, d, refs["rp"])
-    print("Matched directions", pairs.round(4).to_string(index=False))
+    print("Matched directions", pairs.round(5).to_string(index=False))
+    assert np.isclose(c.WL[8], 971.10617, atol=1e-5)
+    np.testing.assert_allclose(c.angle_test(q)[:5], [-4.138, .737, 13.469, 4.665, .984], atol=.001)
+    assert ((target.flag.astype(int) & (1<<13)) != 0).all()
+    np.testing.assert_allclose(pairs.dust, [.03967,.06400], atol=.00001)
+    np.testing.assert_allclose(pairs.binary, pairs.faint)
     assert (pairs.min_delta > 0.05).all()
     assert (pairs.faint < pairs.screen_lo).all()
     assert (pairs.bright < pairs.fixed).all()
@@ -99,15 +109,15 @@ def verify(path="observations.npz", details=False, table=None, figure=None):
             window = q[abs((phase - mid + 0.5) % 1 - 0.5) < 0.15]
             print(mid, len(window), window.g.median(), window.rp.median())
         print("BP", m.evaluate(q, "bp"))
-        for cut in (
+        for idx, cut in enumerate((
             q[q.offset < -7],
             q[q.offset > 0],
             q[q.g < 13],
             q[~q.cycle.isin([33, 34])],
             c.grouped(target[target.flag == 15360]),
             c.grouped(target[target.flag == 15488]),
-        ):
-            print("Sensitivity", pd.Series(m.evaluate(cut)).round(5).to_dict())
+        )):
+            print("Sensitivity", pd.Series(m.evaluate(cut, common=r["contrast"] if idx < 2 else None)).round(5).to_dict())
         for shift in [False, True]:
             res = c.overlap_null(z, d, refs["rp"], shift)
             print(
@@ -116,7 +126,7 @@ def verify(path="observations.npz", details=False, table=None, figure=None):
                 res.groupby(["power", res.field > 0])[["extreme", "n"]].sum(),
             )
             print(res.groupby("wr")[["extreme", "n"]].sum().to_string())
-            assert (res.extreme.sum(), res.n.sum()) == ((167, 14249) if shift else (0, 14256))
+            assert (res.extreme.sum(), res.n.sum()) == ((176,14248) if shift else (0,14256))
         totals = np.zeros((3, 2), int)
         for w in (53, 76, 81, 103, 117, 119, 121):
             h = d[(d.wr == w) & d.g.notna()]

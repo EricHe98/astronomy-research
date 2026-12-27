@@ -108,14 +108,14 @@ def fit(x, y):
     return np.array([np.mean(y) - b * np.mean(x), b])
 
 
-def evaluate(q, name="rp", n=19999, seed=492):
+def evaluate(q, name="rp", n=19999, seed=492, common=None):
     w = q.dropna(subset=["g", name])
     x = w.g.to_numpy()
     y = w[name].to_numpy()
     if len(x) < 5 or np.median(y) <= 0:
         return {}
     # A common reporting unit. It cancels from the forecast test.
-    med = np.median(y)
+    med = np.median(y) if common is None else common
     y = y / med
     x = x - np.median(x)
     cycles = w.cycle.to_numpy()
@@ -136,7 +136,8 @@ def evaluate(q, name="rp", n=19999, seed=492):
         n=len(y),
         span=np.ptp(x),
         contrast=med,
-        scatter=1.4826 * np.median(abs(y - 1)),
+        scatter=1.4826 * np.median(abs(y - np.median(y))),
+        slope_pp=100*b*med, level12=100*med*(a+b*(12-w.g.median())),
         slope=b,
         jack=sigma,
         bottom=drops.min(),
