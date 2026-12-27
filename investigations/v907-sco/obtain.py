@@ -118,8 +118,9 @@ def rates(s, bench=False):
         fl = f[:, m].sum(1)
         rows.append(fl)
         if len(rows) == 1:
-            cx = f[:, m] @ (X[m] - x) / fl
-            cy = f[:, m] @ (Y[m] - y) / fl
+            with np.errstate(divide="ignore", invalid="ignore"):
+                cx = f[:, m] @ (X[m] - x) / fl
+                cy = f[:, m] @ (Y[m] - y) / fl
     tqlp = np.full(len(t), np.nan)
     fq = tqlp.copy()
     if not bench:
@@ -142,7 +143,14 @@ def article(n):
 def rvrows():
     a = article("2302.04613").split("Table A1. Radial velocities")[-1]
     rows = [s.replace("–", "nan").split() for s in a.splitlines() if re.match("^59[0-9]{3}\\.", s)]
-    return np.array(rows, dtype=float)
+    a = np.array(rows, dtype=float)
+    p = fetch("zviz", "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv", {"-source": "J/AJ/165/81"})
+    table = np.genfromtxt(
+        io.StringIO("\n".join(z for z in p.read_text().splitlines() if z.startswith("59"))),
+        delimiter="\t",
+    )
+    np.testing.assert_allclose(table, a, rtol=0, atol=1e-7, equal_nan=True)
+    return a
 
 
 def spec():
@@ -224,3 +232,74 @@ def known():
     z = np.asarray(re.findall(r"(60[0-9]{3}\.\d{5})\s+(\d+\.\d)\s+(0\.\d{5})", table), float)
     assert len(z) == 58
     return z
+
+
+def field(s):
+    # Image of the missing light. Use the reference epoch only, no fitted times.
+    from eclipses import P, T
+
+    t, f, x, y, q, _, _ = ff(s)
+    with zipfile.ZipFile(cut(s, False)) as z:
+        with fits.open(
+            io.BytesIO(z.read(next(n for n in z.namelist() if n.endswith(".fits"))))
+        ) as h:
+            wcs = WCS(h[2].header)
+    Y, X = np.indices(f.shape[1:])
+    f -= np.nanmedian(f[:, np.hypot(X - x, Y - y) > 6], 1)[:, None, None]
+    dt = abs((t - T + P / 4) % (P / 2) - P / 4)
+    inside = np.nanmedian(f[(q == 0) & (dt < 0.035)], 0)
+    outside = np.nanmedian(f[(q == 0) & (dt > 0.22) & (dt < 0.32)], 0)
+    tab = fetch(
+        "gaia3.tsv",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
+        {
+            "-source": "I/355/gaiadr3",
+            "-c": f"{V[0]} {V[1]}",
+            "-c.rs": 200,
+            "-out": "Source,RA_ICRS,DE_ICRS,Gmag,BPmag,RPmag",
+            "Gmag": "<16",
+            "-out.max": 500,
+        },
+    )
+    a = np.genfromtxt(
+        io.StringIO("\n".join(z for z in tab.read_text().splitlines() if z[:1].isdigit())),
+        delimiter="\t",
+        usecols=(1, 2, 3, 5),
+    )
+    xy = np.column_stack(wcs.world_to_pixel_values(a[:, 0], a[:, 1]))
+    arc = SkyCoord(*V, unit="deg").separation(SkyCoord(a[:, 0], a[:, 1], unit="deg")).arcsec
+    stars = np.column_stack([xy, a[:, 2:], arc])[arc.argsort()]
+    assert arc.min() < 0.3 and len(arc) < 500
+    return np.stack([outside, outside - inside]), stars[stars[:, -1] < 100]
+
+
+def build():
+    # Keep unrounded measured fluxes for the nonlinear profiles. Ancillary
+    # pixel products can be reproduced from the cutouts when needed.
+    ref = np.load("spec.npz")
+    for k, val in spec().items():
+        np.testing.assert_allclose(val, ref[k], rtol=0, atol=2e-9, equal_nan=True)
+    data = {"bench": known()}
+    for s in (13, 39, 66, 76, 91, 92, 93):
+        a, h = rates(s, s == 76)
+        # Record the cutout and QLP array fingerprints, including matched times.
+        data[f"hash{s}"] = np.array([h, digest(a[[8, 9]])])
+        data[f"v{s}"] = a[[0, 1, 2, 3, 7, 9]]
+        if s >= 91:
+            data[f"image{s}"], data[f"stars{s}"] = field(s)
+            assert np.isfinite(a[8]).all()
+            data[f"time{s}"] = np.percentile((a[8] - a[0]) * 86400, [0, 50, 100])
+        print("Sector", s, len(a[0]), h, flush=True)
+    return data
+
+
+if __name__ == "__main__":
+    data = build()
+    with np.load("photometry.npz") as ref:
+        assert set(data) == set(ref.files)
+        for k, val in data.items():
+            if k.startswith("hash"):
+                np.testing.assert_array_equal(val, ref[k])
+            else:
+                np.testing.assert_allclose(val, ref[k], rtol=1e-10, atol=2e-8, equal_nan=True)
+    print("Rebuilt the reduced inputs from public products.")
