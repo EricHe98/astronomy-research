@@ -53,6 +53,9 @@ def coverage(pair):
             timeout=40,
         )
         r.raise_for_status()
+        sectors = r.json()["results"]
+        if not isinstance(sectors, list) or any(int(z["sector"])<1 for z in sectors):
+            raise ValueError("Invalid sector response")
         p.write_bytes(r.content)
     return [int(r["sector"]) for r in json.loads(p.read_text())["results"]]
 
@@ -135,6 +138,11 @@ def ground(name):
             timeout=130,
         )
         r.raise_for_status()
+        check=pd.read_csv(io.BytesIO(r.content))
+        if check.empty or not {"hjd","mag","magerr","catflags","filtercode"}<=set(check):
+            raise ValueError("Invalid ZTF response")
+        for key in ("hjd","mag","magerr","catflags"):
+            pd.to_numeric(check[key],errors="raise")
         p.write_bytes(r.content)
     d = pd.read_csv(p)
     d["t"] = d.hjd - 2457000

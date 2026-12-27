@@ -103,8 +103,9 @@ def point(d, t, k, shift=0, band=0, col="y"):
     return window(d, t + shift, 0.75, (f - 1.5, f + 1.501), col)
 
 
-def sim(d, t, k, late, n=256, fraction=None):
-    a = d[(d.t >= t - 0.75) & (d.t < t)].copy()
+def sim(d, t, k, late, n=256, fraction=None, start=-.75):
+    mask = (d.t >= t + start) & (d.t < t + start + .75)
+    a = d[mask].copy()
     if len(a) < 20 or late is None:
         return np.nan
     base = a.y.to_numpy().copy()
@@ -114,7 +115,7 @@ def sim(d, t, k, late, n=256, fraction=None):
         # over one cadence. No negative luminosity in the pre-rise trough.
         dt = np.median(np.diff(d.t))
         excess = envelope(d, t)
-        amplitude = fraction * np.maximum(0, excess[(d.t >= t-.75) & (d.t < t)])
+        amplitude = fraction * np.maximum(0, excess[mask])
         amplitude *= np.sinc(dt * late[-3])
         if not np.isfinite(amplitude).all():
             return np.nan
@@ -122,7 +123,7 @@ def sim(d, t, k, late, n=256, fraction=None):
     count = 0
     for phase in rng.uniform(0, 2 * np.pi, n):
         a["y"] = base + amplitude * np.sin(2 * np.pi * late[-3] * (a.t - t) + phase)
-        w = point(a, t - 0.375, k)
+        w = point(a, t + start + .375, k)
         if w is None:
             return np.nan
         count += int(w[-1] >= 20)
@@ -282,8 +283,14 @@ def results(dest=HERE):
             r["t85_h"], r["plateau_first"] = plateau(ff, e.time)
             if e.sector == 85:
                 r["corner_late"] = point(d[d.kind=="corner"], e.time+1.125,"kl")[-1]
+            if e.sector in (83,85):
+                kind="sap" if e.sector==83 else "corner"
+                alt=shape_check(d[d.kind==kind],pd.Series(e._asdict()))
+                r.update({kind+"_"+key:alt[key] for key in ("risepct","peakpct") if key in alt})
             if e.status == "holdout":
                 r["first_shift"] = point(ff,e.time+.375,"kl",shift=.15)[-1]
+                # Representative late semi-amplitude (~5.4% in both reserved events).
+                r["first053"]=sim(ff,e.time,"kl",point(ff,e.time+1.125,"kl"),fraction=.053,start=0.)
                 r["fraction053"] = sim(ff,e.time,"kl",point(ff,e.time+1.125,"kl"),fraction=.053)
                 for ratio in [0.5, 0.75]:
                     z = point(ff, e.time + 1.125, "kl")

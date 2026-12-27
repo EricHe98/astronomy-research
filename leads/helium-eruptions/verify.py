@@ -9,6 +9,9 @@ from assess import HERE, results, morphology, save, maps
 
 
 def rebuild():
+    from fetch import C
+    if not all(any(C.glob(name+"_*.fits")) for name in ("kl","in","zt")):
+        raise SystemExit("No complete raw cache. Run python3 fetch.py before --rebuild, or omit --rebuild for offline verification.")
     # Compare every new product with the committed reference before using it.
     # Neither a successful rebuild nor a failed comparison changes the references.
     with TemporaryDirectory() as tmp:
@@ -45,7 +48,11 @@ def run():
     v = d[d.status == "holdout"]
     assert list(v.sector) == [81, 83] and ((v.late >= 20) & (v.late > v.pre)).all()
     assert (v.recovered == 256).all() and list(v["injected0.5"]) == [164, 103]
-    assert (v.fraction053 == 0).all()
+    assert (v.fraction053 == 0).all() and list(v.first053)==[174,176]
+    diff=d.peakpct-d.risepct
+    np.testing.assert_allclose([diff[d.t85_h.round(1)<=9].median(),diff[d.t85_h.round(1)>=12.6].median()],[-.069,3.266],atol=.001)
+    np.testing.assert_allclose(d.corner_risepct.dropna(),[3.917],atol=.002)
+    np.testing.assert_allclose(d.sap_peakpct.dropna(),[5.335],atol=.002)
     np.testing.assert_allclose(v.first_shift, [23.812,19.793], atol=.002)
     assert d.plateau_first.count()==11 and (d.plateau_first>=20).sum()==10
     assert (d.loc[d.status=="holdout","plateau_first"]>60).all()
