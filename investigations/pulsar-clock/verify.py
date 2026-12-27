@@ -8,7 +8,7 @@ from pathlib import Path
 import measure as m
 import numpy as np
 import timing
-from sectors import LINE, series, solve
+from sectors import LINE, H, series, solve
 
 
 def near(a, b, tol):
