@@ -69,7 +69,9 @@ def draw(path, z, q, r, pairs, f, n):
     x = np.linspace(q.g.min(), q.g.max(), 120)
     train = q.cycle < 35
     y = np.polyval(np.polyfit(q.g[train], q.rp[train], 1), x)
-    a.plot(x, 100 * y, color=INK, zorder=2, lw=1.7)
+    # Quantize rendered coordinates only, well below a pixel, so BLAS
+    # rounding across platforms does not change the antialiasing.
+    a.plot(x, np.round(100 * y, 8), color=INK, zorder=2, lw=1.7)
     a.axhline(q.rp[train].mean() * 100, color=GREY, linestyle="--", zorder=1, lw=1.5)
     for use, col, mk, label in [(train, BLUE, "o", "Early · 16"), (~train, RED, "D", "Later · 14")]:
         a.errorbar(
