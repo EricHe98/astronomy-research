@@ -37,7 +37,11 @@ def groupfit(x, signal, mode="ordinary", use=None):
     test = V[~use]
     future = test[:, 1:] @ b
     improve = np.sum(2 * test[:, 0] * future - future**2)
-    return b, r @ r - e @ e, e @ e, np.linalg.cond(Z), r, Z, improve
+    # A projected axis consisting of numerical roundoff has no measurable
+    # condition number. Report it as singular on every LAPACK implementation.
+    sv = np.linalg.svd(Z, compute_uv=False)
+    condition = np.inf if len(sv) < 2 or sv[1] <= 1.e-12 * sv[0] else sv[0] / sv[1]
+    return b, r @ r - e @ e, e @ e, condition, r, Z, improve
 
 
 def sign_test(t, r, Z, n=8192):

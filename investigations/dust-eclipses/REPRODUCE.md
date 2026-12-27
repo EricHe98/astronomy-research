@@ -34,6 +34,6 @@ Add requests 2.34.2 and Astropy 8.0.3. Use `python3 verify.py --archive-check` i
 | `hst` | Exposure number, target indicator, aperture radius, mask treatment, seconds, PHOTFLAM, centroid x and y relative to cutout centre, summed counts, three mean amplitudes, min and max at the middle frequency |
 | `band` | Temperature and ratios of G flux in Vega units to F555W and F814W flux densities |
 
-In `ledger.csv`, unprefixed tests are the step, `blend_` is the inverse-flux rival, and `inv_` is the separate continuous calibration. Position angles run east from north. Empty entries mean unavailable or not fit. The `eligible` column concerns full-sample geometry only. A rejected lead may have a large gain. Use the disposition and withheld scores together.
+In `ledger.csv`, unprefixed tests are the step, `blend_` is the inverse-flux rival, and `inv_` is the separate continuous calibration. Position angles run east from north. Empty entries mean unavailable or not fit. The `eligible` column concerns full-sample geometry only. An infinite condition number denotes a lost axis (singular value ratio ≤10⁻¹²). A rejected lead may have a large gain. Use the disposition and withheld scores together.
 
 This work uses European Space Agency Gaia data processed by DPAC and NASA/ESA Hubble observations retrieved from MAST. See the [Gaia acknowledgements](https://www.cosmos.esa.int/web/gaia/credits), [CDS VizieR](https://vizier.cds.unistra.fr/), AAVSO VSX, SVO and the studies linked in the report.
