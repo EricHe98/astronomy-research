@@ -27,7 +27,10 @@ def compare(a, b, path=""):
         for j, (x, y) in enumerate(zip(a, b)):
             compare(x, y, path + f"/{j}")
     elif type(a) is float:
-        assert np.isclose(a, b, rtol=1.0e-9, atol=1.0e-6), (path, a, b)
+        # Only the independent H-alpha fit uses finite-difference optimization.
+        # Linux and Windows differ by up to 0.000057 km/s in that control.
+        tol = 1.0e-4 if "/ha/" in path else 1.0e-6
+        assert np.isclose(a, b, rtol=1.0e-9, atol=tol), (path, a, b)
     else:
         assert a == b, (path, a, b)
 
@@ -70,6 +73,11 @@ def run(src, extended):
     assert all(np.all(np.sign(x["half"]) == i) for x, i in zip(rows[-4:], [1, 1, -1, -1]))
     assert 76 < result["fundamental"]["gain"] < 77
     assert result["mask_check"]["unflagged"]["gain"] > 40
+    widened = result["mask_check"]["nod_floor"]
+    assert widened["gain"] > 30
+    ff = widened["forecasts"]
+    assert ff["modern"]["score"] - ff["459"]["score"] < 9
+    assert widened["endpoint_sigma"][1] > 100
     result["measurements"] = rows
     result["nods"] = nods
     for i in (0, 1, 6, 7):
@@ -92,6 +100,8 @@ if __name__ == "__main__":
     )
     parser.add_argument("--export", type=Path, help="Write an extended run to a new file")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("verification requires assertions, use Python without -O")
     if args.archive:
         rebuild(args.archive)
     data, spectra = run(args.archive or BUNDLE, args.extended or args.export)

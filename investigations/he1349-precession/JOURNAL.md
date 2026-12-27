@@ -56,3 +56,71 @@ The 2020 bridge shifts the old free-period minimum from 500.7 to 457.7 d. In 202
 To support continued modern recurrence require ≥9 twice-log predictive gain against both the old winner (459) and all-years single clock, then squared joint residual ≤9.49 using total predictive covariance. This last screen is approximate for a mixture. Compare explicitly against a year and 502 d even if the older test rejects that family. A seasonal tie precludes a unique rate. If fewer than four nights pass, report the measurements without a four-night pass. Compare the actual profiles and wavelength control. A failure cannot be rescued by choosing a new period after inspection.
 
 **Interpretation.** To test different recurrence rates, compare one frequency allowing a phase, amplitude and offset reset in 2022 against independently fitted frequencies, repeating with two harmonics and omitting the lone 2011 and bridge seasons. Calibrate the period search with simulated common clocks at the real cadence and whole-year perturbations. Check individual lines and alternative reductions. A change in the light distribution does not itself establish changing apsidal motion.
+
+## Opening the four reserved spectra · 27 December 2026 UTC
+
+All four cleared the emission gate. They give +148, +92, −81 and −157 km/s over 74.80 days. Each line separately has the same sequence of signs in the pipeline extraction. The flux-weighted first moments are −3, −1, −53 and −101 km/s. The broad blue wing matters even in May. This is a reversal of **integrated side dominance**, not a positive-to-negative change of every velocity statistic.
+
+| Model committed before 2025 extraction | Twice log predictive density, higher is better | Squared joint residual | Score with retrospective extraction floors |
+|---|---:|---:|---:|
+| 459 d | −58.78 | 21.95 | −56.24 |
+| 502 d | −81.72 | 47.80 | −61.08 |
+| 464 d | −50.24 | 9.50 | −51.43 |
+| 495 d | −64.94 | 27.09 | −57.15 |
+| Through 2020 | −60.14 | 28.79 | −58.11 |
+| All through 2024 | −104.14 | 64.03 | −60.48 |
+| 2022–24 only | −47.62 | 8.45 | −51.77 |
+| One year | −47.07 | 7.11 | −49.00 |
+
+The score integrates over frequency and the full fitted-coefficient covariance, including the determinant at each frequency. The residual uses the mean and total covariance of the mixture. It is a screen, not an exact χ² variate. The 2022–24 forecast clears the numerical thresholds only with the original errors. It fails the qualitative sign check and ties a year. The original 459-day winner fails the reserved-year check. **The stable-period claim stopped here.**
+
+## Retrospective tests of a changing pattern
+
+**Detector check.** The nominal reduction follows the [ESO X-shooter manual, p. 56 and Table 11.2](https://ftp.eso.org/pub/dfs/pipelines/instruments/xshooter/xshoo-pipeline-manual-3.8.3.pdf#page=56). In particular, 4,194,304 marks interpolated flux. That value occurs at 271, 267, 117 and 373 line samples on the four dates. Rejecting all bits loses three of four nights to the coverage cut, leaving only 28 June. The strict 14-night period is therefore an incomplete check. Pooling clean samples from the three lines in 45 km/s bins gives +99, +102, −66 and −102 with 1, 1, 0 and 3 of 33 bins missing and linearly filled. The signs survive 30–90 km/s widths. Matched, unflagged wing pairs alone are inconsistent on 20 May and in the weakest July line. All outcomes are in `wings` in [evidence.json](evidence.json).
+
+**Direct detector measurement.** I retrieved both 1,485 s VIS frames for each reserved night. In these observations the telescope places the star at two positions along the slit, allowing each image to provide the sky estimate for the other. I tracked both traces in the calcium order in their difference, fitted the sky wavelengths separately for each trace, summed 5, 7, 9 and 11 spatial pixels, divided out a quartic continuum and integrated medians in 60 km/s bins. The 15 air-wavelength anchors from the [ESO UVES sky atlas](https://www.eso.org/observing/dfo/quality/UVES/pipeline/sky_spectrum.html) give 0.11–0.20 Å rms, roughly 4–7 km/s. I dropped two preliminary sky identifications near detector rows 1286 and 1297 after they missed by over 3 Å. This is an approximate sign check without a full flat-field, blaze or slit-illumination model. A spatial median across the narrow, moving trace gave unstable continua, even negative net line areas. The aperture sums preserve light across the trace.
+
+Both nods and all three lines favor red on 2 May and blue on 16 July for every aperture sum. In the direct 60 km/s bins both 2 May nods peak around 19% above the continuum. The pipeline spectrum has a much taller, partly interpolated peak (about 40% in a 45 km/s bin). Do not infer luminosity evolution from the peak. On 20 May one nod loses a line altogether and the other is roughly balanced. The opposed sky estimates share the same pair of frames. All of these are reduction checks on the original photons.
+
+**Conservative sensitivity.** After unblinding, increase each modern uncertainty to at least the largest V50 change from pooling unflagged pixels over the four widths. For the reserve also include the largest discrepancy of any three-valid-line nod mean, adding 10 km/s in quadrature to each candidate floor. This gives 91, 139, 163 and 95 km/s. Use the same enlarged errors to refit 2022–24, propagate predictions and evaluate the four nights. Keeping unrounded values, the two predictive gains fall to 4.47 and 8.71. The enlarged-error two-era fit gives a late 362.4 d and Δχ² = 32.5 for sharing the period. Removing 20 May too gives 362.9 d and 32.3. The unflagged-only stack gives 359.0 d and 44.2 with mask floors. None of these checks changes a frozen file.
+
+**Seasonal alternative.** Earth's correction spans 59 km/s in 2022–24 and changes by 25 km/s between the 2025 endpoints. Omitting the correction entirely gives +149 to −129 in 2025. The Hα absorption control scatters by 4.9 km/s across 19 recent spectra. Its absolute position includes stellar gravitational redshift. Near the same time of year the disc has shown opposite signs, for example −249 on 23 April 2019 and +231 on 14 April 2023. One simple year cannot fit both eras (χ² = 214.9). The timing of the latest pattern remains seasonally ambiguous.
+
+Two same-instrument comparisons illustrate the failure without extrapolating from 2011. On 7 May 2022 and 13 August 2023, 462.9 d apart, V50 goes from +215 to −59. On 12 February 2024 and 28 June 2025, 501.8 d apart, it goes from +109 to −81. These are retrospective examples, not two additional trials. The latter pair is weak under the large June uncertainty. The strongest recent spectral peak moved even though seasonal visibility remained similar.
+
+**Stability.** The three separate lines prefer 357.9, 359.0 and 354.6 d. First moments give 355.7 d and red-minus-blue area 359.5 d. These use common weights for comparison of minima only. Integration widths and continua give 357.1–357.7 d. Local single-wave Δχ² ≤1 ranges are 455.0–460.5 and 352.9–361.5 d, far too narrow to summarize model and sampling choices. With no 2011 observation, early becomes 469.8 d. With no 2020 comparison, 500.7 d. With neither, 481.9 d. The shared-period penalty remains 73.2, 67.2 and 69.9 respectively. Doubling both extra noise terms gives 28.9 (one harmonic) or 17.2 (two). A single fitted shape and phase are unnecessary for this test.
+
+**Search calibration.** Every simulation searches the whole 200–1,000 d range on 2,001 equally spaced frequencies with the real nights. Compare the best common frequency allowing two sets of coefficients against separate optima. Observed fits use a 0.1-day grid, and simulations recompute the observed statistic on their own grid. We did not search the date of the split. We cannot infer the precise history during the gap.
+
+| Common-clock experiment | One harmonic at least as extreme | Two harmonics at least as extreme |
+|---|---:|---:|
+| Fitted common clock, Gaussian night and season terms | 0/2,048 | 0/2,048 |
+| 459, 502 or 365.25 d as truth | 0/2,048 each | 0/2,048 each |
+| Double both extra scatter terms, refit | 0/2,048 | 2/2,048 |
+| Independent yearly phase offsets of 0.10 cycles rms | 0/2,048 | 8/2,048 |
+| Independent yearly phase offsets of 0.20 cycles rms | 0/2,048 | 40/2,048 |
+| All yearly residual sign combinations | 20/1,024 | 11/1,024 |
+
+The Gaussian trials condition on fitted amplitudes and phases under each null. With 459 d injected, the late fit returns within 20 d of truth in 1,463/2,048 trials and within 20 d of a year in 3/2,048 for one harmonic. Zero exceedances have a simulation resolution of about 1/2,048. Sign flips preserve each year's entire residual pattern about the common-frequency fit. The fitted means and few years prevent an exact false-alarm interpretation. A smoothly wandering phase, varying excitation or several superposed modes remain viable. The two eras are descriptive fits. No instantaneous jump was measured.
+
+## Archive, credit and priority · 27 December 2026 UTC
+
+The measurements use ESO telescope data at La Silla Paranal Observatory. The principal observing teams are Farihi et al. (087.D-0858), Manser et al. (5100.C-0407, 0104.C-0424 and 109.2383) and Ramírez Ramírez et al. (115.27XT). The J1228 controls use 095.D-0802, 599.C-0420 and 1103.D-0763. The ESO TAP `dbo.raw` programme titles and investigator lists explicitly show continued monitoring for debris science. The four March 2020 stacks have disjoint provenance lists of 5, 29, 15 and 18 frames. The 19 other FORS2 rows are individual or offset extractions. No FORS2 measurement enters twice. ESO metadata also show incomplete sequences on 9 April 2022 and 12 April 2023 (MJD 59678 and 60046) without matching public pipeline spectra in our cut. They fall two days before retained visits. The sample is complete for the frozen products, not all attempts or all observatories.
+
+* Searched HE 1349−2305, HE1349-2305, WD 1349-230, WDJ1352−2320, J135244.12−232005, Gaia DR3 6287259310145684608, programme IDs and the position in the first entry above. Checked [SIMBAD](https://simbad.idia.ac.za/simbad/sim-id?Ident=%402227054&Name=HE+1349-2305&submit=submit) via the IDIA record, VizieR Gaia DR3, 2MASS and AllWISE and a 10″ VSX cone via VizieR (18 October snapshot, no match). No outburst history was located. The direct SIMBAD mirrors and Gemini query were unavailable or incomplete.
+* Reviewed the five name-query arXiv matches, including the discovery history, Dennihy's centroid definition, Manser's Table 2, Figs. 3 and 9 and Appendix A, and the eccentric-mode interpretation. OpenAlex returned 38 matches. Checked the [2025 sample tables](https://doi.org/10.22201/ia.01851101p.2025.61.03.04) and the [November Zenodo inventory calculation](https://doi.org/10.5281/zenodo.24211102) including its text, code and results. Those address disc properties or accretion inventory. Our [earlier infrared study](../../negative-results/spherex-wd-disks/ledger.csv) rejected this crowded field, so it supplies no timing confirmation.
+* For 27 November–27 December 2026 we screened 97 arXiv stellar/planetary abstracts for debris, gas, planetesimal or white dwarf terms, 230 OpenAlex results for white dwarfs with debris, gas or precession and six Zenodo hits for gaseous debris or precession with white dwarfs. No matching new period study surfaced. Archive discovery tools can miss talks, unpublished work and alternate identifiers. **Priority unresolved.** We claim an archival test of the published predictions only.
+
+## Future test
+
+Five 2026 X-shooter products remained proprietary, with listed releases in March–July 2027. No spectra from that set were used. These retrospective forecasts use the 18 recent nights and original noise assumptions. They are an audit target, not confident ephemerides.
+
+| Approximate MJD | Recent fit, km/s | Exact year, km/s |
+|---:|---:|---:|
+| 61116 | +212 ± 61 | +193 ± 61 |
+| 61138 | +197 ± 63 | +212 ± 61 |
+| 61153 | +167 ± 67 | +206 ± 61 |
+| 61200 | +3 ± 78 | +91 ± 61 |
+| 61234 | −134 ± 76 | −46 ± 62 |
+
+Errors are marginal predictive standard deviations assuming 32 km/s measurement noise plus shared-year and independent terms. Even the last two dates give limited separation. A focused archival measurement note could suit RNAAS after an independent full reduction, a check against the observers' analyses and another season. A physical precession claim needs forward modeling of all three profiles, including changing excitation.

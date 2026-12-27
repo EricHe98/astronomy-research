@@ -103,7 +103,7 @@ def render(data, spectra, dest, nods):
     r = late[late.group == "reserve"]
     ax = fig.add_subplot(gs[0, 0])
     style(ax, "A    Calcium light shifted from red to blue")
-    for (h, ar), col, label in [
+    for (h, _), col, label in [
         (spectra[-4], RED, "2 May 2025"),
         (spectra[-1], BLUE, "16 July 2025"),
     ]:
