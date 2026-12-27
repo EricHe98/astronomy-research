@@ -22,8 +22,8 @@ def query(ids, tables=PRIMARY + SENSITIVITY, schema="gaiadr4", tag="census"):
     found = {}
     for table in tables:
         parts = []
-        for i in range(0, len(ids), 800):
-            chunk = ",".join(ids[i:i + 800])
+        for i in range(0, len(ids), 250):
+            chunk = ",".join(ids[i:i + 250])
             parts.append(tap(f"SELECT * FROM {schema}.{table} "
                              f"WHERE source_id IN ({chunk})", f"{tag}-{schema}-{table}"))
         d = pd.concat([p for p in parts if len(p.columns)], ignore_index=True)

@@ -22,6 +22,7 @@ def along_scan(table):
         for z in t.itertuples():
             ok = np.array([u.strip() == "true"
                            for u in str(z.used_by_agis_al).strip("()").split(",")])
+            ok[0] = False  # SM errors are badly underestimated; AF1-AF9 only
             if not ok.any():
                 continue
             a, sig = _vector(z.centroid_pos_al), _vector(z.centroid_pos_error_al)

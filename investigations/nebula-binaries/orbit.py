@@ -61,7 +61,7 @@ class AlongScan:
                     parallax=float(beta[4]) if fixed_parallax is None else fixed_parallax,
                     resid_mad=float(1.4826 * np.median(np.abs(resid - np.median(resid)))))
 
-    def scan(self, pmin=50.0, pmax=9000.0, fixed_parallax=None):
+    def scan(self, pmin=10.0, pmax=9000.0, fixed_parallax=None):
         """Circular-orbit periodogram: chi2 against frequency."""
         span = float(np.ptp(self.t)) or 1.0
         freqs = np.arange(1 / pmax, 1 / pmin, 1 / (8 * span))
@@ -89,7 +89,9 @@ class AlongScan:
         return (float(periods[j]), float(chi2[j])), (float(periods[k]), float(chi2[k]))
 
     def kepler(self, period0, ecc0=0.1, m00=0.0, fixed_parallax=None,
-               period_bounds=(40.0, 20000.0)):
+               period_bounds=(5.0, 20000.0)):
+        period0 = min(max(float(period0), period_bounds[0] * 1.01),
+                      period_bounds[1] * 0.99)
         def resid(p):
             period, ecc, m0 = np.exp(p[0]), p[1], p[2]
             _, r, _ = self.solve(self.orbit_cols(period, ecc, m0),

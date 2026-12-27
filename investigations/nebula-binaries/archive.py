@@ -61,7 +61,7 @@ def tap(query, tag="tap"):
                 r = s.get(job + "/results/result", timeout=300)
                 r.raise_for_status()
                 break
-            except (requests.RequestException, TimeoutError):
+            except (requests.RequestException, TimeoutError, ValueError):
                 if attempt == 3:
                     raise
                 time.sleep(5 * (attempt + 1))
@@ -83,7 +83,7 @@ def vizier(source, extra=None):
     path = _key("viz", repr(sorted(params.items()))).with_suffix(".tsv")
     if not path.exists():
         s = _session()
-        for attempt in range(5):
+        for attempt in range(10):
             try:
                 r = s.get(VIZIER, params=params, timeout=180)
                 r.raise_for_status()
@@ -91,7 +91,7 @@ def vizier(source, extra=None):
                     break
                 raise ValueError(r.text[:300])
             except (requests.RequestException, ValueError):
-                if attempt == 4:
+                if attempt == 9:
                     raise
                 time.sleep(5 * (attempt + 1))
         path.write_bytes(r.content)
@@ -110,17 +110,17 @@ def fetch(url, tag, params=None, check=None):
     if not path.exists():
         s = _session()
         last = None
-        for attempt in range(5):
+        for attempt in range(10):
             try:
                 r = s.get(url, params=params, timeout=180)
                 r.raise_for_status()
-                if check and check not in r.content[:2000]:
+                if check and check not in r.content:
                     raise ValueError(f"missing {check!r}: {r.content[:200]!r}")
                 path.write_bytes(r.content)
                 break
             except Exception as e:  # noqa: BLE001 - retry, then surface
                 last = e
-                if attempt == 4:
+                if attempt == 9:
                     raise
                 time.sleep(5 * (attempt + 1))
         assert path.exists(), last
@@ -139,16 +139,16 @@ def epochs(kind, ids):
         s = _session()
         params = dict(RETRIEVAL_TYPE=kind, ID=",".join(ids), RELEASE="Gaia DR4",
                       FORMAT="csv", DATA_STRUCTURE="DATAMODEL_GAIA", VALID_DATA="false")
-        for attempt in range(5):
+        for attempt in range(10):
             try:
                 r = s.get(ESA + "data-server/data", params=params, timeout=(20, 300))
                 r.raise_for_status()
                 b = r.content
-                if len(b) < 40 or b.lstrip().startswith(b"<"):
+                if b.lstrip().startswith(b"<"):
                     raise ValueError(b[:200])
-                break
+                break  # an empty body means no source in the batch has it
             except Exception:
-                if attempt == 4:
+                if attempt == 9:
                     raise
                 time.sleep(3 * (attempt + 1))
         if b.startswith(b"PK"):
