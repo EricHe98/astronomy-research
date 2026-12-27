@@ -1,4 +1,6 @@
-from profile2 import *
+import numpy as np
+from obtain import HERE
+from signal2 import bands, control
 from matplotlib import pyplot as plt
 
 

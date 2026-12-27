@@ -1,4 +1,5 @@
-from signal2 import *
+import numpy as np
+from signal2 import bands, at, control
 from scipy.optimize import minimize_scalar
 
 

@@ -1,4 +1,7 @@
-from profile2 import *
+import pandas as pd, numpy as np
+from obtain import HERE, C
+from signal2 import clean, scan, at
+from profile2 import part, best, frozen, audit
 from space import check
 import sys
 

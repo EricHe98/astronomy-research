@@ -51,17 +51,21 @@ def ztf():
     ]:
         path = C / ("z" + label + ".csv")
         if not path.exists():
-            r = requests.get(
-                "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves",
-                params=dict(
-                    POS=f"CIRCLE {ra} {dec} {5 / 3600}",
-                    FORMAT="csv",
-                    COLLECTION="ztf_dr24",
-                ),
-                timeout=80,
-            )
-            r.raise_for_status()
-            path.write_bytes(r.content)
+            try:
+                r = requests.get(
+                    "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves",
+                    params=dict(
+                        POS=f"CIRCLE {ra} {dec} {5 / 3600}",
+                        FORMAT="csv",
+                        COLLECTION="ztf_dr24",
+                    ),
+                    timeout=80,
+                )
+                r.raise_for_status()
+                path.write_bytes(r.content)
+            except requests.RequestException as exc:
+                print(label, "missing follow-up", exc)
+                continue
         d = pd.read_csv(path).query("catflags==0 and magerr<.1").sort_values("hjd")
         for k, g in d.groupby("filtercode"):
             if len(g) < 8:
