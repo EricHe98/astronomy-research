@@ -44,7 +44,7 @@ The WIYN rows for the controls were downloaded with the rest of the survey and p
 |4581|546.596155|0.559169|−0.210806|−0.165539|8.443796|
 |4970|1002.510411|0.966949|0.078630|−0.043887|7.698406|
 |5434|1287.524792|2.821342|−0.541117|−0.102112|7.776843|
-|8104|3491.780410|1.303840|0.070186|0.130345|5.262118|
+|8104|3491.780410|1.303840|−0.070186|0.130345|5.262118|
 |4535|990.095611|3.222032|−0.124102|−0.091334|−6.279804|
 
 Use recommended good single-transit velocities with finite positive errors and no residual rejection. Compare the fixed signed predictions against a constant, allowing one independent velocity zero point per star. Also fit one amplitude multiplier with season uncertainty. Test all available systems, preserve nulls and failures. The different instrument sees the same epochs as the Gaia astrometry, and extreme rotation and faintness can destroy velocity precision. Treat an imprecise test as inconclusive.
