@@ -97,3 +97,38 @@ def vector(x):
     return np.asarray(str(x).strip("()").split(","), float)
 
 
+
+AW="174489098011145216"
+
+def batch(ids):
+    from crossings import reduce
+    p=data(ids,'EPOCH_PHOTOMETRY')
+    g=data(ids)
+    return {s:reduce(h,p) for s,h in g.groupby("source_id")}
+
+def controls():
+    def select(k,n):
+        f=pd.read_csv(C.parent/'sizing46'/(k+'.csv'),dtype={'source_id':str})
+        assert len(f)==120
+        return f.iloc[np.linspace(0,len(f)-1,n,dtype=int)].source_id.to_list()
+    return select('lpv',24)+select('cep',12)
+
+def roster():
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    folder=C.parent/'sizing46'
+    rows=[s.split('\t') for s in (folder/'rcb.tsv').read_text(encoding='utf8').splitlines() if s.strip() and not s.startswith('#')][3:]
+    stars=pd.read_csv(folder/'allstars.csv',dtype={'source_id':str})
+    flags=pd.read_csv(folder/'flags.csv',dtype={'source_id':str})
+    p=SkyCoord(stars.ra,stars.dec,unit=u.deg)
+    out=[]
+    for name,cl,r,d in rows:
+        co=SkyCoord(r,d,unit=(u.hourangle,u.deg))
+        dist=co.separation(p).arcsec
+        j=np.argmin(dist)
+        s=stars.iloc[j].source_id
+        assert dist[j]<1.0 and s in flags.source_id.to_list()
+        out.append([name.strip(),cl.strip(),s,round(dist[j],3),sum(dist<2.52)])
+    base=pd.DataFrame(out,columns=['name','type','source_id','distance_arcsec','nearby'])
+    assert len(base)==51 and base.source_id.is_unique
+    return base
