@@ -45,3 +45,9 @@ The overlapping TESS sectors show that Xu’s tabulated O−C is in heliocentric
 |85|587|575|181|
 
 The first two predictions share historical data and differ by less than plausible spot errors in most sectors. The test primarily distinguishes an orbital delay from the simple quadratic. No inference from counting adjacent eclipses as independent.
+
+### Independent spectral test added after the astrometric fit, before opening RVS spectra
+
+The flux-dependent orbit for CY Ari suggests ~5% third light at maximum, qualitatively consistent with the published Gaia VIMO solution (found on cross-check). The four additional TESS delays have the right sign but fall below the published forecast. Gaia flags the system as a suspected double-lined source throughout, with all 20 single-star velocities invalid. Do not use those velocities to establish an orbit.
+
+A cool star could imprint *narrow* absorption on the rapidly rotating contact pair. Try the public barycentric [RVS transit spectra](https://gea.esac.esa.int/archive/documentation/GDR4/). The three Ca lines (vacuum ~849.80, 854.44, 866.45 nm) should shift together. The timing sign selects ω ≈92°, so the third star should follow −(1.4/0.67) times the binary's ~7.6 km/s outer velocity about an unknown systemic velocity. Compare with a stationary line, the reverse track and broad absorption only. Search ±150 km/s for the common zero point, accounting for that search in noise trials. Use a narrow instrumental profile (~12–20 km/s Gaussian σ), independent amplitudes by line as a diagnostic, and check injected recovery on the real spectra. Adjacent pixels and lines share a spectrum. Require stable evidence across transits, a control-calibrated peak and discrimination from stationary or inner-binary lines to assign a velocity to the companion. A miss at poor sensitivity cannot exclude a cool star.
