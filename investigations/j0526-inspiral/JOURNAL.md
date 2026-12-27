@@ -35,3 +35,19 @@ J0526 was previously used for period recovery in this repository. Neither the ex
 Each of the three blind ZTF scans put the orbital or double frequency first (closest of five within 0.036, 0.116 and 0.397 accumulated cycles for J0533, J0651 and J1539). Maximum disagreement with DR24 heliocentric times after adding half the exposure was 0.016 s. For a separate check we fitted ZTF shapes using the published periods and derivatives of [Burdge et al.](https://arxiv.org/abs/1910.11389), [Brown et al.](https://arxiv.org/abs/2612.25616) and [Shaw et al.](https://arxiv.org/abs/2411.02238). Their PS1 projections are positive on 69/80, 64/72 and 41/44 retained readings respectively. No random nightly phase set of 4,096 per control beat the nominal projection. Free shifts on ±75 s grids give +5, +10 and −1 s. These are cross-survey checks of time handling, not independent determinations of the published decay rates.
 
 Freeze the same PS1 extraction for J0526. Require PSF fit fraction ≥0.90 and perfect-pixel fraction ≥0.85, positive flux/error and exposure, position within 0.6″ and ≥3 distinct detections per filter after duplicate removal. Use the per-filter median as a scale, a fitted offset per filter and 2.5% in quadrature. Include ≥10 s phase allowance for transfer. Compare coarser quality cuts and aperture photometry. Group nulls by night, robustness by season. Keep the 52 catalogue detections unopened until prediction freeze.
+
+## Forecast lock · 27 December 2026, before opening target PS1
+
+All three control clocks passed. Training uses 1,033 unflagged ZTF g/r points (all 1,178 retrieved, 145 flagged) and 93 Gaia visits. DR24 HJD agrees with the heliocentric correction of UTC MJD plus half the exposure to <0.003 s. Gaia transit times match mean detector times. Inverse-variance averaging 811 finite measurements recovers all 93 G fluxes to relative error <7 × 10⁻⁸. Use those detector weights and actual offsets, integrating each over 4.42 s. Two visits have bit-7 flags and are retained in the primary G fit. Use band error floors 6 mmag for G and 10 mmag for ZTF. Omit no clean observation on its brightness.
+
+Clock fits at BJD(TDB) 2459000.5 use an empirical common timing phase for the double wave. ZTF g, r and Gaia G have independent strengths and independent orbital sinusoids. Period/derivative and daily-alias search precedes local least squares. The best curvature gives Ṗ = (−6.845 ± 0.918) × 10⁻¹² s/s including the full seasonal jackknife added to the formal covariance. The wobble fits slightly better on these data. Allowing band phases and a linear ground/space drift instead moves the fitted rate to −4.01. These results reproduce the general ambiguity reported on Dec 18.
+
+| Clock | Training χ² | Predicted delay vs free quadratic, seconds on BMJD 55400 / 55800 / 56200 / 56600 / 57000 |
+|---|---:|---|
+| Free quadratic | 931.59 | 0 / 0 / 0 / 0 / 0 |
+| Steady | 1087.02 | +226 / +172 / +124 / +83 / +49 |
+| 15 yr delay alone | 929.98 | +171 / +106 / +57 / +23 / +5 |
+| −4.86 fixed | 945.47 | +64 / +49 / +35 / +23 / +13 |
+| −8.14 fixed | 937.61 | −42 / −32 / −23 / −15 / −9 |
+
+The ledger in predictions.json stores timing, the equal g/r mean pulse coefficients and their joint uncertainties. Use 8,192 scrambled Sobol draws, seed 725. Include a common 10 s transfer uncertainty for each model. Compare twice the log of the average likelihood relative to flat light, profiling one nonnegative scale (0–3) outside that average, fitting one constant per filter. This propagates the clock over the entire time series coherently. Report the score of the mean prediction too. Thresholds apply to the integrated gain. Check convergence with another scramble and larger sample. Use one random shift per night, and inject variable nonsinusoidal signals under both interpretations on the real cadence. A failure against either primary rival fails the composite test. A separate joint refit including PS1 is retrospective.
