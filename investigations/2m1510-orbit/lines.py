@@ -77,7 +77,8 @@ def products(x, t):
 
 def estimate(xy, tt, center=None):
     # profile linear amplitude for two copies with relative strengths 0.6--1.67
-    if center is None:
+    unrestricted = center is None
+    if unrestricted:
         center = 0.0
     c = CubicSpline(np.arange(-110, 111), xy)
     a = CubicSpline(np.arange(-110, 111), tt)
@@ -87,7 +88,7 @@ def estimate(xy, tt, center=None):
 
     low = max(-80, center - 34)
     high = min(80, center + 34)
-    if center == 0.0:
+    if unrestricted:
         low, high = -80, 80
     l, h = np.triu_indices(int(high - low) + 1)
     ok = h - l <= 46

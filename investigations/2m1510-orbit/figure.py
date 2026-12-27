@@ -179,8 +179,9 @@ def figure(path):
         cost = np.array([chi(r) for r in rates]) - chi(None)
         a.plot(rates / 1000, cost, color=col, ls=ls, lw=2, label=lab)
     a.axvline(0, ymax=0.83, color=SEA, lw=1.6)
+    a.axvspan(-0.469, -0.217, ymax=0.83, color=RUST, alpha=0.17)
     a.axvline(-0.343, ymax=0.83, color=RUST, lw=1.6, ls="--")
-    a.text(-0.70, 3.32, "Proposed\n−343", ha="right", color=RUST, weight="bold")
+    a.text(-0.70, 3.32, "Baycroft\n−343 ± 126", ha="right", color=RUST, weight="bold")
     a.text(0.25, 3.32, "No turn", ha="left", color=SEA, weight="bold")
     a.set(
         xlim=(-6.05, 6.05),

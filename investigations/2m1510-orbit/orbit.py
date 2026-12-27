@@ -2,7 +2,14 @@
 
 import numpy as np
 from scipy.optimize import least_squares
-from scipy.optimize._numdiff import approx_derivative
+
+def approx_derivative(fun, x, abs_step):
+    """Central differences with explicit physical steps and realized denominators."""
+    delta = np.diag(np.broadcast_to(abs_step, np.shape(x)))
+    return np.column_stack([
+        (fun(x + d) - fun(x - d)) / ((x[i] + d[i]) - (x[i] - d[i]))
+        for i, d in enumerate(delta)
+    ])
 
 PE = 20.897782
 PR = 20.907495

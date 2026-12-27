@@ -3,7 +3,7 @@
 import numpy as np
 from forecast import errors
 from orbit import INC, PE, T0, fit, mean_sec, rv
-from scipy.optimize._numdiff import approx_derivative
+from orbit import approx_derivative
 
 
 def nights(d, field="split"):

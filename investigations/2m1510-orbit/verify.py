@@ -18,7 +18,7 @@ KECK = np.array(
         [58261.89557, -5.1, -19.7, 0.6, 0.7],
         [58266.90143, -18.9, -5.6, 0.7, 0.7],
         [58271.85556, -29.5, 5.0, 0.6, 0.7],
-        [58272.89590, -28.2, 3.7, 0.6, 0.8],
+        [58272.89590, -28.2, 3.7, 0.8, 0.8],
     ]
 )
 
@@ -72,14 +72,13 @@ def score(d, fore, field="split", floor=1.0, perm=0):
         h = cov + np.diag(err**2)
         r = v - mu
         z = np.linalg.solve(h, r)
-        return r @ z, r, np.mean(r**2) ** 0.5, np.linalg.slogdet(h)[1]
+        return r @ z, r, np.mean(r**2) ** 0.5
 
     a, b = dist("short"), dist("long")
     out = dict(
         chi=[a[0], b[0]],
         delta=b[0] - a[0],
         rms=[a[2], b[2]],
-        logratio=0.5 * (b[0] + b[3] - a[0] - a[3]),
     )
     if perm:
         rng = np.random.default_rng(2818174)
@@ -172,6 +171,8 @@ def history(d, u):
     i = np.argmin(abs(old[:, 0] - 58631.143))
     assert np.isclose(old[i, 1], 3.115007, atol=0.001)
     assert np.isclose(v[i], 24.86, atol=0.01)
+    assert np.isclose(np.max(abs(v - old[:, 1])), 21.746, atol=0.005)
+    assert np.count_nonzero(abs(d.start.to_numpy()[1:] - old[:, 0]) < 0.001) == 20
     print(
         "Na benchmark",
         np.median(
@@ -188,6 +189,8 @@ def external(u):
     t, x, y, s1, s2 = KECK.T
     for key, params in [("new", u), ("published", BAY)]:
         r = x - y - rv(t, params)
+        expected = 1.13 if key == "new" else 55.49
+        assert abs(np.sum(r**2 / (s1**2 + s2**2)) - expected) < 0.01
         print(
             key,
             "Keck",
@@ -216,7 +219,9 @@ def spectral(d):
         q = tt[k].sum(0)
         z = np.arange(-110, 111)
         beta = {}
-        for i in d.index[d.split >= 25]:
+        panel = d.id.str.endswith("54.581")
+        assert panel.sum() == 1
+        for i in d.index[(d.split >= 25) | panel]:
             tx = xy[i, k].sum(0)
             mid, sep, _ = estimate(tx, q)
             lags = mid + np.array([-sep / 2, 0, sep / 2])
@@ -224,6 +229,9 @@ def spectral(d):
                 np.interp(lags[:, None] - lags[None, :], z, q), np.interp(lags, z, tx)
             )
             beta[i] = weights[1] / (weights[0] + weights[2])
+        ratio = beta.pop(d.index[panel][0])
+        print("Panel A central fraction", k, ratio)
+        assert abs(ratio) < 0.25
         grouped = pd.Series(beta).groupby(d.night).mean()
         print("central absorption", k, len(grouped), grouped.mean(), grouped.std())
     for fraction in [0.1, 0.2]:
@@ -351,6 +359,13 @@ def verify():
         v, h, j = fit(t, y, s, p=PE, anchor=True, rate=k)
         chi.append(h @ h)
     assert np.allclose(np.subtract(chi, chi[0]), [0, 0.003, 0.036], atol=0.001)
+    # Retrospective scale conditional on the anchored residuals, 29 nights, four parameters.
+    scale = np.sqrt(chi[0] / (len(t) - 4))
+    v, h, j = fit(t, y, s * scale, p=PE, anchor=True, rate=None)
+    precision = np.sqrt(np.linalg.inv(j.T @ j)[-1,-1])
+    print("empirical", scale, v[5], precision, (chi[2]-chi[0])/scale**2)
+    np.testing.assert_allclose([v[5], precision], [137.54, 925.65], atol=1.0)
+    assert abs((chi[2]-chi[0])/scale**2 - 0.271) < 0.002
     for p in (PE, PR):
         _, h, _ = fit(t, y, s, p=p)
         print("joint fixed", p, h @ h)

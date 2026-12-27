@@ -4,7 +4,7 @@ import json
 
 import pandas as pd
 from orbit import BAY, PE, PR, fit, np, rv
-from scipy.optimize._numdiff import approx_derivative
+from orbit import approx_derivative
 
 
 def errors(a):
