@@ -13,7 +13,13 @@ from pathlib import Path
 
 import numpy as np
 import requests
+from astropy.coordinates import EarthLocation, SkyCoord
 from astropy.io import fits
+from astropy.time import Time
+from astropy.utils import iers
+
+iers.conf.auto_download = False
+TARGET = SkyCoord(86.8212, -51.0665, unit="deg")
 
 C = Path("../../data/cache")
 U = "https://dataportal.eso.org/dataPortal/file/"
@@ -39,7 +45,11 @@ def read(buf, r):
             tab = h[1]
             off = tab.fileinfo()["datLoc"]
             c = tab.columns
-            if c.names[:2] != ["WAVE", "FLUX"] or c[0].unit != "Angstrom":
+            uv = r["instrument_name"] == "UVES"
+            if (
+                c.names[:2] != ["WAVE", "FLUX_REDUCED" if uv else "FLUX"]
+                or c[0].unit.lower() != "angstrom"
+            ):
                 raise ValueError(str(c)[:230])
             assert int(tab.header["NAXIS2"]) == 1
 
@@ -55,17 +65,45 @@ def read(buf, r):
             lo, hi = np.searchsorted(w, [3790, 4235])
             y = col(1, off + w.nbytes, hi)
             assert w[lo] < 3822 and w[hi - 1] > 3890
+            berv = hdr.get(
+                "ESO DRS BERV",
+                hdr.get("ESO QC BERV", hdr.get("ESO DRS BARYCORR", np.nan)),
+            )
+            wave = w[lo:hi].astype(float)
+            flux = y[lo:hi].copy()
+            if uv:
+                assert hdr["SPECSYS"] == "TOPOCENT"
+                site = EarthLocation.from_geodetic(
+                    hdr["ESO TEL GEOLON"], hdr["ESO TEL GEOLAT"], hdr["ESO TEL GEOELEV"]
+                )
+                mid = Time(tab.header["TMID"], format="mjd", scale="utc")
+                berv = TARGET.radial_velocity_correction(
+                    obstime=mid, location=site
+                ).to_value("km/s")
+                wave *= 1 + berv / 299792.458
+                if "QUAL_REDUCED" in tab.columns.names:
+                    mask = tab.data[0]["QUAL_REDUCED"][lo:hi]
+                    flux[mask != 0] = np.nan
+                else:
+                    # Unstacked UVES 1-D products omit quality and coverage vectors.
+                    assert hdr.get("NCOMBINE", 1) == 1
+                    mask = np.empty(0, np.uint8)
+            else:
+                assert hdr["SPECSYS"] == "BARYCENT"
             return {
-                "w": w[lo:hi],
-                "s": y[lo:hi],
+                "w": wave,
+                "s": flux,
+                "ncomb": hdr.get("NCOMBINE", 1),
                 "date": hdr["MJD-OBS"],
                 "frame": hdr.get("SPECSYS", "?"),
                 "pipeline": hdr.get("PROCSOFT", "?"),
-                "berv": hdr.get("ESO DRS BERV", hdr.get("ESO QC BERV", np.nan)),
+                "berv": berv,
                 "res": hdr.get("SPEC_RES", np.nan),
                 "id": r["dp_id"],
                 "sha": hashlib.sha256(
-                    w[lo:hi].tobytes() + y[lo:hi].tobytes()
+                    w[lo:hi].tobytes()
+                    + y[lo:hi].tobytes()
+                    + (mask.tobytes() if uv else b"")
                 ).hexdigest(),
             }
 
@@ -108,7 +146,9 @@ if __name__ == "__main__":
     rows = roster(sys.argv[1])
     assert rows and sys.argv[1] in ("cal", "bridge", "late", "check")
     bad = []
-    with ThreadPoolExecutor(4) as pool:
+    if sys.argv[1] == "check":
+        iers.earth_orientation_table.get()
+    with ThreadPoolExecutor(2 if sys.argv[1] == "check" else 4) as pool:
         for i, result in enumerate(pool.map(pull, rows), 1):
             if result:
                 bad.append(result)

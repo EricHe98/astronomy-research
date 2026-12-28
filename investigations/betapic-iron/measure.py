@@ -30,7 +30,8 @@ def cutout(q):
     y = np.interp(W, w, s, left=np.nan, right=np.nan)
     inside = (W[:, 0] >= w[0]) & (W[:, -1] <= w[-1])
     y[~inside] = np.nan
-    y[inside] /= np.nanmedian(y[inside], axis=-1, keepdims=True)
+    scale = np.nanmedian(y[inside], axis=-1, keepdims=True)
+    y[inside] /= np.where(scale > 0, scale, np.nan)
     return y.astype("f4")
 
 
@@ -51,6 +52,7 @@ def build(stages, partial=False):
             sub.append(
                 {
                     **r,
+                    "ncomb": int(q["ncomb"]) if "ncomb" in q else 1,
                     **{
                         k: q[k].item()
                         for k in ("frame", "pipeline", "berv", "res", "sha")
@@ -80,9 +82,11 @@ def bundle(sub, a, name):
                     "pipeline",
                     "berv",
                     "res",
+                    "t_exptime",
+                    "ncomb",
                     "sha",
                 ),
-                (str, str, int, int, str, str, str, float, float, str),
+                (str, str, int, int, str, str, str, float, float, float, int, str),
             )
         },
     )
