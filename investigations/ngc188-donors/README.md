@@ -58,13 +58,13 @@ WOCS numbers identify stars in the WIYN Open Cluster Study. K is the half-range 
 | 4581 | 546.6 | 0.268 | 1.65 | 1.47, 6561 | 0.49 | 0.52 (0.51–0.56) | 0.44–0.55 |
 | 4970 | 1002.5 | 0.090 | 2.42 | 1.33, 6221 | 0.55 | 0.55 (0.54–0.57) | 0.49–0.62 |
 | 5434† | 1287.5 | 0.551 | 2.83 | 1.33, 6573 | 0.50 | 0.50 (0.48–0.52) | 0.44–0.55 |
-| 8104 | 3491.8 | 0.148 | 5.31 | 1.08, 6081 | 0.50 | 0.56 (0.51–0.69) | 0.56–0.70 |
+| 8104 | 3491.8 | 0.148 | 5.31 | 1.08, 6081 | 0.50 | 0.56 (0.51–0.69) | 0.57–0.70 |
 
 † WOCS 5434’s fixed-shape fit gives χ² = 127.8/73 with a phase mismatch. Letting timing adjust jointly gives M₂ = 0.53 M☉.
 
 The 16–84% ranges are conservative hybrid error intervals. They are not posterior probabilities. Of 1,024 resampled fits, the numbers at the face-on boundary (no finite dynamical mass) and at or above 1.1 M☉ **including that boundary** are 48/50 for 5434, 25/51 for 8104, 15/19 for 4348 and 0/0 for the other two. Their respective first three 95th percentiles are 0.92, 1.10 and 0.71 M☉. These long tails weaken individual exclusions.
 
-Masses are in solar units. Separation is the relative semimajor axis. Primary masses and temperatures come from [Linck & Mathieu Table 2](https://doi.org/10.3847/1538-3881/ae76cd/data1). The middle intervals condition on those stellar models. The last column varies the primary at fixed orbit. These effects can compound. For the frozen 1.3 M☉ reference the five masses in order are 0.50, 0.49, 0.55, 0.49 and 0.62. Four stars were already close to their minimum masses. Face-on fits still permit much heavier companions.
+Masses are in solar units. Separation is the relative semimajor axis. Primary masses and temperatures come from [Linck & Mathieu Table 2](https://doi.org/10.3847/1538-3881/ae76cd/data1). The middle intervals condition on those stellar models. The last column varies the primary at fixed orbit. These effects can compound. For the frozen 1.3 M☉ reference the five masses in order are 0.50, 0.49, 0.54, 0.49 and 0.62. Four stars were already close to their minimum masses. Face-on fits still permit much heavier companions.
 
 ## How we tested the motion
 
