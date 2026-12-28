@@ -71,10 +71,10 @@ def write_csv(d, name, sort):
     d = d.sort_values(sort).reset_index(drop=True)
     path = HERE / name
     if name.endswith(".gz"):
-        d.to_csv(path, index=False, lineterminator="\n", float_format="%.17g",
+        d.to_csv(path, index=False, lineterminator="\n", float_format="%.12g",
                  compression={"method": "gzip", "mtime": 0})
     else:
-        d.to_csv(path, index=False, lineterminator="\n", float_format="%.17g")
+        d.to_csv(path, index=False, lineterminator="\n", float_format="%.12g")
     print(name, len(d), path.stat().st_size, flush=True)
     return d
 
@@ -230,4 +230,6 @@ if __name__ == "__main__":
         screen_stage()
     if stage in ("followup", "all"):
         from followup import followup_stage
+        from tess import tess_stage
         followup_stage()
+        tess_stage()

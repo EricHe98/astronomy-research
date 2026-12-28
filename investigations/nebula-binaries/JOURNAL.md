@@ -271,3 +271,44 @@ bodies, while ASAS-SN V3 answers reliably and covers both hemispheres, so
 ASAS-SN becomes the primary independent test and ZTF gets attempted for each
 nomination with the failure recorded if it doesn't answer. TESS comes in for
 anything ASAS-SN can't reach.
+
+## 27–28 December 2026 · what the stages found
+
+Stage 1 set the tone. LoTr 5 recovered within 3%, MPA J1508-6455 missed by far
+more than the frozen 10%, and LoTr 1 turned out to have no published period to
+recover. Injections then showed why: DR4 astrometry spans about 1,900 days, so
+periods near 3,000 days almost never come back accurately even when the signal
+is enormous. I kept the hunt, as registered, and capped what long periods can
+mean in the report.
+
+The census was small enough to audit by hand, which is how the identities got
+caught. NGC 3132's catalogue entry is the wide A star, SuWt 2's is a field
+binary, K 1-6 isn't a nebula any more, and most of the composite systems are
+cool giants wobbling around hot stars Gaia barely sees. Every astrometric orbit
+came back blind from the raw transits on the same peak. FP J1912-0331 was the
+only weak one, with a score of 74 against a null maximum of 41, so it stays
+suggestive.
+
+Alignment produced the result I'd most want a specialist to check. Three systems
+had usable geometry, so there's no headline p-value. WeBo 1 and MPA J1508-6455
+both sit 14 degrees from aligned in three dimensions, while LoTr 5 sits 62
+degrees away and loses its super-Chandrasekhar problem in the process. NGC 3132
+looked aligned in inclination alone and wasn't, which is worth remembering
+whenever someone quotes only an inclination.
+
+Part B found strong periods and then ran into priority. An unrefereed Skydex
+survey had published 18 of our 25 nominations on 15 December, five claimed and
+thirteen in unclaimed tables, and Gaia's classifier already held most of the
+frequencies. ASAS-SN confirmed nothing because nebular light dilutes these stars.
+TESS forced photometry confirmed four in phase, and PTB 19 is the one nobody had
+confirmed before. I didn't chase the rest of anyone else's list.
+
+A few checks didn't earn more than a line. WISE and 2MASS cones in these fields
+mostly measure the nebula, so they didn't constrain flux ratios. Archival
+spectra for the bright southern systems were too sparse to test an orbit, which
+is why Gaia's own velocities carry that part of the argument. The 58 resolved
+pairs are close-pair bookkeeping rather than companions.
+
+The screen paused overnight at 601 of 1,891 stars and resumed from its
+per-source cache without losing anything. That pause is why the cache writes are
+atomic now.
