@@ -18,3 +18,7 @@ The [2022 spectrum and morphology](https://arxiv.org/abs/2404.10042) already sho
 ## Calibration before infrared images
 
 The ten 2011–22 HST F625W mosaics yield +26.72 mas endpoint change and +2.21 mas/yr fitted against the first visit. All twelve opposite pairs move out. The code was given no rate, although the published scale was known. On 100 mock pairs per shift made from these ten real optical scenes with changing angular weights, blur, PSF errors, noise and registration jitter, medians were −0.05, +10.05 and +40.25 mas. None of the 100 zero shifts crossed +15 mas, all 100 large shifts did. This only calibrates the estimator under these disturbances. Differential fading at different radii and real repeat visits remain essential tests.
+
+### Coverage amendment before any infrared scores
+
+Target names overcount coverage. SCI headers place the SN far off the 1232 o001 and 7575 o002 NIRCam arrays (MIRI prime, NIRCam parallel). Mark all eight products off field. The first acquisition attempt read 1726 primary strips but stopped on missing coverage before registration, profiles or scoring. Only 1726 o001 to 7575 o001 and o003 are possible. Require both, using the six-day repeat as the short-baseline null. There is no early repeat. Keep thresholds unchanged. Consider MIRI F560W as an additional independent check if the primary comparison is promising and coverage, saturation and registration permit. It does not replace the reserved filters.

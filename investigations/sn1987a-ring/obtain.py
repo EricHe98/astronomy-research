@@ -52,7 +52,7 @@ def download(row):
  print(n,im.shape,xy.round(2),np.isfinite(im).mean().round(4),flush=True)
 def select(mode):
  with open('frames.csv') as f:
-  return [r for r in csv.DictReader(f) if r['stage']==mode or mode=='all']
+  return [r for r in csv.DictReader(f) if r['stage']==mode or (mode=='all' and r['stage']!='off')]
 if __name__=='__main__':
  import sys
  with ThreadPoolExecutor(4) as pool:
