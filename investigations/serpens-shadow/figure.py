@@ -200,9 +200,10 @@ ax.axvline(0, color="#7d95a6", lw=1)
 ax.axvline(0.1, color="#7d95a6", lw=1, ls="--")
 ax.axhspan(-0.45, 1.45, facecolor="#edf6f5")
 for y, i, label in [
-    (4, 0, "Hubble"),
-    (3, 2, "Webb 2.10"),
-    (2, 1, "Hubble color"),
+    (5, 0, "Hubble"),
+    (4, 2, "Webb 2.10"),
+    (3, 1, "Hubble color"),
+    (2, 9, "Webb color (2024)"),
     (1, 4, "Webb 1.40 → 1.62"),
     (0, 3, "Webb 3.60"),
 ]:
@@ -222,7 +223,7 @@ for y, i, label in [
     ax.text(-0.225, y, label, va="center", ha="right", fontsize=10, color=color)
     ax.text(0.438, y, f"#{rank}", va="center", ha="left", fontsize=10, color=color)
 ax.set(
-    ylim=(-0.55, 4.7),
+    ylim=(-0.55, 5.6),
     xlim=(-0.195, 0.52),
     yticks=[],
     xticks=[-0.1, 0, 0.1, 0.2, 0.3, 0.4],

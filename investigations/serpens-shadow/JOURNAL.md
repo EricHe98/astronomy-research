@@ -42,3 +42,40 @@ A **retrospective** feature warrants a separate prediction. The change is concen
 **Correction to the frozen uncertainty description.** 1.58° is the worst error pooled across wings. Separated by wing the 68th percentile reaches 1.65° on the first side for the −4° injection. Even using 1.65° everywhere the conclusion is unchanged. At the original 4.8° threshold a stationary input exceeds it in 1/48 individual wings and 0/24 differences. These patches overlap.
 
 **Post hoc check planned before opening F212N.** Green et al. identify molecular hydrogen emission inside F210M. A bright knot in a jet would change the interpretation of the strip. Check the 2024 narrow F212N (contains the 2.12 µm line) against adjacent-in-time F200W with the identical fixed sector statistic. If the 202° feature in that color is comparable to D ≈ 0.23, the chronology from the intermediate visit is particularly suspect. A flat color cannot exclude a transient in either endpoint. Retain both the 2023–25 matched-filter test and both withheld outcomes unchanged.
+
+## Audit after F212N
+
+The color control **also clears the numerical screen**. In one 2024 visit F212N relative to F200W gives +0.126 ± 0.052 at rank 7, but −0.006 inside 12″. The outer values climb from +0.024 to +0.243. The color image contains conspicuous striping and the 214° comparison changes markedly with radius. The statistic cannot identify an emission line. This control is a reason to withhold the timing inference above and to discount the cross-filter confirmations. F210M at both endpoints carries the main measurement.
+
+| Intermediate-epoch check | D ± sensitivity | Rank | Positive outer slices |
+|---|---:|---:|---:|
+| 2023 F210M → 2024 F200W | +0.059 ± 0.113 | 19 | 5 |
+| 2024 F200W → 2025 F210M | +0.181 ± 0.054 | 3 | 6 |
+| 2023 F210M → 2024 F212N | +0.187 ± 0.147 | 6 | 6 |
+| 2024 F212N → 2025 F210M | +0.052 ± 0.140 | 59 | 4 |
+| 2023 → 2024 F360M | +0.008 ± 0.266 | 171 | 4 |
+| 2024 → 2025 F360M | +0.300 ± 0.232 | 29 | 6 |
+
+**Dates and coverage.** HST 14181 (Megeath, 22 July 2017) and 15597 (Mutchler, 30 August 2018) provide three WFC3 filters across two dates. The MAST F210M list for Webb 1611 (Pontoppidan) has 96 detector images plus their resampled versions, mosaic and segmentation. Six individual resampled frames reach the sectors. Visit 1 on 26 April 2023 has two B4 frames covering just the last two complete slices (D = 0.241, 0.251). Visit 2 on 12 May has two A4 frames with all six (0.256, 0.241) and two contributing only at small radius. This finer check takes log ratios of sector medians against the same 2025 mosaic, so it tests coverage rather than providing four independent detections. The intermediate and final visits were 15 September 2024 (5552, Jørgensen) and 24 August 2025 (7087, Green). The test covers both shared endpoint NIRCam filters. F480M lacks a 2025 repeat, and the remaining 2025 filters and mid-infrared images offer no matched 2023 NIRCam comparison.
+
+**Instrumental and physical alternatives, retrospective.** Sixfold maxima away from the core put F210M spikes at 11.75° and 44.25° modulo 60°. This predicts one near 191.75° on the first date. The full-field Hubble change profile correlates with F210M at 0.531, equalled or exceeded at 3/360 integer rotations including zero. The short and long comparisons give 0.405 (2/360) and 0.197 (35/360). The profiles overlap and share the shadow morphology. This describes alignment, without a formal trial correction. Comparing short to F210M in each program gives D = −0.016 and −0.042. Comparing long to F210M gives −0.200 and −0.175. Color and PSF changes are material.
+
+A +3° rotation was chosen for illustration after inspecting the change. Relative to zero rotation the F210M RMS in D drops from 0.147 to 0.044 over 194–210° but rises from 0.050 to 0.142 over 218–240° and from 0.093 to 0.099 over 180–255°. Merely shifting the fitted transmission function by the measured +1.13° or by +3° gives only ~0.02 or 0.04 at 202°. The trough has real substructure. Neither toy calculation models radiative transfer.
+
+## Does the central star supply a clock?
+
+At the catalog period we fit per-object constants plus a shared sinusoid separately in each band. Of 1,623 ZTF readings across four IDs, 1,147 have catflags zero. We use 375 g and 410 r object-days. The catalog r range reaches 13 mag, whereas these retained r medians span 16.06–17.17. Gaia has 91 valid G visits in 40 day bins. Phase of **minimum light** is relative to MJD 58000. Errors delete 365.25-day blocks starting from MJD 57023. Sign flips reflect all residuals from the object means together within each block, preserving sampling and short-term correlation.
+
+| Band | Faint phase at 695 d | Best integer period in 350–1049 d | Fraction of variance explained at 695 / 730.5 d | Equal or stronger at 695 d under sign flips |
+|---|---:|---:|---:|---:|
+| Gaia G | 0.369 ± 0.037 | 745 d | 0.608 / 0.679 | 2/64 |
+| ZTF g | 0.362 ± 0.054 | 679 d | 0.386 / 0.272 | 2/256 |
+| ZTF r | 0.379 ± 0.039 | 681 d | 0.478 / 0.353 | 2/256 |
+
+The annual period itself explains ≤0.018. A two-year period competes in Gaia. The two ZTF bands share seasons and the VSX entry already identifies the clock, so do not combine these numbers or read them as a new period search. Sparse imaging and unknown path lengths defeat a phase link.
+
+## Prior art and limits · 28 December 2026
+
+Searched EC 82, HBC 672, CK 3, SVS 2, Great Serpens Disk Shadow and Bat Shadow, with coordinate and identifier cross-checks at 277.48703°, +1.24616° (2MASS J18295688+0114463, WISEA J182956.88+011446.0, Gaia 4273720234523649408). VizieR and the Harvard mirror of B/vsx/vsx identify VSX 2390487. Direct VSX access was blocked. Gaia DR4 gives G = 16.517, parallax 1.794 mas and RUWE 3.72. Use the published regional distance given the poor fit. Gaia’s variability features already include 0.0013267671 and 0.0014167671 cycles/day (754 and 706 d).
+
+Checked the [2005 projection models](https://arxiv.org/abs/astro-ph/0502103), [2020 Hubble analysis](https://arxiv.org/abs/2006.05965), [Green et al.](https://arxiv.org/abs/2406.13084), program descriptions and recent arXiv results including [the Serpens SMM3 study](https://arxiv.org/abs/2612.24775). The recent window was 28 November–28 December 2026. No matching recent Zenodo result surfaced. OpenAlex rate limits and unavailable SIMBAD endpoints leave **priority unresolved**. No first-measurement claim. A short archival research note would need a deeper priority check, a detector-level PSF model and matched continuum follow-up before drawing a physical conclusion.

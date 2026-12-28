@@ -133,11 +133,16 @@ def pattern(m):
                 (0.181, 0.054),
                 (0.008, 0.266),
                 (0.300, 0.232),
+                (0.126, 0.052),
+                (0.187, 0.147),
+                (0.052, 0.140),
             ][i],
             0.001,
         )
-        assert n == 360 and r == [3, 332, 4, 19, 3, 19, 3, 171, 29][i]
-        assert p == [6, 0, 6, 6, 6, 5, 6, 4, 6][i] and passed == (i in [0, 2, 4, 6])
+        assert n == 360 and r == [3, 332, 4, 19, 3, 19, 3, 171, 29, 7, 6, 59][i]
+        assert p == [6, 0, 6, 6, 6, 5, 6, 4, 6, 6, 6, 4][i] and passed == (
+            i in [0, 2, 4, 6, 9, 10]
+        )
         if i == 2:
             check(t, [0.218, 0.221, 0.202])
         if i in (2, 3, 4):
@@ -171,11 +176,11 @@ def main(audit):
     for name, digest in [
         (
             "shadow.npz",
-            "da3117b946941fa6680060c47fff4865e463d4a015ca839254c124a243969cd8",
+            "d589ceb759cd10a7a38b551ab13dff4ef66de4f1589b8784b99c15d4ab1dd2af",
         ),
         (
             "images.csv",
-            "fa10fa98dc2602564dd2ff92f7bef9d9c813c66e9be77c8553b33840eba9f623",
+            "940c0020c15ffa037d17971b5786ad4b9bfcf221e1f9a613469c43eda2d52e64",
         ),
         (
             "optical.csv",
@@ -194,7 +199,7 @@ def main(audit):
         for row in csv.DictReader(Path("images.csv").read_text().splitlines())
     }
     m = images()
-    assert len(scales) == 17 and len(m) == 11
+    assert len(scales) == 18 and len(m) == 12
     original(m)
     pattern(m)
     u, d = surface(m, scales)
