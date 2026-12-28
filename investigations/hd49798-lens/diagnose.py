@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from pulse import MIN, W, box, events, harmonics
+from pulse import MIN, T0, W, box, events, harmonics
 
 
 def design(curve, rot=11):
@@ -55,3 +55,24 @@ def report(curves):
     c, d, a, g, i = surface(curves)
     print("center and width min, amplitude ppm, gain", c[i], d[i], a[i], g[i])
     print("central", a[(c == 0) & (d == 72)], g[(c == 0) & (d == 72)])
+
+
+def edge(z, width=25, epoch=T0):
+    data = []
+    for s, (t, y, dt) in z.items():
+        for n, c, idx, h, ns, ok in events(t, dt, t0=epoch):
+            if not ok:
+                continue
+            v = []
+            for sign in [1, -1]:
+                dx = (t[idx] - c + sign * W / 2) * 1440 * sign
+                g = np.abs(dx) < width
+                d = dx[g] / width
+                x = np.array(
+                    [np.ones(len(d)), d, np.clip(dx[g] / (dt * 1440) + 0.5, 0, 1)]
+                ).T
+                if min((d > 0).sum(), (d < 0).sum()) >= 0.65 * width / (dt * 1440):
+                    v.append(np.linalg.lstsq(x, y[idx][g], rcond=None)[0][-1])
+            if len(v) == 2:
+                data.append([s, n, *v])
+    return np.array(data)
