@@ -21,7 +21,7 @@ One of the stars used to check the James Webb Space Telescope’s brightness mea
 | Light travel times | 195.8 and 239.7 s, giving mass ratio B/A of 0.818 +0.046/−0.045 | 195.26 and 239.77 s, or 208.98 and 225.79 s. Ratio 0.814 or 0.926. Dropping blocks changes it further |
 | Unresolved orbit | [Gaia DR4](https://gea.esac.esa.int/archive/) main 41.715 ± 0.049 d, 0.168 ± 0.026 mas. Alternative 380.47 ± 3.54 d, 0.202 ± 0.056 mas | TESS elements fixed before opening Gaia positions. Fits of 0.162 and 0.157 mas. The catalogue and our fit share Gaia photons |
 | Component light | Lv et al. example, bolometric luminosity ratio 0.42 | Our projection through Gaia G gives B a 0.322 share versus 0.450 of the mass. The discrepancy is too large for the observed motion in the tested models |
-| Earlier constraints | McAlister et al. (1987) speckle non-detection at ≈38 mas, [Gaia DR3 MSC](https://gea.esac.esa.int/archive/) binary fit 7,600/7,599 K, discussed by Lv et al. | The expected separation fits below that resolution. Similar fitted temperatures make twins worth testing but do not resolve the stars. |
+| Earlier constraints | McAlister et al. (1987) speckle non-detection at ≈38 mas, [Gaia DR3](https://gea.esac.esa.int/archive/) DSC binary probability 0.99999744 and MSC fit 7,600/7,599 K, discussed by Lv et al. | The expected separation fits below that resolution. Similar fitted temperatures make twins worth testing but do not resolve the stars. |
 | Older motion | [Kervella et al.](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/657/A7), 5.15σ Hipparcos–Gaia anomaly, ≈0.285 mas/yr | A 37-crossing EDR3-window approximation gives 0.006–0.009 mas/yr from the small orbit versus ≈0.24 for the illustrative 1.75 mas orbit. |
 
 ### Physical scale
@@ -41,14 +41,16 @@ One of the stars used to check the James Webb Space Telescope’s brightness mea
 
 **Fit the sky motion.** For each clock we fitted sky position, proper motion, parallax, projected orbit size, tilt and sky angle together. We combined overlapping Gaia records into 77 crossings and added 0.15 mas per crossing in quadrature. Smaller χ² means closer agreement in units of those errors. A fit with no orbit gives 35.53. The small absolute χ² values show that this error allowance is generous.
 
-| Clock held fixed | χ² for 69 residual degrees of freedom | Improvement | Fitted axis (mas) |
+| Clock held fixed | χ² (69 dof unless noted) | Improvement | Fitted axis (mas) |
 |---|---:|---:|---:|
 | 382.66 d, TESS | 9.79 | 25.74 | 0.162 |
 | 385.41 d, TESS with curvature | 10.11 | 25.43 | 0.157 |
 | 41.72 d, Gaia main | 10.54 | 24.99 | 0.158 |
 | 380.47 d, Gaia alternative | 9.43 | 26.11 | 0.220 |
 | 365.25 d, first TESS shape | 14.47 | 21.06 | 0.134 |
-| 365.25 d, free circular orbit | 15.29 | 20.25 | 0.129 |
+| 365.25 d, free circular orbit (68 dof) | 14.85 | 20.68 | 1.389 |
+
+The last fit allows any orbital phase. Its parallax rises to 9.630 mas as the orbit absorbs part of Earth’s annual apparent motion. The strong degeneracy makes the large axis unreliable.
 
 **Calibrate the comparison.** The two reference tilts were recovered within 0.1°. Four of [24 matched stars](controls.csv) beat the raw improvement. None beat the fraction explained (72% versus a 48.5% maximum at clock one, with a separate 52.02% maximum at clock two). That small comparison set cannot establish a rare-event probability. Dropping one half-year at a time gives 0.151–0.181 mas for the first clock, with a jackknife scale of 0.023 mas. Nine of 12 deletions at either clock fail the improvement threshold of 25. Separate fields of view give 0.128 and 0.222 mas. Allowing scan-angle effects reduces the improvement to 11.59. **Suggestive** identification of the small motion with the TESS orbit.
 

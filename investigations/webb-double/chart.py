@@ -195,7 +195,7 @@ def render(d, x, meta, preds, path):
         a,
         "D",
         "Light must track mass more closely",
-        "Four solar masses   ·   points mark paired timing solutions",
+        "Full nuisance ceiling 1.19 mas   ·   stellar scaling allowed at q ≳ 0.92",
     )
     q = np.linspace(0.60, 1.055, 310)
     mass = q / (1 + q)
@@ -208,7 +208,7 @@ def render(d, x, meta, preds, path):
     for rival, acc, col in [(rivals, True, BLUE), (None, False, TEAL)]:
         en = lim.envelope(x, preds, rival, acc)
         a.scatter(np.repeat(en[:, 0], 2), en[:, 1:].ravel(), s=7, c=col, zorder=3)
-    grid = q[(q >= 0.773) & (q <= 1)]
+    grid = np.linspace(0.773, 1.032, 210)
     f = np.stack([lim.atmosphere(d["band"], r) for r in grid])
     a.fill_between(grid, f[:, 4], f[:, 5], color="#f5d6c5")
     a.plot(grid, f[:, 3], color=RUST, lw=2, label="Stellar scaling")
@@ -232,7 +232,7 @@ def render(d, x, meta, preds, path):
     fig.text(
         0.046,
         0.026,
-        "¹ Our Gaia G-band projection of Lv et al. (2026). Shading in D allows either light ordering. The mass ratio is uncertain.  1 mas = 0.001 arcsec.",
+        "¹ Our Gaia G-band projection of Lv et al. (2026). D assumes four solar masses. Points show paired timing solutions.  1 mas = 0.001 arcsec.",
         size=10,
         color=MUTED,
     )

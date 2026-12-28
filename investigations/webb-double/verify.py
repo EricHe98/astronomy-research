@@ -156,13 +156,17 @@ def skycheck(d, meta, x, preds, detail):
     for s in [A, B, short, alt, (365.25, *A[1:]), (365.25, *B[1:])]:
         fit = sky.fit_orbit(x, sky.des(x, s))[0]
         print(s[0], fit.round(4), sky.orient(x, sky.elements(*s))[0].round(4))
-    annual = sky.fit_orbit(x, sky.des(x, (365.25, 0.0, 0.0, 57000.0)))[0]
-    print("Free circular annual", annual)
+    # Free sine and cosine on each sky axis, plus the five plate terms.
+    annual = sky.orient(x, sky.elements(365.25, 0, 0, 57000))
+    gain = sky.fit(x, np.empty((len(x), 0)))[0] - annual[0]
+    print("Free circular annual (chi2, parallax, axis, tilt), gain, dof", annual, gain, len(x)-9)
+    np.testing.assert_allclose([*annual[:3],gain], [14.8516,9.6302,1.3887,20.6816], atol=.0002)
+    np.testing.assert_allclose(annual, sky.orient(x,sky.elements(365.25,0,0,57100)),atol=1e-7)
     dt = x[:, 0] - x[:, 0].mean()
     gap = 1 / short[0] - 1 / A[0]
     window = abs(np.exp(2j * (np.pi * dt * gap + np.deg2rad(x[:, 1]))).mean())
     print("Spin-2 window and alias", window, 365.25 / (365.25 / A[0] + 7.8))
-    assert 0.962 < window < 0.964 and abs(annual[0] - 15.286) < 0.002
+    assert 0.962 < window < 0.964 and len(x) - 9 == 68
     print(
         "DR4 minus Brandt HGCA, east north (mas/yr)",
         np.array([-9.063126, 14.684889]) - [-8.987, 14.651],
