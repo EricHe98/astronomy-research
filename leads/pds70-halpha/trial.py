@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from assess import GROUPS, C, calibrate, coords, fit, roster
+from assess import calibrate, coords, fit
 
 
 # Approximate an aberrated, pixel-integrated core with narrow and broad components.
@@ -64,41 +64,3 @@ def stress(rows, data, m, at=70):
             img += rng.poisson(t * levels[2 * j + b] * z) / t
     after = calibrate(rows, dict(data, rate=new))
     return (fit(after, pos)[0] - val) / levels
-
-
-def detail(d):
-    for j, raw in enumerate(d.transpose(1, 0, 2)):
-        ctrl = raw[raw[:, 1] > 80]
-        x = ctrl[:, 0]
-        med = np.median(x)
-        noise = x.std(ddof=1)
-        gain = ctrl[:, 2:]
-        print(
-            "slot",
-            j,
-            "offset",
-            round(med, 3),
-            "sd",
-            round(noise, 3),
-            "gain",
-            np.round(np.percentile(gain, [16, 50, 84]), 3),
-            "centered",
-            round(raw[0, 2], 3),
-            "z",
-            round((raw[0, 0] - med) / noise, 2),
-        )
-        for flux in [1.2, 5.7] if j % 2 == 0 else [1.0, 2.41]:
-            trials = x[:, None] - med + gain * flux
-            print(flux, np.sum(trials > 3 * noise), trials.size)
-
-
-if __name__ == "__main__":
-    import sys
-
-    n = int(sys.argv[1])
-    rows, data = roster(GROUPS[:n])
-    m = calibrate(rows, data)
-    d = transfer(m)
-    detail(d)
-    np.save(C / f"fake{n}.npy", d)
-    print("unfrozen response", stress(rows, data, m))

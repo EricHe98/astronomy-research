@@ -1,5 +1,6 @@
 """Extract compact star-centered measurements and the linear detector scales."""
 
+import csv
 import hashlib
 import json
 import sys
@@ -8,6 +9,7 @@ import numpy as np
 from astropy.io import fits
 from scipy.ndimage import gaussian_filter
 
+from assess import quality
 from obtain import GROUPS, C, members
 
 
@@ -88,6 +90,32 @@ def save(g):
     print(g, len(m), sum(i["t"] for i in rows), flush=True)
 
 
+def bundle():
+    rows = []
+    data = []
+    for group in GROUPS:
+        rows.extend(
+            [
+                dict(v, group=group)
+                for v in json.loads((C / (group + ".json")).read_text())
+            ]
+        )
+        with np.load(C / (group + ".npz")) as f:
+            data.append(dict(f))
+    arrays = {k: np.concatenate([v[k] for v in data]) for k in data[0]}
+    assert len(rows) == len(arrays["rate"]) == 666
+    assert len({r["file"] for r in rows}) == len(rows)
+    for r, ok in zip(rows, quality(arrays["rate"]), strict=True):
+        r["used"] = int(ok)
+    with open("ledger.csv", "w", encoding="utf8", newline="") as h:
+        w = csv.DictWriter(h, fieldnames=list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    np.savez_compressed("stamps.npz", **arrays)
+
+
 if __name__ == "__main__":
-    for g in sys.argv[1:]:
-        save(g)
+    for g in sys.argv[1:] or GROUPS:
+        if g != "--bundle":
+            save(g)
+    bundle()

@@ -50,6 +50,7 @@ class Fit:
         mask=0,
         t=None,
         ridge=1.0,
+        fixed=None,
     ):
         self.which = np.array(years)
         self.n = len(a)
@@ -63,7 +64,8 @@ class Fit:
             return np.sum(np.exp(-r2 / (2 * s * s)) * a, (1, 2))
 
         f = mom(2.5)
-        scale = f / np.median(f)
+        self.normal = [np.median(f)] if fixed is None else list(fixed[0])
+        scale = f / self.normal[0]
         focus = (mom(1.25) / f - 0.67) / 0.012
         self.focus = focus
         self.scale = scale
@@ -91,9 +93,14 @@ class Fit:
         # Flux-normalized central moments to trace focus, asymmetric PSFs and guiding.
         I = a * np.exp(-r2 / (2 * 1.45**2))
 
+        frozen = iter(self.normal[1:])
+
         def moment(v):
             z = (I * v).sum((1, 2)) / I.sum((1, 2))
-            return np.clip((z - np.median(z)) / np.std(z), -3, 3)
+            if fixed is None:
+                self.normal.append([np.median(z), np.std(z)])
+            center, spread = self.normal[-1] if fixed is None else next(frozen)
+            return np.clip((z - center) / spread, -3, 3)
 
         feats = [
             np.ones_like(scale),
@@ -109,7 +116,23 @@ class Fit:
             [self.X.multiply((scale * v)[L, None]) for v in feats[:modes]], format="csr"
         )
         self.A = X
-        self.psfnorm = np.median(f) / 0.608
+        if fixed is not None:
+            pred = self.A @ fixed[1]
+            self.res = self.z - pred
+            err2 = (
+                self.rn / self.t**2
+                + np.maximum(pred, 0.1) / self.t
+                + (0.035 * pred) ** 2
+            )
+            ok = (
+                (self.z < 100 * scale[L])
+                & (self.z > -4)
+                & (abs(self.res) < 6 * np.sqrt(err2))
+            )
+            self.w = ok / err2
+            self.yw = self.res * self.w
+            self.fac = None
+            return
         good = (self.z < 100 * scale[L]) & (self.z > -4)
         err = np.hypot(self.err, 0.02 * self.z)
         for i in range(3):
@@ -134,7 +157,6 @@ class Fit:
                 )
                 good = good & (abs(self.res) < 6 * err)
         self.yw = self.res * self.w
-        self.c = np.column_stack([x[use], y[use]])
 
     def template(self, offset, width=0.77, emp=None):
         p = self.inv @ np.array(offset, float)
@@ -147,46 +169,7 @@ class Fit:
         return 0.68 / (2 * np.pi * width**2) * np.exp(-0.5 * (u * u + v * v) / width**2)
 
     def residual(self, Z):
-        return Z - self.A @ self.fac.solve(self.T @ Z)
-
-    def fit(self, Z):
-        gram = Z.T @ (self.w[:, None] * self.residual(Z))
-        cov = np.linalg.inv(gram)
-        return cov @ (Z.T @ self.yw), np.sqrt(np.diag(cov)), cov
-
-    def columns(self, positions, emp=None):
-        return np.stack(
-            [
-                self.template(offset, emp=emp) * (self.epoch == i)
-                for i, offset in enumerate(positions)
-            ],
-            axis=1,
-        )
-
-    def scan(self, pix=10, emp=None):
-        y, x = np.mgrid[-260:261:pix, -260:261:pix]
-        use = (x**2 + y**2 >= 120**2) & (x**2 + y**2 <= 260**2)
-        en = np.column_stack([x[use], y[use]])
-        N = len(np.unique(self.epoch))
-        scores = np.zeros((N, *x.shape)) + np.nan
-        # Fast map of weighted residual correlations. The exact fit below
-        # also projects out attenuation by the nuisance stellar templates.
-        for k in range(N):
-            ok = self.epoch == k
-            yy = self.yw[ok]
-            ww = self.w[ok]
-            L = self.L[ok]
-            u = self.x[ok]
-            v = self.y[ok]
-            inv = self.inv[L]
-            top = []
-            for off in en:
-                dx = inv[:, 0, 0] * off[0] + inv[:, 0, 1] * off[1] - u
-                dy = inv[:, 1, 0] * off[0] + inv[:, 1, 1] * off[1] - v
-                z = np.exp(-0.5 * (dx * dx + dy * dy) / 0.77**2)
-                top.append((z @ yy) / np.sqrt(z @ (ww * z)))
-            scores[k][use] = top
-        return scores, x, y
+        return Z if self.fac is None else Z - self.A @ self.fac.solve(self.T @ Z)
 
 
 def empirical(a, q, xy, scale, ap=0.8894):
