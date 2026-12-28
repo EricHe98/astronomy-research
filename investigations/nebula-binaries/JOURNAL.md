@@ -258,3 +258,16 @@ simply be noise, scanning-law cycles near 63 days and one year produce
 spurious solutions, and the photocentre defines the semimajor axis. Our raw
 refits and alias tests were designed for exactly these failure modes, but the
 labels will travel with every orbit in the tables.
+
+### Amendment 3 · 27 December 2026, before the screen finished
+
+The registration required phase-coherent independent recovery but didn't put a
+number on it, so I'm fixing one now, before the screen has produced a single
+nomination. Promotion needs a fixed-period, fixed-phase amplitude at least
+four grouped standard errors above zero in an independent series, and that
+amplitude has to beat every neighbouring control star tested the same way in
+the same archive. IRSA's ZTF endpoint has been returning proxy errors and empty
+bodies, while ASAS-SN V3 answers reliably and covers both hemispheres, so
+ASAS-SN becomes the primary independent test and ZTF gets attempted for each
+nomination with the failure recorded if it doesn't answer. TESS comes in for
+anything ASAS-SN can't reach.
