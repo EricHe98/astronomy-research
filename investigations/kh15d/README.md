@@ -1,12 +1,12 @@
-# KH 15D · Two Doppler shifts in the light of a hidden binary
+# KH 15D · Two peaks in the light of a hidden binary
 
-A tilted ring of dust hides two young stars for part of each 48-day orbit. During two deep eclipses, the faint light that reached Earth carried **two copies of the pattern of dark lines in a stellar spectrum**. The copies were separated by **77 ± 4 km/s** at the VLT in 2001 and **105 ± 10 km/s** at Keck in 2004. A third night is inconclusive.
+A tilted ring of dust hides two young stars for part of each 48-day orbit. During two deep eclipses a search for stellar absorption lines found **two strong matches at different velocities**. They were separated by **77 ± 4 km/s** at the VLT in 2001 and **105 ± 10 km/s** at Keck in 2004. On a third night only one peak is secure.
 
-**Established** for the two resolved profiles. **Inconclusive** for whose light we see. If it comes straight from both stars, the 2008 orbit of Silvia & Agol comes close to both measurements. The 2021 orbit of Poon et al. predicts the wider split on the wrong night. But moving dust can act as a mirror, giving the light a different Doppler shift. With reflection, the 2021 orbit can also work.
+**Established** double peaks in the spectral cross-correlation on two nights. **Probable** distinct sets of stellar lines. **Inconclusive** light paths and orbit. For direct starlight the two separations favor Silvia & Agol over Poon. The single strong March 10 peak favors Poon over Silvia & Agol under the tested profile assumptions. A star and its reflection can mimic two stars.
 
-**Why it matters.** These spectra sample the fast part of the orbit, where good direct velocities could weigh the stars and test how young stars contract. On the 2021 orbit, interpreting the two splits literally would give the same binary total masses of **0.39 and 3.67 Suns**. At least one assumption fails. An observer can distinguish the proposed orbits with a new velocity sequence while the stars are more exposed.
+**Why it matters.** The stars move fastest near closest approach. If both peaks trace the stars directly, they could weigh the binary at an age when stars are still contracting. On the 2021 orbit, December alone would imply **0.39 solar masses** for the pair and March 12 would imply **3.67**. Those cannot both be right. New spectra when the stars are exposed could separate a mistaken orbit from light redirected by the ring.
 
-[Herbst et al. (2008)](https://arxiv.org/abs/0803.1782) already showed split profiles and discussed reflection from both stars. This archival note measures the separation across many other lines, tests published predictions at the actual observing times and quantifies a way the two explanations can mimic each other. **Priority unresolved.** The [journal](JOURNAL.md) records the literature gaps and the failed original search.
+[Herbst et al. (2008)](https://arxiv.org/abs/0803.1782) reported split profiles and discussed reflections. Our wider velocity search reaches beyond their −20 to +60 km/s display, measures the 77 and 105 km/s splits across other lines, compares orbital predictions at the actual exposures and adds 2014 and 2020 Keck velocity estimates for B. **Priority unresolved.** See the [journal](JOURNAL.md) for the failed initial search and remaining gaps.
 
 ![Two peaks separated by a deep trough at the VLT and on March 12 at Keck, a weaker shoulder on March 10, the lithium region, and predicted splits for three orbits and a dust model.](kh15d.png)
 
@@ -22,7 +22,7 @@ Velocities are in km/s, positive away from us. The blue and red labels describe 
 | 2004 Mar 10 · Keck/HIRES | 3074.83092 | 8 × 1800 s | (+6.5 ± 3.2) | (+46.1 ± 3.9) | (39.6 ± 5.0) | 1.79 / 3.34 |
 | 2004 Mar 12 · Keck/HIRES | 3076.82742 | 7 × 1800 s | −29.2 ± 5.0 | +75.3 ± 5.1 | **104.5 ± 9.8** | 8.30 / 3.01 |
 
-The March 10 errors assume two components exist. We exclude that night from the orbital comparison. The difference between the two resolved separations is only about 2.6 combined uncertainty scales. Two observations years apart cannot measure an acceleration curve.
+The March 10 errors assume two components exist. We exclude that night from the two-separation fit. The difference between the two resolved separations is only about 2.6 combined uncertainty scales. Two observations years apart cannot measure an acceleration curve.
 
 ### What was known
 
@@ -32,7 +32,7 @@ The March 10 errors assume two components exist. We exclude that night from the 
 | [Herbst et al. 2008, Fig. 3 and supplement](https://arxiv.org/abs/0803.1782) | Doubling in the 6440–6450 Å interval, including a weak mid-eclipse spectrum | Removing the **entire** containing block leaves 76.6 and 104.6 km/s. The March 10 shoulder remains weak. |
 | [Hamilton et al. 2012, Table 2](https://arxiv.org/abs/1204.1334) | Relative fluxes 3.6%, 4.0%, 5.0%. Tabulated model velocities differ by 87.1, 33.8, 62.2 km/s | Our numbers come from absorption lines. The earlier velocities were plotting inputs for Hα. We separately propagate the published orbital elements below. |
 | [Capelo et al. 2012](https://arxiv.org/abs/1208.5497) | Star B at +39.9 km/s in March 2012 | Same spectrum +37.5 ± 3.0. Separate 2014 and 2020 Keck nights give +32.0 ± 3.0 and +35.5 ± 3.6, favoring B over direct A. |
-| [Hamilton et al. 2026](https://arxiv.org/abs/2608.10142) | Photometric period 48.365 ± 0.005 d. Transmission of B could explain the earlier velocity reversal. The orbit still lacks secure double-lined coverage at closest approach. | A single reversal cannot identify the light path. Even four peak positions admit direct and scattered solutions. |
+| [Hamilton et al. 2026, AJ](https://doi.org/10.3847/1538-3881/ae9874) | Photometric period 48.365 ± 0.005 d. Transmission of B could explain the earlier velocity reversal. The orbit still lacks secure double-lined coverage at closest approach. | A single reversal cannot identify the light path. Even four peak positions admit direct and scattered solutions. |
 
 ### Physical scale
 
@@ -48,12 +48,24 @@ Predictions average the exposure midpoints in each stack. We use the same masses
 
 | Model · period in days | Dec 14 | Mar 10 | Mar 12 | Two separations | Four peak positions |
 |---|---:|---:|---:|---:|---:|
-| [Winn et al. 2006, Table 3 model 3](https://arxiv.org/abs/astro-ph/0602352) · 48.381 | 50.0 | 81.0 | 120.1 | 21.98 | 22.64 |
+| [Winn et al. 2006, Fig. 11 reconstruction](https://arxiv.org/abs/astro-ph/0602352) · 48.381 | 118.5 | 37.7 | 69.7 | 56.72 | 61.64 |
 | [Silvia & Agol 2008, Table 1](https://arxiv.org/abs/0803.4275) · 48.359 | 85.9 | 67.0 | 103.8 | 2.06 | 1.98 |
 | [Poon et al. 2021, Table 2](https://arxiv.org/abs/2009.14204) · 48.3777 | 115.9 | 39.9 | 74.3 | 48.35 | 51.80 |
-| Poon + both stars reflected at 30°, 5 AU | 79.3 | 69.1 | 96.1 | 0.75 | 1.21 |
+| Poon + both stars reflected at 30°, 5 AU (kinematic example) | 79.3 | 69.1 | 96.1 | 0.75 | 1.21 |
 
-For each score sum squared residuals divided by the squared uncertainty scales, adding another 3 km/s per component in quadrature for partial occultation or line shifts (twice that **variance** for a separation). The columns reuse the data. Their values cannot be added or interpreted as odds. At 7 km/s extra per component the first three separation scores become 7.55, 0.65 and 17.49. **The historical bright measurements pull the other way.** Twelve A velocities and three later B estimates give costs 48.6, 14.5 and 5.3 respectively. Some of those A data informed the published models. We do not declare a winning orbit.
+Scores sum squared residuals divided by the squared uncertainty scales, adding 3 km/s per line in quadrature (twice that variance per separation). The columns reuse the data. At 7 km/s extra the three direct separation scores become 20.86, 0.65 and 17.49. **Bright-state data pull the other way.** Twelve A velocities and three later B estimates give costs 4.4, 14.5 and 5.2 respectively. Some A data informed the published fits.
+
+**Which Winn epoch?** Table 3 prints JD 2452351.90. That gives 50.0, 81.0 and 120.1 km/s and a poor fit to the bright A sample. The published Fig. 11 curve is compatible with an epoch near 2452354.44, which restores the ordering in Hamilton et al. (2012). We use this reconstruction for comparison, with the same edge-on approximation as the other models. It is not an author correction. Poon’s Table A1 alternatives span 100–117 and 74–88 km/s on the resolved nights.
+
+**A reflection needs no tuning to compete.** In Herbst’s axial limit a direct line and its reflection have opposite velocities relative to the binary center. Here are the two-separation scores at the same 3 km/s floor.
+
+| Orbit | Both direct | A + reflection | B + reflection |
+|---|---:|---:|---:|
+| Winn, reconstructed | 56.72 | 80.33 | 40.06 |
+| Silvia & Agol | 2.06 | 8.03 | **0.92** |
+| Poon | 48.35 | 70.11 | 33.35 |
+
+The two-parameter moving-dust fit scores 0.99 **on four peak positions**. That score and the separation scores test different quantities.
 
 ## Methods and error budget
 
@@ -64,9 +76,9 @@ For each score sum squared residuals divided by the squared uncertainty scales, 
 
 ## What could overturn this?
 
-* **A false second spectrum.** Each strong peak pair recurs in disjoint wavelength halves. Both Keck components peak at the same slit position. A spatially unresolved contaminant, line-dependent asymmetry or an unmodeled instrumental echo would require a new extraction. The lithium line alone fits a single broad feature at least as well as the predicted pair.
-* **Changing visibility.** March 10 matters. Two equally strong, narrow profiles at the Silvia & Agol velocities would almost always split clearly. A secondary a quarter as high often hides. Any successful full model must explain changing line strengths as well as velocities.
-* **Moving dust.** A far-side reflecting region can reproduce all four strong peak positions. Its angle and radius were chosen after seeing the spectra. There is no measurement of the dust radius here. Polarized spectra can test whether either component is stronger in reflected light.
+* **A false second spectrum.** December’s red peak is 2.3 times as broad as the bright reference (Gaussian σ 25.0 vs 10.9 km/s). Lithium does not confirm the split. March 12’s blue peak at −29.2 km/s lies ~1.5 km/s from Earth's rest frame and the first exposure began in nautical twilight. The last three dark exposures still resolve it near −32 km/s. Both pairs recur in disjoint wavelength halves and the Keck peaks share a slit position.
+* **Changing visibility.** All four March 10 reductions peak at +4 km/s. With a red peak one quarter as high as blue, 8 km/s of added Gaussian smoothing and no velocity shifts, 4,773/8,192 Poon injections reproduce both the weak trough and a dominant peak in 0–8 km/s. Silvia & Agol gives 0, reflected Poon 1, printed Winn 0 and reconstructed Winn 5,619. With equal heights Poon gives 490 trough matches and 117 joint matches, Silvia & Agol zero. Different widths or extinction could change this retrospective check. March 10 stays outside the two-separation fit.
+* **Moving dust.** The tuned model is only a kinematic counterexample. For illustrative 150° backscattering, matching 3.6–5% of A requires intercepting 13–18% of the sky as seen from the stars. A 40° sector extending ±0.05 radians from the plane supplies only 0.15% of A’s light. Spreading it out also broadens the lines. Polarized spectra could test the light paths.
 
 **Deciding observation.** Obtain a velocity sequence across closest approach along with simultaneous brightness and polarization. For example, at JD 2461449.19 (2027 Feb 12, about 16:30 UTC), fixed direct-light predictions span **26–121 km/s**. The models place closest approach between Feb 7 and 12. Cover both flanks, roughly Feb 5–16, or repeat about 48 days later. These are illustrative dates with model spread, no guaranteed visibility or precision ephemeris. A repeatable pair in bright, weakly polarized light could anchor the orbit. If the split instead tracks polarized light through eclipse, the stellar velocities require a scattering model.
 

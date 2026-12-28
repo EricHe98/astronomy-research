@@ -222,7 +222,8 @@ def oldcc(d):
     temp = np.clip((s - broad(s)) / np.maximum(broad(s), 3000), -0.5, 0.25)
     q = df[df.targname.eq("KH 15D") & (df.exptime > 1000)].sort_values("koaid")
     b = koabc(q.iloc[len(q) // 2]) - koabc(row) - 55.48
-    # Cross-dispersion offsets from the continuum ridge, no spectral velocities used.
+    # Fixed nightly spatial shifts in pixels from the KH 15D continuum ridge
+    # relative to the HD 36003 trace. No spectral velocities used.
     off = -0.56 if d.endswith("10") else 0.63
     # Hold the sky positions fixed while stepping along the slit.
     spatial = np.stack([optimal(f, tr, off, range(-6, 7, 2)) for f in q.koaid], axis=1)

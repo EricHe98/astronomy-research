@@ -179,13 +179,13 @@ def draw(a, path):
         marker="x",
         color="#a87b18",
         linewidth=1.7,
-        label="Dust model¹",
+        label="Dust¹",
         zorder=4,
     )
     for j, (model, label, col, sym) in enumerate(
         [
             (POON, "Poon orbit", RUST, "D"),
-            (WINN, "Winn orbit", VIOLET, "s"),
+            (WINN, "Winn Fig. 11¹", VIOLET, "s"),
             (SILVIA, "Silvia & Agol", GRAY, "^"),
         ]
     ):
@@ -232,7 +232,7 @@ def draw(a, path):
     fig.text(
         0.079,
         0.015,
-        "¹ Dust geometry chosen after seeing the split. Symbols offset horizontally for clarity. The lithium region alone cannot resolve the two components.",
+        "¹ Winn uses a reconstructed epoch. Dust is a kinematic example only. The March 10 shoulder is excluded from the two-night fit.",
         fontsize=10.1,
         color=GRAY,
     )

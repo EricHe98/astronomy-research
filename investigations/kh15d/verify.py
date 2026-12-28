@@ -143,7 +143,7 @@ def details(a):
             [
                 standardized(a["uv1"]),
                 standardized(a["uv2"]),
-                standardized(a["1alt"]) + standardized(a["2alt"]),
+                (standardized(a["1alt"]) + standardized(a["2alt"])) / np.sqrt(2),
             ]
             if name == "UVES"
             else [standardized(q) for q in a[name[-2:]][1:]]
@@ -278,7 +278,28 @@ def velocities(t, x):
 
 
 POON = np.array([48.3777, 2354.18, 0.5784, 11.8, 0.60, 0.72, 18.6])
-WINN = np.array([48.381, 2351.90, 0.574, 13.0, 0.60, 0.72, 18.6])
+PRINTED = np.array([48.381, 2351.90, 0.574, 13.0, 0.60, 0.72, 18.6])
+WINN = PRINTED.copy()
+WINN[1] = 2354.44  # Fig. 11-compatible sensitivity, NOT printed as an erratum.
+
+
+def winn_check():
+    # Digitized right panel of arXiv:astro-ph/0602352 p14. At each vertical
+    # error bar interpolate the black curve. Axes in the PDF content stream.
+    # The first point matches JD 2452242.7649. The 2947.0845 datum is absent.
+    points = np.vstack([[2242.7649,9,.32],np.delete(A,4,axis=0)])
+    curve = np.array([8.6052,1.2723,3.0304,3.2907,.9779,1.8638,1.4021,
+                      1.9955,6.0164,6.0900,1.8820,1.1817])
+    score = np.sum(((curve-points[:,1])/points[:,2])**2)
+    def residual(p):
+        x = WINN.copy()
+        x[1] = p[0]
+        return velocities(points[:,0],x)[:,1]-curve
+    tp = least_squares(residual,[2354.4]).x[0]
+    cost = np.sum((velocities(A[:,0],PRINTED)[:,1]-A[:,1])**2/(1+A[:,2]**2))
+    print("Table 3 bright-A working cost, plotted chi2, reconstructed Tp",cost,score,tp)
+    np.testing.assert_allclose([cost,score,tp],[47.285,12.978,2354.493],atol=0.003,rtol=0)
+    assert abs(tp-WINN[1])<0.06
 
 
 # Silvia & Agol (2008) Table 1. As for Winn and Poon, hold sin i = 1.
@@ -497,12 +518,14 @@ def mirror_check(data):
     def calc(m):
         return np.array([np.mean(velocities(nights[i], m), axis=0) for i in [0, 2]])
 
-    y = calc(POON)
     # Stress the published geometry at fixed masses. These are rectangular
     # parameter grids, not draws from a joint uncertainty distribution.
     alt = {}
     for label, model, steps in PUBLISHED:
-        alt[label + " direct"] = np.diff(calc(model)).ravel()
+        pair = calc(model)
+        alt[label + " direct"] = np.diff(pair).ravel()
+        for j,star in enumerate(("B","A")):
+            alt[label + " " +star+" and mirror"] = 2*abs(pair[:,j]-model[-1])
         grid = []
         for signs in product([-1, 0, 1], repeat=4):
             m = model.copy()
@@ -516,12 +539,19 @@ def mirror_check(data):
     alt["reflected 30 deg, 5 AU"] = np.array(
         [np.mean(np.diff(scatter(nights[i], 30, 5))) for i in [0, 2]]
     )
-    alt.update(
-        {
-            "A and mirror": 2 * abs(y[:, 1] - POON[-1]),
-            "B and mirror": 2 * abs(y[:, 0] - POON[-1]),
-        }
-    )
+    for alpha, p, tp, e, omega in [
+        (0.1,48.3786,2353.48,.5794,9.8), (0.3,48.3781,2354,.5771,11.29),
+        (2,48.3713,2354.32,.5716,12.04),(3,48.3691,2354.31,.5677,11.97),
+    ]:
+        print("Poon A1",alpha,np.diff(calc(np.r_[p,tp,e,omega,POON[4:]])).ravel())
+    g=albedo=0.6
+    phase = (1-g**2)/(1+g*g-2*g*np.cos(np.deg2rad(150)))**1.5
+    efficiency = (1+1.65)*albedo*phase
+    print("sky fractions and light per A", np.array([.036,.05])/efficiency,
+          efficiency*np.sin(.05)*40/360)
+    for day in (0,2):
+        t=nights[day]
+        print("mirror slope km/s per rad", (scatter(t,30.01,5)-scatter(t,29.99,5)).mean(0)/np.deg2rad(.02))
     for name, q in alt.items():
         print(
             name,
@@ -665,17 +695,24 @@ def cross_checks(a, verbose=False):
     t = read_stamps()[0][1]
     models = [(label, velocities(t, model).mean(0)) for label, model, _ in PUBLISHED]
     models.append(("reflected", scatter(t, 30, 5).mean(0)))
+    models.append(("Winn printed",velocities(t,PRINTED).mean(0)))
     for label, mu in models:
         blue, red = [np.interp(V - v + center, V, g) for v in mu]
         for ratio in (1, 0.5, 0.25):
             pulse = blue + ratio * red
             simulated = noise + pulse * (combine(z).max() / pulse.max())
-            print(
-                "weak trough count / 8192", label, ratio, int((valley(simulated) <= observed).sum())
-            )
+            weak = valley(simulated) <= observed
+            use = (V>=-100)&(V<=120)
+            pos = V[use][simulated[:,use].argmax(1)]
+            joint = int((weak & (pos>=0) & (pos<=8)).sum())
+            print("weak trough, also peak 0..8 / 8192",label,ratio,weak.sum(),joint)
+            if ratio in (1,0.25) and label in ("Poon","Silvia & Agol"):
+                assert joint == (0 if label=="Silvia & Agol" else 117 if ratio==1 else 4773)
 
 
 def verify(a):
+    winn_check()
+    assert [loc(combine(standardized(z))) for z in a["10"]] == [4]*4
     assert len(a["uv1"]) == len(a["uv2"]) == 24
     assert a["fiber"].shape == (24, 7) and a["rvs"].shape == (13, len(V))
     assert np.max(a["fiber"][:21, 3]) < 5 and 19 <= np.median(a["fiber"][:21, 4]) <= 21
@@ -704,8 +741,9 @@ def verify(a):
     x, cost, predict = experiment(a, False)
     np.testing.assert_allclose(np.diff(predict(POON)).ravel(), [115.86, 39.92, 74.35], atol=0.02)
     np.testing.assert_allclose(np.diff(predict(SILVIA)).ravel(), [85.86, 66.96, 103.81], atol=0.02)
-    np.testing.assert_allclose(np.diff(predict(WINN)).ravel(), [49.96, 80.99, 120.07], atol=0.02)
-    for ref, expected in [(WINN, 22.64), (SILVIA, 1.98), (POON, 51.80)]:
+    np.testing.assert_allclose(np.diff(predict(PRINTED)).ravel(), [49.96, 80.99, 120.07], atol=0.02)
+    np.testing.assert_allclose(np.diff(predict(WINN)).ravel(), [118.52,37.73,69.72],atol=.02)
+    for ref, expected in [(WINN, 61.64), (SILVIA, 1.98), (POON, 51.80)]:
         vals = np.array([v["fit"][2::3] for v in d.values()])
         scales = np.hypot([v["sd"][:2] for v in d.values()], 3.0)
         np.testing.assert_allclose(
