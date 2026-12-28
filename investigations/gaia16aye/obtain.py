@@ -1,0 +1,178 @@
+"""Public metadata and scans. Download to the ignored cache only."""
+
+import gzip
+import io
+import time
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+
+C = Path("../../data/cache/aye")
+
+ESA = "https://gea.esac.esa.int/"
+TARGET = "2032454944878107008"
+USED = set()
+
+
+def download(p, url, params, token, timeout=420):
+    C.mkdir(parents=True, exist_ok=True)
+    USED.add(p)
+    if not p.exists():
+        for i in range(8):
+            try:
+                r = requests.get(url, params=params, timeout=(24, timeout))
+                r.raise_for_status()
+                b = r.content
+                if (
+                    not b.startswith(b"PK")
+                    and not b.startswith(b"\x1f\x8b")
+                    and token not in b[:6000]
+                ):
+                    raise ValueError(repr(b[:250]))
+                p.write_bytes(b)
+                break
+            except Exception as e:
+                print(p.name, i, type(e).__name__, flush=True)
+                if i == 7:
+                    raise
+                time.sleep(7)
+    return p
+
+
+def data(ids, kind="EPOCH_ASTROMETRY"):
+    from hashlib import sha256
+
+    code = kind + "_" + sha256(",".join(ids).encode()).hexdigest()[:20]
+    p = download(
+        C / (code + ".bin"),
+        ESA + "data-server/data",
+        dict(
+            RETRIEVAL_TYPE=kind,
+            ID=",".join(ids),
+            RELEASE="Gaia DR4",
+            FORMAT="csv",
+            DATA_STRUCTURE="DATAMODEL_GAIA",
+            VALID_DATA="false",
+        ),
+        b"source_id",
+    )
+    b = p.read_bytes()
+    if b.startswith(b"PK"):
+        with zipfile.ZipFile(io.BytesIO(b)) as z:
+            parts = [z.read(k) for k in z.namelist() if k.endswith((".csv", ".csv.gz"))]
+    else:
+        parts = [b]
+    d = pd.concat(
+        [
+            pd.read_csv(
+                io.BytesIO(gzip.decompress(x) if x.startswith(b"\x1f\x8b") else x),
+                dtype={"source_id": str, "transit_id": str},
+            )
+            for x in parts
+        ],
+        ignore_index=True,
+    )
+    assert set(d.source_id) == set(ids)
+    return d
+
+
+def vector(x):
+    return np.asarray(str(x).strip("()").split(","), float)
+
+def catalog():
+    """Nearest 48 DR4 controls in magnitude and colour, with no fit-quality filter."""
+    f=Path("../../data/cache/field78.csv")
+    if not f.exists():
+        query="SELECT TOP 3000 g.source_id,g.ra,g.dec,g.phot_g_mean_mag,g.bp_rp,f.has_epoch_astrometry,f.has_epoch_photometry\nFROM gaiadr4.gaia_source AS g JOIN gaiadr4.all_source_flags AS f ON g.source_id=f.source_id\nWHERE g.phot_g_mean_mag BETWEEN 14.4 AND 16.4 AND\n1=CONTAINS(POINT('ICRS',g.ra,g.dec),CIRCLE('ICRS',295.00475,30.131489,0.18)) ORDER BY g.source_id"
+        f.parent.mkdir(parents=True,exist_ok=True)
+        r=requests.post(ESA+'tap-server/tap/async',data={'REQUEST':'doQuery','QUERY':query,'LANG':'ADQL','FORMAT':'csv','PHASE':'RUN'},allow_redirects=False,timeout=60)
+        r.raise_for_status()
+        url=r.headers['Location']
+        for _ in range(120):
+            phase=requests.get(url+'/phase',timeout=40)
+            phase.raise_for_status()
+            if phase.text.strip()=='COMPLETED':break
+            assert phase.text.strip() not in ('ERROR','ABORTED')
+            time.sleep(2)
+        else:raise TimeoutError(url)
+        result=requests.get(url+'/results/result',timeout=80)
+        result.raise_for_status()
+        assert result.content.startswith(b'source_id,')
+        f.write_bytes(result.content)
+    d=pd.read_csv(f,dtype={'source_id':str})
+    assert len(d)<3000
+    t=d[d.source_id==TARGET].iloc[0]
+    sel=d[d.has_epoch_astrometry & d.bp_rp.notna() & d.source_id.ne(TARGET)].copy()
+    sel['metric']=((sel.phot_g_mean_mag-t.phot_g_mean_mag)/.35)**2+((sel.bp_rp-t.bp_rp)/.25)**2
+    return sel.sort_values(["metric","source_id"]).head(48)
+BENCH="292069737612587648" # HD 9939
+def comparison():
+    from concurrent.futures import ThreadPoolExecutor
+    ids=catalog().source_id.to_list()
+    batches=[ids[k:k+4] for k in range(0,len(ids),4)]
+    with ThreadPoolExecutor(3) as pool:
+        rows=list(pool.map(data,batches))
+    return pd.concat([data([BENCH]),*rows],ignore_index=True)
+
+def compact(d,blind=False):
+    """Turn AF samples into a single astrometric visit. Do not use AGIS
+    membership as a selection on the size of the displacement.
+    """
+    out=[];lost=[]
+    assert d.transit_id.is_unique
+    for row in d.itertuples():
+        t=vector(row.obs_time_tcb)/86400e9+5197.5
+        theta=vector(row.scan_pos_angle)
+        p,ac=row.parallax_factor_al,row.parallax_factor_ac
+        ok=np.isfinite(t+theta+p+ac+row.obs_time_bary_corr)
+        ok[0]=False
+        if not blind:
+            y=vector(row.centroid_pos_al); e=vector(row.centroid_pos_error_al)
+            ok &= np.isfinite(y+e)&(e>0)
+        if ok.sum()<3:
+            lost.append(row.transit_id)
+            continue
+        ang=np.deg2rad(np.median(theta[ok]))
+        c,s=np.cos(ang),np.sin(ang)
+        sat=-np.array([[c,s],[s,-c]])@[p,ac]
+        tc=np.median(t[ok])
+        bjd=tc+row.obs_time_bary_corr/86400e9
+        record=[bjd,tc,*sat,c,s,p]
+        if not blind:
+            def center(k,y=y,e=e):
+                value=np.median(y[k])
+                sigma=max(np.median(e[k]),np.median(abs(y[k]-value))*1.4826)
+                return value,1.2533*sigma/np.sqrt(k.sum())
+            used=np.array([i.strip()=="true" for i in row.used_by_agis_al.strip("()").split(",")])&ok
+            record.extend([*center(ok),ok.sum(),used.sum(),*(center(used) if used.sum()>=3 else [0,0]),int(row.blended or row.multipeak),np.median(vector(row.gates)[ok]),np.nanmedian(vector(row.colour_factor_al)[ok]),row.g_class])
+        out.append((row.transit_id,record))
+    out.sort(key=lambda item:item[1][0])
+    return np.array([r[1] for r in out],float),[r[0] for r in out],lost
+
+def photo(ids):
+    g=data([TARGET],"EPOCH_PHOTOMETRY").set_index("transit_id")
+    return g.reindex(ids)[["g_flux","g_flux_error","bp_mag","rp_mag","g_obs_time"]].to_numpy()
+
+def field():
+    from calibration import table
+    download(C.parent/'cds78',"https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",{'-source':'J/A+A/633/A98','-out.max':30000},b'#Table')
+    d=comparison()
+    meta=catalog()
+    s,k,drop=compact(data([TARGET]),blind=True)
+    ground=table()
+    vals=dict(forecast=s,predicted_ids=np.array(k),missing=np.array(sorted(drop)),g=photo(k),
+              ground=ground[(ground[:,3]>1)&(ground[:,3]<8)],
+              roster=meta.source_id.to_numpy(dtype='U20'),
+              colours=meta[['phot_g_mean_mag','bp_rp']].to_numpy())
+    for i,name in enumerate([BENCH]+list(meta.source_id)):
+        a,_,lost=compact(d[d.source_id.eq(name)])
+        key="benchmark" if i==0 else f"field{i-1}"
+        vals[key]=a[:,:9]
+        vals[key+"_loss"]=len(lost)
+    np.savez_compressed('field.npz',**vals)
+
+if __name__=='__main__':
+    field()
