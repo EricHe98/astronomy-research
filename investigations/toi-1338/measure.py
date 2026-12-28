@@ -22,7 +22,7 @@ def unseal():
     forecast = load()
     assert len(forecast["refits"]) == 6
     meta = manifest()
-    assert not set(meta).difference(NEW).difference(range(70))
+    assert set(NEW).issubset(meta), "Missing a scheduled two-minute product"
     audit = {}
 
     def get(s):

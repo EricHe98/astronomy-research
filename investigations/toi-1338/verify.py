@@ -1,0 +1,158 @@
+"""Offline checks of the two timing tests, ground profiles and model scores."""
+
+import argparse
+import hashlib
+from pathlib import Path
+
+import numpy as np
+from scipy.special import ndtr
+
+from calibrate import TABLE, concise
+from forecast import RADII, VALID, ph_errors
+from ground import GROUPS, compare
+from score import PUB_ERR, PUBLISHED, ensemble, evaluate, likelihood, load, power
+from transits import ALL_CENTERS, ALL_SECTORS, fit
+
+FROZEN = "709f37beb79f2c11376122fbaec59042c8c84775b9e1be805975697502b34cae"
+
+
+def measurements(ref, test):
+    stamps = np.load("windows.npz")
+    old = ref["calibration"]
+    n = 0
+    for i, s in enumerate(ALL_SECTORS):
+        values = (old if i < 10 else test)[str(s)]["fits"]
+        raw = stamps[f"{s}_sap"]
+        assert np.all(abs(raw[0] - ALL_CENTERS[i]) < 0.81)
+        assert np.all(np.diff(raw[0]) > 0)
+        for k, expected in values.items():
+            options = {
+                "linear": {"degree": 1},
+                "symmetric": {"asym": False},
+                "short": {"span": 0.65},
+                "sky": {"sky": True},
+            }.get(k, {})
+            a = stamps[f"{s}_pdc"] if k == "pdc" else raw
+            if k == "strict":
+                a = a[:, a[4] == 0]
+            result = concise(fit(a, i, **options), i)
+            if expected is None:
+                assert result is None
+                continue
+            assert result["hit"] == expected["hit"], (s, k, result)
+            assert result["n"] == expected["n"]
+            for var, tol in [("mid", 0.00008), ("h", 0.006), ("depth", 0.006), ("score", 0.01)]:
+                assert abs(result[var] - expected[var]) < tol, (
+                    s,
+                    k,
+                    var,
+                    result[var],
+                    expected[var],
+                )
+        assert values["sap"]["hit"] == (s != 30)
+        if i in VALID:
+            assert abs(values["sap"]["mid"] - TABLE[i, 0]) * 1440 < 12
+            n += 1
+        if i >= 10:
+            frame = test["audit"]["pixel"][str(s)]
+            assert np.linalg.norm(frame["shift"]) < 0.23
+            assert abs(frame["profile"]["mid"] - values["sap"]["mid"]) * 1440 < 8
+    assert n == 9
+    trials = [t for r in old.values() for t in r["trials"]]
+    assert len(trials) == 135 and sum(t["recovery"]["hit"] for t in trials) == 114
+    assert not any(t["null"]["hit"] for t in trials)
+    peers = [k for r in old.values() for k in r["field"].values()]
+    assert len(peers) == 90 and not any(k and k["hit"] for k in peers)
+    later = [c["result"] for s in ALL_SECTORS[10:] for c in test[str(s)]["field"].values()]
+    assert len(later) == 40 and sum(bool(r and r["hit"]) for r in later) == 1
+    assert test["96"]["field"]["s96_260076490"]["result"]["hit"]
+    residuals = [x[3] for x in test["audit"]["stellar"] if x[1] == "A"]
+    assert len(residuals) == 7 and 1 < max(abs(np.array(residuals))) < 1.04
+
+
+def decisions(ref, test):
+    fits = [test[str(s)]["fits"] for s in ALL_SECTORS[-4:]]
+    y = (np.array([f["sap"]["mid"] for f in fits]) - np.r_[PUBLISHED, 4025.5927]) * 1440
+    err = np.array([ph_errors(f, i)[0] for i, f in enumerate(fits, 10)])
+    np.testing.assert_allclose(y, [34.48, 57.95, 46.24, 55.59], atol=0.01)
+    np.testing.assert_allclose(err, [8.4, 8.4, 32.49, 8.4], atol=0.01)
+    z = y / np.sqrt(err**2 + 16 + np.r_[PUB_ERR, 1440 * 0.0159] ** 2)
+    np.testing.assert_allclose(z, [1.956, 2.738, 1.100, 2.249], atol=0.001)
+    p = 2 * ndtr(-z)
+    assert np.array_equal(p[:3] * 3 < 0.05, [False, True, False]) and 0.024 < p[1] * 4 < 0.025
+    assert len(ref["rv"]) == 184 and sum(not r[-1] for r in ref["rv"]) == 161
+    assert sum(r[4] for b in ref["refits"] for r in b) == 156
+    revised = {**ref, "refits": test["audit"]["retried"]}
+    assert sum(r[4] for b in revised["refits"] for r in b) == 192
+    C = np.diag(err[:3] ** 2) + 16
+    for r in (ref, revised):
+        for v in range(3):
+            forecasts = ensemble(r, v)
+            modes = []
+            for ix in [[0, 1, 2], [1, 2], [0, 2], [0, 1]]:
+                scores = np.array([likelihood(y[:3], mu, c + C, ix) for mu, c in forecasts])
+                modes.append(np.argmin(scores))
+            assert modes == ([1, 0, 1, 1] if v < 2 else [0, 0, 0, 0])
+    m = test["audit"]["updated"]
+    assert len(m) == 9 and all(z["ok"] for z in m)
+    assert min(z["cost"][0] for z in m[6:]) > 56
+    assert max(z["cost"][0] for z in m[:6]) < 15
+    print("Physical fits by event, min–max center and union of ±2 local errors (BTJD)")
+    for i in range(4):
+        t = np.array([z["centers"][i] for z in m[:6]])
+        w = np.array([z["err"][i] for z in m[:6]]) / 720
+        print(np.round([t.min(), t.max(), (t - w).min(), (t + w).max()], 5))
+    power(ref)
+    evaluate(ref, test)
+
+
+def ground_test(test):
+    assert [len(v) for v in test["ground"]["visits"]] == [133, 180, 124, 162, 204]
+    for mode in ["constant", "linear", "quadratic", "supplied"]:
+        march = compare(test, [2], 1, mode)
+        dec = compare(test, GROUPS[2], 2, mode)
+        assert march[0] > 6 and dec[0] > 9 and 58 <= dec[4] <= 66
+        for id in (3, 4):
+            assert compare(test, [id], 2, mode)[0] > 0
+        print("LCO", mode, "March and December gains", np.round([march[0], dec[0]], 2))
+        if mode == "linear":
+            np.testing.assert_allclose([march[0], dec[0], dec[1]], [6.66, 9.43, 8.17], atol=0.02)
+    assert 2.45 < compare(test, [3, 4], 2, red=1.0)[0] < 2.55
+    assert compare(test, [0, 1], 0, "linear")[4] == 42
+
+
+def orbits(ref, test):
+    from forecast import FUTURE, fast, problem
+    from score import december
+    from sky import refine
+
+    for row in ref["fits"] + ref["no_outer"]:
+        j = ["joint", "ESPRESSO", "HARPS"].index(row["family"])
+        pred, blocks, *_ = problem(j, row["train"], row["wide"], row["jitter"], row["outer"])
+        x = np.array(row["x"])
+        np.testing.assert_allclose(pred(x, 0.11)[0], row["t"], atol=1e-6, rtol=0)
+        np.testing.assert_allclose([z @ z for z in blocks(x)], row["chi"], atol=0.02)
+    for row in test["audit"]["updated"]:
+        j = row["j"]
+        a = np.array(row["params"])
+        centers = refine(fast(a, 0.11), a, FUTURE, RADII[j])[:, 0]
+        np.testing.assert_allclose(centers, row["centers"], atol=1e-6, rtol=0)
+    q = december(ref, test)
+    np.testing.assert_allclose(
+        [r[4] for r in q], [34.68, 60.22, 35.01, 22.43, 61.43, 25.04], atol=0.1
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--orbits", action="store_true")
+    opt = p.parse_args()
+    assert hashlib.sha256(Path("prediction.json.gz").read_bytes()).hexdigest() == FROZEN
+    ref = load()
+    test = load("test.json.gz")
+    measurements(ref, test)
+    decisions(ref, test)
+    ground_test(test)
+    if opt.orbits:
+        orbits(ref, test)
+    print("PASS — 14 TESS windows, 5 LCO series, archive controls and forecast checks")

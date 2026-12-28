@@ -154,18 +154,6 @@ def freeze():
     dump("prediction.json.gz", info)
 
 
-if __name__ == "__main__":
-    import sys
-
-    if "--freeze" in sys.argv:
-        freeze()
-    else:
-        ref = load()
-        power(ref)
-        if Path("test.json.gz").exists():
-            evaluate(ref, load("test.json.gz"))
-
-
 def december(ref, results):
     """Separate late extension. Propagate unmodified old fits, with and without
     conditioning on the newly timed first three events. No S98 flux used.
@@ -205,3 +193,15 @@ def december(ref, results):
                 NAMES[j], variant, "old and conditional", np.round(items[-1][2:], 2), flush=True
             )
     return items
+
+
+if __name__ == "__main__":
+    import sys
+
+    if "--freeze" in sys.argv:
+        freeze()
+    else:
+        ref = load()
+        power(ref)
+        if Path("test.json.gz").exists():
+            evaluate(ref, load("test.json.gz"))
