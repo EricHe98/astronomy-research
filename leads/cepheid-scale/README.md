@@ -39,7 +39,7 @@ We use the [eclipsing-binary calibration](https://arxiv.org/abs/2308.01374) with
 | Relative orbital semimajor axis | 2.45 AU | 2.56 AU |
 | Predicted companion velocity amplitude | 29.6 km/s | 31.9 km/s |
 
-**Error budget.** Tilt alone gives about ±0.34 Suns at the hotter solution. The 0.037 dex scatter in the temperature-to-mass relation alone gives −0.86/+1.00 Suns. We propagate that scatter, 500 or 629 K temperature uncertainty, orbital-element errors and the larger of formal or grouped tilt errors. The envelope also shifts the tilt by the largest benchmark discrepancy. It is a stress test with no assigned probability. Dropping the youth adjustment alone raises the hotter estimate to 6.46 Suns. This precision cannot settle a 10% stellar-evolution discrepancy or recalibrate the distance scale.
+**Error budget.** Tilt alone gives about ±0.34 Suns at the hotter solution. The 0.037 dex scatter in the temperature-to-mass relation alone gives −0.86/+1.00 Suns. We propagate that scatter, 500 or 629 K temperature uncertainty, orbital-element errors and the larger of formal or grouped tilt errors. The envelope also shifts the tilt by the largest benchmark discrepancy. It is a stress test with no assigned probability. Dropping the youth adjustment alone raises the hotter estimate to 6.48 Suns. This precision cannot settle a 10% stellar-evolution discrepancy or recalibrate the distance scale.
 
 ## Methods and checks
 
@@ -47,7 +47,7 @@ We use the [eclipsing-binary calibration](https://arxiv.org/abs/2308.01374) with
 
 **The failed comparison.** Adding the orbit lowers χ² from 869.54 to 41.49 for FN Vel. Among [all 24 controls](controls.csv), four beat the threshold of 25 and two exceed FN Vel's improvement of 828.05. They have published 1,719 and 464 d orbits. The latter peaks at 472.29 d on 60 accepted visits but at 1,437 d using all 106. Its residual χ² at the target clock remains 3,063. In hindsight the fitted orbit removes 95% of FN Vel's residual power versus at most 33.5% for any control. This comparison explains the failure and cannot turn it into a pass. Only 299 of 336 injected orbits recover tilt within 10°.
 
-**Gaia rejected a joint solution.** The orbit flag 54606145481867264 sets bits 49, 54 and 55 (ASTRO_SPECTRO_TRIED, COMBINATION_REJECTED_BAD_F2, COMBINATION_FAILED). We use the astrometric solution and check the velocities separately. There is no multiple-orbit entry, supplementary two-body, acceleration or mass entry, or populated orbital RV solution in `vari_cepheid`.
+**Gaia rejected a joint solution.** The orbit flag 54606145481867264 sets bits 49, 54 and 55 (COMBINATION_REJECTED_BAD_F2, ASTRO_SPECTRO_TRIED, COMBINATION_FAILED). We use the astrometric solution and check the velocities separately. There is no multiple-orbit entry, supplementary two-body, acceleration or mass entry, or populated orbital RV solution in `vari_cepheid`.
 
 **A different observable.** At the known spectroscopic phase, fit a constant and four harmonics of the 5.32417 d pulsation to the Gaia velocities. Allowing two orbital components lowers χ² from 4,050 to 22.86 for 21 remaining degrees of freedom. Fixing the orbital velocity to the ground prediction gives 22.97 for 23. Leaving out each of ten semesters in turn and predicting the missing velocities gives 1.57 km/s RMS, against 21.97 with pulsation alone. Gaia observes the bright star. This does not measure the hot companion's velocity.
 
