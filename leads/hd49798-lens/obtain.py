@@ -15,6 +15,7 @@ SAMPLES = {
     "lens": (382044802, list(range(1, 14))),
     "early": (TIC, [6, 7]),
     "reserve": (TIC, [33, 34]),
+    "fast": (TIC, [33, 34]),
 }
 
 
@@ -88,7 +89,7 @@ def file(tic, n, names, suffix="_lc.fits", fast=False):
         s for s in names if f"-s{n:04d}-{tic:016d}-" in s and s.endswith("-" + tail)
     ]
     assert len(choices) == 1, (tic, n, choices)
-    name = choices[0] + suffix
+    name = choices[0] + (suffix.replace("_", "-", 1) if fast else suffix)
     return retrieve(
         name,
         "https://mast.stsci.edu/api/v0.1/Download/file/",
@@ -97,17 +98,17 @@ def file(tic, n, names, suffix="_lc.fits", fast=False):
     )
 
 
-def one(tic, n, names):
+def one(tic, n, names, fast=False):
     from astropy.io import fits
 
-    p = file(tic, n, names)
+    p = file(tic, n, names, fast=fast)
     with fits.open(p, memmap=False) as h:
         assert h[0].header["SECTOR"] == n and h[0].header["TICID"] == tic
         meta = h[1].header
         assert (
             meta["TIMESYS"] == "TDB"
             and meta["BJDREFI"] == 2457000
-            and abs(meta["TIMEDEL"] * 86400 - 120) < 1
+            and abs(meta["TIMEDEL"] * 86400 - (20 if fast else 120)) < 1
         )
         a = h[1].data
         ok = (
@@ -148,7 +149,7 @@ def pack(key):
     tic, sectors = SAMPLES[key]
     names = products(tic)
     with ThreadPoolExecutor(4) as pool:
-        out = list(pool.map(lambda n: one(tic, n, names), sectors))
+        out = list(pool.map(lambda n: one(tic, n, names, key == "fast"), sectors))
     return {
         f"{s}_{name}": a
         for s, d in zip(sectors, out, strict=True)
@@ -169,11 +170,65 @@ def curves(z, key, kind="pdc"):
     return ans
 
 
+def packet():
+    """Normalized photometry only. Keep independently generated cutouts outside Git."""
+    import hashlib
+
+    out = {}
+    for key in SAMPLES:
+        series = pack(key)
+        for name, a in series.items():
+            if name.endswith("sap") and key in ("planet", "lens", "fast"):
+                continue
+            out[key + "_" + name] = a
+    from frames import images
+
+    out.update(images(read(out, ["early", "reserve"])))
+    for path in sorted(C.glob("tess*.fits")):
+        if str(TIC) in path.name or any(
+            str(item) in path.name for item in [333657795, 382044802]
+        ):
+            out["file_" + path.name] = np.array(
+                hashlib.sha256(path.read_bytes()).hexdigest()
+            )
+    return out
+
+
+def read(packet, keys, kind="pdc"):
+    out = {}
+    for key in keys:
+        prefix = key + "_"
+        subset = {
+            k[len(prefix) :]: v for k, v in packet.items() if k.startswith(prefix)
+        }
+        out.update(curves(subset, key, kind))
+    return out
+
+
+def source_check(write=False):
+    f = Path("photometry.npz")
+    new = packet()
+    if write:
+        with f.open("xb") as h:
+            np.savez_compressed(h, **new)
+    with np.load(f) as z:
+        for k in z:
+            v = new[k]
+            if k.startswith("file_"):
+                if v != z[k]:
+                    print("file bytes changed, checking arrays separately", k)
+            elif v.dtype.kind in "iub":
+                np.testing.assert_array_equal(z[k], v, err_msg=k)
+            elif v.dtype.kind in "US":
+                assert z[k] == v, k
+            else:
+                np.testing.assert_allclose(z[k], v, atol=2.0e-5, rtol=1.0e-6, err_msg=k)
+    print("Re-extraction passed")
+
+
 if __name__ == "__main__":
     import argparse
 
     p = argparse.ArgumentParser()
-    p.add_argument("sample", choices=list(SAMPLES))
-    k = p.parse_args().sample
-    a = pack(k)
-    np.savez_compressed(C / (k + ".npz"), **a)
+    p.add_argument("--write", action="store_true")
+    source_check(p.parse_args().write)

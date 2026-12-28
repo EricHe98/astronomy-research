@@ -49,3 +49,66 @@ S33 and S34 give +253 and +90 ppm over 15 events each. The pooled reserved signa
 Retrospective check on these data only so far. Fit each contact independently as a step plus a local slope, requiring 65% coverage on either side and retaining complete pairs. Across half-windows 10, 15, 20, 25 and 30 min the mean of the two signed jumps is +155, +130, +170, +186 and +168 ppm. At 25 min it is +200 ppm entering and +172 ppm leaving (sign reversed on exit). This is a check on sharp edges in the same photons. No additional detection count.
 
 **Remaining independent prediction.** Use MAST TESSCut 15×15 fields for S61 and S87. Use a fixed 3.2 pixel circular aperture about the target WCS with the outer pixels (r ≥ 5.5) as a median sky estimate. Adopt quality zero, finite, positive total flux. If crowding or scattered light is severe report it. No choice by the pulse score. Check radii 2.5 and 4 pixels and fit source positions. Apply the original fixed analysis and 25 min edge check without tuning, no delay adjustment from earlier observations. At cycles ~500–1,000 the period error alone is ~4–9 minutes, so also report shifts about the ephemeris. Separately refit the 120 s and 20 s products and use S33/34 to test the extraction on known photometry. Positive confirmation strengthens a candidate. Neither those checks nor these follow-up sectors can reverse the original gate failure.
+
+## Retrospective audit and disposition · 28 December 2026
+
+**Suggestive lead.** The independent X-ray phase, repeat in the second pair and two sharp edges warrant a new observation. The two strength gates still fail. The positive rise in the reserved pair is compatible with a real pulse and with unlucky sampling of stellar structure. Every analysis below uses the original clock or is labeled as a sensitivity check.
+
+### Coverage and timing
+
+| Sector | Cycles with centers between retained endpoints | Rejected for coverage | Primary / SAP (ppm) |
+|---|---|---|---:|
+| 6 | −464 to −451 | none | +247 / +206 |
+| 7 | −449 to −434 | −442 | +175 / +191 |
+| 33 | 10 to 26 | 18, 26 | +253 / +254 |
+| 34 | 28 to 43 | 35 | +90 / +111 |
+
+The 63 centers exclude inter-sector gaps, including −450 and 27. The verifier prints before, inside and after counts and the disposition of each center. Omitting whole sectors gives 169–225 ppm. Adjacent differences imply 484–492 ppm single-cadence noise, but the uncertainty is governed by block scatter. The last reserved half-sector deletion leaves +272 ppm versus +101 dropping the latter half of S33. With few windows left, the rotation nuisance fit itself becomes less stable.
+
+At elapsed cycle n the approximate timing scale in days is hypot(0.001, 0.000006 × (n + 0.25)), ignoring unknown covariance. About 4.3 min in S6, 1.5 min in S34, 12.5 min in January 2027. A contemporary X-ray epoch would help. Use several hours including baseline on both sides and extend the scheduled coverage by at least half an hour on each side of the predicted window. Orbital travel time is of order 18 s. Small eccentricity can shift conjunction relative to half an orbit by ~2 P e cos(ω)/π, or 1.4 min at e cos(ω) = 0.001. Perturbing the period by −6 or +6 microdays gives +174 or +156 ppm. Moving all centers by −10, −5, +5 and +10 min gives +67, +139, +137 and +75 ppm.
+
+The reported X-ray totality is shorter than first-to-last contact. [Mereghetti et al.](https://arxiv.org/abs/1304.1653) discuss an extended emitter and [Krtička et al.](https://arxiv.org/abs/1909.12631) discuss wind absorption. Holding mass, projected axis and stellar radius fixed, using 4,311, 4,836 and 5,361 s for a point crossing implies inclinations 84.49°, 85.33° and 86.50°. A simulated white dwarf gives +108, +109 and +110 ppm in its corresponding box but +108, +71 and +31 ppm in the frozen short box. The duration agreement is interesting, yet its mapping to the optical limb is uncertain.
+
+### What the controls mean
+
+Across the original 150 surviving phase offsets, no pooled amplitude exceeds +142 ppm. The same-phase rank is 1 of 151 including the target. With independent choices of offsets by sector the counts at or above the measurement are 0, 2 and 0 out of 32,768 for early, reserved and pooled data. Maximizing over each possible sector event count gives absolute upper bounds of +208.7, +184.6 and +196.2 ppm, respectively. The early zero count is mathematically forced. The pooled statistic approaches its support limit. Neither randomization samples an unknown coherent orbital feature. No quoted tail probability follows.
+
+For each control phase, add the finite-source white-dwarf waveform at that phase to the actual four sectors, repeat every half-sector deletion and keep the unmodified phase scatter as a minimum uncertainty. Median estimator response +107.54 ppm (range +107.34 to +107.79). Of 150 trials, 149 are positive, seven reach the observed amplitude and seven pass the four-scale cut. Zero pass that cut before injection. The expected physical signal is therefore difficult to establish here even if present.
+
+### Could a variable surface or irradiation do this?
+
+The tenth rotation harmonic and eleventh orbital harmonic have frequencies of 7.124 and 7.107 cycles/d. The beat takes 62 d, longer than either pair. Replacing the cubic with degree 2 or 4 gives +183 or +191 ppm, allowing 16 rotation terms +188, and extending each window to ±2 durations +173. Omitting rotation gives +176 overall but the sign flips in S34. Jointly fitting the whole sector with independent two-day quadratics, a linearly evolving 16-harmonic rotation series, a finite-source pulse and 4, 8, 15, 20 and 30 orbital harmonics gives 1.71, 1.35, 1.67, 1.80 and 1.68 times the white-dwarf prediction. Off-phase scatter spans 0.44–0.50 in those units. At order 8 S34 alone is negative. A flexible stellar model can absorb real pulses or leave unmodeled harmonics.
+
+The 25 min contact test uses 58 complete pairs. Entering and exiting signed jumps are +134/+266 ppm early and +263/+85 reserved. The largest two-edge mean away from conjunction is +104 ppm pooled, with 40 ppm scatter. Width was explored after seeing the data. The reserve free-fit gain of 19.94 at −12 min and 48 min barely improves on 17.87 at 0 and 72. These are nominal reductions in squared residuals scaled by adjacent differences, without a trials or covariance correction.
+
+Rigoselli et al. give X-ray luminosity ~1.3 × 10³² erg/s. The star intercepts ~0.5%, or ~4 × 10⁻⁸ of its ~4,400 solar luminosities, for isotropic irradiation and complete absorption. This bolometric argument disfavors simple heating as the cause of a narrow jump. It does not model the optical spectrum, directed radiation, the accretion flow or rotating surface structures.
+
+### Pixels and later visits
+
+The 20 s S33/34 products give +196/+65 ppm, pooled +129 ± 76 over 31 windows, and +167/+57 ppm signed contact jumps. The 600 s full-frame extraction gives +218/+35 ppm. Both reuse earlier photons. In S61, the source center falls at CCD row 2049.95 beyond the active row 2048. The median aperture sees 3,416 electrons/s versus ~66,000 in S33/34. At 3.2 pixels the fit gives +53 ± 636 ppm, and apertures 2.5 and 4 give −370 and +184. Moving the center by ±10 min gives +910 and −289. Contacts give −87 and −517 ppm. In S87 the nominal center is at row 2055.16 and the aperture has no stellar data. These are failed coverage checks.
+
+For the four 120 s target pixel products regress each pixel on quadratic pointing corrections and four orbital harmonics together. Remove the pointing part. Apply the original projected pulse weights pixel by pixel. Shift the positive map of the ellipsoidal term within 2.6 pixels as an empirical image template. Compare single-source models using the covariance of 150 off-phase maps, shrunk 20% toward its diagonal. Use a nonnegative amplitude common to all sectors or one per sector. The scores are reductions of a weighted sum of squares. The covariance and template are estimated from the data and the template can include a rotating or blended component.
+
+| Template offset from target | Fitted ppm | Common gain | Free gain |
+|---|---:|---:|---:|
+| Target | 156 | 30.7 | 43.1 |
+| 37.3″ variable | 1 | 0.01 | 3.6 |
+| ~70″ | 29 | 10.2 | 17.6 |
+| ~66″ | 8 | 1.7 | 9.3 |
+| 23.0″ | 71 | 23.5 | 50.5 |
+| 19.8″ | 44 | 8.2 | 18.0 |
+| 6.1″ | 124 | 24.1 | 38.6 |
+| 4.5″ | 146 | 30.7 | 41.7 |
+| 3.8″ | 140 | 26.6 | 41.9 |
+
+At 5% shrinkage even the common gains are 43.8 vs 42.9 for target and 23″ neighbor. Its Gaia DR3 RP magnitude is 15.07 vs 8.49. A 190 ppm total rise would take roughly an 8% intrinsic change if both stars contributed all their RP light. TESS has a different bandpass and aperture losses. These specific rival positions do not exhaust possible blends. The DR4 37″ variable and HD 49798 each have only one G transit inside the predicted foreground window. Gaia cannot verify this pulse.
+
+### Priority is unresolved
+
+Searched 28 December by HD 49798, HD49798, RX J0648.0−4418, RXJ0648, TIC 170203297, Gaia 5562023884304074240 and position 102.01955°, −44.31620°. VizieR [VSX 235261](https://www.aavso.org/vsx/index.php?view=detail.top&oid=235261) already lists HMXB+ELL and 1.54764 d. Use the newer X-ray ephemeris. Gaia DR4 lists variability, RUWE 0.772. Checked the [indexed SIMBAD identification](https://simbad.idia.ac.za/simbad/sim-id?Ident=%40934296&Name=HD++49798&submit=submit), but direct history access failed and OpenAlex kept returning HTTP 429.
+
+Mereghetti et al. (2011) also searched for optical pulsations at the spin period, a different test. The arXiv name search returned 28 records. Reviewed the X-ray [timing](https://arxiv.org/abs/1105.6227), [spin-up](https://arxiv.org/abs/1603.01505), eclipse and NICER papers, wind and atmosphere studies, 2024 review and [Jeffery & Ramsay](https://arxiv.org/abs/2609.02314), including the optical null and Schaffenroth et al. in preparation. The same TESS light was already studied. No comparable published narrow positive-pulse fit was identified in the material retrieved. The star is a persistent source with no reported major X-ray luminosity change across ~30 years in Rigoselli et al. A full optical outburst history remains unverified.
+
+Repeated name and self-lensing searches over 28 November–28 December. Recent arXiv hits included [Kawahara et al.](https://arxiv.org/abs/2612.16695) and [Rowan](https://arxiv.org/abs/2612.19298) on other targets. The Zenodo name hit was an [evolution calculation](https://doi.org/10.5281/zenodo.2598588). Checked the 21 recent name or self-lensing results, with no direct match to this measurement. Unavailable work prevents any priority claim.
+
+A short observational note would need an independent optical light curve through multiple predicted contacts and a better treatment of the wind and surface map. An accurate null below the predicted range with contemporaneous timing would challenge this interpretation. A variable signal tied to spin phase, wavelength or a different source would redirect it.

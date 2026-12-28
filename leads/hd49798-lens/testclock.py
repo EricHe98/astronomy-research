@@ -10,10 +10,10 @@ def offsets():
     return x[abs((x + 0.25) % 0.5 - 0.25) > 2 * W / P] * P
 
 
-def analyze(curves, **kw):
+def analyze(curves):
     phases = np.r_[0, offsets()]
     scores = np.array(
-        [[fit(curve, T0 + off, **kw) for curve in curves.values()] for off in phases]
+        [[fit(curve, T0 + off) for curve in curves.values()] for off in phases]
     )
     estimates = combine(scores)
     ids = list(curves)
@@ -30,7 +30,7 @@ def analyze(curves, **kw):
             if not drop:
                 continue
             z = scores[0].copy()
-            z[j] = fit(curve, drop=drop, **kw)
+            z[j] = fit(curve, drop=drop)
             leave.append(combine(z))
             blocks.append((s, drop))
     g = len(leave)
@@ -78,24 +78,3 @@ def show(curves, res):
         "phase null summaries",
         np.round(np.percentile(res["null"], [0, 16, 50, 84, 100]), 2),
     )
-
-
-if __name__ == "__main__":
-    import sys
-
-    from obtain import C, curves
-
-    z = {}
-    for key in sys.argv[1:]:
-        with np.load(C / (key + ".npz")) as d:
-            z.update(curves(d, key))
-    show(z, analyze(z))
-    for kw in [
-        {"rot": 0},
-        {"rot": 16},
-        {"rot": 11, "span": 2},
-        {"rot": 11, "order": 2},
-        {"rot": 11, "order": 4},
-    ]:
-        print(kw, np.round([fit(a, **kw)[0] for a in z.values()], 2))
-    print("opposite", np.round([fit(a, T0 + P / 2)[0] for a in z.values()], 2))

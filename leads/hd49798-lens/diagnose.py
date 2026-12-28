@@ -76,3 +76,65 @@ def edge(z, width=25, epoch=T0):
             if len(v) == 2:
                 data.append([s, n, *v])
     return np.array(data)
+
+
+def orbital_fit(curves, order):
+    """Retrospective whole-sector fit. Let all 16 rotation terms drift linearly."""
+    from physics import predict, profile
+    from pulse import SPIN, P
+    from testclock import offsets
+
+    phases = np.r_[0, P / 2, offsets()]
+    numerator, denominator = [], []
+    template = profile()
+    for t, y, dt in curves.values():
+        assert abs(dt * 86400 - 120) < 0.01
+        v = t - t.mean()
+        m = harmonics(t, SPIN, 16)
+        x = [harmonics(t, P, order), m, m * (v / np.ptp(t))[:, None]]
+        chunk = np.floor((t - t.min()) / 2)
+        for k in np.unique(chunk):
+            g = chunk == k
+            x.append(g[:, None] * np.vander(t - t[g].mean(), 3))
+        q, s, _ = np.linalg.svd(np.column_stack(x), full_matrices=False)
+        q = q[:, s > s[0] * 1e-8]
+        h = np.column_stack([predict(t, template, T0 + d) for d in phases])
+        r = h - q @ (q.T @ h)
+        numerator.append((y - q @ (q.T @ y)) @ r)
+        denominator.append(np.sum(r * r, axis=0))
+    return np.sum(numerator, axis=0) / np.sum(denominator, axis=0), np.array(
+        numerator
+    ) / denominator
+
+
+def phase_injections(curves):
+    """Place a finite-source lens on the actual, untouched off-phase backgrounds.
+    Refit after each block deletion. The off-phase scale always comes from real data.
+    """
+    from physics import predict, profile
+    from pulse import combine, fit
+    from testclock import offsets
+
+    template = profile()
+    rows = []
+    for off in offsets():
+        epoch = T0 + off
+        scores = []
+        omitted = []
+        for j, (t, y, dt) in enumerate(curves.values()):
+            signal = predict(t, template, epoch)
+            trials = [(t, y, dt), (t, y + signal, dt)]
+            scores.append([fit(q, epoch) for q in trials])
+            crossings = [(n, c) for n, c, *_, ok in events(t, dt, t0=epoch) if ok]
+            for side in [True, False]:
+                drop = [n for n, c in crossings if (c < t[[0, -1]].mean()) == side]
+                if drop:
+                    omitted.append((j, [fit(q, epoch, drop=drop) for q in trials]))
+        a = np.array(scores).transpose(1, 0, 2)
+        temp = np.tile(a, (len(omitted), 1, 1, 1))
+        for i, (j, s) in enumerate(omitted):
+            temp[i, :, j] = s
+        rows.append(
+            [combine(a), np.std(combine(temp), axis=0) * np.sqrt(len(omitted) - 1)]
+        )
+    return np.stack(rows)

@@ -94,22 +94,3 @@ def calibrate(curves, p, d, sign, split):
         off = good & (abs((grid - grid[i] + 0.5 * p) % p - 0.5 * p) > 2 * d)
         out.append([grid[i], vals[i], np.std(vals[off]), w[i, :, 1].sum()])
     return np.array(out)
-
-
-if __name__ == "__main__":
-    from obtain import C, curves
-
-    for key, p, d, sign, split in [
-        ("planet", 0.926118, 0.0525, -1, 1),
-        ("lens", 21.705295, 0.25, 1, 6),
-    ]:
-        with np.load(C / (key + ".npz")) as z:
-            res = calibrate(curves(z, key), p, d, sign, split)
-        print(key, "BTJD mod P, amplitude, off-phase std, count", res)
-        c, a, b, n = res[-1]
-        print(
-            "split separation in widths",
-            abs((res[0, 0] - res[1, 0] + p / 2) % p - p / 2) / d,
-            "strength",
-            a * sign / b,
-        )
