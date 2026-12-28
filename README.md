@@ -50,6 +50,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Timing result | What survived | Why it stopped |
 |---|---|---|
+| [Gaia22ayj](negative-results/gaia22ayj-clock/README.md) | **Suggestive** simultaneous 0.92−3.09 µm pulse contrast. | Both planned long-wave gates failed. The contrast needs new exposures. |
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
 | Survey | What was tested | Why it stopped |
