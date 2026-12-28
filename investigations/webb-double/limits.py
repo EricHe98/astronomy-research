@@ -105,13 +105,13 @@ def local(x, spec=A):
     )
 
 
-def empirical(a, controls, group=True):
+def empirical(a, controls, group=True, spec=A):
     rows = []
     for j, u in enumerate([a, *controls]):
         x = select(u)
         if group:
             x = unique_visits(x)
-        y = fit_orbit(x, des(x))[0]
+        y = fit_orbit(x, des(x, spec))[0]
         rows.append([len(u), len(x), y[5] + y[0], y[5], y[5] / (y[5] + y[0]), y[2], y[3]])
     return np.asarray(rows)
 
@@ -219,17 +219,17 @@ def profile(x, proj, frac, inc, spec=A, nuis=None):
     z = m - Q @ (Q.T @ m)
     G = z.T @ z
 
-    def loss(node):
+    def loss(node, return_pi=False):
         c = coefficients(np.asarray(node), inc) * frac * proj / np.sin(inc * RAD)
         k = np.concatenate([np.ones(c.shape[:-1] + (1,)), c], axis=-1)
         p = np.maximum(0, k @ G[1:, 0]) / np.sum((k @ G[1:, 1:]) * k, axis=-1)
-        return G[0, 0] - p * (k @ G[1:, 0])
+        return p if return_pi else G[0, 0] - p * (k @ G[1:, 0])
 
     grid = np.arange(0.0, 360.0, 2.0)
     h = grid[np.argmin(loss(grid))]
     res = minimize_scalar(loss, bounds=(h - 2, h + 2), method="bounded")
     assert res.success
-    return res.fun, res.x % 360
+    return res.fun, res.x % 360, loss(res.x, True)
 
 
 def decomposition(x, grid, q=0.818, mass=4.0, spec=A, nuis=None):
@@ -239,10 +239,56 @@ def decomposition(x, grid, q=0.818, mass=4.0, spec=A, nuis=None):
     proj = 435.5 / LIGHT_AU
     rel = (mass * (P / 365.25) ** 2) ** (1 / 3)
     inc = np.degrees(np.arcsin(proj / rel))
-    atmosphere_data = atmosphere(grid, q, exact=(q == 0.818))
+    atmosphere_data = atmosphere(grid, q, exact=np.isclose(q, 0.818, rtol=0, atol=1e-10))
     diff = abs(atmosphere_data[2] - atmosphere_data[3])
-    score, node, tilt = min((*profile(x, proj, diff, i, spec, nuis), i) for i in (inc, 180.0 - inc))
-    return np.r_[atmosphere_data, rel, tilt, diff * rel * 8.3684, score, node]
+    score, node, pi, tilt = min(
+        (*profile(x, proj, diff, i, spec, nuis), i) for i in (inc, 180.0 - inc)
+    )
+    return np.r_[atmosphere_data, rel, tilt, diff * rel * pi, score, node, pi]
+
+
+def projected_example(x, m):
+    # Compare all curves with the same single-star plate removed. Preserve
+    # the parallax displacement required by the constrained physical model.
+    X = plate(x) / x[:, 4, None]
+    W = des(x) / x[:, 4, None]
+    q = np.linalg.qr(X[:, :4])[0]
+    signal = W @ (coefficients(m[10], m[7]) * m[8]) + X[:, 4] * m[11]
+    y = x[:, 3] / x[:, 4]
+    delta = y - signal
+    residual = delta - q @ (q.T @ delta)
+    np.testing.assert_allclose(residual @ residual, m[9], atol=0.001)
+    return (linear(x, des(x))[0] - residual) * x[:, 4]
+
+
+def envelope(x, preds, short=None, acc=False):
+    # Keep each timing solution's delay ratio and bound together.
+    t = stress(x, preds, short, acc)
+    q = preds[:, 4] / preds[:, 5]
+    mu = q / (1 + q)
+    return np.c_[q, mu - t[:, 3], mu + t[:, 3]]
+
+
+def ir_scale(q, beta):
+    """Qualitative colour-curvature scaling anchored to Lv, not synthetic JWST flux."""
+    from scipy.optimize import minimize_scalar
+
+    def curvature(r, b):
+        t = 9010 * r ** (np.log(7690 / 9010) / np.log(0.818))
+
+        def normalized(l, temp):
+            return np.expm1(14388 / (0.58 * temp)) / np.expm1(14388 / (l * temp))
+
+        def ratio(l, temp):
+            return ((1 - b) * normalized(l, 9010) + b * normalized(l, t)) / normalized(l, temp)
+
+        optical = np.linspace(0.35, 1, 200)
+        temp = minimize_scalar(
+            lambda u: np.mean((ratio(optical, u) - 1) ** 2), bounds=(7000, 9500), method="bounded"
+        ).x
+        return ratio(np.array([3.0, 15.0]), temp) - 1
+
+    return np.array([1.62, 2.53]) * curvature(q, beta) / curvature(0.818, 0.322)
 
 
 def velocity(t, spec):

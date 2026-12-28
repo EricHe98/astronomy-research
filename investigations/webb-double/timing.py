@@ -41,7 +41,7 @@ def shape(t, params):
     return orbit(t + 57000, elements(p, e, w, tp + 57000))[1]
 
 
-def setup(c, mask=None, omit=None, common=False, weight="empirical"):
+def setup(c, mask=None, omit=None, common=False, weight="empirical", physical=False):
     if mask is None:
         mask = np.ones(len(c), bool)
     y, se = delays(c, mask)
@@ -78,6 +78,10 @@ def setup(c, mask=None, omit=None, common=False, weight="empirical"):
         b = hi @ d[keep]
         d -= h @ b
         q = np.linalg.lstsq(d[keep], r[keep], rcond=None)[0]
+        if physical and np.any(q < 0):
+            from scipy.optimize import nnls
+
+            q = nnls(d[keep], r[keep])[0]
         res = r - d @ q
         if not full:
             return res[keep]

@@ -152,7 +152,7 @@ def render(d, x, meta, preds, path):
     )
     r, W, _ = sky.linear(x, sky.des(x))
     err = x[:, 4]
-    expected = np.round(W @ (lim.coefficients(round(m[-1], 3), m[7]) * m[8]) * err, 6)
+    expected = np.round(lim.projected_example(x, m), 6)
     j = np.argsort(expected)
     i = np.arange(len(x))
     a.errorbar(
@@ -166,7 +166,7 @@ def render(d, x, meta, preds, path):
         ecolor="#acbdca",
         label="Gaia ± adopted error",
     )
-    a.plot(i, expected[j], color=RUST, lw=2, label="Published split¹")
+    a.plot(i, expected[j], color=RUST, lw=2, label="Profiled split¹")
     for s, c0, mark, label in [
         (sky.A, TEAL, "o", "383 d fit"),
         (lim.catalogue(meta, "Orbital"), BLUE, "x", "41.7 d fit"),
@@ -195,9 +195,9 @@ def render(d, x, meta, preds, path):
         a,
         "D",
         "Light must track mass more closely",
-        "Conditional on four solar masses   ·   conservative model envelopes",
+        "Four solar masses   ·   points mark paired timing solutions",
     )
-    q = np.linspace(0.773, 1.0, 230)
+    q = np.linspace(0.60, 1.055, 310)
     mass = q / (1 + q)
     rivals = lim.catalogue(meta, "Orbital")
     bound = np.ceil(100 * lim.stress(x, preds)[:, 3].max()) / 100
@@ -205,9 +205,13 @@ def render(d, x, meta, preds, path):
     a.fill_between(q, mass - loose, mass + loose, color="#e5ebf4", label="With alias + drift")
     a.fill_between(q, mass - bound, mass + bound, color="#addcd5", label="One orbit")
     a.plot(q, mass, color=TEAL, lw=1.4, ls="--", label="Equal shares")
-    f = np.stack([lim.atmosphere(d["band"], r) for r in q])
-    a.fill_between(q, f[:, 4], f[:, 5], color="#f5d6c5")
-    a.plot(q, f[:, 3], color=RUST, lw=2, label="Stellar scaling")
+    for rival, acc, col in [(rivals, True, BLUE), (None, False, TEAL)]:
+        en = lim.envelope(x, preds, rival, acc)
+        a.scatter(np.repeat(en[:, 0], 2), en[:, 1:].ravel(), s=7, c=col, zorder=3)
+    grid = q[(q >= 0.773) & (q <= 1)]
+    f = np.stack([lim.atmosphere(d["band"], r) for r in grid])
+    a.fill_between(grid, f[:, 4], f[:, 5], color="#f5d6c5")
+    a.plot(grid, f[:, 3], color=RUST, lw=2, label="Stellar scaling")
     a.scatter([0.818], [m[3]], s=56, c=RUST, zorder=3)
     a.annotate(
         "Lv et al. example¹",
@@ -218,7 +222,7 @@ def render(d, x, meta, preds, path):
         arrowprops={"arrowstyle": "-", "color": RUST},
     )
     a.set(
-        xlim=(0.773, 1),
+        xlim=(0.60, 1.055),
         ylim=(0.247, 0.61),
         xlabel="Mass ratio  B / A",
         ylabel="Share of visible light from B",

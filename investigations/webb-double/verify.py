@@ -36,12 +36,13 @@ def ledger(d, meta):
     field = [d[f"C{j}"] for j in range(24)]
     tab = lim.empirical(d["HD"], field)
     raw = lim.empirical(d["HD"], field, False)
+    other = lim.empirical(d["HD"], field, spec=B)
     cat = meta["catalogue"]
     params = {t["source_id"]: t for t in cat["gaia_source"]}
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(
-        "label source_id G BP_RP records selected crossings null_chi2 gain fraction axis_mas tilt_deg ungrouped_gain ungrouped_fraction nss_period_days".split()
+        "label source_id G BP_RP records selected crossings null_chi2 gain fraction axis_mas tilt_deg ungrouped_gain ungrouped_fraction nss_period_days second_fraction".split()
     )
     for j, (sid, row, r) in enumerate(
         zip([meta["ids"]["HD"], *meta["controls"]], tab, raw, strict=True)
@@ -59,6 +60,7 @@ def ledger(d, meta):
                 int(row[1]),
                 *[f"{i:.5f}" for i in [*row[2:], *r[3:5]]],
                 "|".join(f"{p:.4f}" for p in periods),
+                f"{other[j, 4]:.5f}",
             ]
         )
     return field, tab, out.getvalue()
@@ -76,8 +78,10 @@ def clocks(d, meta, detail):
     values = [rms(timing.solve(c, ref, period=p, broad=True)[1]) for p in (None, 365.25)]
     for kind in ["Orbital", "OrbitalAlternative"]:
         spec = lim.catalogue(meta, kind)
-        values.append(rms(timing.setup(c, ref)([*spec[:3], spec[3] - 57000], True)[1]))
-    np.testing.assert_allclose(values, [175.60, 358.52, 339.73, 239.39], atol=0.15)
+        solution = timing.setup(c, ref, physical=True)([*spec[:3], spec[3] - 57000], True)
+        print("Constrained delays", kind, solution[0][-2:])
+        values.append(rms(solution[1]))
+    np.testing.assert_allclose(values, [175.60, 358.52, 341.05, 239.39], atol=0.15)
     print("Held-out RMS (s), training orbit, annual, catalogue short and long", np.round(values, 2))
     norms = d["blocks"]
     groups = np.array_split(np.unique(norms[:, 0]), 11)
@@ -152,11 +156,29 @@ def skycheck(d, meta, x, preds, detail):
     for s in [A, B, short, alt, (365.25, *A[1:]), (365.25, *B[1:])]:
         fit = sky.fit_orbit(x, sky.des(x, s))[0]
         print(s[0], fit.round(4), sky.orient(x, sky.elements(*s))[0].round(4))
+    annual = sky.fit_orbit(x, sky.des(x, (365.25, 0.0, 0.0, 57000.0)))[0]
+    print("Free circular annual", annual)
+    dt = x[:, 0] - x[:, 0].mean()
+    gap = 1 / short[0] - 1 / A[0]
+    window = abs(np.exp(2j * (np.pi * dt * gap + np.deg2rad(x[:, 1]))).mean())
+    print("Spin-2 window and alias", window, 365.25 / (365.25 / A[0] + 7.8))
+    assert 0.962 < window < 0.964 and abs(annual[0] - 15.286) < 0.002
+    print(
+        "DR4 minus Brandt HGCA, east north (mas/yr)",
+        np.array([-9.063126, 14.684889]) - [-8.987, 14.651],
+    )
+    row = next(
+        a
+        for a in meta["catalogue"]["nss_two_body_orbit"]
+        if a["source_id"] == meta["ids"]["HD"] and a["solution_type"] == "Orbital"
+    )
+    assert [i for i in range(64) if int(row["flags"]) >> i & 1] == [49, 54, 55]
     for s in [A, B]:
         fit = sky.fit_orbit(x, sky.des(x, s))[0]
         assert fit[5] > 25 and 0.15 < fit[2] < 0.17
         print("Bound (axis, s_min, upper, pi, lower pi, chi2)", lim.bound(x, s).round(5))
         blocks = lim.local(x, s)
+        print("Deletions with gain below 25", sum(blocks[:, 5] < 25), len(blocks))
         print(
             "Semester min/max, jackknife",
             np.round([blocks.min(0), blocks.max(0), lim.jack(blocks)], 4),
@@ -189,6 +211,14 @@ def skycheck(d, meta, x, preds, detail):
             np.r_[t[:, 0].max(), t[:, 1].min(), t[:, 2:4].max(0), t[:, 4].min()].round(5),
         )
         assert t[:, 0].max() < (1 if rival else 0.6)
+        en = lim.envelope(x, preds, rival, acc)
+        print(
+            "Joint mass ratio and fraction",
+            en[:, 0].min(),
+            en[:, 0].max(),
+            en[:, 1].min(),
+            en[:, 2].max(),
+        )
     dist = scene(x, meta)
     if detail:
         for z in [
@@ -217,20 +247,31 @@ def skycheck(d, meta, x, preds, detail):
                 "Nuisance",
                 sky.fit_orbit(x, sky.des(x), h)[0].round(3),
                 lim.bound(x, A, h)[2].round(3),
-                lim.decomposition(x, d["band"], nuis=h)[-2].round(2),
+                lim.decomposition(x, d["band"], nuis=h)[9].round(2),
             )
 
 
 def physical(d, x, meta, preds):
     rival = lim.catalogue(meta, "Orbital")
     print(
-        "Temperature, L ratio, mass fraction, G reference/min/max, AU, preferred pole, mas, chi2, node"
+        "Temperature, L ratio, mass fraction, G reference/min/max, AU, preferred pole, mas, chi2, node, parallax"
     )
     for q in [0.773, 0.818, 0.864, 0.926, 0.975]:
         a = lim.decomposition(x, d["band"], q)
         print(q, a.round(4))
-        if q == 0.818:
-            assert 0.32 < a[3] < 0.33 and 1.7 < a[8] < 1.8 and a[9] > 350
+        if np.isclose(q, 0.818):
+            np.testing.assert_allclose(a[[8, 9, 11]], [1.5075, 488.4, 7.2008], rtol=0.0003)
+            lim.projected_example(x, a)
+            w = x[x[:, 0] < 57902]
+            b = sky.linear(w, sky.des(w))[2]
+            bias = (b[2:4, 1:] @ (lim.coefficients(a[10], a[7]) * a[8]))[::-1]
+            print(
+                "Illustrative EDR3-window motion bias, profiled and nominal",
+                bias,
+                bias * 8.3684 / a[11],
+            )
+    for q, beta in [(0.818, 0.322), (0.818, 0.42), (0.93, 0.44), (0.98, 0.49)]:
+        print("Illustrative IR sensitivity", q, beta, lim.ir_scale(q, beta))
     for mass in (3.7, 4.0, 4.1):
         a = lim.decomposition(x, d["band"], mass=mass, nuis=np.c_[sky.des(x, rival), sky.quad(x)])
         print(mass, "with rival and drift", a[6:].round(4))
@@ -282,6 +323,9 @@ def main():
     skycheck(d, meta, x, preds, args.details)
     physical(d, x, meta, preds)
     for s in [A, B]:
+        threshold = lim.empirical(d["HD"], field, spec=s)[1:, 4].max()
+        print("Clock-specific control maximum", s[0], threshold)
+        assert abs(threshold - (0.485 if s is A else 0.5202)) < 0.0001
         a, f = lim.injections(x, field, threshold, s)
         print("Axis, trials, median, upper misses, free, known, worst node, known + fraction")
         print(np.round(a, 4))

@@ -12,7 +12,7 @@ python3 verify.py --details --table /tmp/controls.csv --figure /tmp/binary.png
 cmp controls.csv /tmp/controls.csv
 ```
 
-The default path checks the packet digest and every row of the comparison table, solves the two timing models and their block deletions, fits the benchmark and target orbits, checks the controls, velocity, stellar models and injection grids, and raises on regression failures. Detailed mode adds the mode omissions, scan alternatives, proper-motion window and block results. The output options write separate products. Expect slight last-digit differences in continuous fits and possible renderer differences across platforms.
+The last controls column reports the second clock’s explained fraction, used to set its own injection threshold. Panel C subtracts the same single-star plate from data and prediction and tests the residual norm against the profiled χ². The default path checks the packet digest and every row of the comparison table, solves the two timing models and their block deletions, fits the benchmark and target orbits, checks the controls, velocity, stellar models and injection grids, and raises on regression failures. Detailed mode adds the mode omissions, scan alternatives, proper-motion window and block results. The output options write separate products. Expect slight last-digit differences in continuous fits and possible renderer differences across platforms.
 
 ## Packet
 
