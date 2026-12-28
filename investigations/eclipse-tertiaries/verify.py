@@ -202,9 +202,11 @@ def validate(d):
     blend = contaminant(x, z)
     show("fixed source chi, fraction, offset mas", *blend)
     check(blend, [17.1335, 0.1527, 0.2592], 0.001)
-    assert 0.04 < b[-1] < 0.06
+    check(blend[1], 0.1527, 0.0002)
     show("at 1.1 mas, one unrelated Gaia source inside 21.6 arcsec", (1.1 / 21600) ** 2)
-    show("CV fixed blend with dilution / no dilution", season_test(x, z, blend=True)[:, 2:].sum(0))
+    cv = season_test(x, z, blend=True)[:, 2:].sum(0)
+    check(cv, [31.58, 119.02], 0.05)
+    show("CV fixed blend with dilution / no dilution", cv)
     for floor in [0, 0.045, 0.09]:
         a = x.copy()
         a[:, 4] = np.sqrt(x[:, 4] ** 2 - 0.045**2 + floor**2)
