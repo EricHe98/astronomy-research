@@ -150,3 +150,39 @@ def gaia(ids, kind="EPOCH_IMAGE"):
             if i == 4:
                 raise
             time.sleep(3 + 5 * i)
+
+
+def mast(name):
+    import requests
+    from astropy.io import fits
+
+    C.mkdir(exist_ok=True, parents=True)
+    p = C / name
+    if not p.exists():
+        for attempt in range(4):
+            try:
+                resp = requests.get(
+                    "https://mast.stsci.edu/api/v0.1/Download/file/",
+                    params={"uri": "mast:HST/product/" + name},
+                    timeout=(25, 150),
+                )
+                resp.raise_for_status()
+                raw = resp.content
+                assert raw.startswith(b"SIMPLE") and len(raw) % 2880 == 0
+                with fits.open(io.BytesIO(raw)) as h:
+                    assert (
+                        int(h[0].header["PROPOSID"]) == 14787
+                        and h["SCI"].data.ndim == 2
+                    )
+                p.write_bytes(raw)
+                break
+            except (AssertionError, OSError, ValueError, KeyError):
+                if attempt == 3:
+                    raise
+                time.sleep(5)
+    return p
+
+
+def wfc3(key, band):
+    v = {"sgr": "01", "del": "02"}[key]
+    return mast(f"hst_14787_{v}_wfc3_uvis_f{band}n_id9z{v}_drc.fits")
