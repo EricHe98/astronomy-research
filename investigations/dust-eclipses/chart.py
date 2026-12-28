@@ -143,7 +143,7 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
             [0.23, 0.07, -0.23],
             ["x", "^", "s"],
             [CLAY, GRAY, "#aa710b"],
-            ["191 mas", "71 mas locked", "62 mas free"],
+            ["191 mas", "70.75 mas locked", "61.5 mas free"],
         ):
             q.plot(
                 loc + offset,
