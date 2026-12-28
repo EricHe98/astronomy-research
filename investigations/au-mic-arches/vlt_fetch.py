@@ -10,7 +10,7 @@ def roster():
   res.raise_for_status()
   m.write_bytes(res.content)
  d=pd.read_csv(m).sort_values('date_obs')
- d=d[(d.filter_path=='B_H')&d.date_obs.str[:10].isin(['2017-10-06','2017-10-07','2021-09-11','2023-08-06','2024-06-12'])]
+ d=d[(d.filter_path=='B_H')&d.date_obs.str[:10].isin(['2017-10-06','2017-10-07','2018-07-03','2019-09-07','2021-09-03','2021-09-11','2023-08-06','2024-06-12'])]
  return d
 def name(i):
  return C/(i.replace(':','_')+'.fits.Z')
@@ -48,12 +48,12 @@ def first(i):
     a.raise_for_status()
     if a.status_code!=206 or not a.headers.get('content-range','').startswith('bytes 0-'): raise ValueError('Range unsupported')
     data=a.content
-    assert len(data)==9400000 and data[:2]==b'\x1f\x9d'
+    assert len(data)==min(9400000,int(a.headers['content-range'].split('/')[-1])) and data[:2]==b'\x1f\x9d'
     path.write_bytes(data);print('prefix',i,flush=True);return
   except Exception as e:
    print(str(e)[:100],flush=True)
    if j==2:raise
    time.sleep(30*(j+1))
 def order(y):
- d=roster();d=d[d.date_obs.str.startswith(str(y)) & (d.dp_type=='OBJECT')]
+ d=roster();d=d[d.date_obs.str.startswith({2021:'2021-09-11',20210903:'2021-09-03'}.get(y,str(y))) & (d.dp_type=='OBJECT')]
  return d.dp_id.tolist()
