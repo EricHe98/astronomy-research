@@ -30,7 +30,7 @@ def select(k):
 
 def blur(h, inst, scale=0.065):
     # Approximate PSF sigma in arcsec. Bring images to a common working resolution.
-    width = {"pc": 0.050, "acs": 0.043, "uvis": 0.036}[inst]
+    width = {"pc": 0.050, "acs": 0.043, "uvis": 0.036, "nircam": 0.020}[inst]
     s = np.sqrt(scale**2 - width**2) / SCALE
     return gaussian_filter(np.nan_to_num(h), s)
 
