@@ -62,6 +62,8 @@ The threshold of 7 was exceeded in 3, 4 and 11 of 1,152 no-signal trials for Var
 
 For each draw, add an independent phase uniform in integer degrees to the orbit of each date group, retaining its internal motion and all scan angles. Repeat the fit including the smooth terms. The only fitted binary parameter is B. The Varda association passes at the simulation floor (two-target adjusted plus-one p ≈ 0.00024), Salacia fails at raw p ≈ 0.120. The reserve was tested for prediction error, with scale fitted only as a diagnostic. Varda passed by a modest margin, with late B smaller than early B. Salacia failed even though the error fell slightly. The original denominator includes 177 used CCD positions there plus the two-CCD transit 31232014277055499. Including it gives B = .0176 vs .0175.
 
+The first clean Linux run exposed platform dependence in the small forward derivative used to register the external orbits. Using a centered 0.001° step gives Varda +0.050759° instead of +0.050811°. The signed forecasts above remain the audit record. The replay asserts agreement within 0.00006 mas with every printed forecast, the Varda reserve gain changes by 0.000022 mas² and no decision changes.
+
 ## Independent image check · retrospective
 
 [Kiss et al.](https://meetingorganizer.copernicus.org/EPSC-DPS2025/EPSC-DPS2025-905.html) already published the two moons' ALMA detections. We checked the orbit used here on the delivered images, knowing the approximate separations. Locate the brightest pixel near the map center. Fit an elliptical Gaussian with the supplied beam and free circular broadening inside 87 mas. Start a second beam at the brightest residual 90–215 mas away, then refit both within 250 mas, without imposing the predicted direction.

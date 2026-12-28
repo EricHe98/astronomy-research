@@ -72,7 +72,13 @@ def refine(table, n):
             / np.maximum(v[:, 6:8], 2)
         ).ravel()
 
-    a = least_squares(delta, [0.0])
+    # A default forward step in degrees loses precision after adding thousands
+    # of radians of mean motion. Centered steps span a negligible sky arc.
+    def slope(p):
+        h = 0.001
+        return ((delta(p + h) - delta(p - h)) / (2 * h))[:, None]
+
+    a = least_squares(delta, [0.0], jac=slope, ftol=1e-13)
     assert a.success
     return a.x[0], a.fun @ a.fun
 
