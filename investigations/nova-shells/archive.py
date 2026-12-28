@@ -171,7 +171,8 @@ def mast(name):
                 assert raw.startswith(b"SIMPLE") and len(raw) % 2880 == 0
                 with fits.open(io.BytesIO(raw)) as h:
                     assert (
-                        int(h[0].header["PROPOSID"]) == 14787
+                        int(h[0].header["PROPOSID"])
+                        == (14861 if name.startswith("odck") else 14787)
                         and h["SCI"].data.ndim == 2
                     )
                 p.write_bytes(raw)
@@ -186,3 +187,52 @@ def mast(name):
 def wfc3(key, band):
     v = {"sgr": "01", "del": "02"}[key]
     return mast(f"hst_14787_{v}_wfc3_uvis_f{band}n_id9z{v}_drc.fits")
+
+
+def build():
+    """Re-extract compact offline inputs. All raw downloads stay under C."""
+    from hubble import stamps
+    from scans import table
+    from spectra import strips
+
+    pack = {}
+    for k, source in NOVA.items():
+        stars = field(k)
+        pack[k + "ids"] = np.asarray([source, *stars.source_id], dtype="U20")
+        pack[k + "stars"] = stars[["ra", "dec", "g", "bp_rp", "ruwe", "sep"]].to_numpy(
+            dtype=float
+        )
+        for label in ("ref", "nova"):
+            tid, a = table(k, label == "nova")
+            assert len(tid) == len(np.unique(tid)) and tid.dtype.kind == "U"
+            pack[k + label] = a
+            pack[k + label + "tid"] = tid
+        for band in (502, 657):
+            z, pos = stamps(k, band)
+            pack[k + str(band)] = z
+            pack[k + str(band) + "xy"] = pos
+    pack["wave"], pack["strip"], pack["dq"] = strips()
+    return pack
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--write", action="store_true", help="Replace the reduced offline evidence"
+    )
+    if ap.parse_args().write:
+        np.savez_compressed("packet.npz", **build())
+    else:
+        with np.load("packet.npz", allow_pickle=False) as expected:
+            actual = build()
+            assert set(expected.files) == set(actual)
+            for k, v in actual.items():
+                if v.dtype.kind == "f":
+                    np.testing.assert_allclose(
+                        v, expected[k], rtol=1.0e-7, atol=2.0e-7, err_msg=k
+                    )
+                else:
+                    np.testing.assert_array_equal(v, expected[k], err_msg=k)
+        print("Public extraction matches offline inputs.")

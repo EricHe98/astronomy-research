@@ -1,0 +1,233 @@
+"""Post-forecast sensitivity and matched-cadence trials. No raw-file dependencies."""
+
+import numpy as np
+from scipy.special import j0, j1
+
+from archive import DAY0
+from hubble import SCALE, groups, growth, project, weights
+from model import loss, mixture, points, rotate_data
+from scans import TRAIN, K, unit
+
+
+def sample(d):
+    m = d["main"]
+    day = d["day"][m]
+    return m, day, d["age"][m], weights(day)
+
+
+def powerlaw(q, age, day):
+    # Each row in the loss cube is a whole observing group. The grid spans
+    # the static solution and leaves the normalization at Hubble free.
+    group = groups(day)
+    n = group[-1] + 1
+    c = np.arange(70, 161) / 100
+    slope = np.arange(-10, 81) / 50
+    scale = c[None, :, None] * age[:, None, None] ** slope[None, None, :]
+    cube = np.array(
+        [
+            np.interp(x, SCALE, l, left=1, right=1)
+            for x, l in zip(scale, loss(q), strict=True)
+        ]
+    )
+    scores = np.array([cube[group == i].mean(0) for i in range(n)])
+
+    def arg(v):
+        i, j = np.unravel_index(v.argmin(), v.shape)
+        return c[i], slope[j], v[i, j]
+
+    base = arg(scores.mean(0))
+    rng = np.random.default_rng(1304)
+    trials = rng.multinomial(n, np.ones(n) / n, 1024)
+    fits = trials @ scores.reshape(n, -1)
+    boot = slope[fits.argmin(1) % len(slope)]
+    print(
+        "C, exponent, loss",
+        np.round(base, 5),
+        "group bootstrap 5/50/95",
+        np.percentile(boot, [5, 50, 95]),
+    )
+    year = np.floor((day - 57023) / 365.25).astype(int)
+    for y in np.unique(year):
+        ok = year != y
+        print(
+            "omit",
+            2015 + y,
+            np.round(arg(np.einsum("i,ijk->jk", weights(day[ok]), cube[ok])), 4),
+            "forecast gain",
+            round(growth(q[ok], age[ok], weights(day[ok]))[-1], 5),
+        )
+    return np.array(base)
+
+
+def response_check(ctrl, stars):
+    u = ctrl["valid"] & ~np.isin(ctrl["id"] % 8, TRAIN)
+    v = ctrl["v"][u]
+    p = ctrl["lsf"][u]
+    e = np.sqrt(points(v, p))
+    # Equivalent signed extra Gaussian sigma from relative harmonic moduli.
+    x = (2 * np.pi * K / ctrl["len"][u, None]) ** 2
+    x -= x.mean(1, keepdims=True)
+    var = -2 * np.sum(x * np.log(abs(v / p)), 1) / np.sum(x * x, 1)
+    s = np.sign(var) * np.sqrt(abs(var))
+    print("PSF signed width 1/99%, mas", np.percentile(s, [1, 99]))
+    for label, g in [
+        ("star", ctrl["id"][u]),
+        ("CCD row", ctrl["row"][u]),
+        ("year", np.floor((ctrl["day"][u] - 57023) / 365.25)),
+        ("color half", stars[ctrl["id"][u].astype(int), 3] < np.median(stars[:, 3])),
+    ]:
+        z = [np.median(e[g == i]) for i in np.unique(g)]
+        print(label, "median mismatch extrema", round(min(z), 4), round(max(z), 4))
+    return len(e), sum(e > 0.10)
+
+
+def shifted(d, m, extra):
+    # Positive = blur, negative = narrower Gaussian. Include both point and shell.
+    x = 2 * np.pi * K / d["len"][m, None]
+    return unit(d["lsf"][m] * np.exp(-0.5 * x * x * extra * abs(extra)))
+
+
+def vary(d, stack):
+    m, _day, t, w = sample(d)
+    p = d["lsf"][m]
+    v = d["v"][m]
+    fits = []
+    for kwargs, width in [
+        ({}, 0),
+        ({"aperture": 10}, 0),
+        ({"aperture": 14}, 0),
+        ({}, -20),
+        ({}, 20),
+        ({"psf": False}, 0),
+        ({"rotate": 90}, 0),
+        ({"rotate": 180}, 0),
+    ]:
+        if not width:
+            h = project(d, m, stack, **kwargs)
+            if not kwargs:
+                baseline = h
+            point = p
+        else:
+            point = shifted(d, m, width)
+            h = baseline
+        q = mixture(v, point, point[:, None, :] * h)[0]
+        g = growth(q, t, w)
+        print(kwargs, width, "static/linear/gain", g[2:].round(5))
+        fits.append(SCALE[q.argmin(1)])
+    return np.array(fits)
+
+
+def alternatives(key, d):
+    m, day, _t, w = sample(d)
+    p = d["lsf"][m]
+    v = d["v"][m]
+    x = 2 * np.pi * K / d["len"][m, None, None]
+    sigma = np.arange(5, 401, 5)
+    q = mixture(v, p, p[:, None, :] * np.exp(-0.5 * (x * sigma[:, None]) ** 2))[0]
+    print("Gaussian + free point, widths free by scan", w @ loss(q.min(1)))
+    if key == "del":
+        # Schaefer et al. core and outer diameter rates carried forward intact.
+        r = (day - DAY0[key]) * 0.156 / 2
+        a = x * r[:, None, None]
+        for label, f in [("disk", 2 * j1(a) / a), ("ring", j0(1.73 * a))]:
+            print(
+                "early",
+                label,
+                "+ point",
+                w @ loss(mixture(v, p, p[:, None, :] * f)[0][:, 0]),
+            )
+        sky = unit(
+            p[:, None, :] * np.concatenate([2 * j1(a) / a, j0(1.73 * a)], axis=1)
+        )
+        print(
+            "both early layers + point",
+            w @ loss(next(three_rays(unit(v), unit(p), sky, [0], [1]))),
+        )
+
+
+def matched(d, ctrl, h, other):
+    """Inject a different line image through held-out empirical Gaia responses.
+
+    Preserve dates and angles. Resample PSFs among the nearest 20 usable
+    field crossings in date at matched class and FoV. Fit every simulated
+    crossing on the original dilation grid and re-optimize the static size.
+    """
+    m, _day, t, w = sample(d)
+    p = d["lsf"][m]
+    held = ctrl["valid"] & ~np.isin(ctrl["id"] % 8, TRAIN)
+    pool = []
+    for i in np.flatnonzero(m):
+        ok = held & (ctrl["cl"] == d["cl"][i]) & (ctrl["fov"] == d["fov"][i])
+        j = np.flatnonzero(ok)
+        assert len(j) >= 20
+        pool.append(j[np.argsort(abs(ctrl["day"][j] - d["day"][i]))[:20]])
+    rng = np.random.default_rng(8731)
+    out = []
+    age = (t - t.min()) / np.ptp(t)
+    for trial in range(32):
+        star = ctrl["v"][np.array(pool)[np.arange(len(t)), rng.integers(0, 20, len(t))]]
+        noise = 0.006 * (rng.normal(size=p.shape) + 1j * rng.normal(size=p.shape))
+        frac = np.clip(
+            0.55 + (-1) ** trial * 0.60 * (age - 0.5) + rng.normal(0, 0.06, len(t)),
+            0.16,
+            0.94,
+        )[:, None]
+        gains = []
+        for s in (np.full_like(t, [0.85, 1, 1.20, 1.40][(trial // 2) % 4]), t):
+            b = other[np.arange(len(t)), np.rint(100 * s).astype(int) - 25]
+            v = star * ((1 - frac) + frac * b) + noise
+            q = mixture(v, p, p[:, None, :] * h)[0]
+            gains.append(growth(q, t, w)[-1])
+        out.append(gains)
+    a = np.array(out)
+    cut = max(0, np.percentile(a[:, 0], 95))
+    print(
+        "matched stationary and growing gains, N",
+        len(a),
+        np.percentile(a, [0, 50, 95, 100], axis=0).round(5),
+        "pass",
+        (a > cut).sum(0),
+    )
+    return a
+
+
+def three_rays(v, p, sky, a, b):
+    """Profile three nonnegative flux coefficients over the same position grid."""
+    single = mixture(v, p, sky)[0]
+    y = rotate_data(v)
+    for j, k in zip(a, b, strict=True):
+        z = np.stack((p, sky[:, j], sky[:, k]), axis=1)
+        mat = (z @ z.conj().swapaxes(1, 2)).real
+        prod = (z @ y.conj().swapaxes(1, 2)).real
+        full = np.linalg.solve(mat, prod)
+        gain = np.max(
+            np.where(np.all(full >= 0, axis=1), (full * prod).sum(1), 0), axis=1
+        )
+        pair = mixture(v, sky[:, j], sky[:, k, None, :])[0][:, 0]
+        yield np.minimum.reduce(
+            [single[:, j], single[:, k], pair, np.maximum(0, 1 - gain)]
+        )
+
+
+def fixed_layers(d, h, mask=None, chosen=None):
+    """Static two-ridge rival with arbitrary nonnegative weights on every scan.
+
+    Exact NNLS by testing the unconstrained 3-vector projection and all
+    boundary faces. No penalty for two radii or the extra weight per scan.
+    """
+    m = d["main"] if mask is None else mask
+    w = weights(d["day"][m])
+    v = unit(d["v"][m])
+    p = unit(d["lsf"][m])
+    ix = (
+        np.arange(15, 196, 10)
+        if chosen is None
+        else np.rint(100 * np.array(chosen)).astype(int) - 25
+    )
+    sky = unit(h[:, ix] * p[:, None, :])
+    a, b = np.triu_indices(len(ix), k=1)
+    scores = [w @ loss(q) for q in three_rays(v, p, sky, a, b)]
+    i = np.argmin(scores)
+    best = (SCALE[ix[a[i]]], SCALE[ix[b[i]]], scores[i])
+    print("two fixed layers, scales + loss", np.round(best, 5))
+    return best
