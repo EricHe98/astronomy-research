@@ -68,7 +68,8 @@ def roster():
         ["dp_id", "instrument_name", "t_min", "t_exptime", "night", "season", "stage"]
     ].sort_values(["t_min", "dp_id"])
     raw = out.to_csv(index=False, lineterminator="\n").encode()
-    Path("roster.csv.gz").write_bytes(gzip.compress(raw, mtime=0))
+    assert gzip.decompress(Path("roster.csv.gz").read_bytes()) == raw
+    print("Full dated roster reproduced")
 
 
 if __name__ == "__main__":

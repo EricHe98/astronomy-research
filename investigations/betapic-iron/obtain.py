@@ -1,7 +1,5 @@
 """Download only the required public phase-3 spectra. Extract lines before caching."""
 
-import csv
-import gzip
 import hashlib
 import io
 import sys
@@ -27,8 +25,9 @@ A = threading.local()
 
 
 def roster(stage):
-    with gzip.open("roster.csv.gz", "rt") as f:
-        return [r for r in csv.DictReader(f) if r["stage"] == stage]
+    from measure import rows
+
+    return [r for r in rows() if r["stage"] == stage]
 
 
 def path(n):
@@ -117,20 +116,18 @@ def pull(r):
         A.session = requests.Session()
     for i in range(4):
         try:
-            tmp = p.with_suffix(".fits")
-            if tmp.exists():
-                buf = tmp.read_bytes()
-            else:
-                with A.session.get(U + n, stream=True, timeout=(18, 75)) as resp:
-                    resp.raise_for_status()
-                    buf = b""
-                    if r["instrument_name"] == "HARPS" and i == 0:
-                        # HARPS tables have a large wavelength row before flux and no HTTP range support.
-                        buf = resp.raw.read(3100000)
-                    else:
-                        buf = resp.content
+            with A.session.get(U + n, stream=True, timeout=(18, 75)) as resp:
+                resp.raise_for_status()
+                if r["instrument_name"] == "HARPS" and i == 0:
+                    # The wavelength row precedes flux. Retry with the complete table on layout errors.
+                    buf = resp.raw.read(3100000)
+                else:
+                    buf = resp.content
             result = read(buf, r)
-            np.savez_compressed(p, **result)
+            tmp = p.with_suffix(".part")
+            with tmp.open("wb") as f:
+                np.savez_compressed(f, **result)
+            tmp.replace(p)
             return
         except (KeyError, ValueError, AssertionError) as e:
             if i > 0:
@@ -144,7 +141,7 @@ def pull(r):
 if __name__ == "__main__":
     C.mkdir(exist_ok=True, parents=True)
     rows = roster(sys.argv[1])
-    assert rows and sys.argv[1] in ("cal", "bridge", "late", "check")
+    assert rows and sys.argv[1] in ("cal", "bridge", "late", "check", "pair")
     bad = []
     if sys.argv[1] == "check":
         iers.earth_orientation_table.get()

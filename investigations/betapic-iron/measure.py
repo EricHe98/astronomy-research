@@ -16,12 +16,21 @@ LINES = np.array(
 F = np.array([0.0217, 0.00483, 0.00739, 0.012, 0.00319])
 V = np.arange(-85.0, 86.0)
 W = LINES[:, None] * (1 + (V + V0) / C)
-STAGES = ["cal", "bridge", "late", "check"]
+STAGES = ["cal", "bridge", "late", "check", "pair"]
 
 
 def rows():
     with gzip.open("roster.csv.gz", "rt") as f:
-        return [r for r in csv.DictReader(f) if r["stage"] in STAGES]
+        table = list(csv.DictReader(f))
+    common = {r["night"] for r in table if r["stage"] == "bridge"} & {
+        r["night"] for r in table if r["instrument_name"] == "UVES"
+    }
+    assert len(common) == 6
+    for night in sorted(common):
+        choices = [r for r in table if r["stage"] == "skip" and r["night"] == night]
+        for i in np.rint(np.linspace(0, len(choices) - 1, 12)).astype(int):
+            choices[i]["stage"] = "pair"
+    return [r for r in table if r["stage"] in STAGES]
 
 
 def cutout(q):
@@ -35,7 +44,7 @@ def cutout(q):
     return y.astype("f4")
 
 
-def build(stages, partial=False):
+def build(stages):
     from obtain import path
 
     sub = []
@@ -44,8 +53,6 @@ def build(stages, partial=False):
         if r["stage"] not in stages:
             continue
         fp = path(r["dp_id"])
-        if partial and not fp.exists():
-            continue
         with np.load(fp) as q:
             assert str(q["id"]) == r["dp_id"]
             a.append(cutout(q))
@@ -122,17 +129,6 @@ def collect(d, y):
     return aggregate(d["night"], d["season"], y)
 
 
-def ideal(n, b=0.8):
-    # Full, pure Doppler absorption profile. Column n in 1e12 atoms / cm².
-    v = np.arange(-8, 8.001, 0.025)
-    tau = 1.497e-3 * n * F[:2] * LINES[:2] / b
-    return (
-        np.trapezoid(-np.expm1(-tau[:, None] * np.exp(-((v / b) ** 2))), v)
-        * LINES[:2]
-        * (1e3 / C)
-    )
-
-
 def matched(y, vsig=1.35, center=0, extent=18):
     """Secondary diagnostic for a weak unresolved line over a local quadratic."""
     take = abs(V - center) <= extent
@@ -169,7 +165,7 @@ def pick(d, mask):
 
 
 def filter_harps(d):
-    return pick(d, d["instrument_name"] == "HARPS")
+    return pick(d, (d["instrument_name"] == "HARPS") & (d["stage"] != "pair"))
 
 
 def se(a):
@@ -314,5 +310,16 @@ if __name__ == "__main__":
     bundle(sub, y, name)
     with np.load(name) as f:
         d = dict(f)
+    if stages == STAGES:
+        with np.load("profiles.npz") as ref:
+            assert set(ref.files) == set(d)
+            for k in ref.files:
+                if k in ("flux", "berv"):
+                    np.testing.assert_allclose(
+                        d[k], ref[k], atol=3e-6, rtol=0, equal_nan=True
+                    )
+                else:
+                    np.testing.assert_array_equal(d[k], ref[k])
+        print("All input hashes, profile windows and metadata reproduced")
     calibrate(d)
     summarize(filter_harps(d))

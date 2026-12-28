@@ -131,3 +131,229 @@ def rival(d):
     for k, v in cases.items():
         print(k, np.round(v, 3))
     return cases
+
+
+def calcium(d):
+    """Relative core flux and red-wing activity, not optical depths in a saturated line."""
+    y = d["flux"].astype(float)
+    c = y[:, 6:]
+    # Anchor on the less active blue wing. Median per night so dense runs contribute once.
+    scaled = c / np.median(c[:, :, m.V <= -55], axis=-1, keepdims=True)
+    n, s, a, _, _ = m.collect(d, scaled)
+    ref = np.percentile(a, 95, axis=0)
+
+    def wing(lo, hi):
+        use = (m.V >= lo) & (m.V <= hi)
+        return np.mean(1 - scaled[:, :, use] / ref[:, use], axis=(1, 2))
+
+    core = scaled[:, :, abs(m.V) <= 2].mean(axis=2)
+    z = np.c_[core, wing(5, 25), wing(50, 85)]
+    vals, errs = m.blocks(d, z)
+    print(
+        "K & H core/blue, relative doublet absorption at +5–25 and +50–85",
+        vals.round(3),
+        errs.round(3),
+    )
+    _, _, aux, _, _ = m.collect(d, z)
+    ew = m.measure(y)
+    # Independent stress tests for both types of comet wings, cut at upper quartile.
+    for j in (2, 3):
+        take = aux[:, j] <= np.quantile(aux[:, j], 0.75)
+        select = np.isin(d["night"], n[take])
+        t = m.pick(d, select)
+        print(
+            "Quiet wing",
+            j,
+            "nights",
+            np.sum(take),
+            np.unique(s[take & (s >= 2023)], return_counts=True),
+            "primary",
+            m.eras(t, ew[select])[:, 0].round(3),
+        )
+    return aux
+
+
+def footprint(d):
+    y = d["flux"].astype(float)
+    ew = m.measure(y)
+    n, s, a, yr, _g = m.collect(d, ew)
+    n2, _, b, _, _ = m.collect(d, m.matched(y))
+    assert np.array_equal(n, n2)
+    print(
+        "Late nights: night, season, products, BERV, area/weak, matched/weak/excited/CaI"
+    )
+    for i in np.where(s >= 2023)[0]:
+        ok = d["night"] == n[i]
+        print(
+            n[i],
+            s[i],
+            ok.sum(),
+            d["berv"][ok].mean().round(3),
+            a[i, :2].round(3),
+            b[i, :2].round(3),
+            b[i, 2:5].sum().round(3),
+            b[i, 5].round(3),
+        )
+
+    def contrasts(v, z):
+        a, b, _, c = [z[mask].mean(axis=0) for mask in m.cohorts(v)]
+        return (c - b), (c - b) / (a - b)
+
+    for key in (n, yr):
+        q = []
+        for t in key:
+            keep = n != t if key is n else s != t
+            q.append(contrasts(np.unique(s[keep]), m.group(s[keep], a[keep, 0])))
+        print(
+            "Drop one",
+            len(q),
+            "Δ, R spans",
+            np.array([np.min(q, 0), np.max(q, 0)]).round(3),
+        )
+    for tag, mask in [
+        ("post fiber", d["season"] >= 2015),
+        ("BERV <0", d["berv"] < 0),
+        ("BERV >=0", d["berv"] >= 0),
+    ]:
+        print(
+            tag,
+            "seasons",
+            np.unique(d["season"][mask]),
+            m.eras(m.pick(d, mask), ew[mask])[:, :2].round(3),
+        )
+    return n, s, a, b
+
+
+def common(d):
+    night = np.intersect1d(
+        d["night"][d["stage"] == "bridge"], d["night"][d["instrument_name"] == "UVES"]
+    )
+    print("Overlapping nights", night)
+    result = []
+    for tag, mask in [
+        ("preselected", d["stage"] == "bridge"),
+        ("reserve", d["stage"] == "pair"),
+        ("UVES", d["instrument_name"] == "UVES"),
+    ]:
+        a = m.pick(d, mask & np.isin(d["night"], night))
+        y = a["flux"].astype(float)
+        z = np.c_[
+            m.measure(y)[:, 0],
+            m.measure(y, width=7, side=(10, 24))[:, 0],
+            response(a)[:, 0],
+        ]
+        b = m.collect(a, z)[2]
+        print(tag, "fixed, wide, matched", b.round(3), "mean", b.mean(axis=0).round(3))
+        result.append(b)
+    for b in result[:2]:
+        delta = b - result[-1]
+        print(
+            "H minus U mean and SD",
+            delta.mean(axis=0).round(3),
+            delta.std(axis=0, ddof=1).round(3),
+        )
+    return np.stack(result)
+
+
+def sensitivity(d):
+    """Blocked contrasts. Apply null scatter as a floor rather than counting offsets as trials."""
+    y = d["flux"].astype(float)
+    z = m.measure(y)
+    val, err = m.blocks(d, z)
+    ctrl = np.stack([m.eras(d, m.measure(y, at=t)) for t in m.OFFSETS])
+    # Offset-window scatter at the level of each era, and night scatter
+    # on the six reserve HARPS minus UVES pairs, rounded up to 0.74 mA.
+    err = np.maximum(err, ctrl.std(axis=0, ddof=1))
+    _, s, _, yr, _ = m.collect(d, z)
+    counts = np.array([(s == k).sum() for k in yr])
+    for j, k in enumerate(m.cohorts(yr)):
+        err[j, 0] = max(err[j, 0], 0.74 * np.sqrt((1 / counts[k]).sum()) / k.sum())
+    print("Adopted era SE", err[:, :2].round(4))
+    coef = np.array([[1.0, 0, 0, -1], [0.5, 0.5, 0, -1], [0, 1, 0, -1]])
+    dif = coef @ val
+    errors = np.sqrt((coef**2) @ (err**2))
+    null = coef @ ctrl
+    floor = null.std(axis=0, ddof=1)
+    errors = np.maximum(errors, floor)
+    print("Early, midpoint and low minus endpoint, plus controls")
+    print(
+        dif[:, :2].round(3),
+        errors[:, :2].round(3),
+        floor[:, :2].round(3),
+        np.max(abs(null), axis=0)[:, :2].round(3),
+    )
+    a, b, _, c = val[:, 0]
+    r = (c - b) / (a - b)
+    jac = np.array([-r, r - 1, 0, 1]) / (a - b)
+    print("R and propagated error", r, np.linalg.norm(jac * err[:, 0]))
+    return dif, errors, floor
+
+
+def recent(d):
+    """Post-inspection calendar-year split, exact conditional rank only."""
+    from itertools import combinations
+
+    a = m.pick(d, d["stage"] == "late")
+    y = a["flux"].astype(float)
+    n, _s, v, _, _ = m.collect(a, np.c_[m.measure(y)[:, :2], m.matched(y)[:, :2]])
+    t = np.array([float(r["t_min"]) for r in m.rows() if r["stage"] == "late"])
+    year = m.group(a["night"], t) >= 60676  # 1 Jan 2025
+    print(
+        "Calendar years, fixed and matched",
+        v[~year].mean(0).round(3),
+        v[year].mean(0).round(3),
+    )
+
+    for fn, param in [(m.measure, "at"), (m.matched, "center")]:
+        q = np.stack(
+            [m.group(a["night"], fn(y, **{param: u}), np.median) for u in m.OFFSETS]
+        )
+        print(
+            "Largest calendar contrast off line",
+            np.max(abs(q[:, year].mean(1) - q[:, ~year].mean(1)), axis=0)[:2],
+        )
+
+    def delta(k):
+        return v[k].mean(axis=0) - v[~k].mean(axis=0)
+
+    all_splits = np.stack([delta(np.isin(n, c)) for c in combinations(n, year.sum())])
+    print(
+        "Rank of contrast",
+        delta(year).round(3),
+        (all_splits >= delta(year)).sum(axis=0),
+        len(all_splits),
+    )
+    for width in (4, 5, 7):
+        x = m.collect(a, m.measure(y, width=width))[2][:, 0]
+        print("Width, change", width, x[year].mean() - x[~year].mean())
+    return delta(year)
+
+
+def width_check(d):
+    # The post-fibre line spread function is narrower. Equalize empirically over a
+    # larger range than the observed width difference. Compare to no convolution.
+    from scipy.ndimage import gaussian_filter1d
+
+    y = d["flux"].astype(float)
+    p = m.eras(d, y)
+    print(
+        "Mean profile, depth, centroid relative to 20.2 and width",
+        np.array([m.profile(x[0]) for x in p]).round(3),
+    )
+    for sig in (0.0, 0.55, 0.85):
+        mask = d["pipeline"] == "HARPS_3.8"
+        trial = y.copy()
+        if sig:
+            trial[mask] = gaussian_filter1d(y[mask], sig, axis=-1)
+        print(
+            "Extra broadening, EW by era",
+            sig,
+            m.eras(d, m.measure(trial))[:, 0].round(3),
+        )
+    # Confirm that weighting by products does not set the direction.
+    for label, z in [
+        ("all products", m.measure(y)),
+        ("all nights", m.collect(d, m.measure(y))[2]),
+    ]:
+        s = d["season"] if label == "all products" else m.collect(d, y)[1]
+        print(label, np.array([z[mask, 0].mean() for mask in m.cohorts(s)]).round(3))
