@@ -21,6 +21,11 @@ JW = {
     "24": "jw05552-o005_t005_nircam_clear-",
     "25": "jw07087-o001_t001_nircam_clear-",
 }
+TILES = {
+    f"tile{v}{e}": f"jw0161100200{v}_02103_0000{e}_nrc{d}4_i2d.fits"
+    for v, d, nn in [(1, "b", [3, 4]), (2, "a", [1, 2, 3, 6])]
+    for e in nn
+}
 PHASES = {
     "hst": list(HST),
     "primary": ["23f210m", "25f210m"],
@@ -30,6 +35,8 @@ PHASES = {
 
 
 def uri(k):
+    if k in TILES:
+        return "mast:JWST/product/" + TILES[k]
     if k in HST:
         return f"mast:HST/product/{HST[k]}_drz.fits"
     pre = JW[k[:2]]
@@ -87,32 +94,6 @@ def header(k):
             return a, b, sci.fileinfo()["datLoc"]
 
 
-def report(k):
-    a, b, start = header(k)
-    w = WCS(b)
-    print(
-        k,
-        start,
-        b["NAXIS1"],
-        b["NAXIS2"],
-        w.all_world2pix([CENTER], 0),
-        w.pixel_scale_matrix * 3600,
-        {
-            j: a.get(j, b.get(j))
-            for j in [
-                "EXPSTART",
-                "EXPEND",
-                "MJD-BEG",
-                "MJD-END",
-                "BUNIT",
-                "FILTER",
-                "PUPIL",
-            ]
-        },
-        flush=True,
-    )
-
-
 def stamp(k):
     a, b, loc = header(k)
     w = WCS(b).celestial
@@ -134,34 +115,38 @@ def stamp(k):
     return data, np.array([cx - xa, cy - ya]), w.pixel_scale_matrix * 3600, digest, a
 
 
-def locate(k):
-    data, ref, matrix, _digest, _h = stamp(k)
-    iy, ix = np.indices(data.shape)
-    east, north = (
-        matrix @ np.array([ix - ref[0], iy - ref[1]]).reshape(2, -1)
-    ).reshape(2, *ix.shape)
-    r = np.hypot(east, north)
-    inside = r < 1.3
-    print(
-        k,
-        "flux",
-        np.nanpercentile(data[r < 19], [1, 50, 95, 99.95, 100]),
-        "peak/zero",
-        np.nanmax(data[inside]),
-        (np.isnan(data[inside]) | (data[inside] == 0)).sum(),
-        flush=True,
+def tile(k):
+    # The 2023 stack includes two disjoint visits. Trace the native
+    # coverage of the three apertures separately in each contributing image.
+    from measure import sectors
+
+    a, b, start = header(k)
+    mat = WCS(b).celestial
+    nx, ny = b["NAXIS1"], b["NAXIS2"]
+    angle = np.deg2rad(np.arange(175, 230.1, 0.25))
+    r = np.arange(5.05, 19.05, 0.1)[:, None]
+    # Freeze the 2023 F210M mosaic light center, including for frames in
+    # which the star itself is off silicon.
+    px, py = mat.all_world2pix(
+        CENTER[0] + (0.118 + r * np.sin(angle)) / 3599.15,
+        CENTER[1] + (-0.119 + r * np.cos(angle)) / 3600,
+        0,
     )
-    for rr in [0.45, 0.9, 1.25]:
-        z = (r < rr) & np.isfinite(data)
-        v = data[z]
-        f = np.maximum(v - np.nanmedian(data[(r > 1.3) & (r < 2)]), 0)
-        print(
-            k,
-            rr,
-            np.round([np.average(m[z], weights=f) for m in (east, north)], 3),
-            np.round([m[z][np.argmax(v)] for m in (east, north)], 3),
-            flush=True,
-        )
+    lo = max(0, int(py.min()) - 4)
+    hi = min(ny, int(py.max()) + 6)
+    block = get(k, start + 4 * nx * lo, 4 * nx * (hi - lo))
+    crop = np.frombuffer(block, ">f4").reshape(hi - lo, nx)
+    sampled = map_coordinates(crop, [py - lo, px], order=1, cval=np.nan)
+    sampled[sampled == 0] = np.nan
+    # Delay compression until each sector has been measured on native pixels.
+    return sectors(sampled.astype(float)), [
+        k,
+        uri(k),
+        a["EXPSTART"],
+        a["EXPEND"],
+        1.0,
+        hashlib.sha256(block).hexdigest(),
+    ]
 
 
 def cut(k):
@@ -213,6 +198,10 @@ def export(phases, check=False):
         for k in PHASES[phase]:
             frames[k], row = cut(k)
             print(row[:5], flush=True)
+            rows.append(row)
+    if "primary" in phases:
+        for k in TILES:
+            frames[k], row = tile(k)
             rows.append(row)
     cols = ["label", "uri", "start_mjd", "end_mjd", "scale", "native_sha256"]
     if check:

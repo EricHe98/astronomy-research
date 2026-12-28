@@ -14,7 +14,9 @@ AXIS = np.array([50.0, 230.0])
 def images():
     with np.load("shadow.npz") as hd:
         return {
-            k: np.where(v == -32768, np.nan, np.sinh(v / 1800)) for k, v in hd.items()
+            k: np.where(v == -32768, np.nan, np.sinh(v / 1800))
+            for k, v in hd.items()
+            if not k.startswith("tile")
         }
 
 
@@ -126,23 +128,6 @@ def angles(x):
     return np.array([e, w, e - w, (e + w) / 2])
 
 
-def diagnostic(m, t1, t2):
-    a, b = m[t1], m[t2]
-    val, f, g = compare(a, b)
-    print(t1, t2, "centers", center(a), center(b))
-    for v in [f, g]:
-        print("Angles", v[:, :, 0].round(2), "accepted", accepted(v).astype(int))
-        print("outer depth", np.round(v[:, 6:, 1], 2))
-    print("E W E-W average", angles(val).round(3))
-    for opts in [
-        {"limit": 30},
-        {"edge": 8},
-        {"edge": 3},
-        *[{"jitter": shift} for shift in ((0, 0.1), (0, -0.1), (0.1, 0), (-0.1, 0))],
-    ]:
-        print(opts, angles(compare(a, b, **opts)[0]).round(3))
-
-
 def injections(m):
     # Same cloud, same time, two Hubble filters. The measured F125W/F164N
     # color variations perturb non-Gaussian injected shadows. Rotated patches
@@ -178,10 +163,11 @@ def injections(m):
     return np.array(out)
 
 
-def lane_profiles(m1, m2, width=3, step=12):
+def lane_profiles(m1, m2, width=3, step=12, origins=(None, None), shift=0):
     """Retrospective all-azimuth scan. One output per degree, twelve radial bins."""
     anchors = np.arange(0, 360, 60)
-    x, y = [cuts(m, axes=anchors) for m in (m1, m2)]
+    x = cuts(m1, origins[0], axes=anchors)
+    y = cuts(m2, origins[1], axes=anchors - shift)
     ii = np.arange(0, 360, 0.5)
     dif = (ii[:, None] - anchors + 180) % 360 - 180
     sector = np.argmin(abs(dif), axis=1)
@@ -212,30 +198,18 @@ def outer(grid):
         )
 
 
-def lane_check(a, b):
-    v, raw = lane_profiles(a, b)
-    med = outer(v)
-    print("PA 202 by radius", v[202].round(3))
-    print(
-        "outer log and factor",
-        med[202],
-        np.exp(med[202]),
-        "rank",
-        np.sum(med >= med[202]),
-        np.isfinite(med).sum(),
-        "peak",
-        np.nanargmax(med),
-    )
-    print("relative changes", outer(raw)[[190, 202, 214]].round(4))
-    print(
-        "other widths and offsets",
-        [
-            round(outer(lane_profiles(a, b, w, s)[0])[202], 4)
-            for w, s in [(2, 12), (4, 12), (3, 10), (3, 14)]
-        ],
-    )
-    print(
-        "off-wing extremes",
-        [(i, round(med[i], 3)) for i in range(360) if med[i] > 0.10],
-    )
-    return v, med
+def sectors(sampled):
+    """Three sectors by 12 radial bins. Mark partial sectors as missing."""
+    core = sampled[10:130].reshape(12, 10, -1)
+    theta = np.arange(175, 230.1, 0.25)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        v = np.nanmedian(core, axis=1)
+        v[np.isfinite(core).sum(1) < 5] = np.nan
+        out = []
+        for mid in (190, 202, 214):
+            x = v[:, np.abs(theta - mid) <= 3.0]
+            out.append(
+                np.where(np.isfinite(x).sum(1) >= 13, np.nanmedian(x, axis=1), np.nan)
+            )
+    return np.array(out)
