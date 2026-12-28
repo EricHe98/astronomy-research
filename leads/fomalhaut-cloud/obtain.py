@@ -2,10 +2,12 @@
 
 import io
 import sys
-from concurrent.futures import ThreadPoolExecutor
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import pandas as pd
 import requests
+from astropy.io import fits
 
 from stis import TRAIN, C
 
@@ -25,11 +27,6 @@ def query(q, n=None):
 
 
 q = """select top 3500 o.observationid,o.prpid,o.prptitle,o.trgname,o.insname,p.productid,p.datarights,p.releasedate,p.dataproducttype,p.timmin,p.enrbandpassname,p.producturi,p.timexposure from dbo.caomobservation o join dbo.caomplane p on p.observationtid=o.observationtid where o.collection='HST' and (o.observationid like 'ofh0%' or o.observationid like 'of9a%' or o.observationid like 'oeyw%')"""
-
-import time
-from concurrent.futures import as_completed
-
-from astropy.io import fits
 
 
 def fetch(u):
@@ -51,10 +48,9 @@ def fetch(u):
             ):
                 raise ValueError("Not full FITS")
             with fits.open(io.BytesIO(r.content)) as h:
-                assert h[0].header["FILENAME"].lower() == p.name and h[
-                    "SCI"
-                ].data.shape == (1100, 1100)
-                assert h["DQ"].data.shape == (1100, 1100)
+                shape = (776 if p.name.startswith("of9a") else 1100, 1100)
+                assert h[0].header["FILENAME"].lower() == p.name
+                assert h["SCI"].data.shape == h["DQ"].data.shape == shape
             p.write_bytes(r.content)
             return p
         except Exception:
@@ -67,10 +63,18 @@ def grab(ids):
     a = pd.read_csv(C / "fomrights")
     a = a[
         (a.datarights == "PUBLIC")
-        & (a.prpid == 17139)
+        & (
+            (a.prpid == 17459) & (a.trgname == "-ALF-PSA")
+            if ids is None
+            else (a.prpid == 17139)
+        )
         & a.producturi.str.endswith("_sx2.fits")
     ]
-    a = a[a.observationid.str.slice(4, 6).astype(int).isin(ids)].sort_values("timmin")
+    if ids is not None:
+        a = a[a.observationid.str.slice(4, 6).astype(int).isin(ids)].sort_values(
+            "timmin"
+        )
+    assert len(a) == (36 if ids is None else 77 if ids[0] == 7 else 15)
     print(len(a))
     with ThreadPoolExecutor(5) as pool:
         tasks = {pool.submit(fetch, u): u for u in a.producturi}
@@ -88,7 +92,10 @@ if __name__ == "__main__":
     if not (C / "fomrights").is_file():
         query(q, "fomrights")
     grab(
-        {"train": TRAIN + [33], "first": [37, 39, 41], "repeat": [38, 40, 42]}[
-            sys.argv[1]
-        ]
+        {
+            "late": None,
+            "train": TRAIN + [33],
+            "first": [37, 39, 41],
+            "repeat": [38, 40, 42],
+        }[sys.argv[1]]
     )

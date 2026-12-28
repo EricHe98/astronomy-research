@@ -62,11 +62,11 @@ def planted(f, angle, points, psf):
     return d
 
 
-def reduce(vis, ref, points=None, psf=None, width=4, stat="median"):
+def reduce(vis, ref, points=None, psf=None, width=4, stat="median", strict=False):
     data = {}
     angles = {}
     for v in sorted(set(vis + ref)):
-        m, f = frame(v)
+        m, f = frame(v, strict=strict)
         angles[v] = m[:, 1].mean()
         if points is not None and v in vis:
             f = planted(f, angles[v], points, psf)
@@ -80,7 +80,7 @@ def reduce(vis, ref, points=None, psf=None, width=4, stat="median"):
             pred = np.nanmedian(a, 0)
             if stat == "clipped":
                 pred = np.nanmean(np.where(abs(a - pred) < 0.22, a, np.nan), 0)
-            out.append(rotate(data[v] - pred, angles[v]))
+            out.append(rotate(data[v] - pred, angles[v], strict=strict))
     return np.stack(out)
 
 
@@ -163,7 +163,7 @@ def evaluate(st, src):
         int((maximum >= test[:, 1].max()).sum()),
         len(null),
         "p99",
-        np.percentile(maximum, 99).round(3),
+        np.percentile(maximum, 99).round(3) if len(null) else None,
         flush=True,
     )
     return a
