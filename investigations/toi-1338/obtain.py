@@ -17,7 +17,7 @@ C = Path("../../data/cache/toi")
 C.mkdir(exist_ok=True, parents=True)
 TIC = 260128333
 COORD = (92.1330955, -59.5409853)
-SECTORS = tuple([*range(1, 14), *range(27, 40), *range(61, 70)])
+SECTORS = (*range(1, 14), *range(27, 40), *range(61, 70))
 NEW = (87, 88, 89, 90, 93, 94, 95, 96, 97, 98)
 
 
@@ -40,19 +40,19 @@ def fetch(name, url, params=None):
 
 
 def manifest():
-    req = dict(
-        service="Mast.Caom.Filtered",
-        params=dict(
-            columns="obsid,obs_collection,provenance_name,sequence_number,t_exptime,t_min,t_max,target_name,obs_id",
-            filters=[
-                dict(paramName="target_name", values=[str(TIC)]),
-                dict(paramName="obs_collection", values=["TESS"]),
+    req = {
+        "service": "Mast.Caom.Filtered",
+        "params": {
+            "columns": "obsid,obs_collection,provenance_name,sequence_number,t_exptime,t_min,t_max,target_name,obs_id",
+            "filters": [
+                {"paramName": "target_name", "values": [str(TIC)]},
+                {"paramName": "obs_collection", "values": ["TESS"]},
             ],
-        ),
-        format="json",
-        pagesize=500,
-        page=1,
-    )
+        },
+        "format": "json",
+        "pagesize": 500,
+        "page": 1,
+    }
     p = fetch(
         "source" + str(TIC), "https://mast.stsci.edu/api/v0/invoke", {"request": json.dumps(req)}
     )
@@ -61,7 +61,9 @@ def manifest():
     return {
         r["sequence_number"]: r["obs_id"]
         for r in a["data"]
-        if r["t_exptime"] == 120 and r["provenance_name"] == "SPOC" and r["t_max"] - r["t_min"] < 35
+        if r["t_exptime"] == 120
+        and r["provenance_name"] == "SPOC"
+        and r["t_max"] - r["t_min"] < 35
     }
 
 
@@ -70,12 +72,12 @@ def file(s, meta):
         return fetch(
             f"ffi{s}.zip",
             "https://mast.stsci.edu/tesscut/api/v0.1/astrocut",
-            dict(ra=COORD[0], dec=COORD[1], sector=s, x=13, y=13, units="px"),
+            {"ra": COORD[0], "dec": COORD[1], "sector": s, "x": 13, "y": 13, "units": "px"},
         )
     return fetch(
         f"s{s}.fits",
         "https://mast.stsci.edu/api/v0.1/Download/file/",
-        dict(uri="mast:TESS/product/" + meta[s] + "_lc.fits"),
+        {"uri": "mast:TESS/product/" + meta[s] + "_lc.fits"},
     )
 
 
@@ -104,7 +106,7 @@ def fficube(s):
     p = fetch(
         f"ffi{s}.zip",
         "https://mast.stsci.edu/tesscut/api/v0.1/astrocut",
-        dict(ra=COORD[0], dec=COORD[1], sector=s, x=13, y=13, units="px"),
+        {"ra": COORD[0], "dec": COORD[1], "sector": s, "x": 13, "y": 13, "units": "px"},
     )
     with zipfile.ZipFile(p) as z:
         name = next(k for k in z.namelist() if k.endswith("fits"))
@@ -127,7 +129,7 @@ def audit():
                 t = h[1].data["TIME"].astype(float)
                 info = ["SPOC"]
         else:
-            t, q, f, x, y, first = fficube(s)
+            t, _q, f, x, y, first = fficube(s)
             cx, cy = np.array([x, y]) + first
             info = [
                 "FFI",
@@ -148,6 +150,77 @@ def audit():
             round(86400 * np.nanmedian(np.diff(t))),
             *info,
         )
+
+
+def controls(s):
+    """Nearest ten 2-min stars on the same chip, within 1.25 TESS mag."""
+    path = fetch(
+        f"targets{s}.csv",
+        f"https://tess.mit.edu/public/target_lists/2m/all_targets_S{s:03d}_v1.csv",
+    )
+    a = np.loadtxt(
+        path,
+        delimiter=",",
+        comments="#",
+        skiprows=next(
+            i for i, l in enumerate(path.read_text().splitlines()) if l.startswith("TIC")
+        )
+        + 1,
+        usecols=range(6),
+    )
+    i, c, d, m, x, y = a[a[:, 0] == TIC][0]
+    dist = np.hypot((a[:, 4] - x) * np.cos(np.deg2rad(y)), a[:, 5] - y)
+    k = (a[:, 1] == c) & (a[:, 2] == d) & (abs(a[:, 3] - m) <= 1.25) & (a[:, 0] != i)
+    return a[k][np.argsort(dist[k])[:10], 0].astype(int)
+
+
+def field(s):
+    meta = manifest()
+
+    def get(i):
+        obs = meta[s].replace(f"{TIC:016d}", f"{i:016d}")
+        path = fetch(
+            f"s{s}_{i}.fits",
+            "https://mast.stsci.edu/api/v0.1/Download/file/",
+            {"uri": "mast:TESS/product/" + obs + "_lc.fits"},
+        )
+        assert fits.getheader(path)["TICID"] == i
+        return path
+
+    with ThreadPoolExecutor(4) as ex:
+        return list(ex.map(get, controls(s)))
+
+
+def velocities():
+    """Rebuild Standing et al. (2023) Tables 3–5, including the 23 flagged rows."""
+    import re
+
+    from pypdf import PdfReader
+
+    p = fetch("2301.10794.pdf", "https://arxiv.org/pdf/2301.10794")
+    assert (
+        hashlib.sha256(p.read_bytes()).hexdigest()
+        == "8048bbee7289fd2c591c0871b5b74cecdccdf1e7089bb63aebc271be9fadf9ec"
+    )
+    text = "\n".join(page.extract_text() for page in PdfReader(p).pages[-6:])
+    result = []
+    for row in text.splitlines():
+        if "Table 3:" in row:
+            instrument = 0
+        if "Table 4:" in row:
+            instrument = 1
+        if "Table 5:" in row:
+            instrument = 2
+        match = re.fullmatch(r"\s*([A-Z/]*?)\s*(5\d{4}\.\d+)\s+([\d.]+)\s+([\d.]+)\s+.*", row)
+        if match:
+            flag, t, v, e = match.groups()
+            result.append([instrument, float(t) - 57000, float(v) * 1000, float(e) * 1000, flag])
+    assert len(result) == 184
+    assert [sum((r[0] == 0) == k and not r[-1] for r in result) for k in (True, False)] == [
+        58,
+        103,
+    ]
+    return result
 
 
 if __name__ == "__main__":
