@@ -1,0 +1,152 @@
+"""Public ESA Gaia DR4 and MAST inputs. No downloads during offline replay."""
+
+import gzip
+import hashlib
+import io
+import time
+import zipfile
+from pathlib import Path
+
+import numpy as np
+
+C = Path("../../data/cache")
+ESA = "https://gea.esac.esa.int/"
+# Gaia IDs as strings throughout.
+NOVA = {"sgr": "4048328906465571328", "del": "1817026669528976768"}
+XY = {"sgr": (279.23681570, -28.92776489), "del": (305.87783936, 20.76767585)}
+DAY0 = {"sgr": 57096.0, "del": 56518.0}
+HST = {"sgr": 57940.25, "del": 57679.40}
+
+
+def query(sql):
+    import pandas as pd
+    import requests
+
+    C.mkdir(exist_ok=True, parents=True)
+    p = C / (hashlib.sha256(sql.encode()).hexdigest()[:20] + ".csv")
+    if not p.exists():
+        par = {"REQUEST": "doQuery", "LANG": "ADQL", "QUERY": sql, "FORMAT": "csv"}
+        url = ESA + "tap-server/tap/"
+        r = requests.get(url + "sync", params=par, timeout=70)
+        if r.status_code != 200 or b"source_id" not in r.content[:320]:
+            r = requests.post(
+                url + "async",
+                data={**par, "PHASE": "RUN"},
+                allow_redirects=False,
+                timeout=65,
+            )
+            r.raise_for_status()
+            job = r.headers["Location"]
+            for _ in range(70):
+                time.sleep(4)
+                state = requests.get(job + "/phase", timeout=45).text.strip()
+                if state == "COMPLETED":
+                    r = requests.get(job + "/results/result", timeout=80)
+                    break
+                if state in ("ERROR", "ABORTED"):
+                    raise ValueError(
+                        requests.get(job + "/error", timeout=40).text[:350]
+                    )
+            else:
+                raise TimeoutError(job)
+        r.raise_for_status()
+        assert b"source_id" in r.content[:320] and len(r.content.splitlines()) > 1
+        p.write_bytes(r.content)
+    return pd.read_csv(p, dtype={"source_id": str})
+
+
+def field(key):
+    import pandas as pd
+
+    x, y = XY[key]
+    data = query(f"""select top 2400 source_id,ra,dec,phot_g_mean_mag as g,bp_rp,ruwe,
+        distance(point('ICRS',ra,dec),point('ICRS',{x},{y})) as sep
+        from gaiadr4.gaia_source
+        where 1=contains(point('ICRS',ra,dec),circle('ICRS',{x},{y},0.45))
+        and phot_g_mean_mag between 12 and 17 and ruwe<1.3 and ipd_frac_multi_peak=0
+        and bp_rp between -0.4 and 2.5 order by sep""")
+    data = data[(data.sep > 0.003) & (data.source_id != NOVA[key])]
+    parts = []
+    # Pair the bluest and reddest as well as intermediate-color comparators.
+    for lo, hi in [(12, 13), (13, 14.3), (14.3, 16), (16, 17)]:
+        a = (
+            data[(data.g >= lo) & (data.g < hi)]
+            .head(100)
+            .sort_values(["bp_rp", "source_id"])
+        )
+        assert len(a) >= 8
+        b = a.iloc[np.rint(np.linspace(0, len(a) - 1, 8)).astype(int)].copy()
+        b["sample"] = [
+            "response",
+            "test",
+            "test",
+            "response",
+            "response",
+            "test",
+            "test",
+            "response",
+        ]
+        parts.append(b)
+    return pd.concat(parts, ignore_index=True)
+
+
+def unpack(raw):
+    import pandas as pd
+
+    if raw.startswith(b"PK"):
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            parts = [z.read(k) for k in z.namelist() if k.endswith((".csv", ".csv.gz"))]
+    else:
+        parts = [raw]
+    return pd.concat(
+        [
+            pd.read_csv(
+                io.BytesIO(gzip.decompress(a) if a.startswith(b"\x1f\x8b") else a),
+                dtype={"source_id": str, "transit_id": str},
+            )
+            for a in parts
+        ],
+        ignore_index=True,
+    )
+
+
+def gaia(ids, kind="EPOCH_IMAGE"):
+    import requests
+
+    C.mkdir(exist_ok=True, parents=True)
+    p = C / (
+        kind + "_" + hashlib.sha256(",".join(ids).encode()).hexdigest()[:16] + ".bin"
+    )
+    if p.exists():
+        return unpack(p.read_bytes())
+    for i in range(5):
+        try:
+            r = requests.get(
+                ESA + "data-server/data",
+                params={
+                    "RETRIEVAL_TYPE": kind,
+                    "ID": ",".join(ids),
+                    "RELEASE": "Gaia DR4",
+                    "FORMAT": "csv",
+                    "DATA_STRUCTURE": "DATAMODEL_GAIA",
+                    "VALID_DATA": "false",
+                },
+                timeout=(20, 160),
+            )
+            r.raise_for_status()
+            z = unpack(r.content)
+            assert set(z.source_id) == set(ids)
+            p.write_bytes(r.content)
+            return z
+        except (
+            OSError,
+            KeyError,
+            AttributeError,
+            ValueError,
+            AssertionError,
+            zipfile.BadZipFile,
+        ) as e:
+            print("Retry", kind, ids[0], i, str(e)[:110], flush=True)
+            if i == 4:
+                raise
+            time.sleep(3 + 5 * i)
