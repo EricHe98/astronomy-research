@@ -49,7 +49,7 @@ REF=['obiw33','obiw37','odlv02','odlv04','oe3m03','oebg03']
 def reduce(years,step,tilt=0,ref=False,control=False):
  keys=[i for y in years for i in ids(y,step)]
  frames=[raw(i) for i in keys]
- model=median([np.where(m&sky,d,np.nan) for d,m,sky,*_ in frames])
+ model=median([np.where(m&sky,d,np.nan) for d,m,sky,*_ in frames[:9]])
  if ref:
   stars=[raw(v+f'0{step}0') for v in REF]
   model=median([np.where(m,d,np.nan) for d,m,*_ in stars])
