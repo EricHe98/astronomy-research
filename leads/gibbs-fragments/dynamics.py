@@ -78,8 +78,9 @@ def rtn(x):
 class Orbit:
     """Propagate a simultaneous impulse in any direction by a variational solution."""
 
-    def __init__(self, planets=True):
-        mesh = np.arange(55100.0, 60700.0, 2)
+    def __init__(self, planets=True, end=60690.0):
+        self.end = end
+        mesh = np.arange(55100.0, end + 10, 2)
         xyz = np.stack([erfa.plan94(MJD0, mesh, j)["p"] for j in range(1, 9)], axis=1)
         self.planets = CubicSpline(mesh, xyz)
         self.mu = np.r_[MU, MASS * planets]
@@ -102,7 +103,7 @@ class Orbit:
             return q.sol
 
         self.left = arc(55105.0)
-        self.right = arc(60690.0)
+        self.right = arc(end)
 
     def gravity(self, t, x):
         pl = self.planets(t)
@@ -120,7 +121,7 @@ class Orbit:
         return np.r_[y[3:6], a, mat[3:].ravel(), b.ravel()]
 
     def state(self, t):
-        assert 55105 <= t <= 60690
+        assert 55105 <= t <= self.end
         x = (self.left if t < EPOCH else self.right)(t)
         return x[:6], x[6:].reshape(6, 8)
 

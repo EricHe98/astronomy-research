@@ -133,5 +133,40 @@ def download(groups):
             print(n + 1, root, size, flush=True)
 
 
+def distortion():
+    """Check SIP-only differential astrometry against one complete WFC3 file."""
+    import json
+
+    import numpy as np
+    from astropy.wcs import WCS
+
+    from combine import read
+
+    m = json.loads(Path("frames.json").read_text())["may"][0]
+    root = m["root"]
+    name = root + "_flc.fits"
+    path = C / name
+    if not path.exists():
+        r = requests.get(
+            MAST, params={"uri": "mast:HST/product/" + name}, timeout=(12, 90)
+        )
+        r.raise_for_status()
+        assert len(r.content) % 2880 == 0
+        path.write_bytes(r.content)
+    _, small, _ = read(root)
+    with fits.open(path) as f:
+        assert f[0].header["ROOTNAME"].lower() == root
+        full = WCS(f[1].header, f, fix=False)
+        assert full.cpdis1 is not None and full.det2im1 is not None
+    center = np.array(m["center"])
+    p = small.all_pix2world([center], 0)[0]
+    scale = np.array([3600 * np.cos(np.deg2rad(p[1])), 3600])
+    pix = small.all_world2pix(
+        [p, p + [-7.737, -1.828] / scale, p + [-8.561, -2.022] / scale], 0
+    )
+    delta = (full.all_pix2world(pix, 0) - small.all_pix2world(pix, 0)) * scale
+    return (delta - delta[0]) * 1000
+
+
 if __name__ == "__main__":
     download(sys.argv[1:])
