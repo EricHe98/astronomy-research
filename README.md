@@ -36,6 +36,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 | [WD 0816−310](investigations/magnetic-scars/README.md) | Gaia DR4 extracted the 8.90-day frequency. Bagnulo et al. found a metal scar. | The **established** light cycle repeats in both halves and fits the published iron and magnetic measurements. | **Probable** spin. Two similar regions could hide a longer turn. Priority unresolved. |
 | [Southern fading white dwarfs](investigations/southern-debris/README.md) | Devine (2026) reported J2352−5459 as a southern episodic dipper. | SkyMapper, DECam, eROSITA, SPHEREx, and Gaia detectors characterize J2352−5459 as **Probable** debris, with J0954−4540 and J0646−7107 as provisionally novel southern leads. | No spectrum exists during a fade, and low-luminosity binaries or crowding could still explain the weaker two. |
+| [E0102](investigations/e0102/README.md) | Banovetz et al. used the fastest knots to estimate an upper age of 1,738 years. | **Probable** expansion of the bright oxygen patterns by about 3.3% per century. Hubble recovered 124 of 127 forecasts in 2025. | No clear lag on the previously slower side. Braking and changing illumination prevent dating the explosion. |
 
 ### Leads awaiting telescope follow-up
 
