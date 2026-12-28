@@ -52,7 +52,7 @@ def peak_center(a):
             & (np.nansum(v, axis=1) > 0)
         )
         fit = least_squares(
-            lambda p: p[0] + p[1] * x[ok] - centroid[ok],
+            lambda p, xx=x[ok], yy=centroid[ok]: p[0] + p[1] * xx - yy,
             [off, 0],
             loss="soft_l1",
             f_scale=0.2,
@@ -94,10 +94,14 @@ def fit(a, ref):
     return np.array([x, y, dx, dy, k, np.std(loss(f.x))])
 
 
-def residual(a, ref, fit_result, dk=0, shift=(0.0, 0.0), margin=0, bar=False):
+def residual(
+    a, ref, fit_result, dk=0, shift=(0.0, 0.0), margin=0, bar=False, strict=False
+):
     x, y, dx, dy, k, _ = fit_result
     coord = [N + Y + dy + shift[1], N + X + dx + shift[0]]
-    model = map_coordinates(fill(ref), coord, order=3)
+    # Frozen fit uses a filled cubic spline. Also test linear interpolation
+    # only where all contributing comparison-star pixels are valid.
+    model = map_coordinates(fill(ref), coord, order=1 if strict else 3)
     support = map_coordinates(np.isfinite(ref).astype(float), coord, order=1)
     u = X - x
     v = Y - y
@@ -106,7 +110,12 @@ def residual(a, ref, fit_result, dk=0, shift=(0.0, 0.0), margin=0, bar=False):
         if bar
         else (abs(X) > 13 + margin)
     )
-    ok = clear & (abs(abs(u) - abs(v)) > 4.6 + margin) & (R < 72) & (support > 0.66)
+    ok = (
+        clear
+        & (abs(abs(u) - abs(v)) > 4.6 + margin)
+        & (R < 72)
+        & (support > (1 - 1e-8 if strict else 0.66))
+    )
     return np.where(ok, a - (1 + dk) * k * model, np.nan)
 
 

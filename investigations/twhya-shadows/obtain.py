@@ -20,6 +20,25 @@ SETS["barjun"] = (
     ["oec2030" + k + "0" for k in "123"],
 )
 SETS["bardec"] = (["oec254010"], ["oec2530" + k + "0" for k in "123"])
+for epoch, base, visits in [("mar23", "oen1", "24"), ("mar24", "of11", "14")]:
+    SETS[epoch] = (
+        [base + "0" + v + "010" for v in visits],
+        [base + "030" + n + "0" for n in "12"],
+    )
+    SETS["bar" + epoch] = (
+        [base + "0" + v + "040" for v in visits],
+        [base + "030" + n + "0" for n in "567"],
+    )
+
+for epoch, visits, star in [("may15", "568", "7"), ("mar16", "124", "3")]:
+    SETS[epoch] = (
+        ["oco60" + v + "040" for v in visits],
+        ["oco60" + star + "0" + n + "0" for n in "456"],
+    )
+    SETS["bar" + epoch] = (
+        ["oco60" + v + "0" + n + "0" for n in "123" for v in visits],
+        ["oco60" + star + "0" + n + "0" for n in "123"],
+    )
 
 
 def fetch(root):
@@ -74,6 +93,13 @@ def extract(root):
         main = f[0].header
         assert main["ROOTNAME"].lower() == root and h["BUNIT"] == "COUNTS"
         y, x = [round(h["CRPIX" + k] - 1) for k in "21"]
+        # GO 13753 used an offset from BAR10 to place each star at BAR5.
+        # Its CRPIX is outside the subarray. Center on the actual BAR5 region.
+        if main["PROPAPER"] == "BAR10":
+            assert (
+                int(main["PROPOSID"]) == 13753 and abs(main["POSTARG1"] - 17.486) < 0.1
+            )
+            x, y = 969, 50
         a = np.where(f[3].data == 0, f[1].data.astype(float) / h["EXPTIME"], np.nan)
         cut = np.pad(a, N, constant_values=np.nan)[y : y + 2 * N + 1, x : x + 2 * N + 1]
         info = {
@@ -103,7 +129,9 @@ def bundle(keys):
                 info, cut = extract(root)
                 info.update(group=key, role=kind)
                 assert info["stop"] == (
-                    "BAR5" if key.startswith("bar") else "WEDGEA1.0"
+                    ("BAR10" if root.startswith("oco6") else "BAR5")
+                    if key.startswith("bar")
+                    else "WEDGEA1.0"
                 )
                 ledger.append(info)
                 data[root] = cut

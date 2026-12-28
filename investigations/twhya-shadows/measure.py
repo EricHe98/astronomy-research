@@ -7,7 +7,6 @@ import numpy as np
 
 from stis import (
     PA,
-    RINGS,
     fit,
     median,
     pool,
@@ -15,7 +14,6 @@ from stis import (
     residual,
     sectors,
     smooth,
-    two_minima,
     wrap,
 )
 
@@ -146,36 +144,3 @@ def calibration(rows, rho):
             ]
         )
     return null, np.array(out)
-
-
-def report(epoch):
-    rows = reduce(*load(), epoch)
-    for m in rows:
-        print(m["id"], m["pa"], m["fit"].round(4))
-    for rho in RINGS:
-        p = profiles(rows, rho)
-        v = combine(p)
-        rolls = by_roll(p)
-        print(
-            epoch,
-            rho,
-            "pooled",
-            metric(v).round(3),
-            "two",
-            two_minima(v),
-            "coverage",
-            sum(np.isfinite(v)),
-        )
-        print("rolls", np.round([metric(y) for y in rolls], 3))
-        print("masks", np.round([metric(combine(q)) for q in np.split(p, 2)], 3))
-        alt = perturb(rows, rho)
-        print("PSF,center,mask", np.round(alt[:, 3:6], 3))
-        if epoch == "jun":
-            null, inj = calibration(rows, rho)
-            print(
-                "null",
-                np.nanpercentile(null[:, 3], [0, 5, 95, 100]),
-                sum(abs(null[:, 3]) > 0.1),
-                "recovery",
-                inj,
-            )
