@@ -10,6 +10,7 @@ import numpy as np
 from archive import DAY0, HST, NOVA
 from hubble import SCALE, fit, groups, growth, project, weights
 from model import RADII, calibrate, compare, points, rings
+from radio import compare_radio
 from scans import panel
 from sensitivity import (
     alternatives,
@@ -96,7 +97,7 @@ def audit_band(d, ctrl, z, k, b):
     m, _day, t, w = sample(d)
     stack = z[k + str(b)]
     h = project(d, m, stack)
-    other = project(d, m, z[k + str(1159 - b)])
+    other = project(d, m, z[k + ("657" if b == 502 else "502")])
     trials = matched(d, ctrl, h, other)
     assert trials[:, 0].max() < 0 < trials[:, 1].min()
     vary(d, stack)
@@ -143,6 +144,16 @@ def check(z, k, audit):
     )
     if sgr:
         assert np.all(e[d["age"][v] < 0] < 0.04)
+        same = u & (np.abs((d["pa"] + 48 + 90) % 180 - 90) < 3)
+        sizes = RADII[rings(d, same)[0].argmin(1)]
+        np.testing.assert_array_equal(sizes, [190, 255, 295, 330])
+        print(
+            "matched directions",
+            d["day"][same],
+            sizes,
+            np.sqrt(points(d["v"][same], d["lsf"][same])),
+        )
+        compare_radio(z, d)
     assert response_check(ctrl, z[k + "stars"]) == ((1005, 1) if sgr else (1604, 2))
     q = rings(d, m)[0]
     s, r, delta = compare(q, t)
@@ -204,6 +215,12 @@ def check(z, k, audit):
         law = powerlaw(primary, t, day)
         assert abs(law[1] - 1) < 0.06 and abs(law[0] - 1) < 0.04
         if not sgr:
+            same = abs(d["day"] - 57828.25) < 1
+            f = fit(d, same, h)[1]
+            print(
+                "central weights at forecast",
+                1 - np.array([np.interp(1.128, SCALE, r) for r in f]),
+            )
             print(
                 "STIS day best scales",
                 SCALE[primary[abs(day - 57828.25) < 1].argmin(1)],
@@ -240,7 +257,7 @@ def run():
                 "per-crossing evidence differs"
             )
     print(
-        "PASS: both nova image comparisons, all 183 packets and STIS",
+        "PASS: both nova image comparisons, all 183 packets, STIS and ALMA",
         "+ controls and rivals" if args.audit else "",
     )
 

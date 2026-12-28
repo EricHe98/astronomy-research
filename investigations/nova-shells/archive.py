@@ -192,6 +192,7 @@ def wfc3(key, band):
 def build():
     """Re-extract compact offline inputs. All raw downloads stay under C."""
     from hubble import stamps
+    from radio import cutout
     from scans import table
     from spectra import strips
 
@@ -212,6 +213,7 @@ def build():
             pack[k + str(band)] = z
             pack[k + str(band) + "xy"] = pos
     pack["wave"], pack["strip"], pack["dq"] = strips()
+    pack["alma"], pack["beam"] = cutout()
     return pack
 
 
