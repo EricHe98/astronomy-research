@@ -155,12 +155,13 @@ def flip(x, signal, n=8192, seed=2847, **kwargs):
 
 def evaluate(x):
     u = 10 ** (0.4 * (x[:, 11] - np.percentile(x[:, 11], 10))) - 1
+
     def direction(y):
         H, sky, _ = system(y)
         signal = 10 ** (0.4 * (y[:, 11] - np.percentile(y[:, 11], 10))) - 1
         # Each half needs two identifiable sky components and residual degrees of freedom.
         rank = np.linalg.matrix_rank(H)
-        if len(y) <= rank + 2 or np.linalg.matrix_rank(np.c_[H,sky*signal[:,None]]) < rank + 2:
+        if len(y) <= rank + 2 or np.linalg.matrix_rank(np.c_[H, sky * signal[:, None]]) < rank + 2:
             return np.nan
         return binary(y)[4]
 

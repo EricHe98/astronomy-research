@@ -24,7 +24,7 @@ Add requests 2.34.2 and Astropy 8.0.3. Use `python3 verify.py --archive-check` i
 
 ### What is stored
 
-`observations.npz` (SHA-256 `5588303542d11efa845a00a672695aafde4b516cd0f382c2489f978055bd91de`) contains derived summaries only. Load with `numpy.load`, without pickles. The JSON `index` preserves string identifiers, roster and raw counts. The original spacecraft windows and telescope images are excluded.
+`observations.npz` (SHA-256 `4a797a9c872a86f566814315eec8b533e920c4d81495e0fea6988d364624de1b`) contains derived summaries only. Load with `numpy.load`, without pickles. The `source` array stores R CrB’s DR4 parallax and error in mas, then RUWE. The JSON `index` preserves string identifiers, roster and raw counts. The original spacecraft windows and telescope images are excluded.
 
 | Key | Columns in order |
 |---|---|
@@ -36,4 +36,4 @@ Add requests 2.34.2 and Astropy 8.0.3. Use `python3 verify.py --archive-check` i
 
 In `ledger.csv`, unprefixed tests are the step, `blend_` is the inverse-flux rival, and `inv_` is the separate continuous calibration. Position angles run east from north. Empty entries mean unavailable or not fit. The `eligible` column concerns full-sample geometry only. An infinite condition number denotes a lost axis (singular value ratio ≤10⁻¹²). A rejected lead may have a large gain. Use the disposition and withheld scores together.
 
-This work uses European Space Agency Gaia data processed by DPAC and NASA/ESA Hubble observations retrieved from MAST. See the [Gaia acknowledgements](https://www.cosmos.esa.int/web/gaia/credits), [CDS VizieR](https://vizier.cds.unistra.fr/), AAVSO VSX, SVO and the studies linked in the report.
+This work uses European Space Agency Gaia data processed by DPAC and NASA/ESA Hubble observations retrieved from MAST. See the [Gaia acknowledgements](https://www.cosmos.esa.int/web/gaia-users/credits), [CDS VizieR](https://vizier.cds.unistra.fr/), AAVSO VSX, SVO and the studies linked in the report.

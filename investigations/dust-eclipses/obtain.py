@@ -210,6 +210,11 @@ def query_file(folder, name, sql):
     return pd.read_csv(path, dtype={"source_id": str})
 
 
+def source_values(folder, target):
+    s = pd.read_csv(folder / "counterparts.csv", dtype={"source_id": str}).set_index("source_id")
+    return s.loc[target, ["parallax", "parallax_error", "ruwe"]].to_numpy(float)
+
+
 def rebuild(destination):
     """Export time-matched summaries, retaining rejected visits and flags."""
     import json
@@ -253,6 +258,7 @@ def rebuild(destination):
     a = ast[ast.source_id == target]
     folder = C.parent / "sizing46"
     store.update(
+        source=source_values(folder, target),
         sm=sky_mapper(a, store[target]),
         hst=observations(folder),
         band=passbands(folder),

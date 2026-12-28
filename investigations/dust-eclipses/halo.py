@@ -75,6 +75,36 @@ def sky_test(u, refmag, coef, floor=2.0, gates=True):
     return np.r_[h[-1], zero - fixed, zero - g, j[-2:] * 1e3, zero - e, e]
 
 
+def detector_checks(db, x, y):
+    """Identical plate and errors. The nuisance rivals shift along scan, not on sky."""
+    dm = masks(x)[0]
+    gate = x[:, 16, None] == np.unique(x[:, 16])
+    jumps = x[:, 11, None] > np.array([7, 8, 10, 12, 13])
+    images = db["images"]
+    idx = images[:, 0].astype(int)
+    cls = np.zeros((len(x), 2))
+    cls[idx] = images[:, 1, None] == [1, 2]
+    scale = np.expm1(0.4 * np.log(10) * (12.85 - np.percentile(x[:, 11], 10)))
+    out = []
+    for label, extra in [
+        ("plate", None),
+        ("gate + field", np.c_[gate, gate * x[:, 17, None]]),
+        ("steps + field", np.c_[jumps, jumps * x[:, 17, None]]),
+        ("inverse flux", np.expm1(0.4 * np.log(10) * dm)[:, None]),
+        ("image class + field", np.c_[cls, cls * x[:, 17, None]]),
+    ]:
+        no = photofit(x, "zero", extra=extra)[1]
+        b, yes, *_ = photofit(x, extra=extra)
+        out.append([no, yes, scale * b[1]])
+        print(label, "without / with sky chi, east mas at 12.85", *out[-1])
+    for k in (2, 1):
+        j = idx[images[:, 1] == k]
+        offsets = medians(y[j], visits(x[:, 0])[j])
+        print("window class", k, "day medians", offsets)
+        assert offsets.min() < -4 and offsets.max() > 4
+    return np.asarray(out)
+
+
 def astrometry(db, details=False):
     z = db[RCB]
     x = combine(z, floor=0.5)
@@ -390,7 +420,12 @@ def skew_test(x, w, c, coef, vis, days, cap):
     )
     print("191 mas phases", medians(pair(191.25, axis, norm / 191.25)[1], days))
     print("width/phase best separate", grid[np.argmin(scores[:, :4], axis=0)])
-    return phase, pair(191.25, axis, norm / 191.25)[1], opt.x
+    rivals = [
+        pair(191.25, axis, norm / 191.25),
+        pair(best, axis, norm / best),
+        pair(rho, pa, frac / max(rel)),
+    ]
+    return phase, [(m[:, 1], p) for m, p in rivals], opt.x
 
 
 def forecasts(x):

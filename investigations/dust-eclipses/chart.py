@@ -54,7 +54,7 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
             "A    One deep fade in five years of data",
             "B    The fixed shift misses the recovery",
             "C    The light is broader than a point",
-            "D    The 191 mas pair predicts too much skew",
+            "D    Which pairs match the asymmetry?",
         ],
     ):
         q.set_title(l, loc="left", fontweight="bold", color=INK, pad=25, fontsize=13)
@@ -74,7 +74,7 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
     a.text(2017.56, 8.88, "Deep-fade threshold", color=GRAY, fontsize=9)
     a.set(xlim=(2014.8, 2020.25), ylim=(14.4, 5.48), ylabel="Gaia G magnitude", xlabel="Year (TCB)")
     # Schematic only. East is left in a sky view.
-    a.text(2017.63, 10.35, "Sky view  ·  schematic", weight="bold", fontsize=9.4)
+    a.text(2017.63, 10.35, "Sky view    N ↑   E ←", weight="bold", fontsize=9.4)
     a.annotate(
         "",
         (2017.57, 11.99),
@@ -128,15 +128,34 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
     b.legend(
         loc="upper left", ncol=3, frameon=False, fontsize=9, handletextpad=0.3, columnspacing=1.0
     )
-    sub(c, "Lower contrast means a wider image  ·  Hubble sampled a different year")
-    sub(d, "Same pair as in C  ·  the phase measures asymmetry, not position")
+    sub(c, "Hubble 2009  ·  one reference star, unequal exposure times")
+    sub(d, "Same ungated image groups and pair models as C")
     loc = np.array([1 + list(v).index(k) for k in np.unique(visits(x[:, 0])[j])])
-    for q, r, trial, unc, zero, lab in [
-        (c, vis[:, 1], near, sig, 1.0, "Relative contrast"),
-        (d, skew, alt, 0.02, 0.0, "Asymmetry (radians)"),
-    ]:
+    for column, (q, r, unc, zero, lab) in enumerate(
+        [
+            (c, vis[:, 1], sig, 1.0, "Relative contrast"),
+            (d, skew, 0.02, 0.0, "Asymmetry (radians)"),
+        ]
+    ):
         q.axhline(zero, ls=":", color=GRAY, lw=1.3)
-        q.plot(loc + 0.13, medians(trial, days), "x", color=CLAY, ms=7, mew=2, label="191 mas pair")
+        for pair, offset, mark, col, label in zip(
+            alt,
+            [0.23, 0.07, -0.23],
+            ["x", "^", "s"],
+            [CLAY, GRAY, "#aa710b"],
+            ["191 mas", "71 mas locked", "62 mas free"],
+        ):
+            q.plot(
+                loc + offset,
+                medians(pair[column], days),
+                marker=mark,
+                ls="none",
+                color=col,
+                ms=6,
+                mew=1.35,
+                mfc="none",
+                label=label,
+            )
         q.errorbar(
             loc - 0.09,
             medians(r, days),
@@ -168,13 +187,15 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
             capsize=4,
             ms=5,
         )
-    c.text(0.85, 0.618, "Dotted line = point source", fontsize=9, color=GRAY)
-    d.set(xlim=(0.4, 9.6), ylim=(-0.28, 0.23))
-    d.legend(loc="lower left", ncol=2, frameon=False, fontsize=9, handletextpad=0.3)
+    c.text(0.75, 0.61, "× 191 mas    △ 70.75 locked    □ 61.5 free", fontsize=8.8, color=CLAY)
+    d.set(xlim=(0.4, 9.6), ylim=(-0.31, 0.27))
+    d.legend(
+        loc="upper left", ncol=2, frameon=False, fontsize=8.7, handletextpad=0.2, columnspacing=0.6
+    )
     fig.text(
         0.037,
         0.048,
-        "B shows day medians against the bright-star track. C and D use 25 crossings in eight groups with usable images. Bars show adopted scatter or Hubble sensitivity ranges.",
+        "B uses day medians. C and D use ungated strips in 25 crossings across eight groups. Bars show adopted scatter or Hubble sensitivity ranges.",
         fontsize=9.4,
         color=GRAY,
     )

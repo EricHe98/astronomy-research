@@ -8,7 +8,15 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 from crossings import combine, evaluate
-from halo import RCB, astrometry, forecasts, photofit, skew_test, widths
+from halo import (
+    RCB,
+    astrometry,
+    detector_checks,
+    forecasts,
+    photofit,
+    skew_test,
+    widths,
+)
 from screen import injection, masks, score
 
 ARCHIVE = "observations.npz"
@@ -95,6 +103,27 @@ def check(db, details):
         ledger.append(row)
     total = np.sum(null, axis=0)
     assert len(null) == 9
+    lpv = [
+        combine(db[row["source_id"]], floor=0.5)
+        for row in ledger
+        if row["type"] == "LPV" and row["eligible"]
+    ]
+    print(
+        "LPV eligible minimum G, gate 4 count",
+        min(a[:, 11].min() for a in lpv),
+        sum(sum(a[:, 16] == 4) for a in lpv),
+    )
+    assert len(lpv) == 9 and not any((a[:, 16] == 4).any() for a in lpv)
+    z = combine(db["6105050171636586752"], floor=0.5)
+    print(
+        "V854 Cen G range, gates, sky coefficients and gain",
+        z[:, 11].min(),
+        z[:, 11].max(),
+        np.unique(z[:, 16]),
+        photofit(z)[0],
+        photofit(z, "zero")[1] - photofit(z)[1],
+    )
+    np.testing.assert_allclose(db["source"], [0.71709, 0.12832, 8.5212], atol=0.0001)
     np.testing.assert_array_equal(total[:, 2], [83, 178, 418, 2610, 4491, 4608])
     np.testing.assert_array_equal(total[1:, 3], [82, 260, 2441, 4447, 4608])
     tail = max(amplitudes)
@@ -178,6 +207,9 @@ def run(a):
         )
         assert 60 < geo[0] < 63 and 105 < geo[1] < 109
         y, u, t = forecasts(x)
+        test = detector_checks(db, x, y)
+        np.testing.assert_allclose(test[:4, 0], [2605.34, 2366.67, 2075.92, 2583.71], atol=0.01)
+        np.testing.assert_allclose(near, alt[0][0], atol=1e-6)
         use = masks(x)[2] & masks(x)[4]
         assert use.sum() == 7
         np.testing.assert_allclose(
