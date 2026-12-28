@@ -218,8 +218,8 @@ def export(phases, check=False):
     if check:
         with np.load("shadow.npz") as f:
             assert set(frames) == set(f.files)
-            for key in frames:
-                np.testing.assert_array_equal(frames[key], f[key])
+            for key, value in frames.items():
+                np.testing.assert_array_equal(value, f[key])
         with open("images.csv", newline="") as f:
             prior = list(csv.reader(f))
         assert prior[0] == cols

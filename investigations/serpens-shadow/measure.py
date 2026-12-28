@@ -164,7 +164,7 @@ def injections(m):
         width = rng.uniform(8.5, 11, (2, 1, 1))
         slope = rng.uniform(-0.35, 0.35, (2, 1, 1))
 
-        def stamp(d):
+        def stamp(d, pos=pos, slope=slope, depth=depth, width=width, p=p):
             u = A - pos - d
             flux = (1 + slope * A / 35) * (
                 1 - depth + depth * np.exp(-2.2 * np.exp(-0.5 * (u / width) ** 2))
@@ -176,3 +176,66 @@ def injections(m):
             end = fits(stamp(step + np.degrees(center_sky / R[None, 6:, None])) * ratio)
             out.append([j, step, *changes(ini, end)])
     return np.array(out)
+
+
+def lane_profiles(m1, m2, width=3, step=12):
+    """Retrospective all-azimuth scan. One output per degree, twelve radial bins."""
+    anchors = np.arange(0, 360, 60)
+    x, y = [cuts(m, axes=anchors) for m in (m1, m2)]
+    ii = np.arange(0, 360, 0.5)
+    dif = (ii[:, None] - anchors + 180) % 360 - 180
+    sector = np.argmin(abs(dif), axis=1)
+    index = np.rint(2 * (dif[np.arange(len(ii)), sector] + 35)).astype(int)
+    a = x[sector, :, index]
+    b = y[sector, :, index]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        raw = np.log(np.where((a > 0) & (b > 0), b / a, np.nan))
+    indices = (np.arange(360)[:, None] * 2 + np.arange(-2 * width, 2 * width + 1)) % 720
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        t = raw[indices]
+        change = np.where(
+            np.isfinite(t).sum(1) >= 2 * width + 1, np.nanmedian(t, axis=1), np.nan
+        )
+    return change - (
+        np.roll(change, step, axis=0) + np.roll(change, -step, axis=0)
+    ) / 2, change
+
+
+def outer(grid):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.where(
+            np.isfinite(grid[:, 6:]).sum(1) >= 4,
+            np.nanmedian(grid[:, 6:], axis=1),
+            np.nan,
+        )
+
+
+def lane_check(a, b):
+    v, raw = lane_profiles(a, b)
+    med = outer(v)
+    print("PA 202 by radius", v[202].round(3))
+    print(
+        "outer log and factor",
+        med[202],
+        np.exp(med[202]),
+        "rank",
+        np.sum(med >= med[202]),
+        np.isfinite(med).sum(),
+        "peak",
+        np.nanargmax(med),
+    )
+    print("relative changes", outer(raw)[[190, 202, 214]].round(4))
+    print(
+        "other widths and offsets",
+        [
+            round(outer(lane_profiles(a, b, w, s)[0])[202], 4)
+            for w, s in [(2, 12), (4, 12), (3, 10), (3, 14)]
+        ],
+    )
+    print(
+        "off-wing extremes",
+        [(i, round(med[i], 3)) for i in range(360) if med[i] > 0.10],
+    )
+    return v, med
