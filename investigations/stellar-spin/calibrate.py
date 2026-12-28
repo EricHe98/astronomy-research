@@ -55,7 +55,7 @@ def inject(f, g, N=128):
             width = rng.uniform(0.011, 0.025, (12, 16))
             offset = rng.uniform(-85, 85, 16)
 
-            def trial(v, s):
+            def trial(v, s, peaks=peaks, depth=depth, width=width, change=change):
                 return shifted_trial(v, peaks, depth, width, s, rng, change)
 
             # Simulated third visit uses 6's window and independent block signs.
@@ -92,7 +92,11 @@ def random_patterns(a, b, n=16384):
     k = np.arange(5, 26)
     rng = np.random.default_rng(616)
     norm = np.linalg.norm(a[k - 1]) * np.linalg.norm(b[k - 1])
-    ref = align(a, b, full=True)[1]
+    assert n % 128 == 0
+    # Apply the same lag grid to measured and randomized harmonic phases.
+    ref = (
+        np.fft.fft(np.pad(a[k - 1].conj() * b[k - 1], (5, 0)), n=2048).real.max() / norm
+    )
     maxima = []
     for i in range(n // 128):
         z = (a[k - 1].conj() * b[k - 1]) * np.exp(

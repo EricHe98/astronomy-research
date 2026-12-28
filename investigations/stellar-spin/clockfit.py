@@ -1,5 +1,6 @@
 """Differential timing of low and high harmonics. Time in BJD TDB - 2457000."""
 
+import itertools
 from dataclasses import dataclass
 
 import numpy as np
@@ -28,10 +29,10 @@ def basis(phi, n=30):
 def sky(t, days=5.0, deg=2):
     blocks = np.r_[0, 1 + np.flatnonzero(np.diff(t) > 0.3), len(t)]
     parts = []
-    for a, b in zip(blocks[:-1], blocks[1:]):
+    for a, b in itertools.pairwise(blocks):
         n = max(1, round((t[b - 1] - t[a]) / days))
         edges = np.searchsorted(t, np.linspace(t[a], t[b - 1] + 1e-6, n + 1))
-        for i, j in zip(edges[:-1], edges[1:]):
+        for i, j in itertools.pairwise(edges):
             if i == j:
                 continue
             bkg = np.zeros((len(t), deg + 1))

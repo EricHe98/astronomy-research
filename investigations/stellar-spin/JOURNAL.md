@@ -37,3 +37,63 @@ The four-harmonic search over 0.35–2.10 d⁻¹ in corrected flux gives 1.19104
 Calibration adds twelve Gaussian dips of different widths and depths on a double-wave background at real time stamps with sign-flipped rotation blocks of observed residuals. The third simulated visit uses sector 6 sampling. At a 7.92-minute injected advance all 128 stable patterns and 126/128 with independently varying feature depths (5% RMS) and centers (1.5 min RMS) pass. No simulated straight clock passes in either batch of 128. The latter RMS errors on curvature are 0.76 and 0.83 min for straight and accelerating skies. The two outcomes share simulated anchors. A coherent movement of all features is outside this calibration.
 
 **Decision rule.** Retain the original tests even if both predictions fail. A well-measured rejection of the published curvature after freeing the mean period would itself constrain the proposed spin evolution. Require the separation from that curvature to exceed three combined errors, a unique alignment, the same direction in both fine-structure subranges, agreement with repeat apertures and a physical assessment of profile evolution. This additional interpretation was specified after the 2018–25 discrepancy but before the independent 2026 outcome.
+
+## Sector 110 outcome · 28 December 2026 UTC
+
+The [design](https://github.com/EricHe98/astronomy-research/commit/ba6c6902a9bf5497112da72c06fc45dde14803d8) predates the early measurements. The [two-anchor fit and forecasts](https://github.com/EricHe98/astronomy-research/commit/b8e2dbc048fb2e3d361636fed16c1e46d1cca873) precede our sector 110 download. That public data set had already been released. Pixel localization, Gaia comparisons, half-visit forecasts, the earlier quartic and the companion calculation below are retrospective.
+
+The 28 December archive recheck found sector 110 two-minute and 20-second products, and no sector 111 target products. The faster stream shares the observing window and was excluded from the uniform two-minute comparison. This forgoes a cadence check, not another epoch. The exact mean time of 110 is BTJD 4357.780554. In chronological order the weights on the three arrival advances are (+0.1331235, −1.1331235, +1). They annihilate a common offset and a steady drift. The resulting advance is +0.219 min against +7.863 from extending the cubic. The frozen acceleration criterion failed both parts. The sign of the *measured* advance is uncertain. Both predeclared frequency subsets put the pattern later than the acceleration forecast. The separate discrepancy criterion passed. The broad and fine timings agree under the working rule. The two traces share a light curve and their covariance is unknown.
+
+| Variant | Fine advance, min | Broad advance, min | Harmonics 5–10 | Harmonics 11–25 |
+|---|---:|---:|---:|---:|
+| Registered extraction | +0.219 | −0.693 | +0.246 | +0.182 |
+| Expanded aperture | +0.206 | −0.456 | +0.230 | +0.172 |
+| Pipeline corrected | +0.180 | −1.097 | −0.235 | +0.700 |
+| Three-day backgrounds | +0.185 | −1.207 | +0.223 | +0.135 |
+| Eight-day backgrounds | +0.170 | −0.328 | +0.193 | +0.139 |
+| Cubic backgrounds | +0.174 | −0.893 | +0.183 | +0.159 |
+| Four robust scales | +0.301 | −0.471 | +0.383 | +0.195 |
+| Allow curvature within visits | +0.227 | −0.682 | +0.256 | +0.188 |
+| Fit 25 harmonics | +0.223 | −0.699 | +0.261 | +0.173 |
+| Fit 40 harmonics | +0.220 | −0.694 | +0.252 | +0.178 |
+
+Quality zero and finite positive aperture flux retain 57,744 of 75,139 cadences. Two rounds reject 28 additional points in sector 98. The model uses the mean epoch of each quality-selected series. It approximates each integration by a 120 s box across the cadence, including the distributed dead time. The maximum gain correction at harmonic 25 is below 0.1%. The fine shape in 110 has amplitude 0.982 times the first and its strongest alternative lag has correlation 0.505. Across 16,384 randomized harmonic-phase patterns per comparison, none reproduced the two observed correlations after a full lag search. That tests accidental template agreement conditional on the harmonic strengths. It does not measure the false-alarm rate for spin evolution.
+
+**Error budget.** The largest sector 110 jackknife errors are 0.105 and 0.327 min. All three visits use the larger predeclared floors. No method displacement beats the propagated 0.91 and 3.64 min, and neither does the 0.833 min injection allowance for the fine structure. The simulation conditions on preselected good rows and the early fit masks. It does not simulate new data losses. First halves alone give +0.043 versus a predicted +8.03 min. Second halves give +0.353 versus +7.72. Within 6, 8 and 12 equal phase regions we separately fit level, amplitude and the derivative of the aligned fine pattern. Individual 12-region contrasts run from −3.02 to +2.01 min. We adopt the largest sample scatter, 1.274 min, as a stress test. These regions share harmonics and are not independent events.
+
+The effective constant derivative in seconds/year is −2 P × 31,557,600 × advance / [1440 (t₃−t₁)(t₃−t₂)] for days and minutes to first order. The average period sensitivity of 0.041 s uses 1.274 min spread over 1,870.65 rotations. The two adjacent mean periods from direct pairwise fits are 1.53875845 and 1.53875778 d. The difference is below the resolution of the shorter baseline.
+
+**What about the old law?** Without recalibration the historical approximation puts 98 and 110 ahead of sector 6 by 8.12 and 17.07 minutes, against measured delays of 53.37 and 60.26. Changing the published period by its quoted error moves the latter comparison by 5.39 minutes but the three-date contrast by less than 0.001 min. Barycentric minus heliocentric timing contributes 1.13 s to the contrast, and a common time-origin correction cancels to first order. The earlier [Mikulášek 2016 orthogonal expansion](https://arxiv.org/abs/1702.07569), Table 1 and §4.3, gives 8.36 minutes at cubic order and 6.59 keeping the nominal fourth term. Its quoted third period derivative of (1 ± 3) × 10⁻¹⁶ d⁻² alone moves the latter by ±5.33 min. The 2022 footnote describes an approximation to an unpublished detailed law. Failure to extrapolate it does not refute the observed historical slowing or reversal.
+
+## Independent checks and failure modes
+
+The two outer uninterrupted stretches of sector 98 span mean dates 42.87 days apart. The observed shift of −1.00 min fits the −0.90 min expectation, versus −38.29 or +36.49 for opposite one-turn errors. In 110 the centroid of the fine variability is 0.057 pixel from the mean image center and 0.042 from the broad modulation. In all three visits it is within 0.41 pixel of the target’s predicted position and at least 1.49 pixels from the G = 12.67 neighbor Gaia DR3 3217413499547857920 (37″ away). The image uses the signed projection of each pixel’s complex Fourier coefficients onto the aperture sum. Only aperture pixels are shown. A perfectly unresolved source is not tested.
+
+Gaia DR4 returned 77 visits for the target. For each band, convert the barycentric times from TCB to TDB and compare all finite positive measurements with a sector 6 template allowing offset and scale. The 76 G readings correlate at 0.820 with steady rotation versus 0.819 with the cubic. Keeping 61 with fractional error below 0.003 gives 0.941 and 0.938. The wrong-turn correlations are below 0.08 in magnitude in both G sets. BP and RP are weak or incoherent (66 readings each, steady correlations 0.238 and 0.139). Gaia supports cycle count only. The broad and sharp components of TESS might both trace the magnetosphere. Neither measures the stellar interior.
+
+## Can a companion hide the advance?
+
+The [2011 authors](https://arxiv.org/abs/1110.1104) already argued that light travel alone would need an unobserved ~45 km/s velocity swing to explain the historical variation. Here the narrower question is whether a separate delay can cancel **7.645 minutes** in this specific three-visit contrast. This retrospective sensitivity assumes a circular orbit, a companion dark in Gaia and no other acceleration. It uses the central timing discrepancy, irrespective of its uncertainty.
+
+For a trial orbit write h = Σ wⱼ exp(2πi tⱼ / period). The required line-of-sight displacement at the phase of h is D = 458.7 light seconds / |h|. A quarter turn later the radius vector is perpendicular and equally long. Its projection on the sky must be at least D, whatever the orientation. We can therefore check a necessary condition without choosing an orbital phase or node. We report the minimum companion mass assuming 8.3 solar masses for the primary, circular edge-on motion and the smallest possible semimajor axis D. The velocity semiamplitude is then 2πD / period.
+
+Fit the medians of accepted Gaia astrometric CCDs excluding Sky Mapper, retaining 62 transits with at least three valid measurements. Fit sky position and proper motion in two coordinates plus parallax with along-scan projection. The single-star RMS is 0.059 mas. For each transit add 0.25 mas in quadrature to 1.2533 times the larger of median formal error and robust scatter divided by √N. This deliberately large allowance is a sensitivity choice. Fit four unrestricted circular sky coefficients at each stated period. Within Δχ² ≤ 25 of that period’s best fit, the change in weighted predicted data has norm at most five. Propagate this through the least-squares inverse, using the largest singular value of the quadrature projection for an upper bound and the parallax row norm for a lower bound. Divide the upper displacement in mas by the lower parallax in mas. Repeat dropping each half-year block.
+
+| Years | Required AU | Minimum solar masses | Minimum km/s | Allowed AU, all | Largest bound after deletion, AU |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 0.78 | 1.19 | 4.63 | 0.32 | 0.48 |
+| 10 | 1.21 | 1.17 | 3.62 | 0.92 | 1.81 |
+| 15 | 1.90 | 1.42 | 3.77 | 5.79 | 8.60 |
+| 20 | 2.98 | 1.90 | 4.44 | 7.01 | 11.25 |
+| 30 | 6.15 | 3.26 | 6.11 | 9.79 | 19.40 |
+| 50 | 16.35 | 7.63 | 9.74 | 147.66 | 232.05 |
+
+Only the five-year example fails the necessary condition in every deletion. A large upper bound is **not** a fitted orbit. Neither the six examples nor the cost allowance give a population exclusion. The shorter Gaia time span, correlated calibration errors, eccentric motion or a luminous secondary could change the conclusion.
+
+## Priority and adversarial review · 28 December 2026 UTC
+
+Searched HD 37776, HD37776, V901 Ori, V901 Orionis, Landstreet’s star, TIC 11400909, Gaia 3217413606922372992 and HIP 26742 where supported. The 28 November–28 December arXiv and Zenodo metadata queries returned no matching new record. The all-date arXiv set contained 16 hits. Read the historical timing papers, [surface-abundance calculation](https://arxiv.org/abs/0706.2338), [field map](https://arxiv.org/abs/1010.5500), 2022 multipole model, 2024 Zenodo presentation and [2026 GMRT Table 1 and Appendix A.9](https://arxiv.org/abs/2605.23768). The latter tabulates 1.538756 d without marking it as a new TESS determination. The old monitoring included spectroscopic and magnetic measurements. This analysis adds a later timing contrast, with no claim to discovering the variability or the dips.
+
+VizieR cone checks around 85.234877°, −1.507182° recovered the TIC, Gaia DR3, its automated SPB classification and VSX OID 23964 (SXARI, V = 6.97–7.02). Gaia DR4 `vari_classifier_feature` gives 0.6498699 and 0.64975995 cycles/day for the Lomb–Scargle and hybrid frequencies. The harmonic pattern, historical magnetic modulation and phase-resolved spectroscopy favor rotation over a chance pulsation frequency match. We do not exclude a coherent wave traveling relative to the surface. No outburst was identified in the history examined. SIMBAD name, coordinate and bibliography requests failed, the direct VSX endpoint was blocked and OpenAlex returned HTTP 429 on both recent and historical searches. Full bibliographic coverage and **priority remain unresolved**.
+
+The strongest criticism is that a polynomial fitted to older data cannot be assumed to continue. We agree. The measurable result is the timing and stability over the later interval. The projection of the published law was our test. A common drift by 7.64 minutes, only 1.24° of rotation, could mimic a real change in spin. The broad wave is less precise and shares the photons. More photometry would measure further curvature, while magnetic or line-strength phases would test that interpretation. A short research note could report the timing. A model of angular-momentum exchange would need a joint refit to the original multi-decade data and new spectroscopy.
