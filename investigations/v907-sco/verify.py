@@ -38,7 +38,11 @@ def images(photo):
             s, "field vs missing pixels", round(delta, 4), "QLP seconds", photo[f"time{s}"].round(2)
         )
         assert delta < 0.05 and 9.2 < cat[1, 4] < 9.3 and np.max(photo[f"time{s}"]) < 3.1
-        assert np.min(cat[1:, 3][cat[1:, 4] < 54]) > 11.5
+        neighbor = cat[1:, 3][cat[1:, 4] < 2.55 * 21]
+        ratio = np.nansum(10 ** (-0.4 * (neighbor - cat[0, 3])))
+        print("Neighbors and summed RP / target", len(neighbor), ratio)
+        assert len(neighbor) == 18 and abs(ratio - 0.18372) < 1e-4
+        assert np.min(neighbor) > 11.5
 
 
 def ledger(e, models):
@@ -141,7 +145,13 @@ def main():
     np.testing.assert_allclose(
         table[:, [2, 20]], ref[:, [2, 20]], rtol=0, atol=2e-6, equal_nan=True
     )
-    np.testing.assert_allclose(table, ref, atol=0.002, rtol=1.0e-6, equal_nan=True)
+    # At the time bound, the rejected S13 fit has an ill-conditioned covariance.
+    # Relax only those two uncertainty cells, never centers, decisions or accepted fits.
+    edge = (ref[:, 0] == 13) & (ref[:, 1] == -365) & (ref[:, 12] == 0)
+    assert edge.sum() == 1 and np.isclose(abs(ref[edge, 3]).item(), 129.6)
+    loose = edge[:, None] & np.isin(HEADER, ["formal_min", "sigma_min"])
+    np.testing.assert_allclose(table[loose], ref[loose], atol=0.01, rtol=0)
+    np.testing.assert_allclose(table[~loose], ref[~loose], atol=0.002, rtol=1.0e-6, equal_nan=True)
     v = table[(table[:, 0] >= 91) & (table[:, 12] == 1)]
     assert 763 not in e[e[:, 0] >= 91, 1] and not set([768, 769]) & set(v[:, 1])
     v = v[:, :20]
@@ -163,6 +173,7 @@ def main():
         assert 0.99 < u[0] < 1.06 and u[4] > 2.5 and u[5] < 0.30
     np.testing.assert_array_equal(simulations(raw, v, lt, dy), [1, 0, 0])
     if a.details:
+        np.testing.assert_array_equal(simulations(raw, v, lt, dy, legacy=True), [1, 0, 0])
         trials(e, models)
         missed = timing(v, raw, x)
         np.testing.assert_allclose(missed, [-1.215, 0.038, 0.281], atol=0.004)
@@ -174,7 +185,7 @@ def main():
 
         render(a.figure, photo, raw, table, spec["rv"], models)
     print(
-        "PASS | 90 RV pairs, 87 eclipse windows, 31/42 held-out times. Fixed RMS 2.641 to 0.224 min."
+        "PASS | 90 RV pairs, 87 eclipse windows, 31/42 test times. Fixed RMS 2.641 to 0.224 min."
     )
 
 

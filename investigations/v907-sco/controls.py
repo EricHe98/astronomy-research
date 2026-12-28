@@ -26,7 +26,8 @@ def hold(v, arr, group):
     return np.sqrt((out**2).sum(0) / sum(v[:, -1] ** -2))
 
 
-def simulations(raw, v, lt, dy):
+def simulations(raw, v, lt, dy, legacy=False):
+    print("Historical reversed radii" if legacy else "Corrected eclipse geometry")
     # A small empirical template library, not 8192 independent sets of photons.
     blocks = membership(v)
     r = detrend(v, v[:, 3] - lt)
@@ -54,12 +55,13 @@ def simulations(raw, v, lt, dy):
         library = []
         for s in sectors:
             a = raw[f"v{s}"]
-            j = injected(a, s)
+            j = injected(a, s, legacy=legacy)
             err = j[j[:, 5] == 1]
             mid = (a[0, 0] + a[0, -1]) / 2
             library.extend([err[err[:, 2] <= mid, 4], err[err[:, 2] > mid, 4]])
             print("off eclipse", s, len(err), len(j), "max error", abs(err[:, 4]).max().round(3))
         n = 8192
+        support = 0.0
         z = np.zeros((len(v), n))
         for b in range(6):
             ok = blocks == b
@@ -68,9 +70,15 @@ def simulations(raw, v, lt, dy):
                 assert len(h) > 0
                 u = np.interp(np.linspace(0, 1, sum(ok)), np.linspace(0, 1, len(h)), h)
                 bank.append(u * max(0.25 / rms(u), 1.0))
+            # m is orthogonal to the nuisance space. Each signed block
+            # can maximize its linear contribution independently.
+            support += np.max(np.abs(np.array(bank) @ (w[ok] * m[ok])))
             z[ok] = np.array(bank)[rng.integers(len(bank), size=n)].T * rng.choice([-1, 1], size=n)
         for factor in [1, 3, 10]:
             g = gain(z * factor)
+            bound = 2 * factor * support - w @ (m*m)
+            print("support ceiling", round(bound, 2))
+            assert g.max() <= bound + 1e-6 and bound < target
             print(
                 "null",
                 sectors,
@@ -152,9 +160,14 @@ def timing(v, raw, x):
 def physics(raw, e, v, x):
     lt, dy, _ = signal(v, x)
     print("S13 stack", early(raw["v13"]))
+    X = np.c_[np.ones(len(v)), v[:,1]-v[:,1].mean(), v[:,1]%2] / v[:,19,None]
+    for data in (v[:,3],lt+dy):
+        print("weighted 2025 secondary offset", np.linalg.lstsq(X,data/v[:,19],rcond=None)[0][-1])
     for s in [39, 66, 91, 92, 93]:
         a = raw[f"v{s}"]
         use = e[(e[:, 0] == s) & (e[:, 12] == 1)]
+        X = np.c_[np.ones(len(use)), use[:,1]-use[:,1].mean(), use[:,1]%2]
+        print("secondary offset min",s,np.linalg.lstsq(X, use[:,3],rcond=None)[0][-1])
         i = np.array([incl(a, row)[0] for row in use])
         mid = (a[0, 0] + a[0, -1]) / 2
         print(
@@ -197,6 +210,9 @@ def physics(raw, e, v, x):
                 4,
             ),
         )
+    bad = np.isin(v[:,1], [770,783])
+    print("partial flanks", v[bad,1], shifts[0][bad],
+          "RMS without", comparison(v[~bad], v[~bad,3],lt[~bad],dy[~bad])[5])
     conservative = v.copy()
     conservative[:, -1] = np.hypot(v[:, -1], np.max(np.abs(shifts), axis=0))
     print(
@@ -205,7 +221,16 @@ def physics(raw, e, v, x):
         "scale, costs, RMS",
         comparison(conservative, v[:, 3], lt, dy).round(4),
     )
+    # Hold the RV clock, light time and angles fixed. Substitute both Gaia inner
+    # masses and test the Gaia lower limit, RV-compatible masses and nominal M3.
+    f = 86400*x[0]*x[4]**3*(1-x[2]**2)**1.5/(2*np.pi*GSUN)
+    from orbits import geometry
+    limits = [brentq(lambda m: (m*np.sin(angle))**3/(4.2369284+m)**2-f,0.01,3)
+              for angle in (np.pi/2, geometry()[0])]
     for kw in [
+        *(dict(inner=(2.0564764,2.180452),m3=m) for m in limits),
+        dict(inner=(2.0564764,2.180452), m3=0.80262095),
+        dict(inner=(2.0564764,2.180452), m3=1.062),
         dict(m3=0.96),
         dict(m3=1.17),
         dict(mut=24),
@@ -213,6 +238,8 @@ def physics(raw, e, v, x):
         dict(i1=83.3),
         dict(e1=0),
         dict(omega1=149),
+        dict(omega1=153),
+        dict(omega1=157),
         dict(tol=1.0e-12),
     ]:
         _, alt, _ = signal(v, x, **kw)
@@ -231,6 +258,8 @@ def velocities(d, v, models):
     t, i, _, _, use = centers(d)
     for opt in [
         dict(inst=0),
+        dict(inst=0,fix=142.01),
+        dict(inst=0,fix=143.24),
         dict(inst=1),
         dict(fix=142.01),
         dict(fix=models["Gaia"][0]),
@@ -239,6 +268,7 @@ def velocities(d, v, models):
         dict(gfloor=0, cfloor=0),
         dict(gfloor=2, cfloor=0.8),
         dict(precession=-1.35),
+        dict(precession=1.1),
         dict(precession=1.35),
         dict(precession=3),
         {},

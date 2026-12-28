@@ -153,19 +153,21 @@ def elements(total, period, e, omega, i, node, nu):
     return np.r_[r, v]
 
 
-def numerical(x, m3=1.062, mut=26.2, i1=82.0, e1=0.008, omega1=122.6, tol=2.0e-11):
+def numerical(x, m3=1.062, mut=26.2, i1=82.0, e1=0.008, omega1=122.6, tol=2.0e-11,
+              inner=(2.56, 2.74)):
     # Direct three-body integration in the barycentric frame, local to the
     # validation season. The RV elements are treated as osculating here.
     per, tp, e, w, K = x[:5]
-    mass = np.array([2.56, 2.74, m3])
+    mass = np.array([*inner, m3])
+    pair = sum(inner)
     i2, node, _ = geometry(i1, mut)
     first = round((60772 - T) / P)
     start = T + first * P
     wi = np.deg2rad(omega1)
-    ab = elements(5.3, P, e1, wi, np.deg2rad(i1), 0, np.pi / 2 - wi)
-    AB = elements(5.3 + m3, per, e, np.deg2rad(w), i2, node, anomalies(start, per, e, tp)[1])
-    cm = AB * m3 / (5.3 + m3)
-    y = np.stack([cm + ab * mass[1] / 5.3, cm - ab * mass[0] / 5.3, cm - AB])
+    ab = elements(pair, P, e1, wi, np.deg2rad(i1), 0, np.pi / 2 - wi)
+    AB = elements(pair + m3, per, e, np.deg2rad(w), i2, node, anomalies(start, per, e, tp)[1])
+    cm = AB * m3 / (pair + m3)
+    y = np.stack([cm + ab * mass[1] / pair, cm - ab * mass[0] / pair, cm - AB])
 
     def rhs(_, y):
         b = y.reshape(3, 6)

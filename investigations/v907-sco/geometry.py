@@ -27,8 +27,9 @@ def overlap(k):
     )
 
 
-def loss(t, j, inc, cad, u=0.35, scale=1.0, es=0.00674):
-    r1, r2, f = (2.53, 2.68, 0.448) if j % 2 == 0 else (2.68, 2.53, 0.493)
+def loss(t, j, inc, cad, u=0.35, scale=1.0, es=0.00674, legacy=False):
+    # r1 and f describe the eclipsed star. At primary, the smaller disk is in front.
+    r1, r2, f = (2.68, 2.53, 0.493) if (j % 2 == 0) != legacy else (2.53, 2.68, 0.448)
     sign = (-1) ** int(j)
     ro = 17.79 * (1 - 0.008**2) / (1 + sign * es)
     phase = (

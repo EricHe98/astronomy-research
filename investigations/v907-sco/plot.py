@@ -167,7 +167,7 @@ def render(path, photo, raw, table, rv, models):
             ax.axvline(j, color="#cad4dc", lw=0.85, zorder=-2)
         ax.set_xlim(60774.9, 60855.6)
     fig.text(
-        0.075, 0.564, "D   Eclipse timing relative to a steady clock", fontsize=13, weight="bold"
+        0.075, 0.564, "D   Eclipse timing after fitting a line to each eclipse type", fontsize=13, weight="bold"
     )
     handles = []
     for idx, col, ls, name in [
@@ -222,7 +222,7 @@ def render(path, photo, raw, table, rv, models):
     res.text(
         0.986,
         0.855,
-        "Weighted RMS  13.4 s",
+        f"Weighted RMS  {60 * np.sqrt(np.average((v[:,21]-v[:,23])**2, weights=v[:,19]**-2)):.1f} s",
         ha="right",
         transform=res.transAxes,
         weight="bold",
@@ -247,7 +247,7 @@ def render(path, photo, raw, table, rv, models):
     fig.text(
         0.075,
         0.035,
-        "Bars include extraction sensitivity and a 15 s floor. Curves are fixed predictions. Only 31 of 42 windows passed, with a gap at the peak.",
+        "Bars include extraction sensitivity and a 15 s floor. Orbital parameters stay fixed. Only 31 of 42 windows passed, with a gap at the peak.",
         fontsize=10.3,
         color=muted,
     )

@@ -178,6 +178,24 @@ def spec():
             QUERY="SELECT * FROM gaiadr4.nss_multiple_orbits WHERE source_id = 4042267470644838784",
         ),
     )
+    # Supplemental checks, outside the frozen RV forecast. Use POST for Gaia TAP.
+    mass_file = C / "nss_masses.csv"
+    if not mass_file.exists():
+        resp = requests.post("https://gea.esac.esa.int/tap-server/tap/sync", data=dict(
+            REQUEST="doQuery", LANG="ADQL", FORMAT="csv",
+            QUERY="select * from gaiadr4.nss_masses where source_id=4042267470644838784",
+        ), timeout=90)
+        resp.raise_for_status()
+        if resp.text.count("4042267470644838784") != 2:
+            raise ValueError("Expected both V907 Sco mass solutions")
+        mass_file.write_bytes(resp.content)
+    mass = pd.read_csv(mass_file).set_index("combination_method")
+    assert (mass.source_id == 4042267470644838784).all()
+    np.testing.assert_allclose(
+        [mass.loc["SB2_M1","m1"], mass.loc["SB2_M1","m2"],
+         mass.loc["SB1_M1","m1"], mass.loc["SB1_M1","m2_lower"]],
+        [2.180452,2.0564764,4.2369285,0.80262095], rtol=1e-6,
+    )
     g = pd.read_csv(C / "EPOCH_PARAMETERS_RVS_DOUBLE.zip", compression=None)
     ga = pd.read_csv(C / "nss_multiple_orbits.csv").iloc[0]
     assert (g.source_id == 4042267470644838784).all() and ga.source_id == 4042267470644838784
