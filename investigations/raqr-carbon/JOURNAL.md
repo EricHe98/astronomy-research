@@ -29,7 +29,7 @@ The 1992 GHRS pair shows a sharp feature near 1556 Å in both pointings. The bri
 
 ## Opening the reserves and a separate spatial prediction
 
-The carbon persistence forecast missed. The 2025 ratio was 0.882, the short-wing fraction difference −0.001 and the two local ratios 0.879 and 0.806. The July 2026 far-UV exposures have zero usable seconds. A different October visit is not public. The 2025 guide warning is real at visit level, but all four contributing G160M exposures have fine lock. The pointing differs by enough to compromise both an absolute velocity interpretation and an intrinsic trend.
+The carbon persistence forecast missed. The 2025 ratio was 0.882, the short-wing fraction difference −0.001 and the two local ratios 0.879 and 0.806. The July 2026 far-UV exposures have zero usable seconds. A different September visit is not public. The 2025 guide warning is real at visit level, but all four contributing G160M exposures have fine lock. The pointing differs by enough to compromise both an absolute velocity interpretation and an intrinsic trend.
 
 **Retrospective finding.** While checking the other settings I saw that the C III] complex at 1909 Å and the C II]-dominated blend near 2326 Å are both brighter and more concentrated in wavelength in 2026 than 2024. The most concentrated 0.60 Å carries 32.5 → 47.3% and 21.3 → 31.5% respectively. Separate acquisition images taken through the bright-object aperture show a brighter core. The test was not selected blind and the two wavelengths were already inspected.
 
@@ -38,3 +38,61 @@ The carbon persistence forecast missed. The 2025 ratio was 0.882, the short-wing
 The 17-row concentration prediction passes at all four detector positions (+8 to +14 percentage points), although the sidebands also sharpen. The 2024 profiles are double-lobed perpendicular to dispersion. The 2026 profiles have a stronger single center. A key alternative is telescope focus or wavelength-dependent imaging.
 
 **Independent instrument check before WFC3 pixels.** MAST has three individual public FQ232N epochs through April 2023 (ie8703010, ieaoa1020, iew9010g0). Use the last as the closest image, the earlier two for context. Check whether the nebula is extended enough to account for the cross-dispersion structure at 2326 Å. Center on the brightest unsaturated peak near R Aqr. Within 1.25″, project onto PA 94.86° using the image WCS. Test whether the 2023 fraction of positive background-subtracted light in the brightest 0.4″ strip is below 0.8 and whether a second peak at 0.2–0.45″ projected separation reaches half the main peak after ~0.1″ smoothing. Keep both answers. No unique knot identification from different dates, fields, spectral response, or an absolute roll sign. A failure would undercut identification of two long-lived features. The 2024–26 change can stand as measured flux and shape within the COS aperture without it.
+
+## Final audit · 28 December 2026
+
+The first design is [91be789](https://github.com/EricHe98/astronomy-research/commit/91be789), the numerical lock [9f679ab](https://github.com/EricHe98/astronomy-research/commit/9f679ab), the later spatial lock [59627ea](https://github.com/EricHe98/astronomy-research/commit/59627ea). The non-public repeat started **28 September 2026 UTC** (MJD 61311). No data from that visit entered this work. The dates below refer to starts.
+
+### Historical experiment
+
+The paper’s §II and headers put the benchmark observations on 27 October 1986 and 4 June 1987 despite July 1987 in its abstract. The jet duration in the archive is 765 minutes versus 675 printed. It used a 10″ × 20″ aperture offset about 6″ northeast. It is not a spatial replica of the COS aperture. The published targets and approximate answers were known. One set of windows was applied unchanged, with no fit to the published numbers.
+
+| IUE high dispersion SWP | Pointing | 1548, 1551 fluxes (10⁻¹⁴ erg cm⁻² s⁻¹) | Raw ratio and limitation |
+|---|---|---|---|
+| 10558, 1980 | Central | −3.6, 13.6 | No useful pair |
+| 18368, 1982 | Central | 47.6, 71.9 | 0.66, falls to 0.45 dropping flags |
+| 20080, 1983 | Jet | 10.9, 8.4 | 1.30, weak |
+| 29543, 1986 | Jet | 54.4, 58.3 | 0.93, 0.85–0.95 across widths |
+| 31102, 1987 | Central | 47.1, 123.0 | 0.38, interpolation gives 0.40. Red peak includes quality −1280. |
+| 40265, 1990 | Central | 279.7, 262.8 | 1.06 |
+| 46585, 1992 | Central | 193.0, 212.5 | 0.91 |
+
+The neighboring-order SD of short minus long flux is 13.0 at the central benchmark and 20.4 at the jet. The jet difference is small. The 352 trials per ratio have only 22 backgrounds. [NEWSIPS quality](https://archive.stsci.edu/iue/manual/newsips/node20.html) and the old paper’s radiation-hit warning limit a precise central comparison. GHRS on 4 October 1992 covers the pair in two of four settings. Fixed sidebands give 3.38 for the core and negative jet integrals. Cutting the common detector blemish from the continuum gives 1.60 for the core (1.54 interpolating flagged pixels, 1.99 omitting them) and very little jet signal. No physical conclusion depends on this repair.
+
+### Far-ultraviolet scorecard
+
+| Quantity | June 2024 | June 2025 | Outcome |
+|---|---:|---:|---|
+| C IV 1548/1551 | 1.210 | 0.882 | Later visit misses 1.10–1.35. July 2026 unscorable. |
+| Four individual positions | 1.204–1.213 | 0.871–0.891 | Consistent within each visit |
+| Ten reduction choices | 1.171–1.226 | 0.843–0.911 | Opposite signs |
+| Short-wing fraction difference | +0.092 | −0.001 | Missed >0.04 |
+| Wing and middle ratios | 1.396 and 0.856 | 0.879 and 0.806 | Missed joint ordering |
+| N V and Si IV fraction differences | +0.289 and −0.020 | +0.104 and −0.003 | Nominal signs as expected. N V range reaches −0.03 in 2025. |
+| O III] 1661/1666 | 0.304 | 0.385 | Poor first control against [~0.40](https://arxiv.org/abs/2007.12197) |
+
+The 1σ formal ratio errors (0.0080, 0.0044) and position SDs (0.0039, 0.0093) are much smaller than the control SDs (0.0657, 0.0466). The locked larger-floor rule gives 0.0663 and 0.0664. The 0.327 drop is 3.49 combined scales in quadrature or 2.47 adding the errors. The 2025 value alone is just 1.77 below unity in those units. Of the equal-strength injections, 32/320 per visit exceeded 1.10, all in one region each. None reached either measured extreme. All 320 at 1.21 cleared 1.10 each year. Repeated backgrounds and a shared input profile prevent a tail-probability interpretation.
+
+The [1661,1666] control’s absolute discrepancy is 3.14 and 2.21 in the IUE table units. Adding that much to one carbon member while subtracting it from the other gives 1.147–1.276 and 0.865–0.900. A common multiplicative calibration error cancels. Oxygen’s weak line and local contamination make its ratio an imperfect control. Different species can sample different parts of the flow.
+
+**Pointing is the main risk.** The 2025 acquisition failed. The grouped far-UV file carries GSFAIL, yet all four G160M time-tag files have normal exposure flags and all eight individual 2024/25 guide records show fine lock without losses. The G130M associations each retain 466 s despite a failed first component. The average guide coordinates differ by 0.410″ between G160M visits using the same guide pair. At 24.3 mas and 12.23 mÅ per pixel that could mimic about 40 km/s along dispersion. The O III] 1666 peaks move from −75 to −9 km/s. Centering both windows on those peaks gives 1.232 and 0.878. Testing shifts through ±60 km/s crossed with three widths and three baselines broadens the ranges to 0.949–1.242 and 0.805–0.915. The integrated difference survives, the first sign need not. These pointing data do not measure where each cloud fell.
+
+Grid-wire flags remove thousands of photons near 1551 at position 3 if only pristine events are counted. That naive count ratio reaches 2.76 in 2024 and 1.17 in 2025. The calibrated position agrees with the rest. The other three positions preserve opposite signs for extraction half-heights 5–24 rows. The 1548 light also falls lower on the detector than 1551. A spatial mixture can matter. A varying optical depth in a common-source slab alone cannot give ratios below unity. Selective absorption, [resonance scattering in a wind](https://academic.oup.com/mnras/article/334/4/974/1035488), line overlap, different source functions and contaminating emission remain open. No wind speed is inferred.
+
+### Near-ultraviolet follow-through
+
+A telescope-wide change large enough to explain the effect should also disturb a point source. The [COS handbook](https://hst-docs.stsci.edu/cosihb/files/147996681/231494671/2/1770320664225/cos_ihb_cy34.pdf) §§5.1, 8.8 and 13 give medium-resolution NUV calibration near 3%, plate scales and centering limits. We used a wider 5% stress at each end. G191-B2B has six public sensitivity visits from August 2023 to spring 2026. The recurring G185M/1921 and G225M/2410 settings have 17-row fractions 85.09–85.59% and 86.89–87.53%. Their largest-to-smallest calibrated flux ratios are 1.034 and 1.042. Cycle 32’s first associations carry interruption warnings and are retained. The other G225M monitor setting switched from 2306 to 2233 Å and cannot provide the same baseline. These controls probe long-term changes. They cannot exclude a visit-specific focus error, wavelength-dependent structure or differential losses of extended light.
+
+The 2024 and 2026 spectra use CalCOS 3.6.1 and 3.6.2. The independent detector-rate check is important here. Background-subtracted gross count ratios in the two positions are 2.92/2.87 at 1909 and 2.03/2.01 at 2326. The corresponding calibrated ratios are 2.89 and 2.27. Changing the spatial box to ±45 rows preserves increased concentration. With 13 or 21 core rows every increase remains positive, but the 21-row 1909 changes fall below five points. A fixed spectral profile would need selective core-to-wing gains of 1.86 and 1.70. We cannot rule out a changing blend of compact and extended components.
+
+The acquisition images check the integrated direction in different photons. BOA + MIRRORA produces a distorted point-spread function. Before centering the rates within 50 pixels were 54.4 and 102.3 s⁻¹. After centering they were 54.7 and 114.8. In the smaller 20-pixel aperture they changed by factors 2.25 and 2.49. The difference between these pairs is a real aperture uncertainty. No apparent secondary in these images is identified as a jet.
+
+### Independent camera
+
+The WFC3 check in [d885c65](https://github.com/EricHe98/astronomy-research/commit/d885c65) **failed as a pair**. Fraction in the brightest 0.4″ strip was 0.688, 0.744 and 0.785 in 2020, 2021 and 2023. In 2023 this meets <0.80 only narrowly (0.807 inside 1.0″). No second maximum met the separation and height test. The 2024 two-lobed profiles have no verified long-lived counterpart. No holes occur inside the projected apertures. Peak rates times the longest constituent exposures give at most ~15,000 electrons per pixel, a saturation screen on the drizzled products. [FQ232N](https://hst-docs.stsci.edu/wfc3ihb/appendix-a-wfc3-filter-throughputs/a-2-throughputs-and-signal-to-noise-ratio-data/uvis-fq232n) admits continuum, neighboring lines and a red leak of particular concern near a cool giant. These images provide spatial context only.
+
+### History and limits of priority
+
+On 28 December 2026 we searched R Aquarii, R Aqr, V* R Aqr, HD 222800, HIP 117054, GO 17451 and the position near 23h43m49s −15°17′04″. arXiv and Zenodo alias searches for 28 November–28 December yielded no matching new records. Broader UV, COS, carbon and jet searches covered the papers in the report, [Huang et al.](https://arxiv.org/abs/2303.00734), [the infrared eclipse](https://doi.org/10.3847/1538-4357/ac8a47) and [the AAVSO campaign](https://archive.aavso.org/aavso-alert-notice-820/). We consulted the original IUE paper, the scan of Meier & Kafatos Table 2A and the full texts of the new jet and dust studies. [VSX via VizieR](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=B/vsx/vsx) gives OID 846, M+ZAND, 386.8 days and V = 5.2–12.4. The dates are about 1.92 Mira cycles apart. The star’s photometric history and the roughly 44-year binary cycle preclude attributing this change uniquely to periastron.
+
+OpenAlex returned 429 on historical and recent searches. SIMBAD identifier and coordinate services timed out or returned errors. Direct VSX access, wider VizieR cross-checks and a complete proceedings search remain incomplete. **Priority unresolved.** This is an archival measurement. No claim of first observation, record flux or newly discovered jet. A focused research note would need the full priority check and matched spatial spectroscopy before interpreting the change.
