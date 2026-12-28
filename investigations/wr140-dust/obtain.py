@@ -4,6 +4,9 @@ import hashlib
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d, map_coordinates
+
+from patterns import ANGLE, RADIUS
 
 C = Path("../../data/cache")
 EPOCHS = ("jw01349-o058_t001", "jw03823-o004_t009")
@@ -58,10 +61,6 @@ def get(epoch, band):
             flush=True,
         )
         return im.astype(float), WCS(sc, fix=False), hdr.copy(), sc.copy()
-
-
-"""Star-relative registration and small, reusable MIRI cutouts."""
-from scipy.ndimage import gaussian_filter1d, map_coordinates
 
 
 def coordinates(w, p):
@@ -240,8 +239,6 @@ def cutout(epoch, band, field):
 
 if __name__ == "__main__":
     import argparse
-
-    from patterns import ANGLE, RADIUS
 
     a = argparse.ArgumentParser()
     a.add_argument("epoch", type=int, choices=(0, 1))

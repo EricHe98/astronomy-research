@@ -1,0 +1,277 @@
+"""Rebuild profiles, competing predictions and controls without network or cache."""
+
+import argparse
+import hashlib
+from pathlib import Path
+
+import numpy as np
+
+from assess import show, trial
+from inject import artificial, transfer
+from patterns import (
+    ANGLE,
+    BANDS,
+    MAIN,
+    SHELLS,
+    USE,
+    data,
+    fine,
+    frozen,
+    match,
+    motion,
+    profiles,
+    summary,
+)
+
+
+def close(a, b, atol=1.0e-5):
+    np.testing.assert_allclose(a, b, rtol=0, atol=atol)
+
+
+def inputs():
+    out = []
+    for name, digest in [
+        ("2022", "80555602ada38b5577e24d3bc82d99eedbb6f665a9c60cf19a45772d4ab94452"),
+        ("2023", "bb89577e99c591a37e414574d074f7646d429739c6d19240fb74e234a26965f8"),
+        (
+            "forecast",
+            "a41cd82e0d44bfeed483d4a1bab03c62e0025042d1f26b096af1593c72f4c37e",
+        ),
+    ]:
+        p = Path(name + ".npz")
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == digest
+        with np.load(p) as z:
+            out.append(dict(z))
+    x, y, f = out
+    for k, v in frozen(x).items():
+        close(v, f[k], 1e-7)
+    for z, counts in zip((x, y), ([76, 64, 7], [73, 61, 8]), strict=True):
+        for band, count in zip(BANDS, counts, strict=True):
+            im, m, stars = data(z, band)
+            assert im.shape == (2, 821, 201) and stars.shape == (186, 2)
+            assert m[5] == count == sum(z[band + "_ties"][:, -1])
+            assert abs(m[1] % 60 - m[2]) < 0.2
+    return x, y, f
+
+
+def stress(x, y, f, a, b):
+    """Retrospective alternatives. Never move the primary mask or rescore its gate."""
+    t = f["trace"][MAIN]
+    shift = a["shift"]
+    u, v = a["left"][MAIN], a["right"][MAIN]
+    common = USE & np.isfinite(u + v).all(0)
+    assert common.sum() == 92
+    print(
+        "common angles",
+        common.sum(),
+        summary(match(np.where(common, u, np.nan), np.where(common, v, np.nan))).round(
+            4
+        ),
+    )
+
+    def pair(tr, ex=0):
+        left, right = [
+            profiles(z, BANDS[0], tr, s, extra=ex)[2] for z, s in [(x, 0), (y, shift)]
+        ]
+        return summary(match(left, right))
+
+    mid = 1.74 + (SHELLS[MAIN, None] - 1) * 2.67
+    shared = mid * np.median(t / mid, axis=0)
+    print(
+        "shared shape",
+        pair(shared).round(4),
+        "circular",
+        pair(mid + np.zeros_like(t)).round(4),
+    )
+    print("without 10", summary(a["table"][:-1, :-1]).round(4))
+    for l, r, gap in [(a, b, 0.6126), (b, a, 0.6187)]:
+        m = l["keep"] & r["keep"]
+        close(summary(match(l["left"][m], r["right"][m]))[2:], [gap, 5], 0.0001)
+        print(
+            "different bands and visits",
+            SHELLS[m],
+            summary(match(l["left"][m], r["right"][m])).round(4),
+        )
+    print("repeat ratio deletions")
+    for m in (a["table"], b["table"]):
+        vals = []
+        for i in range(len(m)):
+            k = np.arange(len(m)) != i
+            same, other = summary(m[k][:, k])[:2]
+            vals.append(other / same)
+        print(np.round([min(vals), max(vals)], 4))
+    ok = np.ones_like(t, bool)
+    ok[-1] &= abs(ANGLE - 224.7) > 2
+    cut = [profiles(z, BANDS[0], t, s) for z, s in [(x, 0), (y, shift)]]
+    mask = np.logical_and.reduce([item[1].all(0) for item in cut])
+    p, q = [
+        fine(bright, np.broadcast_to(mask, bright.shape), t + s, 0)
+        for (bright, _mask, _), s in zip(cut, [0, shift])
+    ]
+    print("fixed common mask", summary(match(p, q)))
+    close(summary(match(p, q)), [0.93818, 0.21208, 0.72610, 7])
+    p, q = [
+        fine(bright, mask & ok, t + s, 0)
+        for (bright, mask, _), s in zip(cut, [0, shift])
+    ]
+    grid, c = motion(
+        data(x, BANDS[0])[0][0],
+        data(y, BANDS[0])[0][0],
+        t,
+        cut[0][1] & ok,
+        cut[1][1] & ok,
+    )
+    close([match(p, q)[-1, -1], grid[c[:, -1].argmax()]], [0.94395, 0.35])
+    print(
+        "excise stationary",
+        summary(match(p, q)).round(4),
+        match(p, q)[-1, -1],
+        grid[c[:, -1].argmax()],
+        c[[8, 15], -1],
+    )
+    # Control at fixed PA offsets with no wrapping between the sector edges.
+    offsets = np.arange(-25, 26) * 0.2
+    scores = []
+    for j in range(-25, 26):
+        rot = np.roll(v, j, axis=1)
+        if j < 0:
+            rot[:, j:] = np.nan
+        if j > 0:
+            rot[:, :j] = np.nan
+        scores.append(summary(match(u, rot)))
+    scores = np.asarray(scores)
+    print("rotated profiles, step 1 degree", np.round(scores[::5].T, 3))
+    print(
+        "angles of maximum same, different, gap",
+        offsets[np.nanargmax(scores[:, :3], axis=0)],
+    )
+    print("actual angle,frac", np.nanmax(scores[:, :3], axis=0))
+    print("frozen zero-displacement", summary(match(u, profiles(y, BANDS[0], t, 0)[2])))
+    close(np.nanmax(scores[:, :3], axis=0), [0.72852, 0.15627, 0.60105])
+    for test in (a, b):
+        r = transfer(test["left"][test["keep"]], test["right"][test["keep"]])
+        print(
+            "cross-flank pairs, fitted, unaligned, predicted",
+            len(r),
+            r.mean(0)[:3].round(4),
+        )
+        if test is a:
+            assert len(r) == 83
+            close(r.mean(0)[:3], [0.65148, 0.07217, -0.03762])
+
+
+def simulations(x, y, observed):
+    for later, medians, maxima in [
+        (None, [0.104, 0.684, 0.489, 0.364, 0.221, 0.057], [0.42507, 0.31854]),
+        (y, [0.324, 0.810, 0.629, 0.464, 0.287, 0.105], [0.40896, 0.22110]),
+    ]:
+        print(
+            "2022 relocated background"
+            if later is None
+            else "two visits, fixed background",
+            flush=True,
+        )
+        h = artificial(x, later=later)
+        gaps = h[:, 3].reshape(6, 128)
+        close(np.median(gaps, 1), medians, 0.0006)
+        close(gaps.max(1)[[0, -1]], maxima)
+        assert observed > max(gaps[0].max(), gaps[-1].max())
+        for frac, g in zip(np.unique(h[:, 0]), gaps, strict=True):
+            print(
+                frac,
+                np.round([np.median(g), np.max(g)], 5),
+                "at least observed",
+                sum(g >= observed),
+                flush=True,
+            )
+    for w, expected in [
+        (0.0, [0.002, 0.451]),
+        (0.5, [0.504]),
+        (1.0, [0.467]),
+        (2.0, [0.329]),
+    ]:
+        h = artificial(
+            x,
+            later=y,
+            wander=w,
+            fractions=(0.0, 1.0) if w == 0 else (1.0,),
+            transfer_test=True,
+        )
+        for k, mu in zip(np.unique(h[:, 0]), expected, strict=True):
+            a = h[h[:, 0] == k]
+            close(np.median(a[:, 7]), mu, 0.0006)
+            print(
+                "rotation scatter",
+                w,
+                "shared",
+                k,
+                "median gap/fit/before/after",
+                np.round(np.median(a[:, [3, 5, 6, 7]], axis=0), 4),
+                "at or below measured transfer",
+                sum(a[:, 7] <= -0.03761636),
+                flush=True,
+            )
+
+
+def main(audit):
+    x, y, f = inputs()
+    close(np.median(np.diff(f["trace"][MAIN, 100])), 2.66038)
+    a, b, c = [trial(x, y, f, band) for band in BANDS]
+    for j, r in enumerate((a, b, c)):
+        print(BANDS[j])
+        show(r)
+        print("3-16 coverage counts, radial peaks")
+        print(
+            np.sum(USE & np.isfinite(r["left"] + r["right"]), axis=1),
+            r["grid"][r["raw"].argmax(0)],
+        )
+        if j < 2:
+            o = trial(x, y, f, BANDS[j], opp=True)
+            print("opposite sector")
+            show(o, False)
+            d = r["table"] - o["table"]
+            vals = []
+            for k in range(len(d)):
+                sel = np.arange(len(d)) != k
+                vals.append(summary(d[sel][:, sel])[2])
+            print(
+                "difference vs opposite sector, delete-one range",
+                np.round([min(vals), max(vals)], 4),
+            )
+            assert min(vals) > 0
+            close(o["scores"][2], [0.37961, 0.20423][j])
+    close(
+        a["scores"], [0.72852, 0.12747, 0.60105, 6, 1 / 5040, 0.58061, 0.63254, 0.15149]
+    )
+    close(
+        b["scores"], [0.85923, 0.20206, 0.65716, 5, 1 / 120, 0.56116, 0.72300, 0.25751]
+    )
+    close(a["numbers"], np.arange(4, 11))
+    close(b["numbers"], np.arange(6, 11))
+    assert len(c["numbers"]) == 4 and "scores" not in c
+    close(summary(c["table"])[3], 3)
+    close(a["max_at"], [0.35, 0.40, 0.35, 0.35, 0.35, 0.40, 0.05])
+    assert a["numbers"][a["table"][1].argmax()] == 8
+    close(a["years"], 1.11798)
+    for r in (a, b):
+        peak = r["move"].argmax()
+        assert abs(r["grid"][peak] / r["years"] - 0.33) < 0.09
+        assert r["move"][peak] > r["move"][8]
+    for kwargs, gap in [
+        ({"wide": True}, 0.61116),
+        ({"target": 1.1}, 0.52743),
+        ({"extra": 0.2}, 0.66152),
+    ]:
+        res = trial(x, y, f, **kwargs)
+        print(kwargs, res["numbers"], res["scores"].round(5))
+        close(res["scores"][2], gap)
+    stress(x, y, f, a, b)
+    if audit:
+        simulations(x, y, a["scores"][2])
+    print("WR 140 replay passed" + (" with injection audit" if audit else ""))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--audit", action="store_true")
+    main(p.parse_args().audit)

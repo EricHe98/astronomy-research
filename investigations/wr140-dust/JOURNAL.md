@@ -33,3 +33,63 @@ The [frozen predictions](forecast.npz) include the traces, intensities, masks an
 Injecting seven random narrow knots of 25% peak amplitude per shell onto smooth artificial arcs in independently relocated 2022 opposite-side backgrounds gives a median diagonal advantage of 0.684 for independent patterns, 0.364 at a nominal half-shared variance and 0.057 for identical patterns. The smooth-only case gives 0.104 median, 0.353 at the 97.5th percentile and **0.425 maximum across 128 draws**. Width, position, background and masking can make a shell identifiable even without clumps. In addition to the original gates we will require the primary advantage to exceed 0.425 and test the real opposite sector. The injected patterns specify brightness perturbations, not material tracers.
 
 To reject fixed structures, measure the fine texture on the original polar grid *before* sampling along curved traces. Compare its correlation at shifts −0.40″ to +0.90″ by 0.05″. Require the primary median curve to peak within 0.09″/yr of the expected expansion and exceed the stationary correlation. Also test a wider radial aperture, 1.1° angular smoothing and 0.20″ wider exclusion zones. A static repeating shell plus noise or a smooth shell under the real masks must be considered again if the second roll differs materially.
+
+## Second visit · 28 December 2026 UTC
+
+Design `74f6ac9` and 2022 prediction `fedb655` preceded the 2023 retrieval. Those commits document the order of this analysis. Lieb et al. had already published both epochs. This was a test of a new quantitative prediction by an informed analyst. The benchmark spacing and expansion were known. The radial scan was free to fail but its search region was informed by those values.
+
+No scoring, tracing or mask rules changed after access. The two original injection backgrounds were relocated individually. The second calibration below uses the real second roll and fixed backgrounds. Code cleanup moved imports. The adverse masks, simulations of rotated copies, transfer to the opposite flank and cross-band comparisons below are retrospective. The frozen 2022 file was never overwritten.
+
+### Disposition of the observations
+
+- F770W images are 408.343 d apart. Fits to 76/73 stars give 0.017/0.021″ scatter in the first image coordinate and 0.018/0.013″ in the second. The 2023 15 and 21 µm fits use 61 and 8 stars. The instrument orientation changes from 178.40° to 131.61°, putting a different spike across the center of C1. We veto geometric corridors without fitting a template to the dust.
+- The primary 7.7 µm score is 0.729 − 0.127 = 0.601 at the fixed displacement. The adjacent-shell mean is 0.151. Correlation at the wrong, **stationary** radius still gives 0.604 − 0.096 = 0.508, because the apertures overlap. This is why we require movement of the two-dimensional texture as well. The median curve at zero and +0.35″ gives −0.079 and +0.979. At 15 µm it gives +0.089 and +0.965, peaking at +0.40″.
+- At 15 µm shells 4 and 5 have 69 and 90 of 151 common samples. Both fail 60%, even though the second fraction rounds to 0.60. Their same-shell correlations are 0.654 and 0.383. Shells 6–10 give 0.859 versus 0.202 (adjacent 0.258). Crossing visits and filters on these five yields advantages 0.613 (7.7 → 15) and 0.619 (15 → 7.7). Longer-wavelength beams and the same physical dust make these consistency checks.
+- At 21 µm shells 4–6 retain 45, 72 and 80 samples. Shell 4 fails even the overlap threshold. Shells 5 and 6 give 0.342 and 0.495. The four eligible shells 7–10 score 0.078, 0.441, 0.541 and 0.390 against themselves. Shell 7 prefers 8. **Inconclusive** at this resolution.
+- Outside the primary sample, 7.7 µm shell 3 has only 64 usable angles (correlation 0.698). Shells 11–16 have 134, 136, 136, 138, 128 and 140, with correlations 0.768, 0.838, 0.418, 0.446, 0.868 and 0.337. Their texture peaks are +0.35, +0.30, +0.25, +0.05, 0 and +0.05″. In particular the high correlation in 15 is unsafe to assign to the dust. Shells 1–2 are affected by the bright central region and 17 is beyond the registered roster. No additional shells enter the permutations.
+- The opposite 25–55° sector retains seven primary radii at 7.7 µm, five at 15 µm. The advantages are 0.380 and 0.204 with 5/7 and 2/5 best matches. The 7.7 µm sector alone beats 99% of label permutations, but falls below the 0.425 calibration maximum. Its texture peaks are +0.35, +0.35, +0.35, +0.30, 0, 0, +0.15″. There may be real outflow as well as static sources here. Subtracting this sector's advantage from C1's gives 0.221 and 0.453 (ranges 0.140–0.286 and 0.363–0.518 deleting corresponding shells). These are paired sensitivities, not confidence intervals or an independent sky survey.
+
+### What survives changes of method?
+
+The wider aperture, 1.1° smoothing and 0.20″ wider masks give advantages 0.611, 0.527 and 0.662. Widening the masks drops shell 4. At identical angles the ratio of average different-shell to same-shell correlation is 0.175 (0.134–0.207 deleting one) at 7.7 µm and 0.235 (0.174–0.340) at 15 µm. This **does not estimate a mass fraction**. Beam variation, correlated foregrounds, division by a local envelope and different angular coverage violate a simple variance-components model. Rotating all later profiles together by −5° to +5° in 0.2° steps gives the strongest diagonal at zero. Different-shell correlation rises only to 0.156 at −0.6°.
+
+- Restricting already extracted profiles to the same 92 valid angles gives 0.723 advantage. Applying the identical veto to all shells in both visits *before* filtering gives 0.726, seven correct. Replacing each trace with a common shape (median scaled radius at each angle × nominal radius) gives 0.567, six correct. Perfectly circular paths cross the true arcs and give only 0.409, four correct. Even that is susceptible to gross shape leaking into the profile. The conclusions apply to resolved curved arcs.
+- The compact feature at radius 25.4″, PA 224.7° peaks within 0.2° of the same angle in both visits. The nearest Gaia DR3 and Pan-STARRS entries returned by VizieR are about 1.6″ and 1.5″ away. We cannot identify this feature. At zero and +0.35″ the shell 10 texture correlations are 0.725 and 0.148. Vetoing ±2° on just that arc, before smoothing both visits, gives 0.236 and 0.718 and raises the same-shell profile match from 0.696 to 0.944. Untouched 15 µm data give 0.894 and a +0.40″ peak. The published comparison is the untouched 7.7 µm result.
+- The temperature comparison in Lieb et al. (2026) weakens a simple temperature-only explanation for obvious knots. At fixed wavelength, emission also depends on grain size, emissivity and path length. Even a smooth layer seen nearly edge-on can look like a bright filament.
+
+### Simulation audit
+
+Seven artificial arcs are added to opposite-side images at C1 radii and analyzed with the C1 masks. Smooth envelope centers, widths and radial thicknesses vary by shell. Two independent Gaussian coordinate offsets of σ = 0.03″ apply to the whole field each visit. For each shape, draw seven knots with widths 0.28–0.85° and add 25% of the local envelope at each peak. The nominal shared parameter multiplies common and independent perturbations by √f and √(1−f). This specifies the input, not the observed variance after convolution. No noise trials count as extra sky realizations.
+
+| Input | 2022 backgrounds independently relocated, median advantage | Both visits in place, median | In place ≥ observed / 128 |
+|---|---:|---:|---:|
+| Smooth only | 0.104 | 0.324 | 0 |
+| Independent | 0.684 | 0.810 | 123 |
+| ¼ shared | 0.489 | 0.629 | 78 |
+| ½ shared | 0.364 | 0.464 | 13 |
+| ¾ shared | 0.221 | 0.287 | 1 |
+| Identical | 0.057 | 0.105 | 0 |
+
+The first smooth maximum is 0.42507 (the journal used three decimals). The real-background smooth maximum is 0.40896 and the identical-knot maximum 0.22110. Zero crossings of the observed value in finite simulations give no universal false-alarm probability. The same opposite images and measured paths recur. The early simulations use prescribed apparent widths and no additional optical beam. The next check explicitly includes a Gaussian angular beam.
+
+**Can one pattern just turn a little?** A common pattern given a Gaussian angular offset per shell with σ = 1° yields a median advantage of 0.665 after adding the F770W beam. The primary test alone cannot distinguish that from different structures.
+
+As a retrospective diagnostic, fit the shift between two 2022 shells on 205–215° or 228–235°, search ±3° in 0.2° steps, then apply that shift on the *other* flank of the pair in 2023. Require ≥70% overlap on the fitted and test intervals, including the unshifted comparison. There are 42 directed pairs × two flanks at 7.7 µm. One lacks coverage. These 83 comparisons share seven shells. Mean fit / unaligned test / aligned test correlations are 0.651 / 0.072 / −0.038. At 15 µm they are 0.651 / 0.084 / 0.082 for 39/40. The shift search can fit a short stretch of almost anything.
+
+| Input including F770W beam | Median aligned test | As low as observed / 128 |
+|---|---:|---:|
+| Independent patterns | 0.002 | 32 |
+| Same pattern, 0° scatter | 0.451 | 4 |
+| Same pattern, 0.5° | 0.504 | 4 |
+| Same pattern, 1° | 0.467 | 2 |
+| Same pattern, 2° | 0.329 | 0 |
+
+**Suggestive** against simple rigid rotation. Intervals and alternatives were chosen after seeing these images. Similarity could decay with age, and a repeating pattern on a warped surface could stretch by different amounts on each flank. New epochs can test persistence. Disentangling birth from aging requires comparable-age observations of successive fresh shells or a calibrated 3D transport model.
+
+### Priority check · 28 December 2026 UTC
+
+Names and cross-identifications include WR 140, WR140, HD 193793, V1687 Cyg and Gaia DR3 2081261372633822592 near 305.11657°, +43.85452°. [SIMBAD](https://simbad.harvard.edu/simbad/sim-id?Ident=V%2A+V1687+Cyg) and the [Galactic WR catalogue](https://www.pacrowther.staff.shef.ac.uk/WRcat/details.php?id=412) support the identification. The VizieR positional search of [VSX 12607](https://www.aavso.org/vsx/index.php?view=detail.top&oid=12607) gives period 2,895 d, V = 6.77–6.95. Optical variability and recurrent infrared brightening have a long history. [Monnier et al.](https://arxiv.org/abs/astro-ph/0202315), [Williams et al.](https://arxiv.org/abs/astro-ph/0411440) and [Lau et al. (2023)](https://arxiv.org/abs/2305.14557) already trace condensations, repeat features and earlier dust with Keck and other observatories.
+
+The arXiv search through 28 December included the previous 30 days. Read the literature in the [prior-work table](README.md#what-this-adds), especially the 2025 appendix and 2026 §3 clump photometry. The other recent hits concerned [high-energy emission](https://arxiv.org/abs/2612.18547) and [Gaia astrometry](https://arxiv.org/abs/2612.38816). The 2025 abstract quotes 390 ± 29 mas/yr. The C1 body value and individual Table 1 shifts specify the comparison used here. Zenodo recent and historical searches included [24759122](https://zenodo.org/records/24759122), [24215856](https://zenodo.org/records/24215856), [24326836](https://zenodo.org/records/24326836) and [20432212](https://zenodo.org/records/20432212). Their metadata did not establish an equivalent comparison. OpenAlex returned HTTP 429 on repeated requests and the direct SIMBAD history query failed. Indexed searches cannot replace exhaustive bibliographic checks. **Priority unresolved.** This is an archival measurement. We make no first-detection claim.
+
+A short research note could present the whole-profile measurement after checking priority, testing forward-projected hydrodynamic models and confirming it on an independent PSF reduction. The simulations here cannot calibrate intrinsic clump survival times or a dust production rate.

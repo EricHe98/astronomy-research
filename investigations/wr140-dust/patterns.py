@@ -1,6 +1,7 @@
 """Dust ridges in sky polar coordinates. Degrees east of north and arcseconds."""
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d, map_coordinates
 
 ANGLE = np.linspace(200, 240, 201)
 RADIUS = np.linspace(4.5, 45.5, 821)
@@ -17,9 +18,6 @@ def data(z, band):
         z[band + "_meta"],
         z[band + "_field"],
     )
-
-
-from scipy.ndimage import gaussian_filter1d, map_coordinates
 
 
 def path(z):
