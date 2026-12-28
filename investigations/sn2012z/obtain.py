@@ -13,6 +13,13 @@ C = Path("../../data/cache")
 RA, DEC = 50.522485, -15.387483
 # Unique positive-duration observations from the ESA Hubble footprint join.
 GROUPS = {
+    # Retrospective WFC3 checks from association-level footprint cross-check.
+    "2010-F555W": ["ib1f20dnq"],
+    "2010-F814W": ["ib1f20dpq"],
+    "2013a-F555W": ["ic1375ibq", "ic1375idq"],
+    "2013a-F814W": ["ic1375ijq", "ic1375ilq"],
+    "2020-F555W": ["ie7447ckq", "ie7447coq"],
+    "2020-F814W": ["ie7447cjq", "ie7447cmq"],
     "2013-F555W": ["ibzy01nfq", "ibzy01nhq"],
     "2013-F814W": ["ibzy01ndq", "ibzy01njq"],
     "2014-F555W": ["icb401gkq", "icb401gos", "icb401gtq"],
@@ -397,7 +404,7 @@ def download(stage):
 
 def library(block):
     yr, filt = block.split("-")
-    if yr in ("2013", "2014"):
+    if yr in ("2010", "2013a", "2013", "2014", "2020"):
         key = f"STDPSFs/WFC3UV/STDPSF_WFC3UV_{filt}"
     else:
         sm = 3 if int(yr) < 2009 else 4
