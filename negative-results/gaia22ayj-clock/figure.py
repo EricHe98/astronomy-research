@@ -39,7 +39,8 @@ def draw(data, dest):
     a = prepare(data["spx"])
     q = pairs(a, 1)
     x, rate = FORECAST["grid"]["reported"][0][:2]
-    amp = compare(q, c)["alpha"]
+    contrast = compare(q, c)
+    amp = contrast["alpha"]
     rms = np.linalg.norm(c) / np.sqrt(2)
     fig = plt.figure(figsize=(13.8, 9.1), facecolor="white")
     fig.text(
@@ -76,7 +77,7 @@ def draw(data, dest):
     ax.errorbar(
         phase[use],
         y[use],
-        e[use] * 1.21,
+        e[use] * contrast["resid_scale"],
         fmt="o",
         ms=3.7,
         lw=0.7,
@@ -88,7 +89,7 @@ def draw(data, dest):
     phi = np.linspace(0, 1, 400)
     ax.plot(
         phi,
-        amp * (basis(phi, np.median(q.dt), BASE)[:, 1:] @ c),
+        amp * (basis(phi, np.median(q.dt), BASE, sur=True)[:, 1:] @ c),
         color=INK,
         lw=2.2,
         label="Optical shape fitted to difference",

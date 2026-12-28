@@ -35,7 +35,7 @@ We measured **the part of the signal that rises and falls with the optical pulse
 
 These contrasts are **retrospective**. D1−D4 spans 0.75–1.11 and 2.45–3.82 µm. The 57 physical pairs leave 56 in informative windows and 54 in contributing blocks after fitting a constant and wavelength slope. D2−D5 and D3−D6 retain 63 and 56. With identical pair weights the first two bands give 1.62 and 0.39 optical units. Each observation samples a narrow channel.
 
-A permutation diagnostic rotates the two-harmonic reference by one random phase per observing window, keeping the two detectors together. It compares signed, noise-normalized projections. We add one to the exceedance count and draw count. The smallest tail becomes 0.0039 under Holm adjustment for these three pairs. That adjustment cannot account for having devised the contrast after the band tests. The four useful windows gave +0.58, +1.64, +1.24 and +1.53 optical units. With so few independent windows the rotation result depends on the phase-random null.
+A permutation diagnostic rotates the two-harmonic reference by one random phase per observing window, keeping the two detectors together. It compares signed, noise-normalized projections. We add one to the exceedance count and draw count. The smallest tail becomes 0.0039 under Holm adjustment for these three pairs. That adjustment cannot account for having devised the contrast after the band tests. The four useful windows gave +0.52, +1.47, +1.09 and +1.43 optical units. With so few independent windows the rotation result depends on the phase-random null.
 
 ### The planned tests and their limits
 
