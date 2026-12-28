@@ -1,4 +1,4 @@
-"""Place F555W exposures on a common tangent plane. North and east increase with row and column."""
+"""Place HST exposures on a common tangent plane. North and east increase with row and column."""
 
 import json
 import sys
@@ -10,12 +10,10 @@ from astropy.wcs import WCS, FITSFixedWarning
 from scipy.interpolate import RectBivariateSpline
 from scipy.ndimage import map_coordinates
 
+from echo import xx, yy
 from obtain import CAL, GROUPS, C, digest
 
 RA, DEC = 148.9255833333, 69.67388888889
-STEP = 0.04
-N = 300
-yy, xx = np.mgrid[-N : N + 1, -N : N + 1] * STEP
 
 
 def warp(h):

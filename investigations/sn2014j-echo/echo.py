@@ -167,12 +167,12 @@ def controls(cc):
     return np.c_[r * np.cos(angle), r * np.sin(angle)] + cc
 
 
-def arcs(d, r, cc):
+def arcs(d, r, cc, fraction=0.70):
     # Test the primary angular sector and its opposite with identical freedom.
     radii = r + np.arange(-12, 13) * 0.01
     a, b = samples(d, radii, cc)
     both = a - b
-    ok = (np.isfinite(both).sum(2) >= 0.7 * len(THETA)).all(axis=1)
+    ok = (np.isfinite(both).sum(2) >= fraction * len(THETA)).all(axis=1)
     scores = median(both[ok], 2)
     return radii, both[ok], scores, ok
 
@@ -182,9 +182,10 @@ def threshold(v, q):
     return (1 + np.sum(v >= q)) / (1 + len(v))
 
 
-def angular_test(d, cc, r):
-    radii, signal, score, ok = arcs(d, r, np.vstack([cc, controls(cc)]))
-    assert ok[0]
+def angular_test(d, cc, r, fraction=0.70):
+    radii, signal, score, ok = arcs(d, r, np.vstack([cc, controls(cc)]), fraction)
+    if not ok[0]:
+        raise ValueError("Insufficient ray coverage")
     i = score[0].argmax()
     sig = median(signal[0, i].reshape(5, 22), 1)
     control = score[1:].max(1)
@@ -194,8 +195,8 @@ def angular_test(d, cc, r):
     ], control
 
 
-def completeness(d, cc, r, limit):
-    radii, noise, _, valid = arcs(d, r, controls(cc))
+def completeness(d, cc, r, limit, fraction=0.70, offset=0.0):
+    radii, noise, _, valid = arcs(d, r, controls(cc), fraction)
     # Place a curved stripe of varying width on the subtracted control fields.
     # Half have gaps. These use no fitted arc and no noise realizations from the SN.
     k = np.arange(len(valid))[valid]
@@ -203,13 +204,25 @@ def completeness(d, cc, r, limit):
     shift = 0.045 * np.sin(phase)
     width = np.where((k // 2) % 2, 0.055, 0.095)[:, None, None]
     keep = np.where((k % 2)[:, None, None] == 1, np.cos(phase * 2) > -0.60, True)
-    model = keep * np.exp(-0.5 * ((radii[None, :, None] - r - shift) / width) ** 2)
+    model = keep * np.exp(
+        -0.5 * ((radii[None, :, None] - r - offset - shift) / width) ** 2
+    )
     out = []
-    for amp in [0, 2, 4, 8, 16]:
-        best = median(noise + amp * model, 2).max(1)
+    for amp in [0, 0.5, 1, 2, 4, 8, 16]:
+        curves = median(noise + amp * model, 2)
+        best = curves.max(1)
+        bias = radii[curves.argmax(1)] - r - offset
         for i in [0, 1]:
             part = best[k % 2 == i]
-            out.append([amp, i, len(part), np.count_nonzero(part > limit)])
+            out.append(
+                [
+                    amp,
+                    i,
+                    len(part),
+                    np.count_nonzero(part > limit),
+                    *np.percentile(bias[k % 2 == i], [16, 50, 84]),
+                ]
+            )
     return np.array(out)
 
 
@@ -227,15 +240,15 @@ def limit(ctrl, p):
     return np.sort(ctrl)[-max(1, int(p * (len(ctrl) + 1)))]
 
 
-def measurement(d, cc, t, alpha):
+def measurement(d, cc, t, alpha, fraction=0.70):
     result = {}
     for z in [228, 330]:
         r = radius(z, t)
-        q, v = angular_test(d, cc, r)
+        q, v = angular_test(d, cc, r, fraction)
         result[str(z)] = q
         result["null" + str(z)] = v
         if z == 228:
-            result["recover"] = completeness(d, cc, r, limit(v, alpha))
+            result["recover"] = completeness(d, cc, r, limit(v, alpha), fraction)
     result["profiles"], result["peaks"], result["depth"] = estimate(d, cc, t)
     return result
 
@@ -247,14 +260,15 @@ def location(d, cc, r):
     return np.array([peak(radii, q) for q in p.T[:6]])
 
 
-def differential(second, first, cc, r):
+def differential(second, first, cc, r, fraction=0.70):
     """Compare outer-minus-inner flux in a difference with no 2006 pixels."""
     d, _fit = differ(second, first)
     radii = r + np.arange(-13, 14) * 0.01
     v, w = samples(d, radii, np.vstack([cc, controls(cc)]))
     q = v - w
-    ok = (np.isfinite(q).mean(2) > 0.70).all(1)
-    assert ok[0]
+    ok = (np.isfinite(q).mean(2) >= fraction).all(1)
+    if not ok[0]:
+        raise ValueError("Insufficient ray coverage")
     curves = median(q[ok], 2)
     outer = curves[:, 17:26].mean(1)
     inner = curves[:, 1:10].mean(1)

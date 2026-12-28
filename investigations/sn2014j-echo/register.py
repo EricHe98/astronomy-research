@@ -2,22 +2,14 @@
 
 import json
 import sys
-import warnings
 
 import numpy as np
-from scipy.ndimage import gaussian_filter as gf
 from scipy.ndimage import map_coordinates
 from scipy.signal import fftconvolve
 
-from extract import STEP, N, prepare, xx, yy
-from obtain import CAL, GROUPS, C
-
-
-def smooth(a, s, threshold=0.25):
-    ok = np.isfinite(a)
-    w = gf(ok.astype(float), s)
-    out = gf(np.where(ok, a, 0), s) / np.maximum(w, 1.0e-9)
-    return np.where(w > threshold, out, np.nan)
+from echo import STEP, N, encode, median, smooth, xx, yy
+from extract import prepare
+from obtain import CAL, GROUPS, RED, UV, C
 
 
 def hp(a):
@@ -26,16 +18,10 @@ def hp(a):
     return np.nan_to_num(np.clip(v, -18, 18))
 
 
-def median(a):
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", category=RuntimeWarning)
-        return np.nanmedian(a, axis=0)
-
-
 def register(a, ref):
     u = hp(a)
     t = ref
-    # Omit the entire search region from both registration and refinement.
+    # Mask the reference core for the initial search. Refine only in the outer annulus.
     corr = fftconvolve(u, t[::-1, ::-1], mode="same")
     peak = np.unravel_index(np.argmax(corr), corr.shape)
     shift = np.array(peak) - N
@@ -92,17 +78,17 @@ def shift(a, par):
 
 
 def reference():
-    base = median([prepare(r)[0] for r in GROUPS["before"]])
+    base = median([prepare(r)[0] for r in GROUPS["before"]], 0)
     return np.where(xx * xx + yy * yy > 3.65**2, hp(base), 0.0)
 
 
-def stack(a, ts):
+def stack(a, ts, noise=115):
     """Reject sparse cosmic rays and coadd with exposure weights."""
-    core = median(a)
+    core = median(a, 0)
     # Expected rate error from counts and ~4 electrons of read/background noise.
     t = ts[:, None, None]
     sigma = np.sqrt(
-        (np.maximum(core, 0) * 115 * t + 16 * 115**2) / t**2 + (0.065 * core) ** 2
+        (np.maximum(core, 0) * noise * t + 16 * noise**2) / t**2 + (0.065 * core) ** 2
     )
     rr = a - core
     w = np.where(np.isfinite(a) & (abs(rr) < 5 * sigma), t, 0)
@@ -128,7 +114,15 @@ def run(key, ref):
         images.append(shift(a, par))
     ts = np.array([r["duration"] for r in rows])
     images = np.array(images)
-    a = stack(images, ts)
+    # Same optical working value as the training fit. UV has a different inverse sensitivity.
+    noise = (
+        np.median([r["photflam"] * 1e18 / 0.03962**2 for r in rows])
+        if key in UV
+        else np.median([r["photflam"] * 1e18 / 0.05**2 for r in rows])
+        if key in RED
+        else 115
+    )
+    a = stack(images, ts, noise)
     print(
         key,
         len(images),
@@ -146,7 +140,61 @@ def run(key, ref):
     )
 
 
+def package(keys, check=False):
+    """Small replay inputs. Preserve all interpolated holes and both exposure splits."""
+
+    data = {}
+    log = []
+    for key in keys:
+        with np.load(C / f"registered-{key}.npz") as f:
+            rows = json.loads(f["log"].item())
+            for row in rows:
+                row.setdefault("east", 0.0)
+                row.setdefault("north", 0.0)
+            log.extend(rows)
+            data[key] = encode(f["image"].astype(float))
+            if key in ("before", "4073"):
+                t = np.array([r["duration"] for r in rows])
+                a = f["parts"].astype(float)
+                for tag, idx in [("a", slice(0, 2)), ("b", slice(2, 4))]:
+                    data[key + tag] = encode(stack(a[idx], t[idx]))
+    if check:
+        from obtain import digest
+
+        with open("exposures.json", encoding="utf8") as f:
+            reference = json.load(f)
+        assert [row["root"] for row in log] == [row["root"] for row in reference]
+        for row, baseline in zip(log, reference):
+            root = row["root"]
+            assert (
+                baseline["sha256"] == row["sha256"] == digest(C / (root + "_flc.fits"))
+            ), root
+            np.testing.assert_allclose(
+                row["transform"], baseline["transform"], atol=1e-6
+            )
+        with np.load("fields.npz") as ref:
+            assert set(data) == set(ref.files)
+            for k, arr in data.items():
+                np.testing.assert_array_equal(arr, ref[k], err_msg=k)
+        print("PASS", len(log), "archive digests and", len(data), "registered fields")
+        return
+    np.savez_compressed("fields.npz", **data)
+    with open("exposures.json", "w", encoding="utf8", newline="\n") as f:
+        json.dump(log, f, allow_nan=False, indent=1)
+        f.write("\n")
+
+
 if __name__ == "__main__":
-    ref = reference()
-    for key in CAL if sys.argv[1:] == ["training"] else sys.argv[1:]:
-        run(key, ref)
+    if sys.argv[1:] in (["--bundle"], ["--check"]):
+        package(list(GROUPS), check=sys.argv[1] == "--check")
+    else:
+        ref = reference()
+        for key in CAL if sys.argv[1:] == ["training"] else sys.argv[1:]:
+            if key in ("uv", "red"):
+                with np.load(C / f"registered-{key}pre.npz") as f:
+                    bandref = np.where(
+                        xx**2 + yy**2 > 3.65**2, hp(f["image"].astype(float)), 0.0
+                    )
+                run(key, bandref)
+            else:
+                run(key, ref)

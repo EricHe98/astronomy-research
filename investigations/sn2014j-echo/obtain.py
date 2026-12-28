@@ -1,4 +1,4 @@
-"""Retrieve calibrated HST F555W images covering SN 2014J, grouped by epoch."""
+"""Retrieve calibrated HST images covering SN 2014J, grouped by epoch."""
 
 import hashlib
 import sys
@@ -58,6 +58,16 @@ GROUPS = {
     "4275": ["jfeo52qxq"],
 }
 CAL = list(GROUPS)[:10]
+UV = {
+    "uvpre": ["icbo05c8q", "icbo05cbq", "icbo05cfq"],
+    "uv": ["if7p01rlq", "if7p01rqq", "if7p01rsq"],
+}
+RED = {
+    "redpre": ["j9l021d5q", "j9l022ddq", "j9l023dlq", "j9l024dtq"],
+    "red": ["jdxk29" + k + "q" for k in ["om", "on", "op", "or"]],
+}
+GROUPS.update(UV)
+GROUPS.update(RED)
 
 
 def digest(p):
@@ -86,7 +96,14 @@ def fetch(root):
                     last = h[-1].fileinfo()
                     assert last["datLoc"] + last["datSpan"] == part.stat().st_size
                     assert h[0].header["FILENAME"].lower() == name
-                    assert "F555W" in [
+                    band = (
+                        "F336W"
+                        if root in UV["uvpre"] + UV["uv"]
+                        else "F814W"
+                        if root in RED["redpre"] + RED["red"]
+                        else "F555W"
+                    )
+                    assert band in [
                         h[0].header.get(k) for k in ("FILTER", "FILTER1", "FILTER2")
                     ]
                     assert h[0].header["EXPTIME"] >= 30
