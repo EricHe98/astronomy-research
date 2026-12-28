@@ -149,7 +149,7 @@ def turns(x, phi):
     )
 
 
-def scramble(w, b, groups=(0, 1, 2, 3), count=32768):
+def scramble(w, b, groups=(0, 1, 2, 3), count=32768, full=False):
     # Rotate the measured correlations together across all harmonics of each block.
     # Variance includes the actual coherent and incoherent power in the reserve.
     group = np.asarray(groups)
@@ -164,7 +164,8 @@ def scramble(w, b, groups=(0, 1, 2, 3), count=32768):
         / sigma
     )
     obs = u.sum(0) / sigma
-    return obs, (null >= obs).sum(0), (null.max(1)[:, None] >= obs).sum(0)
+    out = obs, (null >= obs).sum(0), (null.max(1)[:, None] >= obs).sum(0)
+    return (*out, null) if full else out
 
 
 def forecasts(early, late, **opts):
@@ -203,3 +204,82 @@ def bump(a, phase=0.33, ap=1):
         return np.nan
     peak, l, r = (np.mean(a[ap, v]) for v in bins)
     return peak - 0.5 * (l + r)
+
+
+def compound(w, b, groups=(0, 1, 2, 3)):
+    z, _, _, null = scramble(w, b, groups, full=True)
+    return [
+        (float(z[ix].sum()), int((null[:, ix].sum(1) >= z[ix].sum()).sum()))
+        for ix in [list(range(len(N))), [7, 9]]
+    ]
+
+
+def completeness(early, late, ntrial=256, transients=False):
+    """Screen fixed predictions on shifted reserve residuals and injected signals."""
+    rng = np.random.default_rng(1771)
+    w = train(early)
+    alt = train(early, f=FREE)
+    # Use one rival for each clock except 9, which must also beat the second peak.
+    f = np.r_[N / P, FREE]
+    g = []
+    noise = []
+    transfer = []
+    flare_rng = np.random.default_rng(863)
+    for a in late:
+        gram, b, r, v = one(a, f)
+        g.append(gram)
+        # Roll whole ordered out-of-eclipse residual sequences before adding a
+        # sinusoid in the true windows. This preserves most short-lag variability,
+        # including any ringing, but stitches across gaps.
+        R = np.stack([np.roll(r, j) for j in rng.integers(len(r), size=ntrial)])
+        if transients:
+            t = a[0] - T
+            t = t[abs((t / P + 0.5) % 1 - 0.5) > 0.06]
+            centers = flare_rng.choice(t, (ntrial, 1))
+            R += 20 * np.exp(-0.5 * ((t - centers) / 0.17) ** 2)
+        noise.append((R @ v.reshape(len(r), -1) / len(r)).reshape(ntrial, len(f), 2))
+        transfer.append(
+            (v.reshape(len(r), -1).T @ v.reshape(len(r), -1) / len(r)).reshape(
+                len(f), 2, len(f), 2
+            )
+        )
+    noise = np.stack(noise, axis=1)
+    transfer = np.stack(transfer)
+    g = np.stack(g)
+    theta = 2 * np.pi * rng.random((4096, 4, 1)) * N
+    phasors = np.concatenate([np.cos(theta), np.sin(theta)], axis=1)
+    output = []
+    for j, n in enumerate(N):
+        for src in [j] if transients else [j, j + 10]:
+            unit = (w[j] if j == src else alt[j]) / np.linalg.norm(
+                w[j] if j == src else alt[j]
+            )
+            response = transfer[:, :, :, src, :] @ unit
+            for amp in [0] if transients else ([0, 1, 2, 4] if src == j else [1, 2, 4]):
+                b = noise + amp * response[None, :, :, :]
+                u = dot(w, b[:, :, :10])
+                v = dot(turns(w, 0.25), b[:, :, :10])
+                sd = np.sqrt(np.sum(u**2 + v**2, axis=1) / 2)
+                observed = u.sum(1)[:, j] / sd[:, j]
+                coeff = np.concatenate([u, v], axis=1) / sd[:, None, :]
+                if n == 7:
+                    sims = coeff[:, :, j] @ phasors[:, :, j].T
+                else:
+                    sims = np.maximum.reduce(
+                        [coeff[:, :, k] @ phasors[:, :, k].T for k in range(10)]
+                    )
+                gain1 = gain(g[:, j], b[:, :, j], w[j]).mean(1)
+                gain2 = gain(g[:, j + 10], b[:, :, j + 10], alt[j]).mean(1)
+                if n == 9:
+                    gain2 = np.maximum(
+                        gain2, gain(g[:, -1], b[:, :, -1], alt[-1]).mean(1)
+                    )
+                p = np.mean(sims >= observed[:, None], axis=1)
+                ok = (
+                    (gain1 > 0)
+                    & (gain1 > gain2)
+                    & ((u[:, :, j] > 0).sum(1) >= 3)
+                    & (p <= (0.01 if n == 7 else 0.05))
+                )
+                output.append([int(n), int(src != j), amp, int(ok.sum())])
+    return np.array(output)
