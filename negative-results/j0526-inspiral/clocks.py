@@ -49,6 +49,7 @@ def seasons(t):
 class Clock:
     def __init__(self, d, h=2, freephase=False, drift=False, floors=(0.006, 0.010), exact=True):
         self.d = d
+        self.options = dict(h=h, freephase=freephase, drift=drift, floors=floors, exact=exact)
         self.t = d.t.to_numpy()
         self.yr = (self.t - T0) / YEAR
         self.season = seasons(self.t)
@@ -155,7 +156,7 @@ class Clock:
         drops = {}
         for s in np.unique(self.season):
             d = self.d[self.season != s]
-            z = Clock(d).fit(rate, years, f["v"])
+            z = type(self)(d, **self.options).fit(rate, years, f["v"])
             drops[int(s)] = z["v"]
         a = np.stack(list(drops.values()))
         f["drop"] = drops

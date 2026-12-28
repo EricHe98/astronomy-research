@@ -121,8 +121,8 @@ def mass(ground, outer):
     q = -ground["v"][2]
     k = 558.3
     mf = P0 / (2 * np.pi * SOLAR) * (k / C_KM) ** 3
-    d = np.hypot(1.418, 0.781) / 1000
-    shk = P0 * (d * np.pi / 648000 / (YEAR * 86400)) ** 2 * 3.08567758e13 * (1000 / 1.1826) / C_KM
+    d = np.hypot(1.3503813, 0.8662870) / 1000
+    shk = P0 * (d * np.pi / 648000 / (YEAR * 86400)) ** 2 * 3.08567758e13 * (1000 / 1.0064) / C_KM
     out = dict(
         rate_us_year=q * YEAR * 86400 * 1.0e-6,
         chirp=(np.array([q - ground["err"][2], q, q + ground["err"][2]]) / unit) ** 0.6,

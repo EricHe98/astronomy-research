@@ -22,6 +22,7 @@ class Joint(Clock):
     def __init__(self, d, offsets=False, slip=None, h=2, exact=True):
         super().__init__(d, h=h, freephase=offsets, drift=slip is not None, exact=exact)
         self.slip = slip
+        self.options = dict(offsets=offsets, slip=slip, h=h, exact=exact)
         if any(b.startswith("PS") for b in self.band):
             m = d.filtercode.str.startswith("PS").to_numpy()
             self.s[m] = d.magerr.to_numpy()[m]
@@ -145,6 +146,35 @@ def aliases(d, free):
     return out
 
 
+def phase_diagnostic(d, fit):
+    """PS1 delay relative to the two ZTF passbands, with local period/rate covariance."""
+    c = Joint(d, offsets=True)
+    v = fit["v"]
+    X = c.design(v, None)
+    b = np.array([fit["coef"][key] for key in c.labels])
+    deriv = [
+        (c.design(v + dv, None) - c.design(v - dv, None)) @ b / (2 * dv[i])
+        for i, dv in enumerate(np.diag([0.0, 2e-5, 3e-4, 0.0, 0.0, 0.0]))
+        if i in (1, 2)
+    ]
+    J = np.column_stack([X, *deriv]) / c.s[:, None]
+    g = np.zeros(J.shape[1])
+    delay = 0.0
+    for band, weight in (("PS", 1.0), ("zg", -0.5), ("zr", -0.5)):
+        k = [c.labels.index(band + "2" + term) for term in "cs"]
+        x, y = b[k]
+        factor = weight * P0 / (4 * np.pi)
+        delay += factor * np.arctan2(y, x)
+        g[k] = factor * np.array([-y, x]) / (x * x + y * y)
+    ps = c.code == "PS"
+    return dict(
+        delay=delay,
+        formal=np.sqrt(g @ np.linalg.solve(J.T @ J, g)),
+        ps_chi=float(np.sum(c.resid(v)[ps] ** 2)),
+        conditional_dof=int(ps.sum() - 5 - 4),
+    )
+
+
 def variants(d, sets):
     w, ap = sets["field"], sets["aperture"]
     z = d[d.filtercode != "G"]
@@ -167,6 +197,8 @@ def variants(d, sets):
         "wobble": (r, {"rate": 0.0, "years": 15}),
         "free": (r, {"offsets": True}),
         "free0": (r, {"offsets": True, "rate": 0.0}),
+        "groundDrift": (r, {"offsets": True, "slip": "ztf"}),
+        "splitDrift": (combine(z, w, separate=True), {"offsets": True, "slip": "ztf"}),
         "harmonics": (r, {"h": 4}),
         "apFree": (combine(z, ap), {"offsets": True}),
         "noY": (combine(z, w[w.filterID != 5]), {}),

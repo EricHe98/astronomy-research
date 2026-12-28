@@ -31,7 +31,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
 | [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
-| [J0526+5934](investigations/j0526-inspiral/README.md) | Jiménez Alba reported an apparent speedup with Gaia and ZTF. | Pan-STARRS recovers the predicted double wave. With Gaia omitted, 15.6 years of ground timing still show a **probable** speedup. | The early observations cannot separate orbital shrinkage from changing light-travel time. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J0852+5142](investigations/binary-periods/README.md) | Adamane Pallathadka et al. proposed 46.52 hours. | Two 2014 nights show a 176 ± 28 km/s velocity fall consistent with the later Sloan orbit. | **Probable** period. A 49-hour rival remains sensitive to night errors. |
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
@@ -51,6 +50,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Timing result | What survived | Why it stopped |
 |---|---|---|
+| [J0526+5934](negative-results/j0526-inspiral/README.md) | Ground timing supports a probable apparent speedup if the waveform is stable. | The planned Pan-STARRS test could not separate orbital shrinkage from a 15-year wobble. |
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
 | Survey | What was tested | Why it stopped |

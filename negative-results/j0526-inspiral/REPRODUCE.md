@@ -5,7 +5,7 @@
 Run with Python 3.12 and the following packages installed. Network access is needed only to install missing dependencies or to rebuild from the public archives. Tested with NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, Astropy 8.0.3, Matplotlib 3.11.2 and requests 2.x.
 
 ```sh
-cd investigations/j0526-inspiral
+cd negative-results/j0526-inspiral
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 python3 verify.py
 python3 verify.py --extended --figure /tmp/j0526.png
@@ -21,7 +21,7 @@ Compare the 46-point gains (48.585, 40.840, 47.516, 49.927, 45.493), the ground-
 
 | Member | Columns and units |
 |---|---|
-| train | All 1,178 target ZTF records and 93 Gaia visits. `clean` is the selection. `id` is exposure or transit, `oid` sets the zero point. `t` is BJD(TDB) − 2400000.5, `exptime` seconds, `mag` and `magerr` magnitudes. Gaia `dt` and `wt` are comma-separated CCD offsets in seconds and normalized flux weights. `flagged` records bit 7. |
+| train | Archive times are ZTF UTC start `mjd`, heliocentric `hjd` and Gaia `g_obs_time` in TCB days from MJD 55197. All 1,178 target ZTF records and 93 Gaia visits. `clean` is the selection. `id` is exposure or transit, `oid` sets the zero point. `t` is BJD(TDB) − 2400000.5, `exptime` seconds, `mag` and `magerr` magnitudes. Gaia `dt` and `wt` are comma-separated CCD offsets in seconds and normalized flux weights. `flagged` records bit 7. |
 | J*-z | Benchmark ZTF series, with HJD cross-check residuals in seconds |
 | J*-p | All four Pan-STARRS series. `obsTime` is MJD(TAI), `utc` is MJD(UTC), `t` as above. PSF and aperture fluxes and errors share their respective per-filter scale. `sep` is arcsec, filter IDs 1–5 mean grizy. |
 | psf, ap | Comparison-star fractional residuals relative to that star on other dates, by object, image, filter and frame. The frame groups chips by integer imageID divided by 100. |

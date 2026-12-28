@@ -26,13 +26,13 @@ def pack():
     import prepare
 
     prepare.prepare()
-    train = pd.read_csv(C / "train.csv")
+    train = pd.read_csv(C / "train.csv", float_precision="round_trip")
     files = {"train": train, "external": physics.lin()}
     for k in BENCH + ["J0526"]:
         if k in BENCH:
             z = obtain.ztf(k)
             files[k + "-z"] = z[
-                ["oid", "clean", "mag", "magerr", "t", "exptime", "hjd_resid"]
+                ["oid", "clean", "mag", "magerr", "t", "exptime", "mjd", "hjd", "hjd_resid"]
             ].copy()
         raw = obtain.ps(k)
         r = raw[
@@ -131,6 +131,16 @@ def run(data, extended):
         k: early.assess(a, early.arrays(a, f)) for k, a in sets.items() if k != "original"
     }
     result["night_null"] = simulate.shifts(raw, f)
+    first = d.loc[d.filtercode == "G", "t"].min()
+    prior = raw[raw.t < first]
+    assert len(prior) == 36 and d.g_obs_time.notna().sum() == 93
+    assert data["train"].mjd.notna().sum() == data["train"].hjd.notna().sum() == 1178
+    result["pre_gaia"] = dict(
+        first=first,
+        points=len(prior),
+        **simulate.shifts(prior, f),
+        fit=early.assess(prior, early.arrays(prior, f))["quadratic"],
+    )
     result["benchmark"] = {}
     for k in BENCH:
         z = data[k + "-z"]
@@ -153,6 +163,11 @@ def run(data, extended):
     r = joint.combine(d[d.filtercode != "G"], sets["field"])
     fits, grid = joint.variants(d, sets)
     g = fits["ground"]
+    result["lag"] = {
+        key: joint.phase_diagnostic(joint.combine(d[d.filtercode != "G"], sets[k]), fits[key])
+        for k, key in [("field", "free"), ("aperture", "apFree")]
+    }
+    result["ps_chi"] = float(np.sum(joint.Joint(r).resid(g["v"])[r.filtercode == "PS"] ** 2))
     result["oc"] = joint.timing(r, g)
     result["external"] = physics.check(data["external"], g)
     result["physics"] = physics.mass(g, grid[15]["0.0"])

@@ -54,7 +54,10 @@ def prepare():
         "wt",
         "flagged",
     ]
-    d = pd.concat([a[keys], b[keys]]).sort_values("t")
+    d = pd.concat([a[keys + ["g_obs_time"]], b[keys + ["mjd", "hjd"]]]).sort_values("t")
+    # Preserve the archive values without changing the frozen fitting columns.
+    for key in ("g_obs_time", "mjd", "hjd"):
+        d[key] = d[key].map(lambda x: format(x, ".17g") if np.isfinite(x) else "")
     d.to_csv(C / "train.csv", index=False, float_format="%.15g")
     print(d.groupby(["filtercode", "clean"]).size())
 

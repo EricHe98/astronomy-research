@@ -124,7 +124,7 @@ def draw(data, sets, out, path):
     fits = out["fits"]
     for key, col, style, txt in [
         ("ground", blue, "-", "Quadratic"),
-        ("steady", red, "--", "Steady"),
+        ("steady", red, "--", "Steady (PS1 wave reversed)"),
         ("wobble", violet, ":", "15 yr delay"),
     ]:
         y, s = delay(t, fits[key], 15 if key == "wobble" else None)
