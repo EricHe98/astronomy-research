@@ -10,7 +10,7 @@ python3 figure.py
 git diff --check
 ```
 
-Expect 129 trial locations, 127 predictions, 124 later matches, rates 0.3385 / 0.3256 / 0.3298 per thousand years, and a regenerated `shell.png`. Figure pixels depend on the rendering environment. Verification measures translations anew on three registered ACS images, compares the output to the ledger, checks the two forecast outcomes, tries alternative windows and centres, and fits the example from Banovetz Fig. 2. It also recomputes the independent-camera and split-image rates from archived translations. It does **not** redetermine the field registration, select peaks from scratch or rerun the injections without archive access.
+Expect 129 trial locations, 127 predictions, 124 later matches, rates 0.3385 / 0.3256 / 0.3298 per thousand years, and a regenerated `shell.png`. The ledger tolerance is 0.0001 in each column's units except for the separately selected 2014 sensitivity velocities (0.001 mas/yr, following a 0.00066 platform difference in one early comparison). All statuses must agree. Figure pixels depend on the rendering environment. Verification measures translations anew on three registered ACS images, compares the output to the ledger, checks the two forecast outcomes, tries alternative windows and centres, and fits the example from Banovetz Fig. 2. It also recomputes the independent-camera and split-image rates from archived translations. It does **not** redetermine the field registration, select peaks from scratch or rerun the injections without archive access.
 
 ## Data dictionary
 
