@@ -34,7 +34,7 @@ Rates below are orbital period derivatives in **10⁻¹² seconds per second**. 
 | [Kosakowski et al. 2023](https://doi.org/10.3847/1538-4357/ad0ce9) | 1,230.37467 ± 0.00007 s. Predicted −8.25 ± 2.88 from radiation and −8.66 ± 3.03 with tides | The [first preprint](https://arxiv.org/abs/2307.00645v1) quoted −11.6 ± 2.3. The published paper deferred a measurement. |
 | [Lin et al. 2024](https://doi.org/10.1038/s41550-023-02188-2) | 20.5062426 min, hot subdwarf interpretation | Their 0.36 + 0.735 solar-mass fit gives −6.69 for point masses |
 | [Rebassa-Mansergas et al. 2024](https://doi.org/10.1051/0004-6361/202449519) | Visible mass 0.26 ± 0.05 solar masses, favoring an extremely low-mass white dwarf | 0.26 + 0.71 predicts −4.86. Their ULTRASPEC epoch agrees with our ground clock within 2.2 s. |
-| [Jiménez Alba, 18 Dec 2026](https://skydex.org/gaia-ztf-j0526-5934-moderate-chirp), unreviewed | Gaia + ZTF over 11.07 years, −7.001 ± 0.474, seasonal scatter estimate 0.926. Relative drift gives −3.96 ± 1.34. | Our Gaia + ZTF refit gives −6.85 ± 0.92. The new comparison is Pan-STARRS + ZTF over 15.64 years. |
+| [Jiménez Alba, 18 Dec 2026](https://skydex.org/gaia-ztf-j0526-5934-moderate-chirp), unreviewed | Gaia + ZTF over 11.07 years, −7.001 ± 0.474, seasonal scatter estimate 0.926. Relative drift gives −3.96 ± 1.34. | Our Gaia + ZTF refit gives −6.84 ± 0.92. The new comparison is Pan-STARRS + ZTF over 15.64 years. |
 
 ## Methods and the failed prediction
 
