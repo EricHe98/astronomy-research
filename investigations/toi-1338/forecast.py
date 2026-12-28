@@ -62,18 +62,20 @@ import json
 from sky import acceleration, events
 
 
-def observable(a, radius, rvtime, et, step=0.15):
+def observable(a, radius, rvtime, et, step=0.15, extend=False):
     # All integration times kept fixed during differentiation.
     from transits import CENTERS
 
-    t = np.r_[CENTERS, rvtime, et]
+    times = np.r_[CENTERS,4025.6] if extend else CENTERS
+    L=len(times)
+    t = np.r_[times, rvtime, et]
     order = np.argsort(t)
     states = fast(a, step)(t[order])[np.argsort(order)]
     m = init(a)[1]
-    geo = events(states[:13], m, radius)
-    tc = geo[:, 0] + CENTERS
+    geo = events(states[:L], m, radius)
+    tc = geo[:, 0] + times
     dur = 48 * np.sqrt(np.maximum(0, (1.0525) ** 2 - geo[:, 1] ** 2)) / geo[:, 2]
-    star = states[13 : 13 + len(rvtime)]
+    star = states[L : L + len(rvtime)]
     pos = star[:, :, :3]
     # z points towards the observer. First order light-time correction,
     # transverse Doppler and variable gravitational redshift in m/s.
@@ -86,16 +88,18 @@ def observable(a, radius, rvtime, et, step=0.15):
         * (149597870700 / 86400) ** 2
         / c
     )
-    eclipse = events(states[13 + len(rvtime) :], m, radius, body=1)[:, 0] * 1440
+    eclipse = events(states[L + len(rvtime) :], m, radius, body=1)[:, 0] * 1440
     return tc, dur, rv, eclipse
 
 
 def data():
-    rows = json.loads(Path("../../data/cache/toi/calibration.json").read_text())
+    from score import load
+    record=load()
+    rows=record['calibration']
     phot = [r["fits"] for r in rows.values() if r["fits"]["sap"]["hit"]]
     e = np.array([r[1:3] for row in rows.values() for r in row["eclipses"] if r[0] == "A"])
     rv = np.array(
-        [r[:4] for r in json.loads(Path("../../data/cache/toi/rv.json").read_text()) if not r[-1]]
+        [r[:4] for r in record["rv"] if not r[-1]]
     ).T
     return phot, e, rv
 
@@ -220,6 +224,14 @@ def problem(j, n=9, wide=1.0, jitter=4.0, outer=True, step=0.15):
     phot, e, (inst, time, vel, err) = data()
     idx = VALID[:n]
     end = CENTERS[idx[-1]] + 1
+    if n==13:
+        from score import load
+        test=load("test.json.gz")
+        idx=np.r_[VALID,10:14]
+        end=4050.
+        for s in ("89","93","96","98"):
+            phot.append(test[s]["fits"])
+            e=np.vstack([e,*[r[1:3] for r in test[s]["eclipses"] if r[0]=="A"]])
     e = e[e[:, 0] < end]
     keep = (inst == 0) if j == 2 else (inst != 0) if j == 1 else np.ones(len(inst), bool)
     # The historical last-season check includes all older RVs (last BTJD 2688).
@@ -227,11 +239,11 @@ def problem(j, n=9, wide=1.0, jitter=4.0, outer=True, step=0.15):
     rvw = whiten(err, np.floor(time + 0.25), jitter)
     labels = np.unique(inst)
     offsets = np.linalg.qr(rvw @ (inst[:, None] == labels))[0]
-    yr = np.array([0] * 3 + [1] * 3 + [2] * 3)[:n]
+    yr = np.array([0] * 3 + [1] * 3 + [2] * 3+[3]*4)[:n]
     tm, dh = np.array([ph_errors(f, i) for f, i in zip(phot, idx)]).T
     timew = whiten(tm, yr, 4)
     widthw = whiten(dh, yr, 0.15)
-    eclipsew = whiten(np.full(len(e), 0.65), np.digitize(e[:, 0], [1800, 2800]), 0.35)
+    eclipsew = whiten(np.full(len(e), 0.65), np.digitize(e[:, 0], [1800, 2800,3500]), 0.35)
     ym = np.array([f["sap"]["mid"] for f in phot[:n]])
     yh = np.array([f["sap"]["h"] for f in phot[:n]])
     center = FAMILIES[j].copy()
@@ -248,7 +260,7 @@ def problem(j, n=9, wide=1.0, jitter=4.0, outer=True, step=0.15):
 
     def predict(x, prec=step):
         a = params(x)
-        return observable(a, RADII[j], time, e[:, 0], step=prec)
+        return observable(a, RADII[j], time, e[:, 0], step=prec,extend=n==13)
 
     def blocks(x):
         tc, dur, rv, es = predict(x)
@@ -265,7 +277,7 @@ def problem(j, n=9, wide=1.0, jitter=4.0, outer=True, step=0.15):
         return np.concatenate(blocks(x))
 
     # Numerical derivatives use common times, integration steps and parameter
-    # scales. The central stencil is checked against forecast perturbations.
+    # scales. The forward stencil is checked against forecast perturbations.
     def jac(x):
         y = residual(x)
         return np.array([(residual(x + h) - y) / 0.0005 for h in np.eye(len(x)) * 0.0005]).T
@@ -435,3 +447,32 @@ def retry(ref):
             print(j, i, fit.success, fit.nfev, flush=True)
         refined.append(out)
         Path("../../data/cache/toi/retried.json").write_text(json.dumps(refined, allow_nan=False))
+
+FUTURE=np.array([4403.1374,4495.8436,4591.6908,4684.1435])
+def update(j,wide,outer=True):
+    """Retrospective ephemeris update. Never used in the external test."""
+    pr,blocks,res,jac,par,bounds=problem(j,13,wide,4.,outer)
+    fit=least_squares(res,np.zeros(len(bounds[0])),jac=jac,bounds=bounds,
+            ftol=2e-6,xtol=1e-5,max_nfev=60)
+    x=fit.x
+    a=par(x)
+    cov=np.linalg.inv(fit.jac.T@fit.jac)
+    # Recenter the integrations on the closest approaches before differentiating.
+    t=refine(fast(a,.11),a,FUTURE,RADII[j])[:,0]
+    def f(z):
+        p=par(z)
+        return events(fast(p,.12)(t),init(p)[1],RADII[j])[:,0]*1440
+    J=np.array([(f(x+h)-f(x-h))/.002 for h in np.eye(len(x))*.001]).T
+    err=np.sqrt((J@cov@J.T).diagonal())
+    cost=[v@v for v in blocks(x)]
+    print(j,wide,outer,fit.success,"mass",round(a[13]*317.83,2),"cost",np.round(cost,2),"minutes",np.round((t-FUTURE)*1440,1),np.round(err,1),flush=True)
+    return dict(j=j,wide=wide,outer=outer,ok=bool(fit.success),params=a.tolist(),cost=cost,
+                centers=t.tolist(),err=err.tolist(),merr=np.sqrt(cov[13,13])*SCALE[j][13]*317.83)
+
+
+def future():
+    out=[]
+    for w in [1.,3.,20.]:
+        for j in range(3):
+            out.append(update(j,w,w!=20.))
+            Path("../../data/cache/toi/updated.json").write_text(json.dumps(out,allow_nan=False))
