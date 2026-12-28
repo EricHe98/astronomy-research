@@ -30,6 +30,23 @@ def clock(ref, orbits):
     # Light travel from geocenter and satellite to SSB projected along line of sight.
     parts = []
     for f in orbits:
+        if f.name.endswith("ROS.ASC.gz"):
+            import gzip
+
+            with gzip.open(f, "rt") as stream:
+                lines = stream.read().splitlines()
+            loc = [i for i, l in enumerate(lines) if l.split()[:1] == ["260"]]
+            days = np.array([float(lines[i].split()[3]) for i in loc])
+            xyz = np.array(
+                [[float(lines[i + 1][j : j + 11]) for j in (3, 14, 25)] for i in loc]
+            )
+            assert np.all(
+                (np.linalg.norm(xyz, axis=1) > 6300)
+                & (np.linalg.norm(xyz, axis=1) < 150000)
+            )
+            t = (Time(51544.0, days, format="mjd", scale="utc").tt.mjd - ref) * 86400
+            parts.append(np.column_stack([t, xyz @ UNIT * 1000 / C_MS]))
+            continue
         with fits.open(f) as h:
             a = h[1].header
             d = h[1].data
@@ -75,18 +92,24 @@ def sky(d, a):
 
 def reduce_one(obs):
     keys = json.loads((C / f"{obs}.json").read_text())
-    orbit = [C / Path(k).name for k in keys if "orb" in k]
-    (event,) = [C / Path(k).name for k in keys if "evt" in k]
+    orbit = [C / Path(k).name for k in keys if "orb" in k or "ROS.ASC" in k]
+    (event,) = [C / Path(k).name for k in keys if "evt" in k or "PIEVLI" in k]
     inst = (
         "NICER"
         if event.name.startswith("ni")
         else ("ACIS" if event.name.startswith("acis") else "HRC")
     )
+    if event.suffix == ".FTZ":
+        inst = "pn"
     with fits.open(event, memmap=False) as h:
         a = h["EVENTS"].header
-        assert a["CLOCKAPP"] and a["TIMEREF"] == "LOCAL"
+        assert (inst == "pn" or a["CLOCKAPP"]) and a["TIMEREF"] == "LOCAL"
         tab = h["EVENTS"].data
-        g = h["GTI", 7] if inst == "ACIS" else h["GTI"]
+        g = (
+            h["STDGTI04"]
+            if inst == "pn"
+            else (h["GTI", 7] if inst == "ACIS" else h["GTI"])
+        )
         gti = np.array([g.data["START"], g.data["STOP"]]).T + g.header.get(
             "TIMEZERO", 0
         )
@@ -96,6 +119,20 @@ def reduce_one(obs):
             sub = s < 40
             det = tab["DET_ID"] < 34
             bkg = (s >= 150) & (s < 600)
+        elif inst == "pn":
+            mask = (
+                (tab["PATTERN"] <= 4)
+                & (tab["FLAG"] == 0)
+                & (tab["PI"] >= 250)
+                & (tab["PI"] < 700)
+            )
+            tab = tab[mask]
+            r = sky(tab, a)
+            src = r < 25
+            assert np.all(tab["CCDNR"][src] == 4)
+            bkg = (r > 50) & (r < 90) & (tab["CCDNR"] == 4)
+            sub = tab["PI"] < 400
+            det = r < 12
         else:
             r = sky(tab, a)
             src = r < 3
@@ -149,63 +186,76 @@ def quiet_gti(t, group, gti):
     return np.asarray(parts).reshape(-1, 2)
 
 
-def bins(obs):
-    f = C / f"curves-{obs}.npz"
-    if not f.exists():
-        inst, t, group, gti, tz = reduce_one(obs)
-        hist = np.array(
-            [np.histogram(optical(t[m]) % 1, bins=B, range=(0, 1))[0] for m in group]
+def bins(obs, outdir):
+    inst, t, group, gti, tz = reduce_one(obs)
+    hist = np.array(
+        [np.histogram(optical(t[m]) % 1, bins=B, range=(0, 1))[0] for m in group]
+    )
+    length = np.diff(gti).ravel()
+    mid = np.average(gti.mean(1), weights=length) / 86400 + 55849
+    exp = dwell(gti)
+    np.testing.assert_allclose(exp.sum(), length.sum(), rtol=1e-7)
+    print(obs, inst, round(mid, 2), int(exp.sum()), *hist.sum(1), flush=True)
+    if inst == "NICER":
+        quiet = quiet_gti(t, group, gti)
+        good = np.searchsorted(quiet.ravel(), t, side="right") % 2 == 1
+        extra = np.vstack(
+            [
+                dwell(quiet),
+                *[
+                    np.histogram(optical(t[m & good]) % 1, bins=B, range=(0, 1))[0]
+                    for m in group[:2]
+                ],
+            ]
         )
-        length = np.diff(gti).ravel()
-        mid = np.average(gti.mean(1), weights=length) / 86400 + 55849
-        exp = dwell(gti)
-        np.testing.assert_allclose(exp.sum(), length.sum(), rtol=1e-7)
-        print(obs, inst, round(mid, 2), int(exp.sum()), *hist.sum(1), flush=True)
-        if inst == "NICER":
-            quiet = quiet_gti(t, group, gti)
-            good = np.searchsorted(quiet.ravel(), t, side="right") % 2 == 1
-            extra = np.vstack(
-                [
-                    dwell(quiet),
-                    *[
-                        np.histogram(optical(t[m & good]) % 1, bins=B, range=(0, 1))[0]
-                        for m in group[:2]
-                    ],
-                ]
-            )
-        else:
-            extra = np.vstack([exp, hist[:2]])
-        np.savez(f, inst=inst, mid=mid, exp=exp, hist=hist, tz=tz, extra=extra)
-        if obs == 3547010101:
-            # Fixed 50 s blocks composed of ten 5 s bins. Omit ragged edges.
-            blocks = []
-            for a, b in gti:
-                for x in np.arange(a, b - 50, 50):
-                    blocks.append(
-                        [
-                            x,
-                            *np.histogram(t[group[0]], np.arange(11) * 5 + x)[0],
-                            *np.histogram(t[group[1]], np.arange(11) * 5 + x)[0],
-                        ]
-                    )
-            np.savetxt(
-                "benchmark.csv",
-                np.array(blocks),
-                fmt=["%.5f"] + ["%d"] * 20,
-                delimiter=",",
-            )
-    with np.load(f) as d:
-        return {k: d[k] for k in d.files}
+    else:
+        extra = np.vstack([exp, hist[:2]])
+    if obs == 3547010101:
+        # Fixed 50 s blocks composed of ten 5 s bins. Omit ragged edges.
+        blocks = []
+        for a, b in gti:
+            for x in np.arange(a, b - 50, 50):
+                blocks.append(
+                    [
+                        x,
+                        *np.histogram(t[group[0]], np.arange(11) * 5 + x)[0],
+                        *np.histogram(t[group[1]], np.arange(11) * 5 + x)[0],
+                    ]
+                )
+        np.savetxt(
+            outdir / "benchmark.csv",
+            np.array(blocks),
+            fmt=["%.5f"] + ["%d"] * 20,
+            delimiter=",",
+        )
+    return {
+        "inst": inst,
+        "mid": mid,
+        "exp": exp,
+        "hist": hist,
+        "tz": tz,
+        "extra": extra,
+    }
 
 
-def assemble(late=False, partial=False):
+def assemble(late=False, xmm=False, check=False):
+    outdir = C / "rebuilt" if check else Path(".")
+    outdir.mkdir(parents=True, exist_ok=True)
+    if check:
+        late = xmm = True
     allrows = rows(False)
     if late:
         allrows = pd.concat([allrows, rows(True)])
+    if xmm:
+        from obtain import pn_rows
+
+        allrows = pd.concat(
+            [allrows, pn_rows().rename(columns={"pn_time": "exposure"})]
+        )
     out = []
     result = {}
     for r in allrows.itertuples():
-        obs = int(r.datalinkid)
+        obs = str(r.datalinkid) if isinstance(r.datalinkid, str) else int(r.datalinkid)
         info = {
             "obs": obs,
             "utc_mjd": round(r.time, 7),
@@ -214,9 +264,13 @@ def assemble(late=False, partial=False):
         if r.exposure <= 0:
             out.append(dict(**info, instrument="NICER", counts=0))
             continue
-        if partial and not (C / f"{obs}.json").exists():
-            continue
-        data = bins(obs)
+        if check:
+            import hashlib
+
+            for key, digest in json.loads((C / f"{obs}.json").read_text()).items():
+                with (C / Path(key).name).open("rb") as stream:
+                    assert hashlib.file_digest(stream, "sha256").hexdigest() == digest
+        data = bins(obs, outdir)
         result[str(obs)] = np.vstack(
             [data["exp"].round(7), data["hist"], data["extra"].round(7)]
         )
@@ -234,12 +288,29 @@ def assemble(late=False, partial=False):
                 ),
             )
         )
-    pd.DataFrame(out).to_csv("visits.csv", index=False, lineterminator="\n")
-    np.savez_compressed("folds.npz", **result)
+    pd.DataFrame(out).to_csv(outdir / "visits.csv", index=False, lineterminator="\n")
+    np.savez_compressed(outdir / "folds.npz", **result)
+    if check:
+        pd.testing.assert_frame_equal(
+            pd.read_csv("visits.csv", dtype={"obs": str}),
+            pd.read_csv(outdir / "visits.csv", dtype={"obs": str}),
+        )
+        np.testing.assert_allclose(
+            np.loadtxt("benchmark.csv", delimiter=","),
+            np.loadtxt(outdir / "benchmark.csv", delimiter=","),
+            rtol=0,
+            atol=2e-5,
+        )
+        with np.load("folds.npz") as ref:
+            assert set(ref.files) == set(result)
+            for key in ref.files:
+                np.testing.assert_allclose(ref[key], result[key], rtol=0, atol=2e-6)
+        print("All X-ray inputs and phase products agree.")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--late", action="store_true")
-    ap.add_argument("--partial", action="store_true")
+    ap.add_argument("--xmm", action="store_true")
+    ap.add_argument("--check", action="store_true")
     assemble(**vars(ap.parse_args()))

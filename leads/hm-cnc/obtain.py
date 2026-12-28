@@ -51,7 +51,7 @@ def roster(tab):
         x.to_csv(f, index=False)
     x = pd.read_csv(f).sort_values("time")
     x = x[x.time < 61399]
-    assert len(x) == {"nicermastr": 34, "chanmaster": 13}[tab]
+    assert len(x) == {"nicermastr": 34, "chanmaster": 13, "xmmmaster": 5}[tab]
     return x
 
 
@@ -73,7 +73,7 @@ def download(key, n):
                     assert part.stat().st_size == n
                     part.replace(f)
                     break
-            except Exception as e:
+            except (requests.RequestException, AssertionError) as e:
                 print(key, str(e)[:125], flush=True)
                 time.sleep(2)
         else:
@@ -92,9 +92,10 @@ def one(r):
         else f"chandra/data/byobsid/{obs % 10}/{obs}/"
     )
     dest = C / f"{obs}.json"
-    if dest.exists():
-        if all((C / Path(k).name).exists() for k in json.loads(dest.read_text())):
-            return
+    if dest.exists() and all(
+        (C / Path(k).name).exists() for k in json.loads(dest.read_text())
+    ):
+        return
     for attempt in range(4):
         try:
             items = catalog(prefix)
@@ -123,10 +124,39 @@ def rows(late):
     return x[(x.time >= 59200) == late]
 
 
+def xmm(r):
+    obs = r.datalinkid
+    prefix = f"xmm/data/rev0/{obs}/"
+    rev = int(r.xmm_revolution)
+    files = catalog(prefix + f"PPS/P{obs}PN")
+    files.update(catalog(prefix + f"ODF/{rev:04d}_{obs}_SC"))
+    chosen = {
+        k: v for k, v in files.items() if k.endswith(("PIEVLI0000.FTZ", "ROS.ASC.gz"))
+    }
+    assert len(chosen) == 2, chosen
+    data = {k: download(k, n) for k, n in sorted(chosen.items())}
+    (C / f"{obs}.json").write_text(json.dumps(data, indent=1))
+    print(obs, flush=True)
+
+
+def pn_rows():
+    path = C / "xmmmaster-121.5959.csv"
+    if not path.exists():
+        roster("xmmmaster")
+    x = pd.read_csv(path, dtype={"datalinkid": str})
+    assert len(x) == 5
+    return x.sort_values("time")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--late", action="store_true")
+    ap.add_argument("--xmm", action="store_true")
+    args = ap.parse_args()
     C.mkdir(exist_ok=True, parents=True)
-    data = rows(ap.parse_args().late)
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(one, data[data.exposure > 0].itertuples()))
+        if args.xmm:
+            list(pool.map(xmm, pn_rows().itertuples()))
+        else:
+            data = rows(args.late)
+            list(pool.map(one, data[data.exposure > 0].itertuples()))
