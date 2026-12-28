@@ -14,7 +14,7 @@ TRUTH = {
 }
 
 
-def simulate(x, r, amp, ci, n=256, seed=4101):
+def simulate(x, r, amp, ci, n=256, seed=4101, return_beta=False):
     """Rotate the sky node, retain real dates and block-correlated residual noise.
     Inputs amp (mas), cosine are arrays of n injections or scalars.
     """
@@ -39,7 +39,7 @@ def simulate(x, r, amp, ci, n=256, seed=4101):
     )
     labels, ix = np.unique(np.floor((time - time.min()) / 91.3125), return_inverse=True)
     resid = x[:, 3] - fit(x, r).pred
-    # Do not erase every residual component along the fitted orbit.
+    # Flipping residual blocks breaks the original LS orthogonality to the orbit.
     y = orbit + resid[:, None] * rng.choice([-1, 1], size=(len(labels), n))[ix]
 
     def solve(design, keep):
@@ -58,6 +58,8 @@ def simulate(x, r, amp, ci, n=256, seed=4101):
     passed = (gains[0] > 25) & (gains[1] > 0) & (gains[2] > 40)
     s = np.linalg.svd(b[5:].T.reshape(n, 2, 2), compute_uv=False)
     incl = np.rad2deg(np.arccos(np.minimum(1, s[:, 1] / s[:, 0])))
+    if return_beta:
+        return passed, incl, s[:, 0], b
     return passed, incl, s[:, 0]
 
 
@@ -147,3 +149,24 @@ def benchmarks(d, z):
             ].round(2)
         )
     return count
+
+
+def coverage(x, r, angle, amp=0.3, n=256):
+    """Conditional interval check, actual scan geometry, injected .15 mas floor.
+
+    Same independent sky projection as simulate. Add independent floor noise
+    in coefficient space, then propagate 256 fresh draws for each mock.
+    """
+    rng = np.random.default_rng([902, angle, int(r.KIC)])
+    _good, _angles, _, beta = simulate(
+        x, r, amp, np.cos(np.deg2rad(angle)), n=n, seed=6191 + angle, return_beta=True
+    )
+    a = model(x, r)
+    err = np.hypot(x[:, 4], 0.15)
+    l = np.linalg.cholesky(np.linalg.inv((a.T / err**2) @ a)[5:, 5:])
+    center = beta[5:].T + rng.normal(size=(n, 4)) @ l.T
+    y = center[:, None, :] + rng.normal(size=(n, 256, 4)) @ l.T
+    sig = np.linalg.svd(y.reshape(-1, 2, 2), compute_uv=False)
+    inc = np.rad2deg(np.arccos(np.minimum(1, sig[:, 1] / sig[:, 0]))).reshape(n, -1)
+    lo, hi = np.percentile(inc, [16, 84], axis=1)
+    return np.sum((lo <= angle) & (angle <= hi))

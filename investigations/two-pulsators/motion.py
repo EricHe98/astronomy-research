@@ -116,28 +116,3 @@ def fit(x, r, kind="free", floor=0.15, train=None, shift=0.0):
     if kind == "locked":
         axis = np.linalg.norm(b[5:])
     return Orbit(chi, b[4], axis, ci, a @ b)
-
-
-def brief(x, r):
-    base = fit(x, r, "base")
-    free = fit(x, r)
-    tied = fit(x, r, "locked")
-    print(
-        r.KIC,
-        len(x),
-        np.round(
-            [
-                base.chi - free.chi,
-                free.chi,
-                free.inc,
-                *masses(r, free.ci),
-                free.axis,
-                free.plx,
-                tied.chi - free.chi,
-                tied.inc,
-                *masses(r, tied.ci),
-                tied.axis / tied.plx,
-            ],
-            3,
-        ),
-    )
