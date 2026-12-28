@@ -30,7 +30,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
-| [Gaia22ayj](investigations/gaia22ayj-clock/README.md) | Kato found the 9.36-minute cycle. Rodriguez et al. showed near-infrared flashes. | In 57 simultaneous SPHEREx pairs, the optical-shaped pulse was 51 ± 18 µJy stronger near 0.92 than 3.09 µm. | **Probable** color difference, tested retrospectively. The long-wave pulse alone remains suggestive. Priority unresolved. |
 | [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J0852+5142](investigations/binary-periods/README.md) | Adamane Pallathadka et al. proposed 46.52 hours. | Two 2014 nights show a 176 ± 28 km/s velocity fall consistent with the later Sloan orbit. | **Probable** period. A 49-hour rival remains sensitive to night errors. |
@@ -51,6 +50,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Timing result | What survived | Why it stopped |
 |---|---|---|
+| [Gaia22ayj](negative-results/gaia22ayj-clock/README.md) | **Suggestive** simultaneous 0.92−3.09 µm pulse contrast. | Both planned long-wave gates failed. The contrast needs new exposures. |
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
 | Survey | What was tested | Why it stopped |

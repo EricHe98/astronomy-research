@@ -24,11 +24,19 @@ def clock(t, x, q):
     return cycles - 0.5 * q * 1e-12 * cycles**2
 
 
-def basis(phase, duration, period, h=2):
+def ramp(k, period, dt=1.5349, reads=75):
+    """Uniform slope fit to equally spaced charge reads, centered at mid-ramp."""
+    j = np.arange(1, reads)
+    weight = j * (reads - j)
+    phase = (j - reads / 2) * (2*np.pi*k*dt/period)
+    return np.sinc(k*dt/period) * np.average(np.cos(phase), weights=weight)
+
+
+def basis(phase, duration, period, h=2, sur=False):
     cols = [np.ones_like(phase)]
     for k in range(1, h + 1):
         a = k * 2 * np.pi * phase
-        scale = np.sinc(k * duration / period)
+        scale = ramp(k, period) if sur else np.sinc(k * duration / period)
         cols.extend((scale * np.cos(a), scale * np.sin(a)))
     return np.stack(cols, axis=-1)
 

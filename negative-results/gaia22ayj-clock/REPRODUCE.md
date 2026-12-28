@@ -5,7 +5,7 @@
 Run from the repository root in an environment with Python 3.12.14. The offline path needs only NumPy, pandas, SciPy and Matplotlib. Keep Python assertions enabled.
 
 ~~~sh
-cd investigations/gaia22ayj-clock
+cd negative-results/gaia22ayj-clock
 python3 -m pip install numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 matplotlib==3.11.2
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 python3 verify.py --extended --figure /tmp/gaia22ayj.png
@@ -58,6 +58,6 @@ python3 spectral.py
 python3 bundle.py
 ~~~
 
-The command list rebuilds an already unblinded study. The actual forecast sequence is in [JOURNAL.md](JOURNAL.md). The [SPHEREx range reader](../../negative-results/spherex-wd-disks/cloud.py) uses public object-store byte ranges. Keep that directory in the checkout. Only the acquisition path loads the reader. The scene uses Gaia DR3 within 110″ and CatWISE within 0.15°. Missing proper motion components default to zero. WISE downloads prefer IBE with original-image fallback. Frame arithmetic uses a 7.7 s effective integration, the documented WISE time offset and a geocentric light-time approximation (satellite term below 0.024 s). SPHEREx uses MJD-AVG directly, without the WISE offset. The integration interval exceeds the nominal 113.58 s exposure by about 1.5 s. At the second harmonic the corresponding attenuation differs by less than 1%.
+The command list rebuilds an already unblinded study. The actual forecast sequence is in [JOURNAL.md](JOURNAL.md). The [SPHEREx range reader](../../negative-results/spherex-wd-disks/cloud.py) uses public object-store byte ranges. Keep that directory in the checkout. Only the acquisition path loads the reader. The scene uses Gaia DR3 within 110″ and CatWISE within 0.15°. Missing proper motion components default to zero. WISE downloads prefer IBE with original-image fallback. Frame arithmetic uses a 7.7 s effective integration, the documented WISE time offset and a geocentric light-time approximation (satellite term below 0.024 s). SPHEREx uses MJD-AVG directly, without the WISE offset. The [instrument supplement](https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp.pdf) describes on-board slope fits. All 391 headers give SURDLY=3 through SURLIM=77 inclusive, 75 reads at TSAMP=1.5349 s. XPOSURE covers 74 intervals. Uniform least squares on cumulative charge implies interval weights j(75−j) with finite-interval sinc. At 561.52 s the two harmonic transmissions are 0.959 and 0.844. This models a complete ramp, without telemetry for pixel-specific departures. Columns field_4 through field_19 give additional scene amplitudes.
 
-Credit the [ZTF public survey](https://irsa.ipac.caltech.edu/Missions/ztf.html), [ESA Gaia and DPAC](https://www.cosmos.esa.int/web/gaia/credits), [WISE and NEOWISE](https://irsa.ipac.caltech.edu/Missions/wise.html), [CatWISE](https://catwise.github.io/), [NASA SPHEREx](https://irsa.ipac.caltech.edu/Missions/spherex.html) and NASA/IPAC IRSA. The repository license covers our code. Archive data retain their source terms.
+Credit the [ZTF public survey](https://irsa.ipac.caltech.edu/Missions/ztf.html), [ESA Gaia and DPAC](https://www.cosmos.esa.int/web/gaia/dr4), [WISE and NEOWISE](https://irsa.ipac.caltech.edu/Missions/wise.html), [CatWISE](https://catwise.github.io/), [NASA SPHEREx](https://irsa.ipac.caltech.edu/Missions/spherex.html) and NASA/IPAC IRSA. The repository license covers our code. Archive data retain their source terms.

@@ -10,7 +10,7 @@ from transfer import transfer
 def design(a, key):
     t = a.t.to_numpy()
     return sum(
-        w * basis(clock(t, x, q), a.dt.to_numpy(), BASE + 0.001 * x)[:, 1:]
+        w * basis(clock(t, x, q), a.dt.to_numpy(), BASE + 0.001 * x, sur=True)[:, 1:]
         for (x, q), w in nodes(FORECAST, key)
     )
 
@@ -53,7 +53,7 @@ def pairs(a, k):
     assert (q.window == q.window_red).all()
     q["sigma"] = np.hypot(q.sigma, q.sigma_red)
     q["blue"] = q.flux
-    for col in ("flux", "wide", "raw", "flex", "mobile", "leak", "ctrl2", "ctrl3", "contamination"):
+    for col in ("flux", "wide", "raw", "flex", "mobile", "leak", "ctrl2", "ctrl3", "contamination", *[c for c in a if c.startswith("field_")]):
         q[col] -= q[col + "_red"]
     return q
 

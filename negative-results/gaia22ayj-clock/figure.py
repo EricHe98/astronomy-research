@@ -52,7 +52,7 @@ def draw(data, dest):
     fig.text(
         0.065,
         0.912,
-        "Probable color difference in simultaneous SPHEREx exposures"
+        "Suggestive color difference in simultaneous SPHEREx exposures"
         "    •    The longer-wave pulse alone remains suggestive",
         color=SUB,
         fontsize=12,
@@ -118,6 +118,8 @@ def draw(data, dest):
         )
         err = np.hypot(r["err"] * rms, estimates.std() * np.sqrt(len(estimates) - 1))
         color = TEAL if k == 1 else SUB
+        ax.scatter(r["mobile"] * rms, 3-k-.13, marker="D", color=GOLD, s=32)
+        ax.scatter(r["fake"] * rms, 3-k-.13, marker="x", color=PLUM, s=45)
         ax.errorbar(
             r["alpha"] * rms, 3 - k, xerr=err, fmt="o", ms=8, lw=2.4, color=color, capsize=4
         )
@@ -139,7 +141,7 @@ def draw(data, dest):
     ax.text(
         0,
         -0.335,
-        "All three pairs shown. Only the top pair clearly separates.",
+        "Diamond: free position. Cross: equal pulse through both PSFs.",
         color=SUB,
         transform=ax.transAxes,
         fontsize=9.4,
@@ -198,7 +200,7 @@ def draw(data, dest):
         u,
         origin="lower",
         extent=[-18.5, 18.5, -18.5, 18.5],
-        norm=TwoSlopeNorm(0, -3, 3),
+        norm=TwoSlopeNorm(0, -6, 6),
         cmap="RdBu_r",
         interpolation="nearest",
     )
@@ -209,7 +211,7 @@ def draw(data, dest):
     ax.set_ylabel("North offset (arcsec)")
     ax.set_xticks([15, 0, -15])
     ax.set_yticks([-15, 0, 15])
-    cb = fig.colorbar(pic, cax=fig.add_axes([0.803, 0.115, 0.010, 0.262]), ticks=[-3, 0, 3])
+    cb = fig.colorbar(pic, cax=fig.add_axes([0.803, 0.115, 0.010, 0.262]), ticks=[-6, 0, 6])
     cb.ax.tick_params(labelsize=9)
     fig.text(
         0.85,

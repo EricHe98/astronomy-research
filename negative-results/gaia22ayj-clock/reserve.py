@@ -59,8 +59,9 @@ def predict(d, o, key, h=2, size=7, split=58119.0, floor=0.15):
             )
         curves.append(np.column_stack(cc))
     means = np.average(curves, axis=0, weights=weights)
-    estimate = means[:, ::2].sum(axis=1)
-    mu = np.sum(np.asarray(curves)[:, :, ::2], axis=2)
+    active = [0, *range(1, 2*h, 2)]  # zero phase: constant and cosines
+    estimate = means[:, active].sum(axis=1)
+    mu = np.asarray(curves)[:, :, active].sum(axis=2)
     sd = np.sqrt(np.average(variances + (mu - estimate) ** 2, axis=0, weights=weights))
     return means, estimate, sd, np.logaddexp.reduce(loglikes)
 

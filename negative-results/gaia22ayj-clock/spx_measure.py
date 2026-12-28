@@ -78,13 +78,15 @@ def measure(file):
         h = hdus[1].header
         img, flags, var = [hdus[i].data for i in [1, 2, 3]]
     assert h["TIMESYS"] == "UTC" and h["BUNIT"] == "MJy / sr"
+    assert h["SURDLY"] == 3 and h["SURLIM"] == 77 and abs(h["TSAMP"]-1.5349) < 1e-6
+    assert abs(h["XPOSURE"]-74*h["TSAMP"])<1e-4
     mjd = h["MJD-AVG"]
     rec = {
         "file": file.stem,
         "mjd": mjd,
         "det": int(h["DETECTOR"]),
         "fin": int(h["FINAST"]),
-        "dt": 86400 * (h["MJD-END"] - h["MJD-BEG"]),
+        "dt": h["XPOSURE"],  # elapsed first-to-last read. Use slope kernel in spectral.design.
         "status": "quality",
     }
     if not all(h[k] == "Pass" for k in ["L1DQAFLG", "L2DQAFLG"]):
@@ -222,6 +224,7 @@ def measure(file):
         leak=response[1] * b[1],
         ctrl2=control(2),
         ctrl3=control(3),
+        **{f"field_{j}": control(j) for j in range(4, 20)},
     )
 
 
