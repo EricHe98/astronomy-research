@@ -232,7 +232,6 @@ def nuisance(x, z):
     n, e = plate(x)[:, :2].T
     extras = {
         "plain": None,
-        "fixed": fixed_terms(x),
         "scan": np.c_[n * n - e * e, 2 * n * e],
         "gate": np.column_stack([np.ones(len(x)), gate == 0, (gate > 0) & (gate < 11), gate == 11]),
         "color": np.c_[color - color.mean(), h],
@@ -283,7 +282,18 @@ def catalog():
     return c
 
 
-def season_test(x, z, points=False):
+def contaminant(x, z):
+    # With fixed stray flux f at F96, the binary suffers (1-f F96/F)
+    # attenuation. Thus lambda=f/(1-f). The fixed vector coefficient is f*r.
+    h = inverse(x)
+    terms = plate(x)[:, :2] * h[:, None]
+    v, u, _, _ = refine(x, z, h, terms)
+    _, b, _ = solve(x, u, h, terms)
+    f = u[3] / (1 + u[3])
+    return v[0], f, np.linalg.norm(b[-2:]) / f
+
+
+def season_test(x, z, points=False, blend=False):
     # Leave each *whole* half-year out. Nuisance plate is predicted, never refit on the held-out season.
     g = sem(x)
     h = inverse(x)
@@ -292,12 +302,13 @@ def season_test(x, z, points=False):
     for j in np.unique(g):
         a = g != j
         row = []
+        terms = plate(x)[:, :2] * h[:, None] if blend else np.empty((len(x), 0))
         for fixed in (None, 0.0):
-            v, u, _, _ = refine(x[a], z, h[a], fixed=fixed)
-            _, b, _ = solve(x[a], u, h[a])
+            v, u, _, _ = refine(x[a], z, h[a], terms[a], fixed=fixed)
+            _, b, _ = solve(x[a], u, h[a], terms[a])
             p, e, m, l = u
             M = ti(x[~a], np.array([p, e, 0, m])) * (1 - l * h[~a, None])
-            r = (x[~a, 3] - np.c_[plate(x[~a]), M] @ b) / x[~a, 4]
+            r = (x[~a, 3] - np.c_[plate(x[~a]), M, terms[~a]] @ b) / x[~a, 4]
             xy[~a, len(row)] = r * x[~a, 4]
             row.append(r @ r)
         out.append([j, (~a).sum(), *row])

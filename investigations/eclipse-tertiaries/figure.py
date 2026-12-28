@@ -97,7 +97,8 @@ def plot(d, v, z, q, e, path):
     title(B, "B", "Does the shift repeat?")
     r = season_test(x, z, points=True)
     B.axhline(0, ls="--", lw=1.4, c=GREY, label="No extra light")
-    B.plot([-0.37, 0.37], [-0.37, 0.37], c=TEAL, lw=1.7, label="Moving light source")
+    limit = max(abs(r[:, 1] - r[:, 0])) * 1.08
+    B.plot([-limit, limit], [-limit, limit], c=TEAL, lw=1.7, label="Moving light source")
     B.errorbar(
         r[:, 1] - r[:, 0],
         r[:, 1],
@@ -120,7 +121,7 @@ def plot(d, v, z, q, e, path):
         fontsize=8.9,
         color=GREY,
     )
-    title(C, "C", "Too faint in ultraviolet")
+    title(C, "C", "A bright white dwarf overpredicts UV")
     rows, wd = luminosity(x, z, d["aux"])
     dm = 10 - 5 * np.log10(q[7])
     f96 = d["aux"]["zp"] - 2.5 * np.log10(np.percentile(x[:, 10], 96))

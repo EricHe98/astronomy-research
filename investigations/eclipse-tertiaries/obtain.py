@@ -144,7 +144,7 @@ def vector(x):
     return np.asarray(str(x).strip("()").split(","), float)
 
 
-def reduce_scan(g, photo=None):
+def reduce_scan(g, photo=None, corrected=0):
     assert g.transit_id.is_unique and g.source_id.nunique() == 1
     if photo is not None:
         photo = photo[photo.source_id == g.source_id.iloc[0]].set_index("transit_id")
@@ -158,10 +158,27 @@ def reduce_scan(g, photo=None):
         e = vector(r.centroid_pos_error_al)
         ok = np.isfinite(w + e + pa + t + r.parallax_factor_al) & (e > 0)
         ok[0] = False
+        if corrected:
+            # DR4 §11.1.3.1 supplementary AstroFlagFilter. Gate 4, not gate 0.
+            flags = vector(r.ccd_proc_flags)
+            special = np.where(
+                np.arange(len(flags)) == 1, np.isin(flags, [9024, 9040]), flags == 832
+            )
+            ok &= np.isin(flags, [0, 8192]) | ((vector(r.gates) == 4) & special)
+            if r.blended or ok.sum() < corrected:
+                continue
         if sum(ok) < 3:
             continue
         good = ok & accepted
         keep = good if sum(good) >= 3 else ok
+        if corrected:
+            keep = ok.copy()
+            if corrected == 5:
+                delta = abs(w - np.median(w[keep]))
+                keep &= delta <= 3 * 1.4826 * np.median(delta[keep])
+                if keep.sum() < 5:
+                    continue
+            good = keep
 
         def stats(m):
             y = np.median(w[m])
@@ -268,20 +285,26 @@ def tess(sec):
         return np.c_[t[ok], y[ok], z[ok]], dt, H.hexdigest()
 
 
-def calcium():
-    from spectra import REST, WAVE
-
-    g = data([IDS["CY"]], "EPOCH_SPECTRUM_RVS").sort_values("obs_time_rv")
-    assert g.transit_id.is_unique and not g.is_contaminated.any()
-    ix = np.unique(
-        np.concatenate([np.where(np.abs(WAVE / l - 1) * 299792.458 < 360)[0] for l in REST])
-    )
-    y = np.stack([np.array([vector(v) for v in g[c]])[:, ix] for c in ["flux", "flux_error"]])
-    return dict(
-        time=(55197.5 + g.obs_time_rv).round(7).tolist(),
-        ix=ix.tolist(),
-        values=np.nan_to_num(y, nan=0.0).round(6).tolist(),
-    )
+def supplementary():
+    fields = "source_id solution_type period astrometric_n_good_obs_al combination_method fluxratio fluxratio_lower fluxratio_upper".split()
+    result = {}
+    for tab in (
+        "nss_two_body_orbit",
+        "nss_two_body_orbit_supp",
+        "nss_acceleration_astro_supp",
+        "nss_masses",
+        "nss_masses_supp",
+    ):
+        a = tap(
+            tab, "SELECT * FROM gaiadr4." + tab + " WHERE source_id IN (" + ",".join(TARGET) + ")"
+        )
+        result[tab] = a[[k for k in fields if k in a]].astype(str).fillna("").to_dict("records")
+    g = data(TARGET)
+    p = data(TARGET, "EPOCH_PHOTOMETRY")
+    result["filters"] = {
+        str(k): reduce_scan(g[g.source_id == IDS["CY"]], p, corrected=k).tolist() for k in (3, 5)
+    }
+    return result
 
 
 def aux(photo):
@@ -391,7 +414,6 @@ def pack():
     from clocks import eclipses
 
     fetch()
-    vel = data(TARGET, "EPOCH_PARAMETERS_RVS_SINGLE")
     out = {"gaia": {}, "controls": {}, "prior": {}, "times": {}, "tess": {}}
     targets = packets(TARGET, data(TARGET, "EPOCH_PHOTOMETRY"))
     bh = packets(BH)
@@ -420,22 +442,21 @@ def pack():
             blocks=[main.round(6).tolist()]
             + [eclipses(d, dt, w, l).round(6).tolist() for w, l in [(0.11, False), (0.15, True)]],
         )
-    out["rv_flags"] = {
-        sid: [len(a), int(a.rv_validity_flag.sum()), int(a.rv_assumed_sb2.sum())]
-        for sid, a in vel.groupby("source_id")
-    }
-    out["rvs"] = calcium()
+    out["supplementary"] = supplementary()
     out["aux"] = aux(data(TARGET, "EPOCH_PHOTOMETRY"))
     out["raw_sha256"] = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for pat in [
-            "EPOCH*.bin",
+            "EPOCH_ASTROMETRY*.bin",
+            "EPOCH_PHOTOMETRY*.bin",
             "*pool.csv",
             "mini_agatha.zip",
             "model0.*.txt",
             "dust.xml",
             "close.csv",
-            "nss_two_body_orbit.csv",
+            "nss_two_body_orbit*.csv",
+            "nss_masses*.csv",
+            "nss_acceleration_astro_supp.csv",
             "galwide.json",
         ]
         for p in sorted(C.glob(pat))

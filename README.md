@@ -30,7 +30,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
-| [CY Arietis and V Puppis](investigations/eclipse-tertiaries/README.md) | Eclipse delays suggested unseen companions. Gaia DR4 measured a brightness-dependent orbit for CY Ari. | **Probable** luminous third star in CY Ari. A single white dwarf compatible with GALEX falls well short of the visible light inferred from Gaia. | Later TESS eclipses miss the absolute prediction. V Pup’s partial arc cannot identify a black hole. |
+| [CY Arietis and V Puppis](investigations/eclipse-tertiaries/README.md) | Gaia’s corrected CY Ari orbit omits a light term. Independent fits recover about 5% extra light, too much for a single ordinary white dwarf under the ultraviolet limit. V Puppis remains ambiguous. |
 | [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J0852+5142](investigations/binary-periods/README.md) | Adamane Pallathadka et al. proposed 46.52 hours. | Two 2014 nights show a 176 ± 28 km/s velocity fall consistent with the later Sloan orbit. | **Probable** period. A 49-hour rival remains sensitive to night errors. |

@@ -13,6 +13,7 @@ from astrometry import (
     catalog,
     clockfit,
     compare_fit,
+    contaminant,
     control,
     errors,
     fake,
@@ -41,7 +42,6 @@ from geometry import (
     select,
     sky,
 )
-from spectra import score
 
 
 def load():
@@ -175,7 +175,41 @@ def validate(d):
     row = next(r for r in d["aux"]["nss"] if r["solution_type"] == "VIMO")
     check(float(row["period"]), cat[0], 1.0e-6)
     c = fit(x, sub=sky(x, cat) * (1 - float(row["flux_factor_cms_vim"]) * 360926 / x[:, 10]))[0]
-    show("DR4 VIMO fixed, paper projection s", c, projected(q) * LIGHT)
+    show("Superseded DR4 VIMO fixed, projected s", c, projected(q) * LIGHT)
+    s = d["supplementary"]
+    old = next(t for t in s["nss_two_body_orbit"] if t["source_id"] == d["gaia"]["CY"][0])
+    (new,) = s["nss_two_body_orbit_supp"]
+    assert new["solution_type"] == "Orbital" and new["source_id"] == old["source_id"]
+    check([float(t["astrometric_n_good_obs_al"]) for t in (old, new)], [523, 477])
+    assert s["nss_acceleration_astro_supp"][0]["solution_type"] == "JerkColour"
+    mass = s["nss_masses"][0]
+    assert mass["combination_method"] == "VIMO_M2"
+    check(float(s["nss_masses_supp"][0]["fluxratio_upper"]), 0.75, 0.001)
+    ratio = float(mass["fluxratio"])
+    show("original fraction at F96", ratio / (1 + ratio) * 360926 / np.percentile(x[:, 10], 96))
+    for key, rows in s["filters"].items():
+        a = select(rows)
+        b = refine(a, z)[0]
+        assert 0.047 < b[-1] < 0.051 and 25 < refine(a, z, fixed=0.0)[0][0] - b[0] < 36
+        show(
+            "supp filter nCCD nvis chi gain light " + key,
+            sum(a[:, 5]),
+            len(a),
+            b[0],
+            refine(a, z, fixed=0.0)[0][0] - b[0],
+            b[-1],
+        )
+    blend = contaminant(x, z)
+    show("fixed source chi, fraction, offset mas", *blend)
+    check(blend, [17.1335, 0.1527, 0.2592], 0.001)
+    assert 0.04 < b[-1] < 0.06
+    show("at 1.1 mas, one unrelated Gaia source inside 21.6 arcsec", (1.1 / 21600) ** 2)
+    show("CV fixed blend with dilution / no dilution", season_test(x, z, blend=True)[:, 2:].sum(0))
+    for floor in [0, 0.045, 0.09]:
+        a = x.copy()
+        a[:, 4] = np.sqrt(x[:, 4] ** 2 - 0.045**2 + floor**2)
+        b = refine(a, z)[0]
+        show("floor, chi, gain, fraction", floor, b[0], refine(a, z, fixed=0.0)[0][0] - b[0], b[-1])
     check(c, 20.008, 0.01)
     show("formal, group jackknife, min, max", *errors(x, z, inverse(x)))
     for name, row in nuisance(x, z).items():
@@ -213,7 +247,6 @@ def validate(d):
     draws = np.array(d["prior"]["CY"])
     assert len(h) == 360 and len(d["times"]["VP"]) == 66
     assert max(abs(b["recenter_shift"]) for b in d["tess"].values()) < 6
-    assert d["rv_flags"][d["gaia"]["CY"][0]] == [20, 0, 20]
     assert list(d["tess"]) == ["18", "42", "43", "58", "70", "71", "85"]
     e, pred, rms, loss = measure(d["tess"], draws, q, h)
     show("TESS times primary secondary midpoint sigma narrow tilt PDC", e)
@@ -222,13 +255,9 @@ def validate(d):
         "timing-only P/e/m, sky signs chi", timing(h)[1], sky_clock(h, q)[1], sky_clock(h, q, -1)[1]
     )
     check(e[3:, 3], [735.1, 830.8, 786.1, 330.8], 0.15)
+    check(pred[3, 3:], [843, 1077, 1039, 583], 0.5)
+    check(loss[3], 37.82, 0.02)
     assert (e[3:, 3] < pred[0, 3:]).all() and rms[2] > 3 * rms[0]
-    for width, deg in [(16, 6), (12, 6), (20, 6), (16, 8)]:
-        result = score(d["rvs"], q, width, deg)
-        show(f"RVS width {width}, polynomial {deg}", *result)
-        if width == 16 and deg == 6:
-            check(result[1], [3.623, 3.158, 2.583], 0.01)
-            assert 35 <= result[4] <= 48
     return v, z, q, e
 
 
@@ -242,4 +271,4 @@ if __name__ == "__main__":
         from figure import plot
 
         plot(d, *results, args.figure)
-    print("PASS: benchmarks, both stars, 32 controls, seven TESS sectors, UV and RVS")
+    print("PASS: benchmarks, both stars, 32 controls, seven TESS sectors, UV and supplementary NSS")

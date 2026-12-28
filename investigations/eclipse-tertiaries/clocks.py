@@ -95,6 +95,7 @@ def eclipses(d, dt, width=0.15, slope=False):
 def epoch(b):
     a = np.array(b["blocks"][0])
     mid = np.median(a[:, 0])
+    # TT-UTC is 69.184 s for these sectors. Heliocentric vs barycentric adds seconds.
     p, s = np.median(a[:, [1, 3]], axis=0) - 69
     checks = np.array([np.median(np.array(h)[:, [1, 3]], axis=0).mean() - 69 for h in b["blocks"]])
     pdc = np.median(a[:, [2, 4]], axis=0).mean() - 69
