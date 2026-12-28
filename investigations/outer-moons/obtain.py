@@ -11,7 +11,12 @@ import requests
 
 
 def tap(q, name=None, server="https://gea.esac.esa.int/tap-server/tap/"):
-    p = C / (name or hashlib.sha256(q.encode()).hexdigest()[:18] + ".csv")
+    p = C / (
+        Path(name or "tap").stem
+        + "-"
+        + hashlib.sha256((server + q).encode()).hexdigest()[:18]
+        + ".csv"
+    )
     if not p.exists():
         params = {"LANG": "ADQL", "FORMAT": "csv", "REQUEST": "doQuery", "QUERY": q}
         r = requests.post(
@@ -59,9 +64,6 @@ C = Path("../../data/cache")
 
 
 def horizons(n, jd):
-    import pandas as pd
-    import requests
-
     out = []
     for j in range(0, len(jd), 50):
         dates = " ".join(f"{x:.8f}" for x in jd[j : j + 50])
@@ -120,6 +122,13 @@ def reduce(rows, n):
     x["kept"] = r.obs_rejected_by_fit.apply(lambda v: sum(~v)).reindex(
         x.index, fill_value=0
     )
+    good = (
+        a[ok & (a.al_pos_info == 2) & (a.astrometric_outcome_ccd == 1)]
+        .groupby("transit_id")
+        .al_orbit_residual
+    )
+    x["clean"] = good.median()
+    x["nclean"] = good.count().reindex(x.index, fill_value=0)
     x["accepted"] = (
         a[ok & ~a.obs_rejected_by_fit].groupby("transit_id").al_orbit_residual.median()
     )
@@ -159,6 +168,8 @@ def reduce(rows, n):
             "kept",
             "al_orbit_residual",
             "accepted",
+            "clean",
+            "nclean",
             "scatter",
             "g_mag",
             "phase_angle",
@@ -175,3 +186,91 @@ def build(numbers):
             reduce(obs([n], "orc1.csv" if n == 90482 else str(n) + ".csv"), n)
         )
     return pd.concat(groups, ignore_index=True)
+
+
+def alma():
+    """Reduce public band-7 maps to millijansky cutouts and beam metadata."""
+    import tarfile
+
+    from astropy.io import fits
+
+    out = {}
+    base = "https://almascience.eso.org/dataPortal/"
+    for n, filename, resource, times in [
+        (
+            174567,
+            "varda.fits",
+            "member.uid___A001_X886_X253.ari_l.174567_Varda_2003_MW12_sci.spw0_1_2_3_343499MHz.12m.cont.I.pbcor.fits",
+            [57963.0962],
+        ),
+        (
+            120347,
+            "sal.tar",
+            "2017.1.01120.S_uid___A001_X129e_X44_001_of_001.tar",
+            [58079.01, 58082.025],
+        ),
+    ]:
+        f = C / filename
+        if not f.exists():
+            r = requests.get(base + resource, timeout=100)
+            r.raise_for_status()
+            f.write_bytes(r.content)
+        if n == 120347:
+            with tarfile.open(f) as arc:
+                (member,) = [
+                    f
+                    for f in arc.getmembers()
+                    if "120347_" in f.name and f.name.endswith("image.pbcor.fits")
+                ]
+                raw = arc.extractfile(member).read()
+        else:
+            raw = f.read_bytes()
+        d, h = fits.getdata(io.BytesIO(raw), header=True)
+        assert str(n) in h["OBJECT"] and h["BUNIT"] == "Jy/beam"
+        d = d.squeeze()
+        cy, cx = np.array(d.shape) // 2
+        z = d[cy - 110 : cy + 111, cx - 110 : cx + 111]
+        j, i = np.unravel_index(np.argmax(z), z.shape)
+        y, x = cy + j - 110, cx + i - 110
+        assert np.isclose(h["CDELT1"], -h["CDELT2"])
+        scale = 3.6e6 * h["CDELT2"]
+        k = int(np.ceil(720 / scale))
+        jd = 2400000.5 + np.array(times)
+        name = str(n)
+        micro = np.round(1e6 * d[y - k : y + k + 1, x - k : x + k + 1])
+        assert np.max(abs(micro)) < 32767
+        out[name] = micro.astype(np.int16)
+        out[name + "_beam"] = [scale, 3.6e6 * h["BMAJ"], 3.6e6 * h["BMIN"], h["BPA"]]
+        out[name + "_epochs"] = np.c_[jd, horizons(n, jd)]
+        out[name + "_file"] = hashlib.sha256(raw).hexdigest()
+        print(n, x, y, out[name + "_file"])
+    with np.load("sky.npz") as expected:
+        for key, val in out.items():
+            if key.endswith("_epochs"):
+                np.testing.assert_allclose(val, expected[key], rtol=0, atol=1e-5)
+            else:
+                np.testing.assert_array_equal(val, expected[key])
+    np.savez_compressed(C / "sky.npz", **out)
+
+
+if __name__ == "__main__":
+    systems = [90482, 174567, 120347]
+    scans = build(systems)
+    scans.to_csv(
+        C / "scans.csv", index=False, lineterminator="\n", float_format="%.11f"
+    )
+    pd.testing.assert_frame_equal(
+        scans.reset_index(drop=True),
+        pd.read_csv("scans.csv", dtype={"transit_id": str}),
+        rtol=0,
+        atol=1e-7,
+        check_dtype=False,
+    )
+    table = np.loadtxt("relative.csv", skiprows=1, delimiter=",")
+    for n in [*systems, -90482]:
+        v = table[table[:, 0] == n]
+        np.testing.assert_allclose(
+            horizons(abs(n), v[:, 1]), v[:, 2:5], rtol=0, atol=1e-5
+        )
+    alma()
+    print("PASS: transit medians, observer geometry, ALMA hashes and cutouts")

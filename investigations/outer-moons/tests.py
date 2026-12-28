@@ -5,11 +5,9 @@ import numpy as np
 from motion import (
     ORB,
     beta,
-    calibrate,
     estimate,
     group,
     load,
-    refine,
     residual,
     setup,
     signal,
@@ -122,6 +120,8 @@ def injection(path="scans.csv", runs=128):
             len(delta),
             np.percentile(delta, [5, 50, 95]),
             np.percentile(gain, 99),
+            "cleared 7",
+            np.sum(gain >= 7),
         )
         for q in cases:
             B = q / (1 + q)
@@ -131,21 +131,3 @@ def injection(path="scans.csv", runs=128):
                 np.mean(abs(delta) < 0.025),
                 np.mean(delta + B > 0),
             )
-
-
-def bench(path):
-    n = 90482
-    table = np.loadtxt("relative.csv", delimiter=",", skiprows=1)
-    phase, rss = refine(table, n)
-    a = load(n, path)
-    D, x, y = setup(a, n, phase)
-    print("Orcus HST phase offset and chi2", phase, rss)
-    print("N and blocks", len(a), len(set(group(a["jd"]))), "early", sum(split(a)))
-    print("calibrate", calibrate(D, x, y, beta(n)))
-    print("fixed", compare(D, x, y, beta(n)))
-    print("holdout", reserved(a, n, phase))
-    print("null", shift_null(a, n, phase))
-    print("archive-only")
-    v = a["kept"] >= 3
-    print(v.sum(), estimate(D[v], x[v], a["accepted"][v], beta(n))[:2])
-    return phase
