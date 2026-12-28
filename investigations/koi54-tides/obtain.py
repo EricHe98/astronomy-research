@@ -1,0 +1,82 @@
+"""Public photometry retrieval and time-system checks."""
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import time
+import numpy as np
+
+C=Path("../../data/cache/koi")
+KIC=8112039
+TIC=272489043
+KEPLER="""2009131105131 2009166043257 2009259160929 2009350155506 2010078095331 2010174085026 2010265121752 2010355172524 2011073133259 2011177032512 2011271113734 2012004120508 2012088054726 2012179063303 2012277125453 2013011073258 2013098041711 2013131215648""".split()
+TESS={14:"2019198215352-0150",15:"2019226182529-0151",41:"2021204101404-0212",54:"2022190063128-0227",55:"2022217014003-0242",74:"2024003055635-0269",75:"2024030031500-0270",81:"2024196212429-0276",82:"2024223182411-0278"}
+
+def uri(key):
+ kind,s=key[0],int(key[1:])
+ if kind=="K":
+  return f"mast:Kepler/url/missions/kepler/lightcurves/0081/{KIC:09d}/kplr{KIC:09d}-{KEPLER[s]}_llc.fits"
+ if kind=="S":
+  a,b=TESS[s].split('-')
+  return f"mast:TESS/product/tess{a}-s{s:04d}-{TIC:016d}-{b}-s_lc.fits"
+ if kind=="T":
+  return f"mast:HLSP/tess-spoc/s{s:04d}/target/0000/0002/7248/9043/hlsp_tess-spoc_tess_phot_{TIC:016d}-s{s:04d}_tess_v1_lc.fits"
+ if kind=="Q":
+  return f"mast:HLSP/qlp/s{s:04d}/0000/0002/7248/9043/hlsp_qlp_tess_ffi_s{s:04d}-{TIC:016d}_tess_v01_llc.fits"
+ raise KeyError(key)
+
+def retrieve(key):
+ import requests
+ from astropy.io import fits
+ import io
+ u=uri(key)
+ C.mkdir(exist_ok=True,parents=True)
+ path=C/u.split('/')[-1]
+ if path.exists():return path
+ for i in range(4):
+  try:
+   res=requests.get("https://mast.stsci.edu/api/v0.1/Download/file/",params=dict(uri=u),timeout=(10,60))
+   if res.status_code==404:
+    print('missing',key,u,flush=True)
+    return
+   res.raise_for_status()
+   with fits.open(io.BytesIO(res.content)) as h:
+    assert h[1].header['NAXIS2']==len(h[1].data)>0
+    print(key,len(h[1].data),h[0].header.get('KEPLERID',h[0].header.get('TICID')),h[1].header.get('TIMESYS'),h[1].header.get('BJDREFI'),h[1].header.get('TIMEDEL'),flush=True)
+   path.write_bytes(res.content)
+   return path
+  except (OSError,ValueError) as e:
+   if i==3:raise
+   print(key,str(e)[:60],flush=True)
+   time.sleep(1+2*i)
+
+def fetch(keys):
+ with ThreadPoolExecutor(4) as pool:
+  return list(pool.map(retrieve,keys))
+
+def series(key):
+ from astropy.io import fits
+ import hashlib
+ path=C/uri(key).split("/")[-1]
+ kind,s=key[0],int(key[1:])
+ with fits.open(path) as h:
+  main=h[0].header
+  cols=h[1].data
+  hdr=h[1].header
+  k=kind=="K"
+  assert (main["KEPLERID"]==KIC and main["QUARTER"]==s) if k else (main["TICID"]==TIC and main["SECTOR"]==s)
+  assert hdr['TIMESYS']=="TDB" and hdr['TIMEREF']=="SOLARSYSTEM" and hdr.get("BJDREFF",0)==0
+  ref=hdr['BJDREFI']
+  assert ref==(2454833 if k else 2457000)
+  x,y,z,q=[cols[name].astype(float) for name in ('TIME','KSPSAP_FLUX' if kind=='Q' else 'PDCSAP_FLUX','SAP_FLUX','SAP_QUALITY' if k else 'QUALITY')]
+  digest=hashlib.sha256()
+  for a in [x,y,z,q]:
+   a[np.isnan(a)]=np.nan
+   digest.update(a.astype('<f8').tobytes())
+  ok=np.isfinite(x+y+z)&(q==0)&(y>0)&(z>0)
+  dt=hdr['TIMEDEL']
+  assert abs(np.median(np.diff(x[ok]))/dt-1)<.002
+  row=[key,path.name,digest.hexdigest(),ref,dt,len(x),ok.sum(),hdr.get("CROWDSAP",""),main.get('CAMERA',''),main.get('CCD','')]
+  from measure import T0
+  def norm(a):return np.rint(1e8*(a[ok]/np.median(a[ok])-1)).astype(np.int32)
+  t=np.rint((x[ok]+(ref-T0))*86400000).astype(np.int64)
+  assert np.all(np.diff(t)>0)
+  return np.column_stack([t/86400000,norm(y)/100,norm(z)/100,np.full(len(t),dt),np.full(len(t),s)]),row
