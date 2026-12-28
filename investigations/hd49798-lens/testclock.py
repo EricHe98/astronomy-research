@@ -39,18 +39,18 @@ def analyze(curves, **kw):
     rng = np.random.default_rng(186406)
     idx = rng.integers(1, len(scores), (32768, len(ids)))
     sims = combine(scores[idx, np.arange(len(ids))])
-    return dict(
-        scores=scores,
-        amp=estimates[0],
-        null=estimates[1:],
-        phase=phases[1:] / P,
-        blocks=blocks,
-        leave=leave,
-        jack=err,
-        off=noise,
-        noise=max(err, noise),
-        random=sims,
-    )
+    return {
+        "scores": scores,
+        "amp": estimates[0],
+        "null": estimates[1:],
+        "phase": phases[1:] / P,
+        "blocks": blocks,
+        "leave": leave,
+        "jack": err,
+        "off": noise,
+        "noise": max(err, noise),
+        "random": sims,
+    }
 
 
 def show(curves, res):
@@ -91,11 +91,11 @@ if __name__ == "__main__":
             z.update(curves(d, key))
     show(z, analyze(z))
     for kw in [
-        dict(rot=0),
-        dict(rot=16),
-        dict(rot=11, span=2),
-        dict(rot=11, order=2),
-        dict(rot=11, order=4),
+        {"rot": 0},
+        {"rot": 16},
+        {"rot": 11, "span": 2},
+        {"rot": 11, "order": 2},
+        {"rot": 11, "order": 4},
     ]:
         print(kw, np.round([fit(a, **kw)[0] for a in z.values()], 2))
     print("opposite", np.round([fit(a, T0 + P / 2)[0] for a in z.values()], 2))

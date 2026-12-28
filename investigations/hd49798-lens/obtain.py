@@ -92,7 +92,7 @@ def file(tic, n, names, suffix="_lc.fits", fast=False):
     return retrieve(
         name,
         "https://mast.stsci.edu/api/v0.1/Download/file/",
-        dict(uri="mast:TESS/product/" + name),
+        {"uri": "mast:TESS/product/" + name},
         b"SIMPLE",
     )
 
@@ -125,14 +125,14 @@ def one(tic, n, names):
             b = a[k][ok].astype(float)
             return ((b / np.nanmedian(b) - 1) * 1e6).astype("float32")
 
-        out = dict(
-            t=t,
-            pdc=flux("PDCSAP_FLUX"),
-            sap=flux("SAP_FLUX"),
-            meta=np.array(
+        out = {
+            "t": t,
+            "pdc": flux("PDCSAP_FLUX"),
+            "sap": flux("SAP_FLUX"),
+            "meta": np.array(
                 [tic, n, len(a), meta["TIMEDEL"], meta["CROWDSAP"], meta["FLFRCSAP"]]
             ),
-        )
+        }
         print(
             n,
             len(a),
