@@ -228,7 +228,7 @@ def run(stages):
     stars = np.load(path)
     print("reference", len(stars))
     for label, roots in GROUPS.items():
-        if label[:4] not in stages and label not in stages:
+        if label.split("-")[0] not in stages and label not in stages:
             continue
         for r in roots:
             out = C / (r + "-xy.npz")

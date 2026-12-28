@@ -21,7 +21,7 @@ def centers():
     return np.vstack([ANCHOR, z, blank]), len(z)
 
 
-def extract(g, cen):
+def extract(g, cen, cached=None):
     # CIC at 1/3 px + 0.53 px Gaussian. Clip CRs against the stack, on native samples.
     from scipy.ndimage import map_coordinates
 
@@ -29,12 +29,23 @@ def extract(g, cen):
     ally = []
     allv = []
     ii = []
-    for r in g.f:
-        f = aligned(r)
-        q = f.here(cen)
-        x, y, d, ok = f.agg(q, 10)
-        jac = f.jac + f.trans[1:]
-        uv = (np.stack([x, y], axis=2) - q[:, None, :]) @ np.linalg.inv(jac)
+    for row in g.itertuples():
+        if cached is None:
+            f = aligned(row.f)
+            q = f.here(cen)
+            x, y, d, ok = f.agg(q, 10)
+            jac = f.jac + f.trans[1:]
+            uv = (np.stack([x, y], axis=2) - q[:, None, :]) @ np.linalg.inv(jac)
+            factor = abs(np.linalg.det(jac)) / scale(f)
+        else:
+            # DQ selected at export. The same central site can be rebuilt
+            # without the full exposures, independently of the PSF fit.
+            jac = np.array([[row.a, row.b], [row.c, row.d]])
+            z = cached[row.offset : row.offset + row.count]
+            uv = (z[:, :2] @ np.linalg.inv(jac))[None, :, :]
+            d = z[None, :, 2]
+            ok = (np.max(abs(z[:, :2]), axis=1) < 10.5)[None, :]
+            factor = abs(np.linalg.det(jac)) / row.e_njy
         ok &= np.amax(abs(uv), axis=2) < 7.95
         ij = np.nonzero(ok)[0]
         # nJy per common pixel of sky. Subtract the frame background outside the core.
@@ -45,7 +56,6 @@ def extract(g, cen):
             warnings.simplefilter("ignore", RuntimeWarning)
             bg = np.nanmedian(a, axis=1)
         sky = bg[ij]
-        factor = abs(np.linalg.det(jac)) / scale(f)
         allp.append(uv[ok] * 3 + 24)
         ally.append((d[ok] - sky) * factor)
         allv.append(np.sqrt(np.maximum(sky, 10) + 25) * factor)
@@ -54,7 +64,7 @@ def extract(g, cen):
     y = np.concatenate(ally)
     e = np.concatenate(allv)
     i = np.concatenate(ii)
-    shape = (len(cen), 49, 49)
+    shape = (len(cen) if cached is None else 1, 49, 49)
     base = p.astype(int)
     frac = p - base
     idx = []
@@ -95,7 +105,7 @@ def run(late):
     cen, n = centers()
     rows = []
     for label, q in g.groupby("band"):
-        if label[:4] in ("2013", "2014", "2018") or (
+        if label[:4] in ("2010", "2013", "2014", "2018", "2020") or (
             label.startswith("2025") and not late
         ):
             continue
@@ -125,7 +135,7 @@ def run(late):
                 ]
             )
     pd.DataFrame(rows, columns=["band", "id", "kind", "x", "y", "ap"]).to_csv(
-        "apertures.csv", index=False, float_format="%.6f"
+        C / "apertures.csv", index=False, float_format="%.6f"
     )
 
 

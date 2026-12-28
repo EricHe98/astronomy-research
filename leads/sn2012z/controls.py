@@ -62,7 +62,7 @@ def measure(g, cen):
         x, y, d, ok = f.agg(p, 12)
         j = f.jac + f.trans[1:]
         inv = np.linalg.inv(j)
-        tmpl = donors(f)
+        tmpl = donors(f) if f.v["band"].endswith("F555W") and r.startswith("j") else []
         group = []
         for i, t in enumerate(p):
             xy = np.column_stack((x[i, ok[i]], y[i, ok[i]]))
@@ -107,25 +107,35 @@ def run(late):
     cen, _ = centers()
     rows = []
     for label, g in frames.groupby("band"):
-        if (
-            label[5:] != "F555W"
-            or label[:4] not in ("2005", "2016", "2019", "2025")
-            or (not late and label.startswith("2025"))
+        if label[:4] not in ("2005", "2016", "2019", "2020", "2025") or (
+            not late and label.startswith("2025")
         ):
             continue
         dest = C / (label + "-donors.csv")
         if not dest.exists():
             measure(g, cen).to_csv(dest, index=False)
         d = pd.read_csv(dest)
-        print(
-            label,
-            len(d),
-            np.nanpercentile(d.change / d.input, [10, 50, 90]),
-            d.iloc[0].to_list(),
-            flush=True,
-        )
+        if d.input.notna().any():
+            print(
+                label,
+                len(d),
+                np.nanpercentile(d.change / d.input, [10, 50, 90]),
+                d.iloc[0].to_list(),
+            )
         rows.append(d)
-    pd.concat(rows).to_csv("donors.csv", index=False, float_format="%.6g")
+    aperture = pd.read_csv(C / "apertures.csv")
+    fields = aperture.merge(
+        pd.concat(rows), on=["band", "id"], how="outer", validate="1:1"
+    )
+    keys = aperture.drop_duplicates("id").set_index("id")
+    for name in ("x", "y", "kind"):
+        fields[name] = fields[name].fillna(fields.id.map(keys[name]))
+    fields.to_csv(
+        "field.csv.gz",
+        index=False,
+        float_format="%.8g",
+        compression={"method": "gzip", "mtime": 0},
+    )
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ def scale(f):
         {"F435W": 0.907, "F555W": 0.914, "F814W": 0.914}
         if acs
         else {"F555W": 0.91, "F814W": 0.89}
-    )[f.v["band"][5:]]
+    )[f.v["band"].split("-")[-1]]
     return (
         f.v["exp"]
         * 2.99792458e-14
@@ -126,7 +126,7 @@ def design(frames, psf, stamps, stars=STARS):
     return [components(r, psf[r.Index], stamps, stars) for r in frames.itertuples()]
 
 
-def solve(comp, radius=10.0, nstar=11, plane=1):
+def solve(comp, radius=10.0, nstar=11, plane=1, detail=False):
     # Profile a separate additive background per exposure by Schur complement.
     blocks = []
     for p, a, y in comp:
@@ -161,6 +161,8 @@ def solve(comp, radius=10.0, nstar=11, plane=1):
             chi += np.sum(res[ok] ** 2)
             dof += ok.sum() - b.shape[1]
             block[3:] = sig, np.abs(res) < cut
+    if detail:
+        return blocks, chi, dof
     return flux, np.sqrt(cov.diagonal()) * max(1, np.sqrt(chi / dof)), chi, dof
 
 
