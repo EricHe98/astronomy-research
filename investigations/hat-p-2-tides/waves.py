@@ -21,10 +21,10 @@ def pair(amp=AMPLITUDE, shift=SHIFT):
 HST = pair()
 
 
-def basis(t, f=F):
+def basis(t, f=F, dt=CADENCE):
     a = 2 * np.pi * (t[:, None] - T0) * f
     return (
-        np.stack([np.cos(a), np.sin(a)], axis=2) * np.sinc(f * CADENCE)[None, :, None]
+        np.stack([np.cos(a), np.sin(a)], axis=2) * np.sinc(f * dt)[None, :, None]
     ).reshape(len(t), -1)
 
 

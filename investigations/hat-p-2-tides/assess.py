@@ -5,7 +5,19 @@ from scipy.stats import f as fisher
 from scipy.stats import t as student
 
 from obtain import REF, SECTORS, read
-from waves import HST, T0, Design, F, P, basis, blank, projection, size
+from waves import (
+    AMPLITUDE,
+    HST,
+    SHIFT,
+    T0,
+    Design,
+    F,
+    P,
+    basis,
+    blank,
+    projection,
+    size,
+)
 
 
 def controls(data, repeats=128):
@@ -35,7 +47,6 @@ def controls(data, repeats=128):
                 a = 2 * np.pi * (t[:, None] - T0) * F
                 # Independently sample 11 sub-exposures, rather than reusing the fitted basis.
                 lag = np.arange(-5, 6) / 11 * 120 / 86400
-                from waves import AMPLITUDE, SHIFT
 
                 model = np.cos(a + 2 * np.pi * F * SHIFT) @ (
                     AMPLITUDE * np.mean(np.cos(2 * np.pi * lag[:, None] * F), axis=0)
@@ -71,7 +82,7 @@ def summary_controls(false, tests):
     return r, hit
 
 
-def scores(curves):
+def scores(curves, f=F, nearby_mean=None):
     offs, _ = blank()
     raw = []
     nearby = []
@@ -79,20 +90,23 @@ def scores(curves):
     lengths = []
     for j, (s, (t, y)) in enumerate(curves.items()):
         model = Design((t, y))
-        raw.append(model.solve())
+        raw.append(model.solve(f))
         lengths.append(len(model.t))
-        nearby.append(model.scan(offs))
-        assert np.max(abs(nearby[-1][0] - model.solve(F + offs[0]))) < 1e-5
+        if nearby_mean is None:
+            nearby.append(model.scan(offs))
+            assert np.max(abs(nearby[-1][0] - model.solve(F + offs[0]))) < 1e-5
         for cycle in np.unique(np.rint((model.t - T0) / P)):
             omit = Design((t, y), omit=cycle)
-            deleted.append((j, cycle, omit.solve()))
+            deleted.append((j, cycle, omit.solve(f)))
     # A planetary orbit may span a sector boundary. Omit its entire contribution.
     v = np.array(raw)
     ids = np.unique([r[1] for r in deleted])
     jack = np.tile(v, (len(ids), 1, 1))
     for j, k, s in deleted:
         jack[np.searchsorted(ids, k), j] = s
-    return v, np.array(nearby).mean(0), jack.mean(1), lengths
+    if nearby_mean is None:
+        nearby_mean = np.array(nearby).mean(0)
+    return v, nearby_mean, jack.mean(1), lengths
 
 
 def pooled(v, blanks, jack):
