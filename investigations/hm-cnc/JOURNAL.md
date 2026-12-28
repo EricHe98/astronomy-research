@@ -32,3 +32,9 @@ Expected fundamental phase in seconds against the optical cubic, rounded at repr
 | 60664 | 82.73 / 101.21 | 82.36 / 95.33 | 89.72 / 108.64 |
 
 Test direction by smaller summed squared residuals in each time block. Use a common error including the floor for the ≥9 gain check, then test forecast adequacy with full predictive covariance (95% chi-square cutoff for four campaigns 9.49). Report likelihood scores including covariance volumes. Uncertainty in printed clocks is approximate. Report opposing outcomes even if our own fit does better.
+
+## After opening the reserve, before XMM-Newton
+
+All three paired tests failed the composite rule. In 2024 the pulse is at +88.70 s, nearly 20 s earlier than the printed X-ray cubic predicts. The full X-ray fit is sensitive to instrument lags. Check whether an independent instrument agrees on relative timing where Chandra and NICER do not overlap. Do not use it to reverse the original gate.
+
+Use all five XMM-Newton EPIC-pn visits in the same cone. Apply a 25″ circle, 0.25–0.70 keV, good single/double events and GTIs, the same fundamental and error floor. Test relative phase allowing one free constant XMM lag. At BMJD 52580, 53315, 54745, 56213, 57496 the all-X-ray constant-acceleration fit predicts 103.21, 98.11, 93.87, 94.45, 96.30 s and the changing model 101.37, 99.00, 96.56, 96.02, 96.16 s. A difference of just 1–3 s is unlikely to discriminate, but large discrepancies would invalidate a shared timing curve. Keep a second instrument zero and season scatter in the combined sensitivity. Check both 2024 visit groups, both NICER energy halves, both detector pools, and the second harmonic. These are internal checks of the same late photons.
