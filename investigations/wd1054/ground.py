@@ -4,7 +4,7 @@ import warnings
 
 import numpy as np
 
-from clock import GROUND, F, phase, unit
+from clock import F, phase, unit
 
 LABELS = ["Dec22–Jan23", "Jan24", "Mar24", "Jun25"]
 
@@ -106,35 +106,32 @@ def fit(curve, f=F):
     }
 
 
-def reports():
-    with np.load("sinistro.npz") as ledger:
-        for j in range(9):
-            for ap in [6, 4] if j == 0 else [6]:
-                a = reduce(ledger, j, ap)
-                print(j, ap, len(a))
-                for k in range(4):
-                    v = a[a[:, 5] == k]
-                    r = fit(v)
-                    print(
-                        LABELS[k],
-                        r["n"],
-                        r["vis"],
-                        r["nights"],
-                        np.round(
-                            [
-                                r["t"],
-                                1000 * r["amp"],
-                                1000 * r["err"],
-                                r["ph"],
-                                r["amp"] / r["err"],
-                            ],
-                            4,
-                        ),
-                    )
-        a = reduce(ledger)
-        r = fit(a[np.isin(a[:, 5], [1, 2])], GROUND)
-        print("joint ground", r)
+def matched(curve):
+    """Jan/Mar control for sampling the long pattern at different phases."""
+    from clock import LONG, wrap
 
+    def paired(v):
+        ij = np.floor((v[:, 0] / LONG % 1) * 65).astype(int)
+        occ = np.array([np.bincount(ij[v[:, 5] == k], minlength=65) for k in (1, 2)])
+        common = occ.min(0) >= 10
+        out = []
+        for k in (1, 2):
+            take = common[ij] & (v[:, 5] == k)
+            u = v[take].copy()
+            # Equal precision weight per common 23-minute piece of the
+            # 25 h cycle in both campaigns, retaining separate visit trends.
+            inv = u[:, 2] ** -2
+            norm = np.bincount(ij[take], weights=inv, minlength=65)
+            u[:, 2] *= np.sqrt(norm[ij[take]] / norm[common].mean())
+            out.append(fit(u))
+        return common.sum(), out
 
-if __name__ == "__main__":
-    reports()
+    n, rs = paired(curve)
+    delta = wrap(rs[1]["ph"] - rs[0]["ph"])
+    drops = []
+    nights = np.floor(curve[:, 0])
+    for day in np.unique(nights[np.isin(curve[:, 5], [1, 2])]):
+        _, small = paired(curve[nights != day])
+        drops.append(wrap(small[1]["ph"] - small[0]["ph"] - delta))
+    se = np.std(drops) * np.sqrt(len(drops) - 1)
+    return n, rs, delta, se

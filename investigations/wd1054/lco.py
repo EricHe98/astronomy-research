@@ -86,8 +86,12 @@ def getcat(v):
         raise ValueError("layout")
     cat = fits.Header.fromstring(q)
     if cat["EXTNAME"] != "CAT":
-        return "no CAT"
-    end = len(cat.tostring()) + span(cat)
+        # Some failed WCS fits have only SCI, BPM and ERR.
+        if h["WCSERR"] == 0:
+            raise ValueError("missing table on a solved frame")
+        end = 0
+    else:
+        end = len(cat.tostring()) + span(cat)
     if len(q) < end:
         q += part(v, x + len(q), end - len(q))
     assert len(q) >= end
@@ -118,7 +122,13 @@ def fetch(v):
             if delay:
                 time.sleep(delay)
             return getcat(v)
-        except Exception as e:
+        except (
+            OSError,
+            requests.RequestException,
+            ValueError,
+            KeyError,
+            AssertionError,
+        ) as e:
             why = type(e).__name__
     return why
 

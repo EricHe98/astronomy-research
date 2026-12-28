@@ -6,6 +6,7 @@ import time
 
 import numpy as np
 import pandas as pd
+import requests
 from astropy.coordinates import EarthLocation, SkyCoord
 from astropy.io import fits
 from astropy.time import Time
@@ -67,7 +68,11 @@ def load(v, pos):
     if not p.exists():
         return "absent", blank, {}
     h = json.loads(p.with_suffix(".json").read_bytes())
-    assert h["DATE-OBS"] == v["observation_date"][:23]
+    from datetime import datetime
+
+    assert datetime.fromisoformat(h["DATE-OBS"]) == datetime.fromisoformat(
+        v["observation_date"].rstrip("Z")
+    )
     assert abs(v["exposure_time"] - h["EXPTIME"]) < 0.01
     if h["WCSERR"] != 0:
         return "wcs", blank, h
@@ -98,7 +103,7 @@ def load(v, pos):
         )
         for j, ap in enumerate([6, 4]):
             flux, err = star[f"fluxaper{ap}"], star[f"fluxerr{ap}"]
-            good = ok & (flux > 0) & (err > 0) & (flux / err >= 8)
+            good = ok & (flux > 0) & (err > 0) & (flux >= 8 * err)
             blank[good, 2 * j] = flux[good]
             blank[good, 2 * j + 1] = err[good]
         return "measured", blank, h
@@ -135,8 +140,12 @@ def build():
     status = []
     sites = {}
     sha = hashlib.sha256()
-    for n, v in enumerate(rows):
-        state, a, h = load(v, pos)
+    from functools import partial
+    from multiprocessing import Pool
+
+    with Pool(4) as pool:
+        measured = pool.map(partial(load, pos=pos), rows, chunksize=50)
+    for n, (v, (state, a, h)) in enumerate(zip(rows, measured, strict=True)):
         if h:
             sites.setdefault(
                 v["site_id"], [h[k] for k in ["LONGITUD", "LATITUDE", "HEIGHT"]]

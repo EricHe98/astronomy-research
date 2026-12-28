@@ -84,7 +84,68 @@ def pack(stage):
     np.savez_compressed(stage + ".npz", **out)
 
 
+def checks():
+    import gzip
+    import io
+    import zipfile
+
+    import pandas as pd
+    from astropy.time import Time
+
+    from clock import measure
+
+    out = {}
+    for k in [36, 63, 90, 100]:
+        a, m, h = get(k, True)
+        use = reduce(a, k)
+        t, c, w, s = measure(use, dt=m[0])
+        out["fast" + str(k)] = np.column_stack([t, c, w, s])
+        out["sha" + str(k)] = h
+        out["used" + str(k)] = [len(a), len(use)]
+    sid = "3549471753507182592"
+    p = C / "gaia80.csv"
+    if not p.exists():
+        r = requests.get(
+            "https://gea.esac.esa.int/data-server/data",
+            params={
+                "RETRIEVAL_TYPE": "EPOCH_PHOTOMETRY",
+                "ID": sid,
+                "RELEASE": "Gaia DR4",
+                "FORMAT": "csv",
+                "DATA_STRUCTURE": "DATAMODEL_GAIA",
+                "VALID_DATA": "false",
+            },
+            timeout=60,
+        )
+        r.raise_for_status()
+        b = r.content
+        if b.startswith(b"PK"):
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                b = next(
+                    z.read(k) for k in z.namelist() if k.endswith((".csv", ".csv.gz"))
+                )
+        if b.startswith(b"\x1f\x8b"):
+            b = gzip.decompress(b)
+        if b"source_id" not in b[:100]:
+            raise ValueError("invalid Gaia response")
+        p.write_bytes(b)
+    a = pd.read_csv(p, dtype={"source_id": str})
+    assert (a.source_id == sid).all()
+    t = (
+        Time(a.g_obs_time.to_numpy() + 2455197.5, format="jd", scale="tcb").tdb.jd
+        - 2459000
+    )
+    out["gaia"] = np.column_stack(
+        [t, a.g_obs_time, a.g_n_obs, a.g_flux, a.g_flux_error]
+    )
+    out["id"] = a.transit_id.to_numpy(dtype=np.int64)
+    np.savez_compressed("checks.npz", **out)
+
+
 if __name__ == "__main__":
     import sys
 
-    pack(sys.argv[1])
+    if sys.argv[1] == "checks":
+        checks()
+    else:
+        pack(sys.argv[1])
