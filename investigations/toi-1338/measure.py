@@ -4,11 +4,11 @@ import numpy as np
 
 from calibrate import concise, eclipse, series
 from score import dump, evaluate, load
-from transits import CENTERS, SECTORS, fit, light, original
+from transits import ALL_CENTERS, ALL_SECTORS, fit, light, original
 
 
 def window(series, i):
-    return series[:, abs(series[0] - CENTERS[i]) < 0.81]
+    return series[:, abs(series[0] - ALL_CENTERS[i]) < 0.81]
 
 
 def unseal():
@@ -48,10 +48,13 @@ def unseal():
     r = a[:, 2] - a[:, 0]
     q = (r[:, :2] * r[:, 3:5]).sum(1)
     k = np.where((q[1:] >= 0) & (q[:-1] < 0) & (r[1:, 2] > 0))[0]
-    assert len(k) == 3 and np.all(abs(t[k] - CENTERS[-3:]) < 0.12)
+    # Count only projected minima near the stellar disk. S98 covers a
+    # fourth crossing in its two-orbit extension. Score that separately.
+    k = k[np.linalg.norm(r[k, :2], axis=1) < 0.012]
+    assert len(k) == 4 and np.all(abs(t[k] - ALL_CENTERS[-4:]) < 0.12)
     out = {}
     stamps = {}
-    for i, s in enumerate(SECTORS):
+    for i, s in enumerate(ALL_SECTORS):
         a = original(i)
         for mode in ("sap", "pdc"):
             stamps[str(s) + "_" + mode] = window(original(i, mode), i)

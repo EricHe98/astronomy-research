@@ -164,3 +164,44 @@ if __name__ == "__main__":
         power(ref)
         if Path("test.json.gz").exists():
             evaluate(ref, load("test.json.gz"))
+
+
+def december(ref, results):
+    """Separate late extension. Propagate unmodified old fits, with and without
+    conditioning on the newly timed first three events. No S98 flux used.
+    """
+    from forecast import RADII, SCALE, fast
+    from sky import events, init
+    from transits import CENTERS
+
+    pub = np.r_[PUBLISHED, 4025.5927]
+    t = np.r_[CENTERS[-3:], 4025.6]
+    old = [results[str(s)]["fits"] for s in SECTORS[-3:]]
+    d = (np.array([k["sap"]["mid"] for k in old]) - PUBLISHED) * 1440
+    noise = np.diag([ph_errors(k, i)[0] ** 2 for i, k in enumerate(old, 10)]) + 4**2
+    items = []
+    for variant in (0, 1):
+        for j, (mu, cov) in enumerate(ensemble(ref, variant)):
+            row = ref["fits"][3 + variant * 3 + j]
+
+            def forward(a, j=j):
+                state = fast(a, 0.12)(t)
+                return (t - pub + events(state, init(a)[1], RADII[j])[:, 0]) * 1440
+
+            a = np.array(row["params"])
+            mean = forward(a)
+            assert np.allclose(mean[:3], mu, atol=0.1)
+            J = np.array([(forward(a + h) - mean) / 0.001 for h in np.diag(SCALE[j]) * 0.001]).T
+            raw = J @ np.array(row["cov"]) @ J.T
+            beta = np.linalg.solve(raw[:3, :3], raw[:3, 3])
+            cond = raw[3, 3] - beta @ raw[:3, 3]
+            cc = cov @ beta
+            var = cond + cc @ beta
+            w = np.linalg.solve(cov + noise, cc)
+            new = mean[3] + w @ (d - mu)
+            sigma = np.sqrt(var - w @ cc)
+            items.append([NAMES[j], variant, mean[3], np.sqrt(var), new, sigma])
+            print(
+                NAMES[j], variant, "old and conditional", np.round(items[-1][2:], 2), flush=True
+            )
+    return items

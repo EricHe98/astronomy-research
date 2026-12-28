@@ -25,11 +25,43 @@ CENTERS = np.array(
         3932.7,
     ]
 )
+ALL_CENTERS = np.r_[CENTERS, 4025.6]
+ALL_SECTORS = np.r_[SECTORS, 98]
 IMPACT = np.array(
-    [0.595, 0.631, 0.559, 0.544, 0.550, 0.500, 0.542, 0.467, 0.422, 0.465, 0.413, 0.421, 0.391]
+    [
+        0.595,
+        0.631,
+        0.559,
+        0.544,
+        0.550,
+        0.500,
+        0.542,
+        0.467,
+        0.422,
+        0.465,
+        0.413,
+        0.421,
+        0.391,
+        0.430,
+    ]
 )
 SPEED = np.array(
-    [4.862, 7.112, 3.714, 5.954, 6.142, 4.719, 7.297, 6.261, 4.707, 7.349, 5.945, 6.264, 4.705]
+    [
+        4.862,
+        7.112,
+        3.714,
+        5.954,
+        6.142,
+        4.719,
+        7.297,
+        6.261,
+        4.707,
+        7.349,
+        5.945,
+        6.264,
+        4.705,
+        7.324,
+    ]
 )
 ACC = np.array(
     [
@@ -46,6 +78,7 @@ ACC = np.array(
         0.133,
         -0.166,
         0.134,
+        -0.074,
     ]
 )
 K = 0.0525
@@ -141,7 +174,7 @@ def search(x, y, err, X, d):
 
 def fit(series, i, center=None, degree=2, span=0.79, asym=True, sky=False, inj=None):
     if center is None:
-        center = CENTERS[i]
+        center = ALL_CENTERS[i]
     cadence = 1800 if i == 0 else 120
     t, f, e, bkg, flag = series
     k = (abs(t - center) < span) & uneclipsed(t)
@@ -210,7 +243,7 @@ def original(i, method="sap"):
 
     if i == 0:
         return edge(1 if method == "pdc" else 2)
-    return light(C / f"s{SECTORS[i]}.fits", method == "pdc", method == "strict")
+    return light(C / f"s{ALL_SECTORS[i]}.fits", method == "pdc", method == "strict")
 
 
 def benchmarks(n=10):

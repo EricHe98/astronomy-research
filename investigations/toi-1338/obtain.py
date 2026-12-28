@@ -63,7 +63,8 @@ def manifest():
         for r in a["data"]
         if r["t_exptime"] == 120
         and r["provenance_name"] == "SPOC"
-        and r["t_max"] - r["t_min"] < 35
+        and r["obs_id"].count("-s0") == 1
+        and r["obs_id"].endswith("-s")
     }
 
 
