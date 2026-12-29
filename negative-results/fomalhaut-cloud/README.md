@@ -1,11 +1,11 @@
-> **Why this stopped** — The fixed Hubble score was 3.29 against a required 4. The Webb mosaic check also failed. Two independent Hubble groups do not both clearly favor motion over a fixed spot.<br>
+> **Why this stopped** — The fixed Hubble and Webb tests failed. Hubble recovered just 12/33 compact and 2/33 broad artificial clouds. A miss cannot establish disappearance.<br>
 > The deeper July 2026 Hubble sequence could reopen the question if it recovers faint comparison sources and distinguishes the predicted track from the original position.
 
 # Fomalhaut’s second cloud · Suggestive light in 2025, motion inconclusive
 
-Did the faint patch seen beside Fomalhaut in 2023 move north? **All six August 2025 Hubble visits show extra light at the predicted spot.** Two groups of three visits agree within 0.038″ using the same glare template. With separate templates their peaks are 0.089″ apart. If this is the same cloud, it travelled about 1.4 times the distance from Earth to the Sun in under two years.
+Did the faint patch seen beside Fomalhaut in 2023 move north? **There is suggestive light near the expected spot, but the motion is inconclusive.** All six August 2025 visits give positive scores using a shared glare model. With separate references one visit falls just below zero and the two three-visit peaks separate by 0.089″ instead of 0.038″. If this is the same cloud, it travelled about 1.4 times the Earth–Sun distance in under two years.
 
-**Both tests for a strong detection failed.** At the exact forecast Hubble scored 3.29 against a minimum of 4. Searching nearby gave 4.37, higher than all 1,345 comparison searches, but that was a different test. Our Webb mosaic reduction did not confirm it. Its estimated sensitivity at 0.90 µm was about seven times poorer than needed for a point source with the published optical flux density.
+**Both planned tests for a strong detection failed.** Hubble scored 3.29 at the forecast, short of 4. Searching nearby gave 4.37, higher than all 1,345 comparison searches. The fixed test recovered only 12 of 33 compact and 2 of 33 broad artificial sources. Webb’s 0.90 µm mosaic scored 1.23 against 3. Its point-source sensitivity was about seven times poorer than needed at the published optical flux density.
 
 [Paul Kalas and colleagues](https://doi.org/10.1126/science.adu6266) discovered this source, Fomalhaut cs2, and reported a tentative second sighting. They also obtained the later images. This is a test of a forecast derived from their measurements using those archives. **Priority unresolved.** The central question is whether any returning light follows the star’s orbiting belt or moves outward as starlight pushes on debris. The data cannot yet tell those paths apart.
 
@@ -38,9 +38,9 @@ Coordinates are east and north of the star. The same star has a different, older
 The straight forecast itself has 55 and 47 mas one-axis uncertainties. Its northward lead over the projected circular prediction is only 67 mas. These positions cannot distinguish an eccentric trajectory from a belt orbit here. [Avsar et al.](https://arxiv.org/abs/2603.07376) used the locations of both candidate clouds to model the parent population. Distinguishing the birth location from subsequent dust motion matters to that interpretation.
 
 ## How we tested it
-
+In our recorded commit sequence the [initial design](JOURNAL.md) precedes the reported tests. We located the hidden star using opposing diffraction spikes, subtracted the smooth halo and a template made from 2023 orientations, then rotated the residuals into sky coordinates. The six new visits sample six detector locations spanning about 42 pixels. We combined alternate visits separately and all six together. The groups share the original template. The field star used to check the earlier positions falls outside the 2025 footprint, leaving an untested common registration error.
 The [design](JOURNAL.md) precedes the images. We located the hidden star from the opposing diffraction spikes, subtracted the smooth halo and a reference made from 2023 rolls, then rotated the residuals into sky coordinates. A sky source moves across the detector as Hubble turns. The six new visits sample six detector locations over roughly 42 pixels. We combined alternate visits separately and all six together. The groups share the 2023 reference.
-
+The **fixed score** divides the smoothed intensity above a surrounding median by 1.4826 times the local median absolute deviation. A **searched score** takes the maximum within 0.15″ over two widths. Controls on circular annuli sample different parts of an eccentric belt. They include real sky sources and share noise. Their ranks describe these fields and cannot supply a false-alarm probability.
 A **fixed score** is the smoothed intensity above a surrounding median divided by 1.4826 times the local median absolute deviation. A **searched score** is the maximum over a 0.15″ disk and two widths. We ran the identical searches around the star. They include real sky sources and share noise. The rank counts are empirical comparisons, not independent false-alarm trials or Gaussian significance levels.
 
 | August 2025 comparison | Fixed | Searched | Equal or better fixed / searched | Eligible controls |
@@ -53,31 +53,45 @@ A **fixed score** is the smoothed intensity above a surrounding median divided b
 
 ### Is the light brighter where it should have moved?
 
-**Retrospective test.** We gave the two Hubble groups separate reference images so that no exposure appears on both sides. Each column below uses a fixed position. Holding still means staying in the same place relative to Fomalhaut. A higher score means more light above the local background.
+**Retrospective test.** Each three-visit group now uses a different set of 2023 reference exposures. Visit 39 scores −0.11 under this reduction. We compare four fixed positions relative to Fomalhaut. The local scatter in the denominator changes slightly between positions.
 
 | August score | Held still | Original forecast | Circular orbit | From July Webb peak |
 |---|---:|---:|---:|---:|
 | Visits 37, 39, 41 | 1.69 | 1.72 | 2.29 | 1.50 |
 | Visits 38, 40, 42 | −0.23 | 2.69 | 3.41 | 2.26 |
 
-Of 971 complete comparison regions, none matched the weaker group’s brightness at the original forecast. Yet **217/971** matched or beat the smaller improvement over the old position. The first group has light at both positions. Even the circular path gives 88/971. This distinguishes evidence for a patch from evidence it moved.
+The first group’s **net count rate is higher at the old position** (0.0327 versus 0.0313 counts/s). Its +0.023 advantage for the forecast in the table comes from the local noise estimate. Of 971 complete translations, none matched the weaker group’s forecast score, yet 217 matched or beat the smaller improvement over the old position. Even the circular path gives 88/971. A patch of light can cover both locations.
 
-[The later Webb reduction in #73](https://github.com/EricHe98/astronomy-research/pull/73) used the same 2025 observations. The final column carries its July position forward 25 days, assuming steady motion from 2023. The two reductions are one follow-up of cs2. Neither report supplies fresh exposures for the other.
+The last column projects the July Webb peak forward 25 days from the 2023 discovery point. The detector analysis below and the mosaic test share the July data. The optical and infrared forecasts were targeted using published positions.
 
 Testing the six predetermined tracks at their unrounded coordinates gives 3.97 for a north-going circular orbit, 3.31 for the faster continuation, 1.15 for radial expansion, 1.14 for stationary light relative to Fomalhaut, −0.46 for a stationary background object and −0.96 for reverse circulation. **The 3.29 score at the locked, rounded position governs the decision.** The rival scores use correlated pixels. Selecting the highest cannot establish an orbit.
 
-For astrometric error we took the largest per-axis scatter from whole-visit deletions, changes in the reduction and positional errors of recovered artificial sources, then added 18 mas for distortion and orientation in quadrature. We include missed centers in the implant scatter. Flux errors take the larger of local scatter and a visit jackknife, plus the dispersion of compact-source throughput. They exclude unknown morphology and absolute calibration. See the [audit and failed checks](JOURNAL.md) and [offline replay](REPRODUCE.md).
+For astrometric errors we used the largest scatter per axis from visit deletions, reduction changes and implant errors, adding 18 mas in quadrature for distortion and orientation. Missed centers enter the scatter. Flux errors use the larger of local scatter and the visit jackknife, plus the dispersion of compact-source throughput. Unknown cloud shape and absolute calibration remain outside those errors.
+
+### Does the Webb spot survive a different glare model?
+
+The [native detector audit](nircam/recheck.py) incorporates the follow-up from [#73](https://github.com/EricHe98/astronomy-research/pull/73). The original mosaics used science values without detector masks. We checked flags and redid the subtraction on the individual exposures. The two viewing angles partly share the same glare subtraction. **The strongest-looking result collapses when those references are separated.**
+
+| Retrospective comparison | Score | What challenged it |
+|---|---:|---|
+| Four bands, weaker angle at the forecast | 4.14 | Best comparison 3.94 across 30,345 overlapping searches |
+| Removing saturated F090W | 2.93 fixed, 3.31 nearby | Nine searches reach 3.31, maximum 3.89 |
+| Separate exposures for subtraction | 1.24 and 1.07 | No opposite reference gives 0.26. None of 76 equally strong compact implants fell as far in all three checks |
+| 18 additional F200W exposures | Three visit tests | 213/325, 186/201 and 80/153 comparisons as strong |
+| Five July 2026 F090W exposures, GO-12578 | −0.29 fixed | One orientation. No confirmation |
+
+The tests weaken the case for a compact source with this response. They leave room for faint or extended dust. See the [control audit](JOURNAL.md#native-webb-audit) and [offline replay](REPRODUCE.md).
 
 ## What could overturn this
 
-1. **A residual of the star’s glare is the main threat.** With disjoint reference images the combined peak shifts only 6 mas, but the first group’s peak moves 126 mas. Masking every flagged hot pixel leaves just 44% usable local background and weakens the score. The 2025-only reduction and the six positive visits make the signal worth following.
+1. **A residual of the star’s glare is the main threat.** With separate reference images the combined peak shifts only 6 mas, but the first group’s peak moves 126 mas. Masking every flagged hot pixel leaves just 44% usable local background and weakens the score.
 2. **The circles constrain where we looked.** A searched peak will necessarily be nearby. Its position error does not include the chance that we picked noise. Stationary light scores poorly, but a chance patch in the belt remains possible.
 3. **The Webb answer depends on the reduction.** Our mosaic analysis found no convincing counterpart. The later native-image analysis found a spot, but it weakens substantially on disjoint subsets. The longer-wave differences include negative residuals. A new deep optical epoch can reject the moving-source explanation if it recovers comparably bright artificial clouds yet finds light only at the old location. A blank field would leave fading or dispersal open.
 
 ## External Handoff
 
 1. Paul Kalas and the HST GO-17139 team could compare the August coordinates against their independent reductions.
-2. The JWST GO-9079 team could test whether individual integrations improve on the noisy F090W mosaics.
-3. The STScI STIS coronagraphy team could check visit 38’s hot-pixel flags and the different wedge geometry.
+2. The Webb GO-9079 team could test the saturated short band with unsaturated reads and independent glare references.
+3. The STScI STIS coronagraphy team could check the hot pixels in visit 38, visit 39’s negative score and the missing 2025 registration star.
 4. The HST GO-17766 team could test the [locked July 2026 prediction](JOURNAL.md#prospective-check-for-go-17766) when the images become public.
 5. Require recovery of compact and extended implants at the predicted brightness before interpreting a missing spot.

@@ -47,7 +47,7 @@ def main():
     fig.text(
         0.048,
         0.894,
-        "Inconclusive motion   ·   Both Hubble groups show extra light, but the odd visits see nearly as much at the old position.",
+        "Motion remains inconclusive   ·   The odd Hubble visits have slightly more net light at the old position.",
         color=sub,
         size=12.2,
     )
@@ -175,8 +175,8 @@ def main():
     labels = [
         "Hubble  ·  fixed",
         "Hubble  ·  searched",
-        "Webb  ·  fixed",
-        "Webb  ·  searched",
+        "Mosaic  ·  fixed",
+        "Mosaic  ·  searched",
     ]
     for y, val in enumerate(values):
         col = teal if y % 2 else blue

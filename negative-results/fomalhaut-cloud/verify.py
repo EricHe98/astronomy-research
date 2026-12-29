@@ -113,7 +113,16 @@ def paired(e):
             atol=0.0003,
         )
     print("Disjoint fixed scores (2023, forecast, circular, propagated Webb)", z[0])
-    # Require *each* half to prefer the moving position to the original one.
+    # A local-scatter score can rise even when the net count rate falls.
+    first=e["sep"][:3]
+    raw=np.array([local(first,where=loc)[0] for loc in locations()[:2]])
+    net=raw[:,0]-raw[:,2]
+    visit=[norm(local(d[None])[None])[0,0,0] for d in first]
+    close(net,[.03272,.03130],atol=.00002)
+    close(visit[1],-.10856,atol=.00002)
+    assert net[0]>net[1] and z[0,0,0]<z[0,0,1]
+    print("Weaker group old / moving count rates", net, "individual fixed scores",visit)
+    # This is only a contrast in standardized scores.
     contrast = (z[:, :, 1:] - z[:, :, :1]).min(axis=1)
     changed = (contrast[1:] >= contrast[0]).sum(axis=0)
     print(
@@ -345,6 +354,8 @@ if __name__ == "__main__":
     hst(e, audit)
     paired(e)
     infrared(e, audit)
+    from nircam.recheck import read, replay
+    replay(*read())
     print(
         "PASS · suggestive follow-up position only. Both strong-detection gates failed."
     )

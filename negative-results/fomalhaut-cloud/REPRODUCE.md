@@ -13,7 +13,18 @@ python3 figure.py
 git diff --check
 ```
 
-The first command recomputes positions, detection scores at the source, ranks, injection recoveries, uncertainty budgets, kinematics and the Webb check. The audit adds the sensitivity reductions and all bands. The figure uses the same cutouts. The images in Git are processed residuals, not raw frames. Full-field comparison scores, registered coordinates and source-insertion outcomes are intermediate measurements in the offline analysis. To reconstruct them from telescope images, use the archive path below.
+The first command recomputes positions and target scores from reduced cutouts, ranks the stored comparison and injection results and checks the native Webb grids, detector flags and split exposures. The audit adds further Hubble reductions and tests each Webb mosaic band. The figure uses the same cutouts. Full-field control measurements, registered coordinates, implants and F200W visit summaries enter as intermediate measurements. Neither command reruns raw registration or remeasures all control pixels.
+
+### Native Webb reconstruction
+
+The additional [calibrated detector analysis](nircam/build.py) uses a separate ignored cache. Start in this study directory. The first command needs public MAST byte ranges and several GB. The second compares science arrays, 156 calibrated input hashes, 40 detector-quality range hashes and three mosaic digests. The default offline verifier already runs the statistical comparison.
+
+```sh
+python3 -m nircam.build
+python3 -m nircam.recheck --archive ../../data/cache/fomalhaut-native/replay
+```
+
+[Maps](nircam/maps.npz) store the 30 mas score fields with the forecast at row 175, column 185. Columns increase east, rows north. The first eight channels alternate angles for four filters, followed by July 2026. `disjoint` holds the unpaired and two split maps, `fake` the 125 injected-source neighborhoods, and `dq` the 7×7 patches at the target and opposite position in five dithers per channel. The [manifest](nircam/audit.json) records which ranges were used. The reconstruction retains only Webb products from the second analysis. The Hubble measurements remain in the single parent reduction.
 
 ## Full archive replay
 

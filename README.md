@@ -59,7 +59,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 | [DESI tidal disruptions](negative-results/desi-tde/README.md) | 49,794 screened DESI DR1 spectra, with ZTF imaging for 1,049 leads | Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, leaving only the known 2022emf, whose rank is retrospective. Ninety-four leads remain untested, so this isn't a null for DR1. |
 | [Companions of dying stars with dusty discs](negative-results/post-agb-dr4/README.md) | 69 Galactic post-AGB candidates, Gaia DR4 motion and SPHEREx imaging | Inconclusive after matching. All six disc stars with Gaia main-table orbits had published periods. The conservative infrared veto excluded all 18 disc stars. |
-| [Fomalhaut cs2 · original tests](negative-results/fomalhaut-cloud/README.md) | Did Hubble and Webb recover a moving spot in 2025? | **Inconclusive motion.** Both fixed tests failed. The two Hubble halves both show excess light, but only one clearly favors the new position. [Native Webb analysis](https://github.com/EricHe98/astronomy-research/pull/73) uses the same observations. |
+| [Fomalhaut cs2](negative-results/fomalhaut-cloud/README.md) | Did the second dust cloud move north? | **Inconclusive.** Both fixed tests failed. Hubble missed most artificial clouds. The Webb spot weakened with separate glare references, and two other datasets did not confirm it. |
 
 #### Earlier archival studies (pre-charter)
 
