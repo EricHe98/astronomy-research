@@ -95,7 +95,7 @@ def locate(x):
 GRID = np.arange(35, 76, 10) / 100
 
 
-def compare(x, event, grid=GRID):
+def crossings(x, event, grid=GRID):
     left, top, right, floor, amp = event
     t, f = x[:, :2].T
     mid = np.argmin(abs(t - top))
@@ -119,7 +119,12 @@ def compare(x, event, grid=GRID):
             data[j] = (x[h, 2:] * a + x[k, 2:] * (1 - a)) / amp
         return data
 
-    return branch(-1) - branch(1)
+    return branch(-1), branch(1)
+
+
+def compare(x, event, grid=GRID):
+    rise, fall = crossings(x, event, grid)
+    return rise - fall
 
 
 def summary(d):

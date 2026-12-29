@@ -6,7 +6,7 @@ from pathlib import Path
 import hashlib, io, time, re
 import numpy as np
 
-CACHE = Path("../../data/cache/eruption")
+CACHE = Path(__file__).resolve().parents[2] / "data" / "cache" / "eruption"
 S3 = "https://stpubdata.s3.amazonaws.com/"
 CONTROLS = [14, 15, 3, 6]
 DEVEL = [
@@ -37,8 +37,32 @@ DEVEL = [
     39,
 ]
 LATE = [*range(73, 79), *range(81, 87), 87, 90, 93, 94, 97]
-FAST = [20, 40, 41, 47, 48, 50, 51, *range(53, 60), *range(73, 79), 81, 82, 83]
-Z = [3, 6, 10, 11, 12, 13, 27, 30, 33, 37, 38, 39, 87, 90, 93, 94, 97]
+FAST = [40, 41, 47, 48, 50, 51, *range(53, 60), *range(73, 79), 81, 82, 83]
+Z = [
+    63,
+    64,
+    65,
+    66,
+    67,
+    88,
+    3,
+    6,
+    10,
+    11,
+    12,
+    13,
+    27,
+    30,
+    33,
+    37,
+    38,
+    39,
+    87,
+    90,
+    93,
+    94,
+    97,
+]
 GROUPS = dict(control=CONTROLS, development=DEVEL, later=LATE, fast=FAST)
 
 

@@ -15,11 +15,10 @@ from measure import (
 )
 
 
-def disks():
+def disks(q=0.72, inc=85):
     # Project a circular flat disk onto the sky. Opaque spherical donor, Eggleton radius.
-    q = 0.72
     r2 = 0.49 * q ** (2 / 3) / (0.6 * q ** (2 / 3) + np.log1p(q ** (1 / 3)))
-    ci = np.cos(np.deg2rad(85))
+    ci = np.cos(np.deg2rad(inc))
     r = np.linspace(0.005, 0.42, 110)[:, None]
     a = np.linspace(0, 2 * np.pi, 240, endpoint=False)
     x, y = r * np.sin(a), r * np.cos(a) * ci
@@ -139,7 +138,76 @@ def benchmark(get):
     return trials(get)
 
 
-if __name__ == "__main__":
-    from obtain import fetch
+def ztrial(get, n=64):
+    """Post hoc. Fixed spatial profile or a decline-only eclipsed compact source."""
+    from profile_check import aligned, diagnostics
 
-    benchmark(lambda s: fetch(s)[:2])
+    rng = np.random.default_rng(965233)
+    g, inner, outer = disks(0.189, 80.44)
+    result = []
+    for s in [6, 30, 33, 39, 63]:
+        t, y = get(s)
+        p = period(s)
+        z = zero(t, y, p)
+        x = reduce(t, y, p, z)
+        (event,) = locate(x)
+        eta = noise(t, y, p, z)
+        base = median_filter(x[:, 1], 3, mode="nearest")
+        target = np.interp(t, x[:, 0], base)
+        peak = x[np.argmax(base), 0]
+        # Preserve the real asymmetric envelope and coverage. Try a nuisance
+        # component on decline twice the typical 5% hot-spot light fraction.
+        dt = np.median(np.diff(t))
+        for j in range(n):
+            angle = ((t - z) / p + rng.random()) % 1 - 0.5
+            sampled = [abs(angle + u * dt / p) for u in np.linspace(-0.4, 0.4, 5)]
+            disk = np.mean(
+                [np.interp(a, g, 0.5 * (inner + outer)) for a in sampled], axis=0
+            )
+            point = np.mean([a < 0.027 for a in sampled], axis=0)
+            # Displaced spot: the component vanishes later in the orbit.
+            offset = np.mean(
+                [
+                    abs(angle + u * dt / p - 0.025) < 0.027
+                    for u in np.linspace(-0.4, 0.4, 5)
+                ],
+                axis=0,
+            )
+            idx = rng.integers(0, len(eta) - 48, size=len(y) // 48 + 1)
+            res = eta[(idx[:, None] + np.arange(48)).flatten()[: len(y)]]
+            for spot in [0, 0.1, -0.1]:
+                frac = abs(spot) * (t > peak)
+                signal = target * (
+                    1
+                    - (0.85 - frac) * disk
+                    - frac * (point if spot >= 0 else offset)
+                    + res
+                )
+                q = reduce(t, signal, p, zero(t, signal, p))
+                events = locate(q)
+                if not events:
+                    continue
+                v = min(events, key=lambda e: abs(e[1] - event[1]))
+                if abs(v[1] - event[1]) > 1:
+                    continue
+                h = eventstat(q, v)[1]
+                if not np.isfinite(h):
+                    continue
+                w = diagnostics(q, v, p, aligned(t, signal, p, q))[0]
+                if np.isfinite(w):
+                    result.append([s, spot, h, w])
+    result = np.array(result)
+    for spot in [0, 0.1, -0.1]:
+        a = result[result[:, 1] == spot]
+        print(
+            "Z synthetic",
+            spot,
+            len(a),
+            "of",
+            5 * n,
+            "5/50/95 percentiles H & width s",
+            np.percentile(a[:, 2:], [5, 50, 95], axis=0).round(4),
+            "H <= -.07 and W >= 90",
+            sum((a[:, 2] <= -0.07) & (a[:, 3] >= 90)),
+        )
+    return result

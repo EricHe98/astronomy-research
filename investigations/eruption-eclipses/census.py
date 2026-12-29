@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 from obtain import CONTROLS, DEVEL, LATE, FAST, Z
-from measure import period, zero, reduce, locate, compare, eventstat, controls, summary
+from measure import period, zero, reduce, locate, compare, eventstat, controls, GRID
 
 
 def detrend(x, t, y):
@@ -51,7 +51,7 @@ def context(x, ev):
     return q, gap, duration, F <= 1.35 * q and gap <= 0.65
 
 
-def info(s, t, y, z=None, fast=None, pixel=None):
+def info(s, t, y, alternate):
     p = period(s)
     t0 = zero(t, y, p)
     x = reduce(t, y, p, t0)
@@ -68,14 +68,17 @@ def info(s, t, y, z=None, fast=None, pixel=None):
         "narrow": reduce(t, y, p, t0, core=0.012),
         "tilt": sample(t, yy),
     }
-    if z is not None:
-        variants["pdc"] = sample(t, z)
-    if fast is not None:
-        variants["fast"] = sample(*fast)
-    if pixel is not None:
-        variants["pixel"] = sample(*pixel)
+    variants.update(alternate)
     out = []
-    tag = "control" if s in CONTROLS else "development" if s in DEVEL else "later"
+    from profile_check import aligned, diagnostics, gridcheck
+    from pixels import EXTRA
+
+    prof = aligned(t, y, p, x)
+    tag = (
+        "extra"
+        if s in EXTRA
+        else "control" if s in CONTROLS else "development" if s in DEVEL else "later"
+    )
     for ev in locate(x):
         l, top, r, F, A = ev
         n, H, U, V, asym = eventstat(x, ev)
@@ -105,6 +108,17 @@ def info(s, t, y, z=None, fast=None, pixel=None):
             wave=tilt,
         )
         a.update({name: alt(v, ev, x) for name, v in variants.items()})
+        width, moment, area, diluted = diagnostics(x, ev, p, prof)
+        a.update(
+            width_s=width,
+            centroid_s=moment,
+            area_s=area,
+            scaled_s=diluted,
+            local=gridcheck(x, ev),
+        )
+        a.update(
+            {f"h{int(round(100*q))}": h for q, h in zip(GRID, compare(x, ev)[:, 0])}
+        )
         out.append(a)
     return x, out
 
@@ -114,7 +128,7 @@ def scores(df):
         for tag in ["development", "later", "combined"]:
             sub = df[(df.star == star) & (df.H.notna())]
             q = (
-                sub[sub["sample"] != "control"]
+                sub[sub["sample"].isin(["development", "later"])]
                 if tag == "combined"
                 else sub[sub["sample"] == tag]
             )
@@ -134,7 +148,7 @@ def scores(df):
                 "tail",
                 round(binomtest(yes, len(u), alternative="greater").pvalue, 5),
                 "complete",
-                q.complete.sum(),
+                int(q.complete.astype(bool).sum()),
             )
             keys = [
                 k
@@ -151,6 +165,9 @@ def scores(df):
                     "asym",
                     "fast",
                     "pixel",
+                    "small",
+                    "width_s",
+                    "local",
                 ]
                 if k in u
             ]
