@@ -170,6 +170,20 @@ def tracks(e):
         assert len(ctrl) == 28 and len(response) == 3 and np.all(response > 0)
 
 
+def recentered_background(e):
+    """Retrospective change in c's reference level, without moving the aperture.
+
+    The pre-specified amplitude uses no offset. This sensitivity subtracts the
+    median control at each epoch within the same three-epoch stellar fit.
+    """
+    j = [3, 5]
+    b = e["budget3"][:, j]
+    zero = np.array([screen(e["trial3"][:, k])[1] for k in j])
+    rate = b[0] - zero
+    err = np.hypot(b[2:].max(axis=0), rate * np.hypot(0.10, 0.15))
+    return zero, rate, err
+
+
 def check(d, e):
     # Rounding tolerances are for comparing printed values only.
     def agree(x, y, tol=0.01):
@@ -263,6 +277,28 @@ def check(d, e):
         abs(feb[0, 1] - v) / np.hypot(feb[1, 1], s) for v, s in [(7.3, 1.3), (3.1, 0.3)]
     ]
     agree([high, low], [0.40, 2.39])
+    zero, rate, err = recentered_background(e)
+    z = (rate[1] * UNIT - 3.1) / np.hypot(err[1] * UNIT, .3)
+    rise = rate[1] - rate[0]
+    print("c: backgrounds, adjusted rates, errors, Feb vs 2018, rise/errors",
+          zero, rate, err, z, rise, rise / np.linalg.norm(err))
+    agree(zero, [-.349,.204],.001)
+    agree([rate[1] * UNIT,z,rise],[7.68,2.18,.69])
+    # Time and orientation are confounded in the original two-epoch fit.
+    rows, _ = roster(d, [GROUPS[1]])
+    roll = e["roll2"]
+    epochs = []
+    for row in roll:
+        mjd = [r["mjd"] for r in rows if round(r["angle"]) == row[0]]
+        assert len(mjd) == row[1]
+        months = {str(np.datetime64("1858-11-17") + np.timedelta64(int(t), "D"))[:7] for t in mjd}
+        assert len(months) == 1
+        epochs.append(months.pop())
+    for month in sorted(set(epochs)):
+        group = roll[np.array(epochs) == month]
+        values = group[:,3]
+        print(month, "orientation, c rate", group[:,[0,3]])
+        agree([values.min(), values.max()], {"2024-04":[1.148,1.687], "2024-05":[3.692,4.144]}[month],.001)
     assert high < 2 and low < 3
     agree(tail(e["predict2_feb"][:, 1], 0)[3], 2.90)
     tail(e["predict3_march"][:, 1], 7)

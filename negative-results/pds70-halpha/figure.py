@@ -1,4 +1,4 @@
-"""Redraw the observing lead from the unrounded replay products."""
+"""Redraw the negative state test from the unrounded replay products."""
 
 import matplotlib
 
@@ -115,8 +115,8 @@ def figure(e):
     x = np.arange(4)
     y, s = np.array([e[f"budget{max(2, i + 1)}"][:2, 2 * i + 1] for i in x]).T * UNIT
     for mu, sig, col, label in [
-        (7.3, 1.3, TEAL, "2024 high"),
-        (3.1, 0.3, RUST, "2018 low"),
+        (7.3, 1.3, TEAL, "HST 2024"),
+        (3.1, 0.3, RUST, "MUSE line"),
     ]:
         a.axhspan(mu - sig, mu + sig, color=col, alpha=0.11, lw=0)
         a.axhline(mu, color=col, lw=1, ls="--")
@@ -133,7 +133,7 @@ def figure(e):
     a.text(
         0.04,
         0.9,
-        "February lies 2.39 combined errors above the low state",
+        "Hubble includes continuum. MUSE removes it.",
         transform=a.transAxes,
         fontsize=10.3,
         color=INK,
