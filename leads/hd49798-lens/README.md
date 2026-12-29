@@ -24,6 +24,8 @@ The X-ray clock supplied the sign of the conjunction, the period and the eclipse
 
 **The strongest objection is the star itself.** The 1.4038 d surface pattern changes during a sector. One of its harmonics slips past an orbital harmonic only once in 62 days. The reserved pair alone prefers a shorter 48 min pulse, 12 min early. Its weakest sector, S34, shifts from +90 to −42 ppm if the rotational terms are omitted. Across full-sector models with slowly varying rotation and 4–30 orbital harmonics, the pooled white-dwarf template remains positive at 1.35–1.80 times the prediction. These retrospective tests use the same light.
 
+**Look at the same face of the star.** The star rotates once in 33.69 hours, about 3½ hours faster than the orbit. We compared each crossing with the views one rotation earlier and later. A stable patch should repeat in both views while the compact star has moved off the disk. The rise survives in all four sectors, but the first season gives +337 ppm and the second +158. The average, +243 ppm, is about twice the predicted +111 to +133 ppm through this test. Moving the comparison to two rotations gives +202 ppm. This retrospective check disfavors an unchanging surface pattern. The height and seasonal difference still make a pure lensing explanation uncertain.
+
 **Sensitivity was low.** We injected a model white-dwarf flash at 150 other phases on the measured stellar background. It added a median 108 ppm. Only **7/150** rose above four empirical error scales, even before requiring the other gates. None of the unmodified controls did. These overlapping trials measure sensitivity to this particular background. They cannot calibrate a false-alarm probability for a feature locked to the orbit.
 
 ## What earlier observers measured

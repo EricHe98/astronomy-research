@@ -93,6 +93,33 @@ def fixed(data):
     return z
 
 
+def same_aspect(z):
+    from diagnose import repeat_view, spin_check
+    from pulse import SPIN
+
+    wd, ns = profile(3580), profile(12)
+    assert list(z) == [6, 7, 33, 34]
+    for turns in (1, 2):
+        a, eras, scales, base = spin_check(z, turns)
+        print("same-aspect turns, sector rises and counts", turns, a)
+        print("early, late and total", eras, combine(a))
+        print("scatter by phase, half-sector, sector, season", scales)
+        print("same points without matching, 0 / 11 harmonics", base)
+        response = []
+        for template in (wd, ns):
+            signal = [(t, predict(t, template, T0), dt) for t, _, dt in z.values()]
+            response.append(combine([
+                fit(repeat_view(c, turns*SPIN), rot=0) for c in signal
+            ]))
+        print("WD and NS model through same extraction", response)
+        expected = ([336.67, 158.01, 243.45, 50.00, 47.42, 55.62, 89.33, 242.04, 185.69]
+                    if turns == 1 else
+                    [228.26, 180.54, 202.35, 83.18, 64.65, 37.88, 23.86, 205.55, 201.81])
+        close([*eras, combine(a), *scales, *base], expected, atol=0.02)
+        close(response, [111.3, 132.95], atol=0.06)
+        assert a[:, 1].sum() == (46 if turns == 1 else 35)
+
+
 def physical(z):
     print("Rstar b RE projected separation", scale())
     for radius in (3580, 12):
@@ -222,6 +249,7 @@ if __name__ == "__main__":
     data = packet()
     z = fixed(data)
     physical(z)
+    same_aspect(z)
     field(data)
     if args.audit:
         controls(data, z)

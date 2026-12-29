@@ -138,3 +138,52 @@ def phase_injections(curves):
             [combine(a), np.std(combine(temp), axis=0) * np.sqrt(len(omitted) - 1)]
         )
     return np.stack(rows)
+
+
+def repeat_view(curve, lag, central=False):
+    """Subtract the same stellar aspect one or two surface rotations either side."""
+    t, flux, dt = curve
+    good = np.ones(len(t), bool)
+    diff = flux.copy()
+    for x in (t - lag, t + lag):
+        j = np.searchsorted(t, x)
+        good &= (j > 0) & (j < len(t))
+        j = np.clip(j, 1, len(t)-1)
+        good &= t[j] - t[j-1] < 1.5 * dt
+        if not central:
+            diff -= np.interp(x, t, flux) / 2
+    return t[good], diff[good], dt
+
+
+def spin_check(curves, turns):
+    """Keep the coverage gate. Rebuild controls after dropping raw cadences."""
+    from pulse import SPIN, combine, fit
+    from testclock import offsets
+
+    lag = turns * SPIN
+
+    def project(c, epoch=T0):
+        return fit(c, t0=epoch, rot=0)
+
+    z = [repeat_view(c, lag) for c in curves.values()]
+    scores = [project(c) for c in z]
+    null = [combine([project(c, T0 + off) for c in z]) for off in offsets()]
+    leave = []
+    for j, (t, y, dt) in enumerate(curves.values()):
+        for keep in (t < t[[0,-1]].mean(), t >= t[[0,-1]].mean()):
+            a = scores.copy()
+            a[j] = project(repeat_view((t[keep], y[keep], dt), lag))
+            leave.append(combine(a))
+    a = np.array(scores)
+    per_sector = [combine(np.delete(a, i, axis=0)) for i in range(len(a))]
+    eras = np.array([combine(a[:2]), combine(a[2:])])
+    scales = [
+        np.std(null, ddof=1),
+        np.sqrt((len(leave)-1)*np.var(leave)),
+        np.sqrt((len(a)-1)*np.var(per_sector)),
+        np.std(eras),
+    ]
+    # The two-season jackknife is a sensitivity range with one degree of freedom.
+    same = [repeat_view(c, lag, central=True) for c in curves.values()]
+    base = [combine([fit(c, rot=rot) for c in same]) for rot in (0, 11)]
+    return a, eras, scales, base

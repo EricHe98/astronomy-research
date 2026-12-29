@@ -83,6 +83,19 @@ The 25 min contact test uses 58 complete pairs. Entering and exiting signed jump
 
 Rigoselli et al. give X-ray luminosity ~1.3 × 10³² erg/s. The star intercepts ~0.5%, or ~4 × 10⁻⁸ of its ~4,400 solar luminosities, for isotropic irradiation and complete absorption. This bolometric argument disfavors simple heating as the cause of a narrow jump. It does not model the optical spectrum, directed radiation, the accretion flow or rotating surface structures.
 
+### Retrospective test with a matching view of the rotating star
+
+A fixed harmonic series may miss an evolving spot. As a different control, subtract the mean light one surface rotation before and after each 120 s timestamp. This cancels any stable waveform as well as a linear evolution at fixed rotation phase. Each reference is displaced by 207 min from its own foreground crossing. Interpolate only across gaps shorter than 1.5 cadences, require both reference views and reapply the original coverage rule, local cubic and box, without harmonic regression. Repeat two surface turns away. All of these checks reuse the same four sectors.
+
+| Turns each side | Accepted | S6 / 7 / 33 / 34 (ppm) | Early / late | Combined | Scatter across phases / delete half-sector / sector / season |
+|---|---:|---|---|---:|---|
+| 1 | 46 | +356 / +318 / +112 / +204 | +337 / +158 | +243 | 50 / 47 / 56 / 89 |
+| 2 | 35 | +263 / +201 / +257 / +111 | +228 / +181 | +202 | 83 / 65 / 38 / 24 |
+
+Half-sector deletions remove raw timestamps before rematching, including any use as a reference. The two-season jackknife has one degree of freedom. The fixed surface signal cancels, but curvature in its evolution, orbital variations and neighbor light can remain. Crucially, on the same 46 crossings **without** subtracting the comparison views we get +242 ppm without rotation terms or +186 ppm with 11 harmonics. The change from the headline therefore depends on sampling and modeling. White-dwarf and neutron-star templates give +111 and +133 ppm with either lag for a 4,311 s crossing. Neither the high measured rise nor the small phase scatter in this additional analysis replaces the failed original gates.
+
+A repeat [TESSCut footprint query](https://mast.stsci.edu/tesscut/api/v0.1/sector?ra=102.01955&dec=-44.31620) for the optical coordinate returned only sectors 6, 7, 33, 34, 61 and 87. No newer covered sector was available in that service.
+
 ### Pixels and later visits
 
 The 20 s S33/34 products give +196/+65 ppm, pooled +129 ± 76 over 31 windows, and +167/+57 ppm signed contact jumps. The 600 s full-frame extraction gives +218/+35 ppm. Both reuse earlier photons. In S61, the source center falls at CCD row 2049.95 beyond the active row 2048. The median aperture sees 3,416 electrons/s versus ~66,000 in S33/34. At 3.2 pixels the fit gives +53 ± 636 ppm, and apertures 2.5 and 4 give −370 and +184. Moving the center by ±10 min gives +910 and −289. Contacts give −87 and −517 ppm. In S87 the nominal center is at row 2055.16 and the aperture has no stellar data. These are failed coverage checks.
