@@ -7,7 +7,8 @@ from matplotlib.ticker import ScalarFormatter
 
 from analysis import read
 from power import P, fixed, linked, mass
-from search import alpha, outer
+from search import alpha, orient, outer
+from constraints import multi
 from waves import F, terms, tess
 
 INK = "#183247"
@@ -96,12 +97,18 @@ def bounds(ax):
     )
 
 
-def ellipse(ax, a):
+def ellipse(ax, a, rv):
     r = fixed(a, a[:, 7] - outer(a)[0])
     ang = np.linspace(0, 2 * np.pi, 500)
     m = np.c_[np.cos(ang), np.sin(ang)]
     track = m @ r["coef"].reshape(2, 2)
     hypothetical = alpha(P, 20) * m @ linked()[:, 0].reshape(2, 2)
+    # All paths are centered on their geometric midpoint. A constant sky
+    # offset is absorbed in the fitted coordinates, including the e term.
+    row = multi(a, a[:, 7] - outer(a)[0], rv, P, ecc=.85)[-1]
+    node, inc, omega = np.deg2rad(row[3:6])
+    axes = orient(node, np.cos(inc), omega).reshape(2, 2)
+    eccentric = alpha(P, 20) * (m * [1., np.sqrt(1-.85**2)]) @ axes
     # Draw the fixed-basis perturbation disk at either end of the major axis.
     # The same operator-norm limit applies to all phases, not independently.
     ax.axhline(0, c=GREY, lw=0.7)
@@ -115,9 +122,10 @@ def ellipse(ax, a):
         )
     ax.plot(*hypothetical[:, ::-1].T, color=ORANGE, ls="--", lw=2)
     ax.plot(*track[:, ::-1].T, color=BLUE, lw=2.4)
-    ax.scatter(0, 0, marker="*", color=INK, s=90, zorder=5)
+    ax.plot(*eccentric[:, ::-1].T, color=TEAL, ls=":", lw=2.2)
+    ax.text(0, -.366, "Same mass, tilted, e = 0.85", color=TEAL, ha="center", fontsize=9.5)
     ax.text(
-        0.0, 0.355, "20 Jupiters in b’s plane", color=ORANGE, ha="center", fontsize=9.5
+        0.0, 0.355, "20 Jupiters, circular in b’s plane", color=ORANGE, ha="center", fontsize=9.5
     )
     ax.annotate(
         "Gaia fit",
@@ -140,7 +148,7 @@ def ellipse(ax, a):
         ax,
         "B",
         "The star’s 219-day path",
-        "Noise disks at both tips of the fitted orbit",
+        "Centered paths  ·  blue fit assumes a circle",
     )
 
 
@@ -260,14 +268,14 @@ if __name__ == "__main__":
     fig.text(
         0.074,
         0.918,
-        "A heavy inner body would leave a larger orbit if it shared the known planet’s plane. The short velocity wave also appears in starlight.",
+        "A heavy body is harder to hide on a circular orbit than a stretched, tilted one. The short velocity wave also appears in starlight.",
         fontsize=12.3,
         color=GREY,
     )
     a = np.vstack([read(), read(False)])
     d = np.load("checks.npz")
     bounds(fig.add_axes([0.075, 0.552, 0.537, 0.267]))
-    ellipse(fig.add_axes([0.682, 0.552, 0.282, 0.267]), a)
+    ellipse(fig.add_axes([0.682, 0.552, 0.282, 0.267]), a, d["rv"])
     velocities(fig.add_axes([0.075, 0.126, 0.395, 0.263]), d)
     brightness(fig.add_axes([0.565, 0.126, 0.402, 0.263]), d)
     fig.text(

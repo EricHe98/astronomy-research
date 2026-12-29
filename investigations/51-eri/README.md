@@ -1,14 +1,14 @@
 # 51 Eridani · A fast stellar rhythm and limits on a hidden giant
 
-A young star has a planet on a surprisingly stretched orbit. Could a heavy neighbor have kicked it there? [Balmer and colleagues](https://arxiv.org/abs/2611.25120) drew a specific example just before Gaia released its individual positions. A companion weighing 20 Jupiters would pull the star around once every 219 days.
+A young star has a planet on a surprisingly stretched orbit. Could a heavy neighbor have kicked it there? [Balmer and colleagues](https://arxiv.org/abs/2611.25120) drew a specific example just before Gaia released its individual positions. In their example a companion weighing 20 Jupiters pulls the star around once every 219 days on a nearly circular path.
 
-**Probable tension with that example, strongest if the orbits share a plane.** In the plane of the known planet, Gaia's working limit is about **13 Jupiters**. Allow arbitrary tilt and it becomes **19–21**. The orbit that best hides a heavy body in Gaia's sky measurements should move the star toward and away from us. The velocities make that fit worse. Changing the period by just 12 days weakens the case substantially. **Another planet remains an open question.**
+**Probable tension with the nearly circular example.** For a circle in the plane of the known planet, Gaia's working limit is about **13 Jupiters**. Allow arbitrary tilt and it becomes **19–21**. Yet the same heavy body can hide at the very same period if its orbit is stretched and tilted. It rushes through the most revealing part of its orbit when Gaia took no spectra. **Another planet remains an open question.**
 
 **Established, a separate 1.85-day rhythm in both velocity and light.** Gaia lists it as a spectroscopic orbit. It matches the strongest oscillation previously seen by TESS, and the light wave persists in two later seasons through November 2026. A stellar oscillation is a **probable contributor**. Whether an orbit contributes to the velocity is **inconclusive**. This much faster signal cannot be the 219-day wobble.
 
 ![Mass ceilings and the projected 219-day stellar path above Gaia velocities and two later TESS light curves folded on the same 1.85-day cycle.](orbits.png)
 
-*In A, higher means less sensitive. Very high ceilings run off the top, notably near one year where Earth's motion can hide a companion. The curves connect tested periods. In B the dashed ellipse is a prediction. The two disks illustrate the noise allowance at opposite tips of the blue fit, not independent positional measurements. C and D use the same phase origin. D compares the old light-wave prediction with new observations. The latest peak arrives a little later.*
+*In A, higher means less sensitive. Very high ceilings run off the top, notably near one year where Earth's motion can hide a companion. The curves connect tested periods. In B the dashed orange circle projected on the sky and the dotted green ellipse have the same mass and period. We plot each path about its geometric center because a fixed offset is absorbed in the star’s coordinates. The two disks illustrate the noise allowance at opposite tips of the blue fit, not independent positional measurements. C and D use the same phase origin. D compares the old light-wave prediction with new observations. The latest peak arrives a little later.*
 
 ## What was known and what changes
 
@@ -55,7 +55,22 @@ Ceilings in Jupiter masses take the largest over ten analysis variants. The last
 | 231.50 d | −2.4 | 6.9 | 4.7 |
 | 887.35 d | 264.4 | 273.2 | 312.0 |
 
-These are model comparisons, not probabilities. We remove the rapid velocity cycle and its first harmonic and add 0.43 km/s of scatter in quadrature. The six imaging epochs helped motivate the original proposal. They independently test the Gaia fit but some phases fit imaging alone well. At 219 days, fitting separate position and slope corrections to b's arc gives the table above. Allowing quadratic corrections gives 25.6. The ten astrometry variants span **15.1–27.3** jointly. Allowing e = 0.35 gives 16.8 in the nominal joint fit.
+These are model comparisons, not probabilities. We remove the rapid velocity cycle and its first harmonic and add 0.43 km/s of scatter in quadrature. The six imaging epochs helped motivate the original proposal. They independently test the Gaia fit but some phases fit imaging alone well. At 219 days, fitting separate position and slope corrections to b's arc gives the table above. Allowing quadratic corrections gives 25.6. The ten astrometry variants span **15.1–27.3** jointly.
+
+### Could the very same mass and period hide?
+
+Yes. Balmer et al. specify **low eccentricity** in Fig. 10 but find that the observations they used hardly constrain this parameter. We tested examples at 219.15 d and 20 Jupiter masses. Higher eccentricity means a more stretched orbit. Each row allows a different orientation and periastron time, the date of closest approach.
+
+| Eccentricity | Joint extra χ², same plane as b¹ | Free orientation | Same free path, refit b’s visual orbit² |
+|---|---:|---:|---:|
+| 0.10 | 91.7 | +23.7 | +24.4 |
+| 0.35 | 74.8 | +16.8 | +18.7 |
+| 0.65 | 36.7 | +1.7 | +5.2 |
+| 0.85 | 5.4 | −9.1 | −6.0 |
+
+¹ Sampled grid including both directions and the node ambiguity. ² Change just the treatment of the six imaging dates, fitting a new six-element path for b at fixed stellar mass and distance. The other columns use the linear corrections above. The two orbits do not interact in this calculation.
+
+**Why it slips through.** The tilted, stretched example in panel B passes closest to the star in a gap. It turns through 180° in just 7.5 days. The nearest Gaia velocity is 9.0 days from that passage and the nearest image 45.7 days away. Gaia did measure positions near passage, but projection onto the sky hides much of the motion. A small improvement after searching orientations and phases is no detection. This counterexample limits what the circular test can rule out. Long-term stability and a simultaneous fit to the full historical imaging and absolute astrometry remain untested.
 
 ## What is moving every 1.85 days?
 
@@ -72,7 +87,7 @@ We fitted the other eight oscillations and a separate line in time per sector. E
 
 **The strongest objection is a real close companion.** If all the velocity is orbital, the mass function implies at least about seven Jupiters at 0.034 au. A circular, edge-on object of that mass would give only about 12 parts per million from relativistic beaming and 50 from equilibrium tides. Even a 1.5-Jupiter-radius reflector with geometric albedo 0.3 gives about 130 parts per million at full phase at that separation, versus a measured **semi**-amplitude of 1,250–1,660. An ordinary planetary light curve struggles. But a planet could force an oscillation or coexist with it. After fitting rigid shifts the calcium line-shape test failed (1,829/8,192 controls as strong). The velocity fraction due to translation remains unknown.
 
-**What would change the judgment.** A coherent displacement in future independent astrometry, with matching velocity and opposite relative imaging motion, would overturn the heavy-body limit at that period. For the fast wave, resolved distortions traveling through stellar absorption lines at the TESS phase would support pulsation. A rigid residual shift after modeling those distortions would reopen the close orbit.
+**What would change the judgment.** A coherent displacement in future independent astrometry, with matching velocity and opposite relative imaging motion, would overturn the heavy-body limit at that period. For the eccentric alternative, a velocity series needs to sample the short swing around closest approach while resolving the 1.85-day stellar signal. For the fast wave, resolved distortions traveling through stellar absorption lines at the TESS phase would support pulsation. A rigid residual shift after modeling those distortions would reopen the close orbit.
 
 [Design, prior work and stress tests](JOURNAL.md) · [Offline replay and data](REPRODUCE.md)
 

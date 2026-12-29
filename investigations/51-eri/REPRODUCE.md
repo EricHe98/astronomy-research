@@ -12,7 +12,7 @@ python3 figure.py
 git diff --check
 ```
 
-The verifier exercises the orbit identities, refits the two benchmarks and comparison stars, repeats the full search and scrambles, checks both signed forecasts, compares imaging and velocities, replays injections and recalculates the entire ceiling table. It reports each control by zero-based index into the 48-star comparison roster. It also checks the 48-velocity selection, TESS sector forecasts, frequency fits and spectral-shape controls. Allow a few minutes. Numerical tolerances accommodate last-place differences. Use `--export` only to intentionally replace the derived table. The figure reads that table and refits its other panels. Linux Python 3.12.14 clean-clone test passed with a pixel-identical redraw in the tested environment.
+The verifier exercises the orbit identities, refits the two benchmarks and comparison stars, repeats the full search and scrambles, checks both signed forecasts, compares imaging and velocities, replays injections and recalculates the entire ceiling table. It reports each control by zero-based index into the 48-star comparison roster. It recomputes the elongated-orbit counterexample by projecting a three-dimensional trajectory onto each scan, differentiating its line-of-sight component and refitting b’s visual orbit. It also checks the 48-velocity selection, TESS sector forecasts, frequency fits and spectral-shape controls. Allow a few minutes. Numerical tolerances accommodate last-place differences. Use `--export` only to intentionally replace the derived table. The figure reads that table and refits its other panels. Linux Python 3.12.14 clean-clone test passed with a pixel-identical redraw in the tested environment.
 
 ## What the files contain
 

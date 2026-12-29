@@ -6,7 +6,7 @@ import numpy as np
 from numpy.testing import assert_allclose as near
 
 from analysis import forecasts, hold, pre, read, scramble
-from constraints import boundary, multi, score
+from constraints import boundary, eccentric_example, multi, score
 from imaging import baseline, compare, imaging, slopes
 from power import (
     MODE,
@@ -218,12 +218,29 @@ def predictions(a, rv):
     for opts in [
         {"ecc": 0.1},
         {"ecc": 0.35},
+        {"ecc": 0.65},
+        {"ecc": 0.85},
         {"rvfloor": 0.7},
         {"method": "quadratic"},
         {"imgfloor": 0.25},
     ]:
         c = multi(a, y, rv, P, **opts)
         print(opts, "combined", np.diag(np.cumsum(c[:, :3], axis=1)))
+        if "ecc" in opts:
+            e = opts["ecc"]
+            check = eccentric_example(a, y, rv, P, e, c[-1])
+            coplane = multi(a, y, rv, P, ecc=e, plane_grid=True)
+            print("coplanar minimum on grid", coplane)
+            expected = {
+                .10: [23.73, 24.44, 91.72],
+                .35: [16.84, 18.72, 74.76],
+                .65: [1.73, 5.24, 36.73],
+                .85: [-9.10, -6.04, 5.35],
+            }
+            near([*check[:2], coplane], expected[e], atol=.025)
+            if e == .85:
+                near(check[2:6], [3.734, 1.336, 9.041, 45.675], atol=.002)
+                near(check[6:], [.03523, -.00151], atol=1e-4)
 
 
 def limits(a):
