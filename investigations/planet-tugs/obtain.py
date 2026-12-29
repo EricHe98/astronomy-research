@@ -43,8 +43,6 @@ def download(p, url, params, token, timeout=420):
 
 
 def data(ids, kind="EPOCH_ASTROMETRY"):
-    from hashlib import sha256
-
     code = kind + "_" + sha256(",".join(ids).encode()).hexdigest()[:20]
     p = download(
         C / (code + ".bin"),
@@ -118,67 +116,250 @@ def tap(q, p):
 
 
 def pool():
- q="""SELECT g.source_id,g.ra,g.dec,g.phot_g_mean_mag,g.bp_rp,f.has_epoch_astrometry
+    q = """SELECT g.source_id,g.ra,g.dec,g.phot_g_mean_mag,g.bp_rp,f.has_epoch_astrometry
  FROM gaiadr4.gaia_source AS g JOIN gaiadr4.all_source_flags AS f ON f.source_id=g.source_id
  WHERE 1=CONTAINS(POINT('ICRS',g.ra,g.dec),CIRCLE('ICRS',326.34174,-12.78335,30))
  AND g.phot_g_mean_mag BETWEEN 5.5 AND 7.8 AND g.bp_rp BETWEEN -0.4 AND 1.8"""
- full=tap(q,cache("field",q,".csv"))
- (g,)=full[full.source_id==TARGET].itertuples()
- z=full.loc[(full.source_id!=TARGET)&(full.has_epoch_astrometry==True)].copy()
- a,b=np.radians(g.dec),np.radians(z.dec)
- z['dist']=np.degrees(np.arccos(np.clip(np.sin(a)*np.sin(b)+np.cos(a)*np.cos(b)*np.cos(np.radians(z.ra-g.ra)),-1,1)))
- z['score']=((z.phot_g_mean_mag-g.phot_g_mean_mag)/.45)**2+((z.bp_rp-g.bp_rp)/.4)**2+(z.dist/12)**2
- assert len(z)>=64
- print("field",len(full),len(z))
- return z.sort_values(["score","source_id"]).iloc[:64]
+    full = tap(q, cache("field", q, ".csv"))
+    (g,) = full[full.source_id == TARGET].itertuples()
+    z = full.loc[
+        (full.source_id != TARGET) & (full.has_epoch_astrometry == True)
+    ].copy()
+    a, b = np.radians(g.dec), np.radians(z.dec)
+    z["dist"] = np.degrees(
+        np.arccos(
+            np.clip(
+                np.sin(a) * np.sin(b)
+                + np.cos(a) * np.cos(b) * np.cos(np.radians(z.ra - g.ra)),
+                -1,
+                1,
+            )
+        )
+    )
+    z["score"] = (
+        ((z.phot_g_mean_mag - g.phot_g_mean_mag) / 0.45) ** 2
+        + ((z.bp_rp - g.bp_rp) / 0.4) ** 2
+        + (z.dist / 12) ** 2
+    )
+    assert len(z) >= 64
+    print("field", len(full), len(z))
+    return z.sort_values(["score", "source_id"]).iloc[:64]
+
 
 def getcontrols():
- ids=pool().source_id.tolist()
- jobs=[ids[i:i+8] for i in range(0,len(ids),8)]
- with ThreadPoolExecutor(3) as ex:
-  pieces=list(ex.map(data,jobs))
- return pd.concat(pieces,ignore_index=True)
+    ids = pool().source_id.tolist()
+    jobs = [ids[i : i + 8] for i in range(0, len(ids), 8)]
+    with ThreadPoolExecutor(3) as ex:
+        pieces = list(ex.map(data, jobs))
+    return pd.concat(pieces, ignore_index=True)
+
 
 def compress(d):
- rows=[]
- for r in d.itertuples():
-  def v(x):
-   a=vector(x)
-   return a if a.size==10 else np.full(10,np.nan)
-  tcb=v(r.obs_time_tcb)/86400e9+55197.0
-  angle=v(r.scan_pos_angle)
-  y=v(r.centroid_pos_al)
-  err=v(r.centroid_pos_error_al)
-  f=v(r.ccd_proc_flags)
-  col=v(r.colour_factor_al)
-  valid=np.isfinite(y+err+angle+tcb+r.parallax_factor_al+r.obs_time_bary_corr)&(err>0)
-  valid[0]=False
-  # Explicit sensitivity to retaining AF measurements with processing flags.
-  mask=valid&(np.mod(f,16)==0)
-  agis=np.array([z.strip().lower()=='true' for z in str(r.used_by_agis_al).strip('()').split(',')])
-  j=valid&agis if agis.size==10 else np.zeros(10,bool)
-  row=dict(source_id=r.source_id,transit_id=r.transit_id,n=int(mask.sum()),finite=int(valid.sum()),agis=int(j.sum()),blend=int(r.multipeak or r.blended),g=r.g_mag)
-  if valid.sum()>=3:
-   use=mask if mask.sum()>=3 else valid
-   def med(a):
-    return np.median(a[use])
-   t=med(tcb)+r.obs_time_bary_corr/86400e9
-   mjd=t-1.550519768e-8*(t+2400000.5-2443144.5003725)-6.55e-5/86400
-   row.update(mjd=mjd,angle=med(angle),par=r.parallax_factor_al,color=med(col),gate=med(v(r.gates)),al=med(y),all_al=np.median(y[valid]),agis_al=np.median(y[j]) if j.sum()>=3 else np.nan,err=1.253314*max(med(err),1.4826*med(abs(y-med(y))))/np.sqrt(use.sum()))
-  rows.append(row)
- a=pd.DataFrame(rows).sort_values(['source_id','mjd','transit_id'],na_position='last').reset_index(drop=True)
- assert not a.duplicated(['source_id','transit_id']).any()
- return a
+    rows = []
+    for r in d.itertuples():
 
-def write(df,name):
- df.to_csv(ROOT/(name+'.csv.gz'),index=False,float_format='%.12g',lineterminator='\n',compression={'method':'gzip','mtime':0})
+        def v(x):
+            a = vector(x)
+            return a if a.size == 10 else np.full(10, np.nan)
 
-if __name__=='__main__':
- import argparse
- parser=argparse.ArgumentParser()
- parser.add_argument('sample',choices=['calibrate','host'])
- args=parser.parse_args()
- if args.sample=='calibrate':
-  write(compress(pd.concat([data([BENCH]),getcontrols()],ignore_index=True)),'controls')
- else:
-  write(compress(data([TARGET])),'star')
+        tcb = v(r.obs_time_tcb) / 86400e9 + 55197.0
+        angle = v(r.scan_pos_angle)
+        y = v(r.centroid_pos_al)
+        err = v(r.centroid_pos_error_al)
+        f = v(r.ccd_proc_flags)
+        col = v(r.colour_factor_al)
+        valid = np.isfinite(
+            y + err + angle + tcb + r.parallax_factor_al + r.obs_time_bary_corr
+        ) & (err > 0)
+        valid[0] = False
+        # Explicit sensitivity to retaining AF measurements with processing flags.
+        mask = valid & (np.mod(f, 16) == 0)
+        agis = np.array(
+            [
+                z.strip().lower() == "true"
+                for z in str(r.used_by_agis_al).strip("()").split(",")
+            ]
+        )
+        j = valid & agis if agis.size == 10 else np.zeros(10, bool)
+        row = dict(
+            source_id=r.source_id,
+            transit_id=r.transit_id,
+            n=int(mask.sum()),
+            finite=int(valid.sum()),
+            agis=int(j.sum()),
+            blend=int(r.multipeak or r.blended),
+            g=r.g_mag,
+        )
+        if valid.sum() >= 3:
+            use = mask if mask.sum() >= 3 else valid
+
+            def med(a):
+                return np.median(a[use])
+
+            t = med(tcb) + r.obs_time_bary_corr / 86400e9
+            mjd = (
+                t - 1.550519768e-8 * (t + 2400000.5 - 2443144.5003725) - 6.55e-5 / 86400
+            )
+            row.update(
+                mjd=mjd,
+                angle=med(angle),
+                par=r.parallax_factor_al,
+                color=med(col),
+                gate=med(v(r.gates)),
+                al=med(y),
+                all_al=np.median(y[valid]),
+                agis_al=np.median(y[j]) if j.sum() >= 3 else np.nan,
+                err=1.253314
+                * max(med(err), 1.4826 * med(abs(y - med(y))))
+                / np.sqrt(use.sum()),
+            )
+        rows.append(row)
+    a = (
+        pd.DataFrame(rows)
+        .sort_values(["source_id", "mjd", "transit_id"], na_position="last")
+        .reset_index(drop=True)
+    )
+    assert not a.duplicated(["source_id", "transit_id"]).any()
+    return a
+
+
+def write(df, name):
+    df.to_csv(
+        ROOT / (name + ".csv.gz"),
+        index=False,
+        float_format="%.12g",
+        lineterminator="\n",
+        compression={"method": "gzip", "mtime": 0},
+    )
+
+
+def hgvalues():
+    C.mkdir(parents=True, exist_ok=True)
+    f = C / "hgca.tsv"
+    if not f.exists():
+        for server in [
+            "vizier.cfa.harvard.edu",
+            "vizier.idia.ac.za",
+            "vizier.cds.unistra.fr",
+        ]:
+            try:
+                r = requests.get(
+                    "https://" + server + "/viz-bin/asu-tsv",
+                    params={
+                        "-source": "J/ApJS/254/42/catalog",
+                        "-c": "326.34174 -12.78335",
+                        "-c.rd": 17,
+                        "-out.max": "10000",
+                        "-out": "HIP,Gaia,RA_ICRS,DE_ICRS,pmRAhg,pmDEhg,e_pmRAhg,e_pmDEhg,EpochRAgaia,EpochDEgaia,EpochRAhip,EpochDEhip",
+                    },
+                    timeout=60,
+                )
+                r.raise_for_status()
+                if b"6843672087120107264" in r.content:
+                    f.write_bytes(r.content)
+                    break
+            except requests.RequestException as e:
+                print(str(e)[:130])
+    s = f.read_text(encoding="utf8")
+    lines = [q for q in s.splitlines() if q.strip() and not q.startswith("#")]
+    hg = pd.read_csv(
+        io.StringIO("\n".join([lines[0]] + lines[3:])),
+        sep="\t",
+        dtype={"Gaia": str},
+        skipinitialspace=True,
+    )
+    assert len(hg) < 10000
+    return hg
+
+
+def cross(ids, hg):
+    # Check positions even for identical IDs. Propagate the Hipparcos-Gaia
+    # match from the EDR3 epoch, requiring positional uniqueness.
+    rows = []
+    for r in ids.itertuples():
+        sep = np.hypot(
+            (hg.RA_ICRS - r.ra) * 3600 * np.cos(np.radians(r.dec))
+            + 0.001 * hg.pmRAhg * (2017.5 - hg.EpochRAgaia),
+            (hg.DE_ICRS - r.dec) * 3600 + 0.001 * hg.pmDEhg * (2017.5 - hg.EpochDEgaia),
+        )
+        m = hg[sep < 1.0]
+        if len(m) != 1:
+            print(r.source_id, len(m), sep.min())
+            continue
+        rows.append([r.source_id, *m.iloc[0].values])
+    return pd.DataFrame(rows, columns=["source_id", *hg.columns])
+
+
+def catalogs():
+    h = hgvalues()
+    hg = h[h.Gaia == TARGET]
+    assert len(hg) == 1 and hg.iloc[0].HIP == 107412
+    assert np.allclose(hg[["pmRAhg", "pmDEhg"]].values, [[94.225, 0.146]])
+    cross(pool(), h).to_csv(ROOT / "baseline.csv", index=False, lineterminator="\n")
+    for table in [
+        "gaia_source",
+        "nss_two_body_orbit",
+        "nss_acceleration_astro",
+        "nss_two_body_orbit_supp",
+        "nss_acceleration_astro_supp",
+        "nss_multiple_orbits",
+        "nss_masses",
+        "nss_non_linear_spectro",
+        "rvs_two_body_orbit",
+    ]:
+        query = "select * from gaiadr4." + table + " where source_id=" + TARGET
+        z = tap(query, cache(table, query, ".csv"))
+        print(table, len(z))
+        if table == "gaia_source":
+            assert len(z) == 1 and np.isclose(z.ruwe.iloc[0], 2.42699)
+            continue
+        if table == "nss_acceleration_astro":
+            assert list(z.solution_type) == ["JerkColour"]
+            continue
+        if table == "nss_two_body_orbit":
+            from velocity import ALT
+
+            assert list(z.solution_type) == ["OrbitalAlternative"]
+            r = z.iloc[0]
+            assert np.allclose(
+                [*ALT[:5], ALT[6] * 365.25],
+                [
+                    r.semi_major_axis,
+                    r.eccentricity,
+                    r.inclination,
+                    r.arg_periastron,
+                    r.pos_ascending_node,
+                    r.period,
+                ],
+            )
+            assert np.isclose(r.t_periastron, 341.7337217)
+            print(
+                r[
+                    [
+                        "period",
+                        "period_error",
+                        "semi_major_axis",
+                        "semi_major_axis_error",
+                        "significance",
+                    ]
+                ]
+            )
+            continue
+        assert z.empty
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("sample", choices=["calibrate", "host", "catalogs"])
+    args = parser.parse_args()
+    if args.sample == "catalogs":
+        catalogs()
+    elif args.sample == "calibrate":
+        write(
+            compress(pd.concat([data([BENCH]), getcontrols()], ignore_index=True)),
+            "controls",
+        )
+    else:
+        write(compress(data([TARGET])), "star")
