@@ -36,14 +36,14 @@ def block(t):
     return np.floor(t / LONG).astype(int)
 
 
-def project(t, err, f=F, dt=120 / 86400):
+def project(t, err, f=F, dt=120 / 86400, cycles=None):
     # WLS Frisch-Waugh residualization of both harmonic columns.
     b = block(t)
     indices = []
     rows = []
     for k in np.unique(b):
         ix = np.flatnonzero(b == k)
-        if len(ix) < 180:
+        if len(ix) < 180 or (cycles is not None and k not in cycles):
             continue
         x = t[ix]
         h = unit(x * f) * np.sinc(f * dt)
@@ -94,15 +94,15 @@ def rotations(v, rng, n):
     return np.exp(1j * a) @ (v[:, 0] + 1j * v[:, 1])
 
 
-def measure(a, f=F, dt=120 / 86400):
+def measure(a, f=F, dt=120 / 86400, cycles=None):
     t, y, e = clean(a)
-    b = project(t, e, f, dt)
+    b = project(t, e, f, dt, cycles)
     c = coefficients(y, b)
     dates, w, s = aggregate(t, e, b)
     return dates, c, w, s
 
 
-def harmonic_check(a, n=130):
+def harmonic_check(a, n=130, curve=None):
     """Fit the 65th wave alone and alongside the other long-period harmonics."""
     t, y, e = clean(a)
     keep = np.concatenate(project(t, e)[0])
@@ -122,7 +122,22 @@ def harmonic_check(a, n=130):
     alone = np.linalg.lstsq(h[:, target], y, rcond=None)[0]
     full, _, rank, _ = np.linalg.lstsq(h, y, rcond=None)
     assert rank == 2 * n
-    return phase(alone), phase(full[target])
+    phases = phase(alone), phase(full[target])
+    if curve is None:
+        return phases
+    # Transfer a measured non-65th waveform through real partial ground visits.
+    from ground import fit
+    full[target] = 0
+    offsets = []
+    for k in range(4):
+        local = curve[curve[:, 5] == k].copy()
+        before = fit(local)["ph"]
+        a = TAU * np.outer(local[:, 0], freq)
+        H = np.column_stack([np.cos(a), np.sin(a)])
+        H *= np.tile(np.sinc(np.outer(local[:, 3]/86400, freq)), 2)
+        local[:, 1] -= H @ full
+        offsets.append(wrap(fit(local)["ph"] - before))
+    return phases, offsets
 
 
 def blind(a):

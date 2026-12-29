@@ -8,6 +8,8 @@ from clock import (
     GROUND,
     TAU,
     F,
+    block,
+    project,
     calibration,
     clean,
     errors,
@@ -17,7 +19,7 @@ from clock import (
     wrap,
 )
 from ground import LABELS, fit, reduce
-from predict import data, forecast, local, low, score, sector
+from predict import SETS, data, forecast, local, low, score, sector
 
 
 def benchmark():
@@ -50,6 +52,11 @@ def spacecraft():
             atol=1.0e-8,
             rtol=0,
         )
+        if j == 2:
+            f, _, ph = modes[0]
+            residual = [wrap(sector(k, f=f)["ph"] - ph) for k in KEYS[2:]]
+            print("Secondary two-sector search misses", residual)
+            close(residual, [-.33071, .46751, .20282], atol=.00002)
         if j == 4:
             close(modes[1, 0], RIVALS[2][0], atol=1.0e-8, rtol=0)
     with np.load("checks.npz") as extra:
@@ -63,7 +70,15 @@ def spacecraft():
                 power = sum(ls.power(m * nu) for m in range(1, 31))
                 print("retrospective comb", k, 24 / nu[power.argmax()])
             simple = sector(k, np.column_stack([a[:, 0], a[:, 3:5]]))
-            sky = sector(k, np.column_stack([a[:, 0], a[:, 5], a[:, 2]]))
+            sky = sector(k, np.column_stack([a[:, 0], a[:, 5], extra["skyerr"+str(k)]]))
+            t, _, e = clean(a)
+            n = sum(map(len, project(t,e)[0]))
+            stage = next(s for s, sectors in SETS.items() if k in sectors)
+            with np.load(stage+".npz") as source:
+                share = source["m"+str(k)][2]
+            print("cycle accepted, CROWDSAP target share", n, share)
+            assert n == [15528, 14992, 16779, 16492, 15695][KEYS.index(k)]
+            close(share, [.46902, .50919, .52960, .51244, .66650][KEYS.index(k)], atol=.00001)
             print(
                 k,
                 len(clean(a)[0]),
@@ -79,9 +94,11 @@ def spacecraft():
                 "background S/N",
                 sky["amp"] / sky["err"],
             )
-            assert abs(wrap(r["ph"] - simple["ph"])) < 0.005 and sky["amp"] < sky["err"]
+            assert abs(wrap(r["ph"] - simple["ph"])) < 0.005
+            close(sky["amp"]/sky["err"], [.117, .755, .922, 1.470, .775][KEYS.index(k)], atol=.001)
             if k != 9:
                 t, x, y, w, s = extra["fast" + str(k)].T
+                np.testing.assert_array_equal(block(t), block(r["t"]))
                 c = np.column_stack([x, y])
                 print(
                     "20 s phase",
@@ -106,6 +123,8 @@ def spacecraft():
             y - X @ z
         )
         print("Gaia unclustered", len(t), np.linalg.norm(z[1:]) / sig)
+        assert len(t) == len(np.unique(extra["id"])) == 105
+        close(np.linalg.norm(z[1:]) / sig, 2.39, atol=.01)
     tests = np.array([score(r, train) for r in rows[2:]])
     print("frozen forecasts", tests)
     close(tests[:, 3], [-0.2114135, -0.320961, -0.336808], atol=1e-5)
@@ -118,7 +137,7 @@ def spacecraft():
     close(offsets, [0.452058, -0.009762], atol=0.00001)
     a, b = rows[2:4]
     tau = (late["epoch"] - b["epoch"]) / (b["epoch"] - a["epoch"])
-    recent = b["ph"] + tau * (b["ph"] - a["ph"])
+    recent = b["ph"] + tau * wrap(b["ph"] - a["ph"])
     err = np.hypot((1 + tau) * b["err"] / b["amp"], tau * a["err"] / a["amp"]) / TAU
     print(
         "100 alternate residuals",
@@ -168,6 +187,10 @@ def ground_checks(rows):
         assert max(controls) < 2.16
         small = reduce(d, ap=4)
         site = d["site"][a[:, -1].astype(int)]
+        camera = d["camera"][a[:, -1].astype(int)]
+        cape = [fit(a[(a[:, 5] == k) & (camera == "fa01")])["ph"] for k in (1, 2)]
+        print("January and March fa01 only", cape)
+        close(cape, [.05818, -.29638], atol=.00001)
         for k in range(4):
             v = a[a[:, 5] == k]
             r = fit(v)
@@ -186,7 +209,7 @@ def ground_checks(rows):
                 "drop night range",
                 np.ptp(
                     [
-                        fit(v[np.floor(v[:, 0]) != night])["ph"]
+                        wrap(fit(v[np.floor(v[:, 0]) != night])["ph"] - r["ph"])
                         for night in np.unique(np.floor(v[:, 0]))
                     ]
                 ),
@@ -221,7 +244,7 @@ def ground_checks(rows):
         close([change, jack], [-0.301971, 0.032784], atol=1e-5)
     check_tenerife(a)
     modes, gap = joint(rows, a)
-    close([modes[0, 3], gap], [92.029, 78.107], atol=0.01)
+    close([modes[0, 3], gap], [92.029, 77.196], atol=0.01)
     allrows = rows + campaigns(a)
     for inflation in [1.0, 1.5]:
         misses, quant = residual_null(allrows, modes[0], inflate=inflation)
@@ -233,7 +256,11 @@ def ground_checks(rows):
     duo = beating(allrows)
     print("two sinusoids", duo)
     close(duo[1], 260.33, atol=0.02)
-    phases = np.array([harmonic_check(data(k)) for k in KEYS])
+    checks = [harmonic_check(data(k), curve=a) for k in KEYS]
+    phases, offsets = map(np.array, zip(*checks))
+    contrasts = wrap(offsets[:, 2] - offsets[:, 1])
+    print("Removing non-65th TESS structure from LCO, phases and Jan-Mar changes", offsets, contrasts)
+    close(contrasts, [-.0882, -.1034, .0273, -.0392, -.0987], atol=.0002)
     delta = wrap(phases[:, 1] - phases[:, 0])
     print("65th wave alone / with 1–130, changes in cycles", phases, delta)
     close(delta, [.00044, .01134, -.00090, -.01190, .00326], atol=.00001)

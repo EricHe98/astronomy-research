@@ -163,6 +163,37 @@ def campaigns(curve):
     return result
 
 
+def constant_lag(space, ground):
+    """One frequency and two independent phases. Refine all three jointly."""
+    grid = np.linspace(-.05, .05, 4097)
+    angle = np.arange(128) / 128
+    rows = space + ground
+    err = np.array([r["err"] for r in rows])
+    group = np.arange(len(rows)) >= len(space)
+    z = stack(rows, grid) / err[:, None]
+    power = np.array([sum(np.maximum(0, (x[:, None] * np.exp(-1j*TAU*angle)).real)**2
+                          for x in z[group == k]) for k in (0, 1)])
+    scores = power.max(2).sum(0)
+    peaks = find_peaks(np.r_[-1, scores, -1])[0] - 1
+
+    def loss(x):
+        phase = np.where(group, x[2], x[1])
+        v = stack(rows, [x[0]/1e4])[:, 0] * np.exp(-1j*TAU*phase) / err
+        return -np.sum(np.maximum(0, v.real)**2)
+
+    trials = []
+    for i in peaks[np.argsort(-scores[peaks])][:32]:
+        start = np.r_[grid[i]*1e4, angle[power[:, i].argmax(1)]]
+        trial = minimize(loss, start, method="Nelder-Mead",
+                         bounds=[(-500, 500), (None, None), (None, None)],
+                         options={"xatol": 1e-8,
+                                  "initial_simplex": start + np.r_[np.zeros((1, 3)),
+                                                                    np.diag([.06, .01, .01])]})
+        assert trial.success
+        trials.append([-trial.fun, F + trial.x[0]/1e4, *wrap(trial.x[1:])])
+    return max(trials)
+
+
 def joint(rows, curve):
     from ground import fit
 
@@ -170,8 +201,8 @@ def joint(rows, curve):
     allrows = rows + obs
     modes, (_, free, _gain) = refined(allrows)
     # Extra freedom for a constant passband delay. No absolute time tie.
-    separate = refined(rows)[1][-1] + refined(obs)[1][-1]
-    print("Joint, free phases, split passbands", modes[:3], free.max(), separate.max())
+    separate = constant_lag(rows, obs)
+    print("Joint, free phases, split passbands", modes[:3], free.max(), separate)
     best = modes[0]
     for r in obs:
         k = -1 - r["k"]
@@ -183,7 +214,7 @@ def joint(rows, curve):
             "error",
             r["err"] * 1000,
         )
-    return modes, free.max() - separate.max()
+    return modes, free.max() - separate[0]
 
 
 def beating(rows):

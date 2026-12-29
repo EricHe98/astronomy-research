@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Circle, Ellipse
 
-from aliases import KEYS, RIVALS, beating, campaigns, refined
+from aliases import KEYS, RIVALS, beating, campaigns, constant_lag, refined
 from clock import TAU, F, block, clean, unit, wrap
 from ground import fit, reduce
 from predict import data, sector
@@ -107,7 +107,7 @@ def draw():
     fig.text(
         0.06,
         0.899,
-        "The 23-minute signal persists, but its dips move",
+        "The 23-minute signal persists but shifts in phase",
         size=23,
         weight="bold",
     )
@@ -264,9 +264,9 @@ def draw():
     g = campaigns(curve)
     allrows = rows + g
     modes, (_, free, _) = refined(allrows)
-    split = refined(rows)[1][2] + refined(g)[1][2]
+    split = constant_lag(rows, g)[0]
     pair = beating(allrows)[1]
-    val = np.array([modes[0, 3], max(free) - max(split), max(free) - pair, 0.0])
+    val = np.array([modes[0, 3], max(free) - split, max(free) - pair, 0.0])
     names = [
         "One clock, changing amplitude",
         "One clock + constant colour lag",

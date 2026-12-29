@@ -23,7 +23,7 @@ FILE = {
 STAGES = {"bench": [14, 15, 19], "early": [9, 36], "later": [63, 90], "final": [100]}
 
 
-def get(sector, fast=False):
+def get(sector, fast=False, background=False):
     assert not fast or sector in [36, 63, 90, 100]
     tic = BENCH if sector in STAGES["bench"] else TARGET
     t = f"{tic:016d}"
@@ -64,6 +64,11 @@ def get(sector, fast=False):
                 ]
             ]
         )
+        if background:
+            ok = (a[:, 8] == 0) & np.all(np.isfinite(a[:, :3]), axis=1) & (a[:, 2] > 0)
+            err = x["SAP_BKG_ERR"].astype(float)
+            assert np.all(np.isfinite(err[ok]) & (err[ok] > 0))
+            return err[ok], hashlib.sha256(err.astype("<f8").tobytes()).hexdigest()
         meta = np.array([h1[k] for k in ["TIMEDEL", "CROWDSAP", "FLFRCSAP"]])
     return a, meta, hashlib.sha256(a.astype("<f8").tobytes()).hexdigest()
 
@@ -92,13 +97,19 @@ def checks():
     import pandas as pd
     from astropy.time import Time
 
-    from clock import measure
+    from clock import measure, block
+    from predict import data
 
     out = {}
-    for k in [36, 63, 90, 100]:
+    for k in [9, 36, 63, 90, 100]:
+        out[f"skyerr{k}"], out[f"skysha{k}"] = get(k, background=True)
+        if k == 9:
+            continue
+        cycles = block(measure(data(k))[0])
         a, m, h = get(k, True)
         use = reduce(a, k)
-        t, c, w, s = measure(use, dt=m[0])
+        t, c, w, s = measure(use, dt=m[0], cycles=cycles)
+        np.testing.assert_array_equal(block(t), cycles)
         out["fast" + str(k)] = np.column_stack([t, c, w, s])
         out["sha" + str(k)] = h
         out["used" + str(k)] = [len(a), len(use)]
