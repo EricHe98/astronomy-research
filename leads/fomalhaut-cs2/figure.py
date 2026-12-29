@@ -68,14 +68,14 @@ def draw():
     f.text(
         0.052,
         0.951,
-        "Fomalhaut’s second dust cloud probably moved north",
+        "Fomalhaut cs2  /  A suggestive spot, uncertain motion",
         fontsize=23,
         weight="bold",
     )
     f.text(
         0.053,
         0.914,
-        "Both Webb views peak near the predicted position. The August Hubble check fell short on its own.",
+        "Both Webb views peak at the prediction when combined. Neither half of the exposures gives a standout signal.",
         fontsize=13,
         color=slate,
     )
@@ -125,7 +125,9 @@ def draw():
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(True, color="#dfe5e9", lw=0.7)
         ax.set_axisbelow(True)
-    bl.set_title("E   How far did the source travel?", loc="left", pad=11, fontsize=13)
+    bl.set_title(
+        "E   If the two spots are the same object", loc="left", pad=11, fontsize=13
+    )
     t = np.linspace(0, (60895 - 60206) / 365.25, 101)
     u = t * 365.25 / 357.7
     pred = 110 * u
@@ -144,7 +146,7 @@ def draw():
     for epoch, val, sym, col, er, fill in [
         (60206, sol["old"][1], "o", ink, 25, True),
         (60563.7, 8525, "s", slate, 22, False),
-        (60869, sol["new"][1], "D", teal, 30, True),
+        (60869, sol["new"][1], "D", teal, 30, False),
         (60894.6, search(d["test"], H25)["peak"][1], "o", ink, 42, False),
     ]:
         bl.errorbar(
@@ -162,7 +164,7 @@ def draw():
     bl.set(xlim=(-0.1, 2.04), ylim=(-43, 282), ylabel="North of 2023 reference (mas)")
     bl.legend(loc="upper left", fontsize=9, frameon=False)
     br.set_title(
-        "F   Does the signal survive both angles?", loc="left", pad=11, fontsize=13
+        "F   Does the signal survive a split?", loc="left", pad=11, fontsize=13
     )
     br.scatter(
         *controls,
@@ -183,9 +185,25 @@ def draw():
         c=teal,
         edgecolor="white",
         lw=0.55,
-        label="Cloud candidate",
+        label="All five offsets",
         zorder=5,
     )
+    for q, mark, label in zip(
+        d["disjoint"],
+        ["s", "^", "v"],
+        ["No opposite view", "Odd offsets", "Even offsets"],
+        strict=True,
+    ):
+        br.scatter(
+            *q[:, 175, 185],
+            marker=mark,
+            c="#7b3387",
+            edgecolor="white",
+            lw=0.75,
+            s=72,
+            label=label,
+            zorder=5,
+        )
     threshold = rolls[:, 175, 185].min()
     br.axhline(threshold, lw=1, color=teal, ls=":")
     br.axvline(threshold, lw=1, color=teal, ls=":")
@@ -195,11 +213,18 @@ def draw():
         xlabel="Webb roll 1 score",
         ylabel="Webb roll 2 score",
     )
-    br.legend(fontsize=9, loc="upper left", frameon=False)
+    br.legend(
+        fontsize=8.0,
+        loc="upper left",
+        frameon=False,
+        ncol=2,
+        handletextpad=0.3,
+        columnspacing=0.8,
+    )
     f.text(
         0.053,
         0.035,
-        "Open points are tentative. Shading propagates the published position errors. Scores are empirical, with ±4 caps per Webb channel.",
+        "Open points are tentative. Shading propagates position errors. In F, grey dots use all offsets. Purple symbols show alternative reductions.",
         color=slate,
         fontsize=9.7,
     )

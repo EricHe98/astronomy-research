@@ -17,9 +17,12 @@ def read(root=Path(".")):
     return maps, json.loads((root / "audit.json").read_text(encoding="utf8"))
 
 
-def contest(a, f=W25):
+def contest(a, f=W25, matched=False):
     # Coordinates relative to the exact forecast, not to a rounded absolute cell.
     x, y = sites(CS - f, np.zeros(2), 30).T
+    if matched:
+        keep = np.isfinite(a[175 + y, 185 + x])
+        x, y = x[keep], y[keep]
     c = a[175 + y, 185 + x]
     u, v = np.mgrid[-159:157:11, -165:65:17]
     use = u**2 + v**2 >= 23**2
@@ -145,8 +148,75 @@ def motion(d):
     }
 
 
+def subtraction_audit(d, book):
+    """Same search footprint and controls across all reductions, no re-centering the injections."""
+    full = combined(d["web"])[1]
+    split = d["disjoint"]
+    z = np.vstack([full[None], split.min(1)])
+    # Enforce identical coverage in the four maps for target AND controls.
+    z[:, ~np.isfinite(z).all(0)] = np.nan
+    results = [contest(row, matched=True) for row in z]
+    print("Common support, full / unpaired / odd / even", results)
+    assert all(r["area"] == 135 and r["total"] == 64 for r in results)
+    np.testing.assert_array_equal([r["exceed"] for r in results], [0, 43, 30, 44])
+    np.testing.assert_allclose(z[:, 175, 185], [4.142, 0.262, 1.235, 1.071], atol=0.001)
+    raw = np.clip(d["channel"], -4, 4).reshape(3, 4, 2).sum(1) / 2
+    np.testing.assert_allclose(raw, split[:, :, 175, 185], atol=0.001)
+    flux = np.repeat([0.29, 0.15, 0.097, 0.075], 2)
+    throughput = np.nanmedian(d["increment"] / flux[None, :, None], axis=2)
+    weak = d["checks"].min(1)
+    base = combined(d["fake"])[1][:, 3, 3]
+    common = np.isfinite(weak).all(0) & np.isfinite(base)
+    strong = common & (base >= full[175, 185])
+    below = weak <= z[1:, 175, 185, None]
+    print(
+        "Injected flux fractions",
+        throughput,
+        "all valid / strong",
+        common.sum(),
+        strong.sum(),
+    )
+    print(
+        "Strong implant medians / counts as weak",
+        np.median(weak[:, strong], axis=1),
+        below[:, strong].sum(1),
+    )
+    assert (
+        common.sum(),
+        strong.sum(),
+        below[:, common].all(0).sum(),
+        below[:, strong].all(0).sum(),
+    ) == (113, 76, 5, 0)
+    np.testing.assert_array_equal(below[:, strong].sum(1), [1, 2, 3])
+    np.testing.assert_allclose(
+        np.median(weak[:, strong], axis=1), [2.579, 2.787, 2.971], atol=0.001
+    )
+    assert len(book["quality"]) == 40
+    flags = d["dq"].astype(int)
+    assert flags.shape == (8, 5, 2, 7, 7)
+    bits = [np.count_nonzero(flags & n) for n in [1, 2, 4]]
+    assert bits == [40, 980, 128] and np.all(flags[:2] & 2)
+    trimmed = d["jump"][:, 1] / d["noise"][:8]
+    print(
+        "DQ counts DNU, saturation, jump", bits, "jump omission at fixed noise", trimmed
+    )
+    np.testing.assert_allclose(
+        trimmed,
+        [3.195, 3.040, 1.470, 3.057, 2.336, np.nan, 3.143, np.nan],
+        atol=0.001,
+        equal_nan=True,
+    )
+    red = np.clip(d["web"][2:8], -4, 4)
+    q = contest(np.minimum(red[::2].sum(0), red[1::2].sum(0)) / np.sqrt(3))
+    print("Without F090W", q)
+    assert (q["total"], q["exceed"]) == (168, 0) and np.isclose(
+        q["fixed"], 2.932, atol=0.001
+    )
+
+
 def replay(d, b):
     assert len(b["inputs"]) == 316
+    subtraction_audit(d, b)
     for g, loc in [("cs1", CS1), ("discovery", CS), ("test", CS)]:
         im = d[g]
         q = search(im, H25 if g == "test" else loc)
@@ -230,7 +300,7 @@ def replay(d, b):
         x, y = (pos - W25) / 30
         print(k, pos, map_coordinates(joint, [[y + 175], [x + 185]], order=1)[0])
     print(
-        "PASS — Hubble missed the primary cutoff. Both Webb rolls support the candidate."
+        "PASS — Hubble missed its cutoff. Webb weakens on disjoint exposures. Motion remains inconclusive."
     )
 
 
@@ -243,6 +313,7 @@ if __name__ == "__main__":
         # Refuse silent input changes even if the headline test still passes.
         saved, ref = read()
         assert b["inputs"] == ref["inputs"], "Different upstream product or range"
+        assert b["quality"] == ref["quality"], "Different DQ ranges"
         for k, info in ref["mosaic"].items():
             assert b["mosaic"][k]["sha256_science"] == info["sha256_science"]
         assert d.keys() == saved.keys()

@@ -36,7 +36,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 | [WD 0816−310](investigations/magnetic-scars/README.md) | Gaia DR4 extracted the 8.90-day frequency. Bagnulo et al. found a metal scar. | The **established** light cycle repeats in both halves and fits the published iron and magnetic measurements. | **Probable** spin. Two similar regions could hide a longer turn. Priority unresolved. |
 | [Southern fading white dwarfs](investigations/southern-debris/README.md) | Devine (2026) reported J2352−5459 as a southern episodic dipper. | SkyMapper, DECam, eROSITA, SPHEREx, and Gaia detectors characterize J2352−5459 as **Probable** debris, with J0954−4540 and J0646−7107 as provisionally novel southern leads. | No spectrum exists during a fade, and low-luminosity binaries or crowding could still explain the weaker two. |
-| [Fomalhaut’s second dust cloud](investigations/fomalhaut-cs2/README.md) | Kalas et al. found cs2 in 2023 with a tentative 2024 position. | Both Webb angles peak at the July 2025 prediction across four filters. The implied northward shift is 1.5 ± 0.3 au. | **Probable** motion. The Webb method was refined after inspection, the primary Hubble test fell short and the orbit is **inconclusive**. |
 
 ### Leads awaiting telescope follow-up
 
@@ -44,6 +43,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 |---|---|---|
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
+| [Fomalhaut cs2 · Webb lead](leads/fomalhaut-cs2/README.md) | **Suggestive** spot at the predicted position. Neither half of the Webb exposures reproduces its strength. This reuses the [original search](https://github.com/EricHe98/astronomy-research/pull/65). | A deeper, independently reduced image could distinguish northward motion from light at the original location. |
 
 ### Negative results and retired studies
 

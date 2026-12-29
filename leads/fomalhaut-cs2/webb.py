@@ -207,3 +207,39 @@ def window(j):
         np.savez(f, a=a, xy=xy, m=m, shifts=s, anchor=ref)
     with np.load(f) as h:
         return h["a"], h["xy"], h["m"]
+
+
+def quality():
+    """DQ on both sets of native 7x7 fit footprints, including the opposite roll."""
+    from inject import JS
+
+    hashes = {}
+    flags = []
+    # One range per calibrated file spanning DQ header + first 106 detector rows.
+    span = ((2048**2 * 4 + 2879) // 2880) * 2880
+    y, x = np.mgrid[-3:4, -3:4]
+    for j in JS[:8]:
+        sibling = j + 1 if j % 2 else j - 1
+        xy = np.rint(np.stack([window(j)[1], window(sibling)[1]])).astype(int)
+        group = []
+        for k in range(1, 6):
+            name = calname(j, k)
+            offset = calh(name)[2] + 2 * span + 2880
+            n = 2880 + 106 * 8192
+            raw = chunk(name, offset, n)
+            h = fits.Header.fromstring(raw[:2880])
+            assert h["EXTNAME"] == "DQ" and h["BZERO"] == 2**31 and h["BSCALE"] == 1
+            assert (
+                h["NAXIS1"] == h["NAXIS2"] == 2048
+                and h["BITPIX"] == 32
+                and len(h.tostring()) == 2880
+            )
+            hashes[f"{name}.{offset}-{n}.bin"] = hashlib.sha256(raw).hexdigest()
+            dq = np.frombuffer(raw, dtype=">u4", offset=2880).reshape(
+                106, 2048
+            ) ^ np.uint32(2**31)
+            u, v = xy[:, k - 1, :, None, None].transpose(1, 0, 2, 3)
+            assert (v >= 3).all() and (v + 3 < 106).all()
+            group.append(dq[v + y, 1300 + u + x])
+        flags.append(group)
+    return np.asarray(flags), hashes

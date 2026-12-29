@@ -97,9 +97,9 @@ def sw(j, n=3, pair=True, reg=0.01):
     return v, err, m, miss.sum(axis=1).reshape(xx.shape), ok.reshape(xx.shape)
 
 
-def cross(j, spread=1.0, omit=None, provider=window):
+def cross(j, spread=1.0, omit=None, provider=window, pair=True):
     # Exclude a 16-column guard around each blind 40-column stripe.
-    X, ok, miss, psf, m, xx, _yy = modelset(j, wide=True, provider=provider)
+    X, ok, miss, psf, m, xx, _yy = modelset(j, wide=True, provider=provider, pair=pair)
     s = [0.99, 0.89, 0.75, 0.65][(min(j, 8) - 1) // 2]
     f = psf(s * spread)
     if omit is not None:
@@ -163,3 +163,66 @@ def stability(j):
             )[0]
         )
     return result
+
+
+def jump_sensitivity(flags):
+    """Change only the fixed-position fit. The high-pass maps and training stay fixed."""
+    from inject import JS
+
+    values = []
+    for j, f, g in zip(JS[:8], flags, flags[np.arange(8) ^ 1], strict=True):
+        X, ok, miss, psf, _, xx, yy = modelset(j, wide=True)
+        x = xx.ravel()
+        train = ok & (((x + 20) % 160) >= 56) & (((x + 20) % 160) < 144)
+        target = ((xx == 0) & (yy == 0)).ravel()
+        q = np.stack([f[:, 0], g[:, 1]]).ravel()
+        assert not np.any((q & 1 != 0) & ~miss[target].ravel())
+        masked = miss[target] | ((q & 5) != 0)
+        sig = [0.99, 0.89, 0.75, 0.65][(j - 1) // 2]
+        flux = solve(X[target], None, masked, psf(sig), train=X[train])[0]
+        values.append([masked.sum(), flux])
+    return np.asarray(values)
+
+
+def split_profiles():
+    """Retrospective tests with independent photon sets, including injected stars."""
+    from inject import JS, implant, places
+
+    ix, iy = np.rint(places().T / 30).astype(int)
+    ix, iy = ix + 185, iy + 175
+    out, forced, fake, increment = [], [], [], []
+    for reference, take in (
+        (False, slice(None)),
+        (True, slice(0, None, 2)),
+        (True, slice(1, None, 2)),
+    ):
+        z, stars, added = [], [], []
+        for j in JS[:8]:
+
+            def measure(provider):
+                def subset(k):
+                    a, xy, m = provider(k)
+                    return a[take], xy[take], m
+
+                return field(j, *cross(j, provider=subset, pair=reference))[:2]
+
+            score, raw = measure(window)
+            injected, flux = measure(implant)
+            z.append(score)
+            stars.append(injected[iy, ix])
+            added.append(flux[iy, ix] - raw[iy, ix])
+
+        def angles(a):
+            b = np.clip(a, -4, 4)
+            return np.stack([b[::2].sum(0), b[1::2].sum(0)]) / 2
+
+        out.append(angles(z))
+        fake.append(angles(stars))
+        forced.append(np.asarray(z)[:, 175, 185])
+        increment.append(added)
+    return dict(
+        disjoint=np.array(out, dtype="f2"),
+        checks=np.array(fake, dtype="f4"),
+        channel=forced,
+        increment=np.array(increment, dtype="f4"),
+    )

@@ -9,7 +9,7 @@ import numpy as np
 import f200
 import stis
 import webb
-from differential import cross, field, stability, sw
+from differential import cross, field, stability, sw, jump_sensitivity, split_profiles
 from inject import JS, places, transfer
 from obtain import SETS, C, fetch, ids
 from positions import H25, trials
@@ -221,6 +221,9 @@ def run(dest):
     out, book = {}, {}
     hubble(out, book)
     nir(out, book)
+    out["dq"], book["quality"] = webb.quality()
+    out["jump"] = jump_sensitivity(out["dq"])
+    out.update(split_profiles())
     book["inputs"] = provenance()
     dest.mkdir(exist_ok=True, parents=True)
     np.savez_compressed(dest / "maps.npz", **out)

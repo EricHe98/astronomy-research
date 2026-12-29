@@ -1,14 +1,14 @@
-# Fomalhaut’s second dust cloud probably moved north
+# Fomalhaut cs2 · Suggestive Webb counterpart, motion inconclusive
 
-**Probable counterpart and motion.** A faint spot first seen beside Fomalhaut in 2023 appears in Webb images nearly two years later, about **1.5 ± 0.3 Earth–Sun distances** farther north on the sky. The light may be debris from a collision between bodies too small to see individually. How long such debris stays visible matters for turning two sightings into a collision rate. We can test the path much better than the cause.
+A faint spot appeared near Fomalhaut in 2023. Two years later, **both Webb views peak where the spot was expected to move**, but the signal depends on how we subtract the glare. In the strongest reduction, each view helps clean the other. Split the exposures into two groups that share no images and neither group recovers a standout spot. This is a lead for another observation.
 
-[Kalas et al.](https://doi.org/10.1126/science.adu6266) discovered the second source, **cs2**, with Hubble and reported a tentative second position in 2024. From those positions we wrote down where to look **before** opening the 2025 images. Webb took two views at different angles. Combining four colors, the brightest spot in the search lands on the predicted grid cell in both. A detector blemish would have to follow the rotating sky. We can also recover a fainter spot nearby in later Hubble data.
+[Kalas et al.](https://doi.org/10.1126/science.adu6266) discovered the spot, **cs2**, with Hubble and reported a tentative second position in 2024. It could be debris from a collision. How long such debris stays visible matters for estimating how often collisions happen. **If Webb saw the same object**, it moved about 1.5 ± 0.3 Earth–Sun distances north in projection. That error assumes a real compact source and omits the possibility that glare produced the peak.
 
-**The original Hubble test fell short.** Eleven of 654 comparison regions did as well. Webb’s most persuasive check, requiring the spot to stand out at *both* angles, was devised after inspection. The angles share a subtraction method and neither extra Webb program confirmed the source. These limitations keep the identification at **probable**. The orbit and the collision interpretation are **inconclusive**. The observing teams had explicitly planned this follow-up. Priority for a published later position remains unresolved.
+**What was independent?** The trajectory follows the published positions. Our branch recorded the search area before this reduction. The [earlier study in #65](https://github.com/EricHe98/astronomy-research/pull/65) had already examined the same 2025 observations. Its fixed Hubble and Webb mosaic tests failed. Our Hubble test also fell short (11/654 comparison searches as high) and extra Webb programs did not confirm the source. The strongest Webb statistic came after inspecting the images. The orbit and the collision interpretation remain **inconclusive**. The observing teams planned this follow-up and priority for a later position remains unresolved.
 
 ![Hubble shows the original spot below the predicted circle. Both Webb views peak at the prediction and the weaker Hubble follow-up peaks nearby. The motion plot compares a circular orbit, the published trend and no motion. A large spurious signal stands out at only one Webb angle.](cloud.png)
 
-*The same patch of sky at the same scale in A–D. Color measures local contrast, not brightness or Gaussian significance. In E, the square is the published tentative position. The open circle is our weak Hubble result. Only the filled points set our velocity. The shaded band propagates the published errors. In F each grey point maximizes the weaker angle in a different comparison region. The orange cross instead maximizes the sum.*
+*The same patch of sky at the same scale in A–D. Color measures local contrast, not brightness or Gaussian significance. In E, the square is the published tentative position. The open circle is our weak Hubble result. Only the 2023 discovery and tentative Webb diamond set the conditional velocity. The shaded band propagates the published errors. In F each grey point maximizes the weaker angle in a different comparison region. The orange cross maximizes the sum. The triangles and square show the same predicted position after changing the subtraction.*
 
 ## What changed
 
@@ -47,6 +47,23 @@ Offsets are east and north of the star in milliarcseconds (mas). One mas is 0.00
 
 The uncapped search is vulnerable to single bad samples. Capping changes no channel at the prediction. One strong diffraction feature still beats the sum. No other position among 67,097 fully covered cells beats the weaker-angle score, but neighboring cells are correlated. The finite comparison floor is 1/168. **This retrospective ranking cannot supply a false-alarm probability** for the several reductions tried. Simple image differences were much less convincing. The additional F200W forecasts [all failed](JOURNAL.md#independent-f200w-checks).
 
+### Does the signal survive without shared exposures?
+
+We repeated the four-filter search three ways. First we fit each camera angle without using the other to subtract glare. Then we restored that subtraction but used only exposures 1, 3, 5 or only 2, 4 at both angles. These small telescope offsets are called dithers. The groups fit separate science exposures but share the field-star registration, instrument and sky.
+
+| Retrospective reduction | Weaker angle at forecast | Best nearby | Comparisons as high as best | Median injected flux recovered across channels |
+|---|---:|---:|---:|---:|
+| All five, opposite angle as reference | 4.14 | 4.14 | 0/64 | 68–80% |
+| All five, no opposite reference | 0.26 | 1.25 | 43/64 | 60–80% |
+| Dithers 1, 3, 5 | 1.24 | 1.41 | 30/64 | 61–80% |
+| Dithers 2, 4 | 1.07 | 1.24 | 44/64 | 65–81% |
+
+All four rows use the same 135 covered cells and 64 complete comparison regions. Fewer images mean lower sensitivity. To check how much that matters, we inserted a measured star at 125 other positions before subtraction. Of 113 sites with all four measurements, 76 had a full-data score at least as high as the candidate. **None of those 76 fell as low as the candidate in all three checks.** This makes a compact-source explanation less secure. It is a retrospective stress test of one brightness and profile, without a calibrated probability for a real extended cloud.
+
+Every 0.90 µm sample in the fit has a saturation flag. [Earlier unsaturated reads can still yield a rate](https://jwst-pipeline.readthedocs.io/en/latest/jwst/ramp_fitting/description.html). Dropping that filter entirely gives a weaker-angle score of 2.93 at the forecast and 3.31 nearby, still above all 168 eligible searches. The shortest band alone cannot account for the full result.
+
+### Conditional flux estimates
+
 | July 2025 filter | Angle 1 / 2 at the forecast (µJy) | Mean ± working error (µJy) | Uncapped comparison count |
 |---|---:|---:|---:|
 | F090W | 0.272 / 0.354 | 0.313 ± 0.096 | 9/179 |
@@ -58,11 +75,11 @@ These forced estimates use the response to an actual field star inserted at 125 
 
 ## What could overturn this
 
-1. **A residual from the star.** The strongest objection is the freedom to choose the Webb subtraction after inspection. The published trajectory predicted the peak and changing the camera angle moved it on the detector. Still, both angles share background information. An independent extraction that loses the peak or finds repeated two-angle artifacts would demote the identification.
+1. **A residual from the star.** The strongest objection is the freedom to choose the Webb subtraction after inspection. The published trajectory predicted the peak and changing the camera angle moved it on the detector. Still, both angles share background information. The split tests above are why we lowered the identification from probable to suggestive.
 2. **A registration error.** We allow 25 mas per Hubble coordinate and 30 mas for Webb, including a single field reference and the extrapolated position of Fomalhaut outside the Webb chip. With 50 mas per epoch a fixed source would be only 2.75 combined errors away. The error budget is conditional on measuring the same knot of light in both bands.
 3. **A different trajectory.** Re-anchoring each path to our 2023 position gives the following geometric distances from Webb in units of 39 mas. A distant stationary background source misses by 18.7, a source fixed relative to the star by 5.0, the best outward straight radial track by 3.9 and the opposite circular direction by 8.6. The published slope misses by 0.81 and a northward circular belt orbit by **1.46**. These are distances, without orbital prior weights or a penalty for uncertain model parameters. The belt itself is [mildly eccentric](https://arxiv.org/abs/2509.02884). We cannot reject belt-like motion.
 
-A later position matters more than a more elaborate fit to this arc. At MJD 61242 (21 July 2026), straight continuation predicts (−9591, +8726) ± 49 mas per axis versus (−9618, +8641) for the circular comparison. The 85 mas north difference alone would still fall short of a decisive orbital test. [Hubble 17766](https://www.stsci.edu/hst-program-info/download/hst/pdf/17766/) covered this period and was exclusive at the archive check. We have not inspected its images.
+A deeper image could decide this. Light farther north in separately reduced visits would support motion. A spot at the original position alone would challenge it. A blank field could reflect fading or glare, so recovery tests at the relevant flux are essential. At MJD 61242 (21 July 2026), straight continuation predicts (−9591, +8726) ± 49 mas per axis versus (−9618, +8641) for the circular comparison. The 85 mas north difference alone would still fall short of a decisive orbital test. [Hubble 17766](https://www.stsci.edu/hst-program-info/download/hst/pdf/17766/) covered this period and was exclusive at the archive check. We have not inspected those images. Keep the [earlier optical forecast](https://github.com/EricHe98/astronomy-research/blob/e0cd5025032cbb89f8dcd72013d183376de6e765/leads/fomalhaut-cloud/JOURNAL.md#prospective-check-for-go-17766) at (−9652, +8678) mas for MJD 61244.28 as a separate test. Score both forecasts before searching nearby.
 
 [Research record and priority checks](JOURNAL.md) · [Offline replay and archive provenance](REPRODUCE.md)
 
