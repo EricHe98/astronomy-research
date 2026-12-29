@@ -1,5 +1,23 @@
 # Reproduce J0952−3827
 
+## Quick offline check
+
+From the public repository root, use Python 3.12 with NumPy and SciPy installed. The second command makes an optional diagnostic chart and also needs Matplotlib. Choose a fresh output path.
+
+```sh
+cd investigations/gaia-j0952
+python3 verify.py
+python3 verify.py --figure /tmp/j0952-check.png
+```
+
+Tested with Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2. Keep Python assertions enabled. The chart shows the Gaia arrival times against two clocks and the 80 La Silla exposures against the prediction. It is separate from the illustrated report.
+
+* [The verifier](verify.py) checks the frozen prediction digest. It reads [reduced Gaia measurements](readings.npz) in visit and detector order. Arrays give TDB seconds from JD 2459000.5 (`t`), fractional loss before clipping (`loss`), adopted fractional uncertainty (`err`), zero-based visit index (`visit`) and detector 1–9 (`af`). Star-level inputs match the canonical ESA table hash in [evidence.json](evidence.json). Run `python3 verify.py --archive` with the full dependencies to fetch or reuse that table and compare each array, or `python3 verify.py --export /tmp/j0952-rows.npz` to regenerate the bundle. Those two options require data access.
+* The offline path rescores the four fitted Gaussian clocks, fits the 14 assigned centers and predicts the 2010 epoch. It calculates the ten RATS exposures from their timestamps before comparing their brightnesses, refits the amplitude and deletes 16-minute blocks. It reconstructs log flux and its error from the DECam figure data and refits each filter baseline with and without the busiest night. It also checks the conditional chirp masses and all 44 nominal and joint barycentric centers and timing uncertainties.
+* The replay starts from reduced data, the model solutions and assigned cycles. It does not repeat the blind search, image validation, comparison-star extraction, full alias integration, atmospheric fits, telescope-specific UTC conversions or the third-body search. The following archive workflow covers those stages.
+
+## Full archive setup
+
 Run from this directory in a clean Python 3.12 environment with internet access. Public requests need no keys. Use `python -m pip install -r requirements.txt` and set `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1. Keep Python assertions enabled. Versions are those used in the analysis. A fresh checkout is the safest way to rule out old intermediate results.
 
 ## Rebuild the candidate

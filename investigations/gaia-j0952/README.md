@@ -8,6 +8,8 @@ J0952−3827 loses about 40% of its light for roughly 17 seconds every 381.86 se
 
 **The leading interpretation is conditional.** Two compact white dwarfs could orbit every 12.73 minutes and eclipse each other in turn. If gravitational radiation alone drives the change, their chirp mass would be 0.442 ± 0.013 M☉. A 6.36-minute binary with a distant third star can also fit the timings. Quiet accretion and magnetic variability remain possible. Fast southern photometry and spectroscopy in early 2027 could distinguish these explanations.
 
+[Check the evidence offline](REPRODUCE.md#quick-offline-check). One command tests the 1,082 Gaia readings, the timing curve, which 2010 photographs should have been faint, and the observing windows. It needs no archive account.
+
 ## 1. Introduction
 
 White dwarfs are the dense remains of Sun-like stars. Each one packs roughly half the Sun's mass into a ball about the size of Earth. When two of them orbit each other in minutes (a "compact binary system"), they emit strong gravitational waves which are of scientific interest.
@@ -221,6 +223,10 @@ How many *readings* fell within 10 seconds of a fitted midpoint? Uniform samplin
 | Adopted | 0.37 |
 
 Fourteen Gaia centres give 22.87 s RMS for a line and 1.46 s for a quadratic, whose derivative is −7.35 × 10⁻¹² s/s. Robust Gaussian alias costs are 881 for the changing clock, 1,051 for the next spacing and 1,124 for the strongest steady rival. Those costs aren't detection probabilities.
+
+**A simpler way to check the timing.** Fit just those 14 Gaia times, then work backward to La Silla. The curve predicts the 2010 dip within **5 seconds**. Its formal extrapolation error alone is about 10 seconds. This retrospective check keeps the assigned cycle counts. A straight line misses by 37 seconds even after allowing it to slip by a full cycle, but its prediction also changes substantially when groups of Gaia visits are omitted. The full light curves carry more information.
+
+**Is there a shallower dip halfway between the deep ones?** The search also allowed a pulse every 190.93 seconds with alternating depths. Only every other pulse was deep. In a separate fixed-time test the intervening loss is **1.7 ± 1.9%** in Gaia. The La Silla exposures are also consistent with zero. This does not settle the orbital period. A cool companion could disappear behind the brighter star with little effect on the combined light.
 
 ### Table B2. RATS twice-log predictive likelihoods
 
