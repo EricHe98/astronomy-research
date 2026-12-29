@@ -1,0 +1,770 @@
+{
+ "4060978306741619968": {
+  "asassn": {
+   "cone": 13,
+   "target_sep": 0.010661528009754758,
+   "used": [
+    {
+     "n": 3979,
+     "sep": 0.010661528009754758,
+     "star_id": 66453199,
+     "target": true
+    },
+    {
+     "n": 3986,
+     "sep": 4.740995297167425,
+     "star_id": 66453202,
+     "target": false
+    },
+    {
+     "n": 3988,
+     "sep": 8.489639096863863,
+     "star_id": 66453201,
+     "target": false
+    },
+    {
+     "n": 3971,
+     "sep": 23.54081387472741,
+     "star_id": 66453200,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+265.0534703610994+-26.739380965789483+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "4089296950179444864": {
+  "asassn": {
+   "cone": 40,
+   "target_sep": 0.016126000395497452,
+   "used": [
+    {
+     "n": 7492,
+     "sep": 0.016126000395497452,
+     "star_id": 70145305,
+     "target": true
+    },
+    {
+     "n": 7463,
+     "sep": 6.249512032552466,
+     "star_id": 70145304,
+     "target": false
+    },
+    {
+     "n": 7491,
+     "sep": 11.045230203376743,
+     "star_id": 70145306,
+     "target": false
+    },
+    {
+     "n": 7474,
+     "sep": 13.817925327374107,
+     "star_id": 70145307,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "4091282148480443648": {
+  "asassn": {
+   "cone": 7,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 3838,
+     "sep": 12.265249849902382,
+     "star_id": 70602890,
+     "target": false
+    },
+    {
+     "n": 3830,
+     "sep": 22.360317811299197,
+     "star_id": 70602891,
+     "target": false
+    },
+    {
+     "n": 3840,
+     "sep": 22.439154418741648,
+     "star_id": 70602892,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+275.22431607729015+-20.80343195753591+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "4095675285854761472": {
+  "asassn": {
+   "cone": 36,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 3844,
+     "sep": 8.838978010511125,
+     "star_id": 71189336,
+     "target": false
+    },
+    {
+     "n": 3847,
+     "sep": 10.260912371207716,
+     "star_id": 71189335,
+     "target": false
+    },
+    {
+     "n": 3840,
+     "sep": 12.808549992919163,
+     "star_id": 71190357,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+273.30030392010633+-18.335474528574878+0.016666666666666666&FORMAT="
+  }
+ },
+ "4096653198454533888": {
+  "asassn": {
+   "cone": 23,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 3955,
+     "sep": 14.43638540021678,
+     "star_id": 71296404,
+     "target": false
+    },
+    {
+     "n": 3954,
+     "sep": 19.085704369214568,
+     "star_id": 71296405,
+     "target": false
+    },
+    {
+     "n": 3958,
+     "sep": 22.116122807330413,
+     "star_id": 71296407,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+277.29692682892886+-17.45365434678516+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "4107592338352252544": {
+  "asassn": {
+   "cone": 27,
+   "target_sep": 0.010491950367361119,
+   "used": [
+    {
+     "n": 3968,
+     "sep": 0.010491950367361119,
+     "star_id": 72716737,
+     "target": true
+    },
+    {
+     "n": 3968,
+     "sep": 8.998050029136241,
+     "star_id": 72716738,
+     "target": false
+    },
+    {
+     "n": 3965,
+     "sep": 19.08202340339924,
+     "star_id": 72716739,
+     "target": false
+    },
+    {
+     "n": 3970,
+     "sep": 23.143404665347752,
+     "star_id": 72716742,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "4123152145849693696": {
+  "asassn": {
+   "cone": 22,
+   "target_sep": 0.01400245197321085,
+   "used": [
+    {
+     "n": 4037,
+     "sep": 0.01400245197321085,
+     "star_id": 73944362,
+     "target": true
+    },
+    {
+     "n": 4062,
+     "sep": 12.624909383420775,
+     "star_id": 73944360,
+     "target": false
+    },
+    {
+     "n": 4070,
+     "sep": 16.808924243633594,
+     "star_id": 73944359,
+     "target": false
+    },
+    {
+     "n": 4066,
+     "sep": 22.43896562668099,
+     "star_id": 73944361,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+264.34162477954595+-18.778271506520696+0.016666666666666666&FORMAT="
+  }
+ },
+ "4123340304074178432": {
+  "asassn": {
+   "cone": 36,
+   "target_sep": 0.005318617597874871,
+   "used": [
+    {
+     "n": 4057,
+     "sep": 0.005318617597874871,
+     "star_id": 73980277,
+     "target": true
+    },
+    {
+     "n": 4055,
+     "sep": 1.4557545835009484,
+     "star_id": 73980276,
+     "target": false
+    },
+    {
+     "n": 4067,
+     "sep": 6.999514671062531,
+     "star_id": 73980275,
+     "target": false
+    },
+    {
+     "n": 4071,
+     "sep": 9.95031595946086,
+     "star_id": 73979663,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+263.79258119809487+-18.57242341526687+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "4143700407610635904": {
+  "asassn": {
+   "cone": 21,
+   "target_sep": 0.012283083387156387,
+   "used": [
+    {
+     "n": 4141,
+     "sep": 0.012283083387156387,
+     "star_id": 75012397,
+     "target": true
+    },
+    {
+     "n": 4146,
+     "sep": 5.139712989202527,
+     "star_id": 75012398,
+     "target": false
+    },
+    {
+     "n": 4143,
+     "sep": 18.83784010009687,
+     "star_id": 75012359,
+     "target": false
+    },
+    {
+     "n": 4159,
+     "sep": 25.15275379576517,
+     "star_id": 75012380,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+269.27702078563107+-18.111394202483094+0.016666666666666666&FORMAT="
+  }
+ },
+ "4147847387468711040": {
+  "asassn": {
+   "cone": 15,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 4181,
+     "sep": 4.663348463533643,
+     "star_id": 75253227,
+     "target": false
+    },
+    {
+     "n": 4171,
+     "sep": 19.42642876129457,
+     "star_id": 75253226,
+     "target": false
+    },
+    {
+     "n": 4168,
+     "sep": 22.22024739422634,
+     "star_id": 75253280,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+267.08257952368336+-16.47905539385412+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "4148581650775253120": {
+  "asassn": {
+   "cone": 8,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 4265,
+     "sep": 5.580497076820557,
+     "star_id": 75331132,
+     "target": false
+    },
+    {
+     "n": 4255,
+     "sep": 28.584283228538087,
+     "star_id": 75331134,
+     "target": false
+    },
+    {
+     "n": 4259,
+     "sep": 43.47441017483996,
+     "star_id": 75331105,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "objects": 167,
+   "target": "1375206400096441"
+  }
+ },
+ "4155989953972490112": {
+  "asassn": {
+   "cone": 3,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 7042,
+     "sep": 16.18258232184324,
+     "star_id": 75704365,
+     "target": false
+    },
+    {
+     "n": 7040,
+     "sep": 36.48956166644182,
+     "star_id": 75704402,
+     "target": false
+    },
+    {
+     "n": 7066,
+     "sep": 44.33848815146599,
+     "star_id": 75704364,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+276.6096490817422+-9.889225523518906+0.016666666666666666&FORMAT=cs"
+  }
+ },
+ "4257218175601609984": {
+  "asassn": {
+   "cone": 1,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 3932,
+     "sep": 56.76377966218359,
+     "star_id": 80750731,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+278.13292956186524+-4.769819472561591+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "4267584719119811968": {
+  "asassn": {
+   "cone": 19,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 4360,
+     "sep": 11.974297546401917,
+     "star_id": 81410917,
+     "target": false
+    },
+    {
+     "n": 4386,
+     "sep": 15.994604086515018,
+     "star_id": 81410909,
+     "target": false
+    },
+    {
+     "n": 4368,
+     "sep": 19.7323589701258,
+     "star_id": 81410918,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "unavailable: HTTPSConnectionPool(host='irsa.ipac.caltech.edu', port=443): Max retries exceeded with url: /cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+286.88095628396024+1.3059924216520002+0.016666666666666666&FORMAT=c"
+  }
+ },
+ "5310271421338065024": {
+  "asassn": {
+   "cone": 9,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 10382,
+     "sep": 19.76840936152677,
+     "star_id": 101939148,
+     "target": false
+    },
+    {
+     "n": 10342,
+     "sep": 38.30333308670651,
+     "star_id": 101939139,
+     "target": false
+    },
+    {
+     "n": 10340,
+     "sep": 40.820746056821434,
+     "star_id": 101939137,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5334404876960214656": {
+  "asassn": {
+   "cone": 32,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 5029,
+     "sep": 6.04416009470876,
+     "star_id": 103322256,
+     "target": false
+    },
+    {
+     "n": 5025,
+     "sep": 10.574708652167471,
+     "star_id": 103322254,
+     "target": false
+    },
+    {
+     "n": 5031,
+     "sep": 15.338513103354705,
+     "star_id": 103322260,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5356821582547892352": {
+  "asassn": {
+   "cone": 8,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 1601,
+     "sep": 14.220535990245697,
+     "star_id": 106138964,
+     "target": false
+    },
+    {
+     "n": 1604,
+     "sep": 30.962112112928803,
+     "star_id": 106138961,
+     "target": false
+    },
+    {
+     "n": 1607,
+     "sep": 30.99886842575621,
+     "star_id": 106138969,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5835952156893844096": {
+  "asassn": {
+   "cone": 40,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 4836,
+     "sep": 8.662814669302934,
+     "star_id": 125255058,
+     "target": false
+    },
+    {
+     "n": 4850,
+     "sep": 11.147217100696423,
+     "star_id": 125255050,
+     "target": false
+    },
+    {
+     "n": 4824,
+     "sep": 13.103806007560294,
+     "star_id": 125255051,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5857924556722638208": {
+  "asassn": {
+   "cone": 33,
+   "target_sep": 0.012166269070390515,
+   "used": [
+    {
+     "n": 3907,
+     "sep": 0.012166269070390515,
+     "star_id": 127745587,
+     "target": true
+    },
+    {
+     "n": 3951,
+     "sep": 7.150031093560634,
+     "star_id": 127745586,
+     "target": false
+    },
+    {
+     "n": 3949,
+     "sep": 16.156716184935384,
+     "star_id": 127745576,
+     "target": false
+    },
+    {
+     "n": 3941,
+     "sep": 18.45780258557218,
+     "star_id": 127745604,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5878686497297523200": {
+  "asassn": {
+   "cone": 16,
+   "target_sep": 0.017253870805236396,
+   "used": [
+    {
+     "n": 4831,
+     "sep": 0.017253870805236396,
+     "star_id": 130398713,
+     "target": true
+    },
+    {
+     "n": 4844,
+     "sep": 24.80624326987709,
+     "star_id": 130398717,
+     "target": false
+    },
+    {
+     "n": 4845,
+     "sep": 27.124192551231314,
+     "star_id": 130398712,
+     "target": false
+    },
+    {
+     "n": 4844,
+     "sep": 27.590491927314538,
+     "star_id": 130398711,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5895030978161528192": {
+  "asassn": {
+   "cone": 6,
+   "target_sep": 0.023457138384616594,
+   "used": [
+    {
+     "n": 611,
+     "sep": 0.023457138384616594,
+     "star_id": 131655418,
+     "target": true
+    },
+    {
+     "n": 612,
+     "sep": 29.47877846349051,
+     "star_id": 131655417,
+     "target": false
+    },
+    {
+     "n": 612,
+     "sep": 47.16313782519206,
+     "star_id": 131655520,
+     "target": false
+    },
+    {
+     "n": 612,
+     "sep": 48.5466833312457,
+     "star_id": 131655519,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5969207331126400384": {
+  "asassn": {
+   "cone": 22,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 8939,
+     "sep": 17.919835388455855,
+     "star_id": 140196055,
+     "target": false
+    },
+    {
+     "n": 8946,
+     "sep": 25.459653536328464,
+     "star_id": 140196058,
+     "target": false
+    },
+    {
+     "n": 8932,
+     "sep": 26.634820351468594,
+     "star_id": 140196047,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "5970420676566203392": {
+  "asassn": {
+   "cone": 17,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 4380,
+     "sep": 10.797817364332454,
+     "star_id": 140290165,
+     "target": false
+    },
+    {
+     "n": 4373,
+     "sep": 12.568910651565686,
+     "star_id": 140290163,
+     "target": false
+    },
+    {
+     "n": 4378,
+     "sep": 14.152356911684722,
+     "star_id": 140290162,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "6074692891815161728": {
+  "asassn": {
+   "cone": 10,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 5057,
+     "sep": 22.53443285168316,
+     "star_id": 147232860,
+     "target": false
+    },
+    {
+     "n": 5075,
+     "sep": 30.983737524069447,
+     "star_id": 147232866,
+     "target": false
+    },
+    {
+     "n": 5075,
+     "sep": 31.54840695441836,
+     "star_id": 147232861,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ },
+ "6735044388453345408": {
+  "asassn": {
+   "cone": 23,
+   "target_sep": null,
+   "used": [
+    {
+     "n": 4781,
+     "sep": 23.572898540338524,
+     "star_id": 160367251,
+     "target": false
+    },
+    {
+     "n": 4789,
+     "sep": 23.82485231653644,
+     "star_id": 160367252,
+     "target": false
+    },
+    {
+     "n": 4782,
+     "sep": 24.114299659663313,
+     "star_id": 160367258,
+     "target": false
+    }
+   ]
+  },
+  "ztf": {
+   "status": "empty cone"
+  }
+ }
+}
