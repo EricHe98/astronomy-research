@@ -2,13 +2,13 @@
 
 A star exploded in 1054. Knots of dust in the wreckage block the glow behind them, letting us follow their shadows across the sky. **Established** · Hubble tracks 87 of the 92 catalogued shadows from 2013–15 to 2024. All 87 move outward. The median apparent speed is about **480 km/s** across our line of sight.
 
-**The useful change is where to look for each knot.** On 34 knots with separate measurements from the 1990s to 2003, our recent motions predict those earlier displacements with a two-dimensional root-mean-square error of **49 milliarcseconds**, down from **133** using the published vectors. That is about one Hubble ACS pixel instead of almost three. Simple coasting from 1054 also gives **49**. The improved predictions alone cannot tell us whether the pulsar’s expanding bubble gave the dust an extra push.
+**Can the new measurements predict where each knot was decades ago?** On 34 knots with separate measurements from the 1990s to 2003, our recent motions predict those earlier displacements with a two-dimensional root-mean-square error of **49 milliarcseconds**, down from **133** using the published vectors. That is about one Hubble ACS pixel instead of almost three. Simple coasting from 1054 also gives **49**. Letting the whole pattern drift together brings that down to **43**. The new vectors improve on the old catalog, but we cannot reliably predict a separate push on each knot.
 
 **Suggestive** · Across the wider field, the shadows travel about 4–5% faster than coasting predicts, close to the speed of the glowing filaments. The preselected central test gives **3.0 ± 1.8%** extra, short of the required three error scales. The amount of extra speed depends on which regions we can see and which color we use. The cause remains **inconclusive**.
 
 ![Two dust shadows through time, the outward motions, the prediction errors on earlier images and the competing expansion dates](dust.png)
 
-*A* · The same sky coordinates at every date. Each image has its own contrast stretch. CrN 16 moves southwest. In CrN 22, even two nearly contemporaneous colors disagree about which part of a filament to track. *B* · Arrows show 20 times the displacement in 9.5 years. Crosses mark failures. *C* · Each column compares four predictions of one earlier displacement. *D* · A later apparent date means a faster expansion. The vertical lines show the historical explosion and the gas estimate. The bands share images, so their results cannot be averaged as independent measurements.
+*A* · The same sky coordinates at every date. Each image has its own contrast stretch. CrN 16 moves southwest. In CrN 22, even two nearly contemporaneous colors disagree about which part of a filament to track. *B* · Arrows show 20 times the displacement in 9.5 years. Crosses mark failures. *C* · Each column compares five predictions of one earlier displacement. *D* · A later apparent date means a faster expansion. The vertical lines show the historical explosion and the gas estimate. The bands share images, so their results cannot be averaged as independent measurements.
 
 ## What changed
 
@@ -50,6 +50,12 @@ For position **r** in arcseconds from Martin’s center at reference year 2014.7
 | 1994–96→2024 extension | 78/90 | 11 | 1.089 ± 0.016 | 1096 ± 14 |
 
 The [error budget](rates.csv) combines whole-field deletion scatter, coherent plate errors, injection bias and the largest matching-method shift in quadrature. These are sensitivity scales, not guaranteed confidence intervals. The primary result is 1.6 such scales above coasting. Even the longer, retrospective extension is only 2.95. For the same central subset the other green comparisons give 1.064–1.071, versus 1.093–1.098 elsewhere. Changing the sky coverage matters more than changing cameras.
+
+### Does each knot need its own velocity?
+
+We tested a simpler rival after the original analysis. Let the knots coast outward from the explosion and add the same east and north motion to all of them. This can absorb a drifting origin or a small alignment error. Fit that shift to the newer images alone, then predict the earlier displacements. **The simple prediction beats the individual vectors on both reductions of the early images.** It keeps that advantage when each of the five test fields is left out in turn.
+
+For a wider check we measured motions from 1999–2002 to 2013–15 and used them to predict the whole 1990s–2024 displacement. On 53 knots, individual vectors miss by 86 mas, versus 151 mas for simple coasting and 90 mas for a single fitted expansion rate plus drift. Omitting one field can reverse the last comparison. The dates here overlap in time, but the predictions and checks use separate exposures. [All four comparisons](JOURNAL.md#what-can-be-predicted-without-individual-motions) support a shared outward pattern. The relative advantage of individual velocities depends on sky coverage and baseline.
 
 **Strongest objection.** A changing backlight or bright gas edge can move a shadow’s measured center without moving any dust. In 35 paired tracks the red rate exceeds green by 0.039. CrN 22 alone differs by 25 mas/yr between colors. These offsets exceed the registration errors. F763M admits nickel and oxygen emission, so the green uncertainty does not transfer to arbitrary passbands. A second same-filter epoch tracing the same silhouettes, together with independent molecular motions, could separate material motion from changing illumination. The measured outward pattern and the failed primary acceleration test stand separately.
 

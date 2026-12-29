@@ -13,7 +13,7 @@ python3 figure.py
 git diff --check
 ```
 
-The first command after setup remeasures every shadow, checks each decision and vector, the reference residuals, physical conversions, earlier-image predictions and expansion rates. It reads the saved method and injection terms from [rates.csv](rates.csv). The longer audit recomputes both terms from the patch data and reruns the zero-centered and control tests. Neither verification command rewrites the ledger. The figure command redraws [dust.png](dust.png) from those checked data. The default verifier checks the inputs to the figure, not its appearance.
+The first command after setup remeasures every shadow, checks each decision and vector, the reference residuals, physical conversions, earlier-image predictions and expansion rates. It reads the saved method and injection terms from [rates.csv](rates.csv). The ‘Vector transfer’ output compares predictions on disjoint image pairs, including a coasting model with a shared drift fitted only to the training pair. Each ‘omitted-test-field’ margin compares a common law with individual motions in mas/yr. Negative favors the common law. The longer audit recomputes both terms from the patch data and reruns the zero-centered and control tests. Neither verification command rewrites the ledger. The figure command redraws [dust.png](dust.png) from those checked data. The default verifier checks the inputs to the figure, not its appearance.
 
 ## Data dictionary
 

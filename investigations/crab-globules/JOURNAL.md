@@ -75,3 +75,17 @@ Checked M 1, NGC 1952, SNR G184.6−05.8, CM Tau / PSR B0531+21, Grenman globule
 Searched arXiv, Zenodo and OpenAlex, including 28 November–28 December. The arXiv “Crab Nebula” title/abstract search gave four recent records. [García-Pérez et al. Fig. 20](https://arxiv.org/abs/2612.13885) uses Grenman positions and [Neufeld & Jacob](https://arxiv.org/abs/2612.35596) study molecular emission. Inspected the [Spergel deposit](https://doi.org/10.5281/zenodo.24767940) including the note and figure JSON. Its sulfur-line results concern emission. [Flink v5](https://doi.org/10.5281/zenodo.25699981) uses an assumed expansion year of 1120 for a stellar-dimming analysis. OpenAlex returned 85 recent titles and eleven results in a separate Knot 51/53 and CrN 12/16 search. We also checked older globule and proper-motion results. The search is incomplete and priority is unresolved. We claim no first measurement.
 
 [Wootten et al.](https://arxiv.org/abs/2111.06033) already distinguished the +591 and −408 km/s CO systems at Knot 53 and favored the latter for CrN 16. We use their association and their velocity standard. The new transverse motion has PA 248° east of north. This agrees with their description of southwest motion but their numerical 99° direction is not that sky angle. No second CO epoch was fitted. A resolved CO measurement and a new F547M mosaic would be the most useful additions before a short kinematic note.
+
+
+## What can be predicted without individual motions?
+
+Retrospective challenge to the utility of the 87 velocities. Train on **all** accepted tracks in one image pair. Compare a fixed coasting rate with zero offset, that rate plus the training mean of **μ − h r**, the gas rate with its own training mean, a common fitted rate plus translation and the measured vectors themselves. Multiply each vector residual by the test knot’s own baseline before taking two-dimensional RMS. No test displacement sets a parameter. Retain only knots measured in both pairs.
+
+| Train → test | Common | Coast | Coast + drift | Gas + drift | Fit rate + drift | Individual |
+|---|---:|---:|---:|---:|---:|---:|
+| mg → ea | 34 | 48.7 | 43.2 | 44.7 | 44.0 | 48.5 |
+| mg → ba | 34 | 52.9 | 45.3 | 50.9 | 49.8 | 53.1 |
+| wm → eg | 53 | 150.9 | 112.4 | 93.3 | 89.8 | 86.2 |
+| wm → bg | 52 | 150.8 | 109.7 | 100.0 | 95.1 | 95.7 |
+
+Values in mas. Each train/test split has disjoint exposures. In the first two rows the 2013–15→2024 vectors predict 1994–96→2003. In the last two the 1999–2002→2013–15 interval lies inside the 1994–96→2024 interval. The early images use the original (e) or separately realigned (b) fields. The rows share observations and stellar registration, so cannot be counted as four independent detections. Keeping each training forecast fixed, omit a whole test field at a time and compare vector RMS in mas/yr. For the two short earlier intervals the coasting-plus-drift model always beats individual motions. For the two long intervals the sign of the difference between fitted expansion-plus-drift and individual motions changes across deletions. This limits the claim to useful sky motions and does not rescue the failed acceleration test.

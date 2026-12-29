@@ -416,6 +416,60 @@ def backcast(d, res):
             print("without", j, round(rms(dr[-2][i]), 3), round(rms(dr[-1][i]), 3))
 
 
+def shared_motion(d, res):
+    """Challenge individual vectors with a common drift learned on other images.
+
+    Train on all accepted vectors of one pairing, without using either test epoch.
+    The two wide comparisons overlap in calendar time, but share no exposures.
+    """
+    x, _, fields = unpack(d)
+    for train, test, count, expected in [
+        ("mg", "ea", 34, [48.672, 43.249, 44.695, 44.027, 48.511]),
+        ("mg", "ba", 34, [52.922, 45.250, 50.908, 49.822, 53.110]),
+        ("wm", "eg", 53, [150.865, 112.442, 93.306, 89.752, 86.223]),
+        ("wm", "bg", 52, [150.800, 109.735, 100.041, 95.103, 95.712]),
+    ]:
+        assert set(train).isdisjoint(test)
+        src, dst = res[train], res[test]
+        good, v = src["mask"], src["v"]
+        both = good & dst["mask"]
+        assert both.sum() == count
+        h, offset = fit(x[good], v[good])
+        predictions = [FREE * x]
+        for fixed in (FREE, GAS):
+            predictions.append(fixed * x + np.mean(v[good] - fixed * x[good], axis=0))
+        predictions.extend([h * x + offset, v])
+        dt = (dst["t1"] - dst["t0"])[both, None]
+        err = np.array([(p - dst["v"])[both] for p in predictions])
+        score = np.array([rms(e * dt) for e in err])
+        np.testing.assert_allclose(score, expected, atol=0.001)
+        print(
+            "Vector transfer",
+            train,
+            test,
+            count,
+            "mas, coast / coast + shift / gas + shift / fit / individual",
+            score,
+        )
+        # Drop a whole catalog field from the evaluation, keeping the original forecast.
+        g = fields[both]
+        margin = np.array(
+            [
+                [rms(e[g != i]) - rms(err[-1, g != i]) for i in np.unique(g)]
+                for e in err[1:4]
+            ]
+        )
+        print(
+            "Fixed training set, omitted-test-field margins (mas/yr)",
+            margin.min(1),
+            margin.max(1),
+        )
+        if train == "mg":
+            assert margin[0].max() < 0
+        else:
+            assert margin[2].min() < 0 < margin[2].max()
+
+
 def ledger(d, res):
     frames = []
     for code, a in res.items():
@@ -570,6 +624,7 @@ def main():
     res = screen(d, data, vis)
     compare(d, data, res)
     backcast(d, res)
+    shared_motion(d, res)
     if args.audit or args.write:
         budgets = audit(d, data, vis, res)
     else:

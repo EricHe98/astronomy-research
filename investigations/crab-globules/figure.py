@@ -164,25 +164,26 @@ def main():
     dv = z[["east", "north"]].to_numpy()
     dt = (z.t1 - z.t0).to_numpy()
     old = d[["pmx", "pmy"]].to_numpy() * 1000
+    coast_drift = FREE * x + np.mean(v[ok] - FREE * x[ok], axis=0)
     errs = np.array(
         [
             np.linalg.norm((dv - u)[use], axis=1) * dt[use]
-            for u in [old, v, FREE * x, GAS * x]
+            for u in [old, v, FREE * x, GAS * x, coast_drift]
         ]
     )
     order = np.argsort(errs[0])
     for err, name, color, marker in zip(
         errs,
-        ["2017 table", "New tracks", "Coasting", "Gas rate"],
-        [GREY, GREEN, RUST, INK],
-        ["o", "o", "+", "x"],
+        ["2017 table", "New tracks", "Coasting", "Gas rate", "Coast + drift"],
+        [GREY, GREEN, RUST, INK, "#7543A5"],
+        ["o", "o", "+", "x", "2"],
         strict=True,
     ):
         ax.scatter(
             np.arange(1, 1 + use.sum()),
             err[order],
             c=color,
-            s=23 if marker == "o" else 27,
+            s=23 if marker == "o" else 42 if marker == "2" else 27,
             marker=marker,
             lw=1,
             alpha=0.90,
@@ -191,7 +192,7 @@ def main():
     ax.set_xlabel("34 knots ordered by increasing error in the 2017 table")
     ax.set_ylabel("1990s to 2003 position error (mas)")
     ax.grid(axis="y", color=PALE)
-    ax.set_ylim(-9, 290)
+    ax.set_ylim(-9, max(290, errs.max() + 15))
     ax.set_xlim(0, 35)
     ax.legend(
         title="Vector RMS (mas)",
@@ -256,7 +257,7 @@ def main():
     fig.text(
         0.082,
         0.042,
-        "C   New tracks and coasting predict the old images about equally well.",
+        "C   Coasting with a common drift fits the early displacements best.",
         fontsize=9,
         color=GREY,
     )
