@@ -170,10 +170,16 @@ def run():
         assert all(r["D"][0] < 0 for r in out["Sloan"][:2])
         np.testing.assert_allclose(out["all"][0]["Perr"], ref["all"][0]["Perr"], atol=1e-5)
         np.testing.assert_allclose(out["omit"], ref["omit"], atol=0.01)
+    import boss, lamost
+    from forecast import challenge
+
+    boss.replay()
+    transfer = challenge(x, out)
+    lam = lamost.replay(x, out)
     if writing or "--figure" in sys.argv:
         from plot import plot
 
-        plot(x)
+        plot(x, lam, transfer)
     print("OK")
 
 

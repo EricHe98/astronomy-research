@@ -190,3 +190,125 @@ def eccentric(x, primary):
                                            [u[0]+1,300,7,.6,.6]+[np.inf]*3))
     assert r.success
     return [np.hypot(*r.x[3:5]), primary["chi"] - 2*r.cost]
+
+
+def windows():
+    """Two 20 minute midpoints per night. No archive or IERS downloads."""
+    from astropy import units as u
+    from astropy.coordinates import AltAz, SkyCoord, get_sun
+    from astropy.time import Time
+    from astropy.utils import iers
+    from clocks import APO
+
+    t = Time(["2027-01-27", "2027-01-28"], scale="utc", location=APO)
+    t = t[:, None] + np.array([3.5, 10.5]) * u.hour
+    src = SkyCoord(133.220062, 51.712852, unit="deg")
+    with iers.conf.set_temp("auto_max_age", None):
+        aa = AltAz(obstime=t, location=APO)
+        assert np.all(src.transform_to(aa).alt.deg > 40)
+        assert np.all(get_sun(t).transform_to(aa).alt.deg < -35)
+        return (t.tdb + t.light_travel_time(src)).mjd
+
+
+def local_curve(data, p, floor, radius=2.6, count=601):
+    """Local period integration, marginalizing the linear velocity coefficients exactly.
+
+    Flat measure in the period and in the linear coefficients within each
+    local family. No model odds. The determinant is essential for this average.
+    """
+    from scipy.special import softmax
+
+    y = data.v.to_numpy()
+    W = np.linalg.inv(cov(data, floor=floor))
+    grid = np.linspace(p - radius, p + radius, count)
+    x = np.stack([basis(data, pp) for pp in grid])
+    M = x.transpose(0, 2, 1) @ W
+    V = np.linalg.inv(M @ x)
+    b = (V @ M) @ y
+    r = y - np.einsum("ijk,ik->ij", x, b)
+    chi = (r * (r @ W)).sum(axis=1)
+    lp = -0.5 * chi + 0.5 * np.linalg.slogdet(V)[1]
+    lp[[0, -1]] -= np.log(2)
+    weight = softmax(lp)
+
+    def predict(times, seconds, contrast):
+        f = 1440 / grid[:, None]
+        theta = 2 * np.pi * f * (times - 59933)
+        h = np.sinc(f * seconds / 86400)
+        c = np.column_stack([h * fn(theta) @ contrast for fn in (np.sin, np.cos)])
+        c = np.column_stack([np.full(len(grid), np.sum(contrast)), c])
+        center = np.sum(c * b[:, :3], axis=1)
+        var = np.einsum("ij,ijk,ik->i", c, V[:, :3, :3], c)
+        return weight, center, var
+
+    return predict
+
+
+def challenge(x, results):
+    """Retroactive BOSS sensitivity, nightly slope check and prospective test."""
+    from scipy.special import ndtr
+    from scipy.optimize import brentq
+
+    x = x[x.site != "I"].copy()
+    b = x[x.site == "B"]
+    s = x[x.site == "S"]
+    w = 1 / (b.err.to_numpy()**2 + 100)
+    early = np.floor(b.time.to_numpy()) == 57012
+    g = np.where(early, -w / w[early].sum(), w / w[~early].sum())
+    y = g @ b.v.to_numpy()
+    dates = windows()
+
+    # Absolute nightly velocities removed from data and both fixed predictions.
+    days = np.floor(x.time.to_numpy())
+    G = (days[:, None] == np.unique(days)).astype(float)
+    w = 1 / (x.err.to_numpy()**2 + 100)
+    Q = np.linalg.qr(G * np.sqrt(w[:, None]))[0]
+
+    def slope_cost(v):
+        v = v * np.sqrt(w)
+        return np.sum((v - Q @ (Q.T @ v))**2)
+
+    predictions = []
+    for fit in results["all"][:2]:
+        predictions.append(basis(x, fit["P"]) @ fit["coeff"][1:])
+    costs = [slope_cost(x.v.to_numpy() - u) for u in [0, *predictions]]
+    np.testing.assert_allclose(costs, [34.411, 36.541, 33.881], atol=.002)
+    freqs = [1440 / row["P"] for row in results["all"][:2]]
+    print("Summed frequency per day", sum(freqs), "within-night costs", np.round(costs, 2))
+
+    # Replace, never duplicate, the 35 measurements on the same photons.
+    published = x.copy()
+    published.loc[x.old, ["v", "err"]] = x.loc[x.old, ["original", "sigma"]].to_numpy()
+    fits = broad(published, high=2, n=12)
+    np.testing.assert_allclose([z[-1] for z in fits[:2]], [41.606, 59.273], atol=.002)
+    print("Using DR19 velocities", [(z[0][0], z[-1]) for z in fits[:2]])
+
+    out = []
+    for floor in (12, 25):
+        density = []
+        for i in range(2):
+            # Transfer modern Sloan to the older BOSS pair with its own error.
+            predict = local_curve(s, results["Sloan"][i]["P"], floor)
+            wt, center, var = predict(b.time.to_numpy(), b.s.to_numpy(), g)
+            err = np.sqrt(var + g @ cov(b, floor=floor) @ g)
+            z = (y - center) / err
+            density.append(wt @ (np.exp(-z*z/2) / (np.sqrt(2*np.pi) * err)))
+            print("BOSS floor, family, tail", floor, i, wt @ ndtr(z))
+            predict = local_curve(x, results["all"][i]["P"], floor)
+            for pair in dates:
+                wt, center, var = predict(pair, 1200., np.array([-1., 1.]))
+
+                def quantile(u):
+                    def root(v):
+                        return wt @ ndtr((v - center) / np.sqrt(var)) - u
+                    return brentq(root, -400, 400)
+
+                out.append([quantile(u) for u in (.025, .50, .975)])
+        ratio = density[0] / density[1]
+        print("BOSS density ratio", ratio)
+        assert abs(ratio - {12: 25.66, 25: 4.20}[floor]) < .02
+    out = np.array(out).reshape(2, 2, 2, 3)
+    print("Jan 27/28 2027 intrinsic 7 h swings, floors 12/25 km/s, short/long", np.round(out, 2))
+    np.testing.assert_allclose(out[1], [[[-87.78, -70.30, -46.16], [40.51, 68.60, 87.03]],
+                                        [[48.24, 66.95, 82.57], [-82.35, -66.66, -47.71]]], atol=.05)
+    return out
