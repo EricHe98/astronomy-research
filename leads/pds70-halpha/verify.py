@@ -7,7 +7,7 @@ from scipy.ndimage import maximum_filter
 
 from assess import GROUPS, budget, byroll, calibrate, coords, inputs, roster, scan
 from hold import disjoint, measure, predict
-from rivals import alternatives, shape
+from rivals import alternatives, shape, track
 from trial import stress, transfer
 
 UNIT = 7.3 / 2.41
@@ -23,6 +23,8 @@ def compute(d, known=None):
         q = transfer(m) if known is None else known[f"trial{n}"]
         out[f"budget{n}"] = budget(m, q)
         out[f"roll{n}"] = byroll(m, n - 1)
+        if n == 3:
+            out["track"], out["track_grid"] = track(m, out["budget3"][0, 1::2])
         if known is not None:
             continue
         out[f"trial{n}"] = q
@@ -100,6 +102,74 @@ def backgrounds(t):
     return np.array(result)
 
 
+def illumination(d, e, star):
+    """Retrospective scale of isotropically reflected F656N light, in au."""
+    _, data = roster(d, ["feb"])
+    # Independent DQ audit in a 1.5-pixel radius about the fixed c coordinate.
+    y, x = np.mgrid[-11:12, -11:12]
+    uv = np.linalg.inv(data["cd"]) @ coords(3)[-1, 1] + data["xy"]
+    near = np.hypot(x - uv[:, 0, None, None], y - uv[:, 1, None, None]) < 1.5
+    assert np.all((near & (data["dq"] == 0)).any(axis=(1, 2)))
+    flags, counts = np.unique(data["dq"][near], return_counts=True)
+    assert dict(zip(flags, counts, strict=True)) == {0: 1229, 16: 132, 4096: 4}
+    # Unit scattering efficiency, isotropic phase function. Stellar rate is
+    # the measured 30-pixel aperture. This ignores aperture loss and extinction.
+    rate, error = e["budget3"][:2, 5]
+    deblended = backgrounds(e["trial3"][:, 5])[-1, 0]
+    rho = np.linalg.norm(coords(3)[-1, 1]) * 112.4 / 1000
+    r_iso = 2 * np.array([rho, 34.0, 34.0]) * np.sqrt([rate, rate, deblended] / star)
+    print("Effective radii, projected, 34 au, background-subtracted at 34 au", r_iso)
+    np.testing.assert_allclose(r_iso, [1.21, 1.78, 1.23], rtol=0, atol=0.005)
+    np.testing.assert_allclose(r_iso[1] * error / (2 * rate), 0.23, rtol=0, atol=0.005)
+    np.testing.assert_allclose((r_iso[1] / 1.2) ** 2, 2.21, rtol=0, atol=0.005)
+    np.testing.assert_allclose((r_iso[1] / 3.5) ** 2, 0.26, rtol=0, atol=0.005)
+
+
+def tracks(e):
+    """Reproduce the paired score differences. Scores are not chi-square tails."""
+    t = e["track"]
+    motion = t[:, [2, 10, 18]] - t[:, [6, 14, 22]]
+    controls = motion[t[:, 1] > 80]
+    np.testing.assert_allclose(t[0, 3:6], e["budget3"][0, 1::2], rtol=1e-8)
+    np.testing.assert_allclose(t[0, [2, 6]], [553.81, 521.52], rtol=0, atol=0.01)
+    assert len(controls) == 24
+    right = np.sum(controls[:, 1] > 0), np.sum(controls[:, 2] < 0)
+    assert right == (18, 18)
+    assert controls[:, 2].max() < motion[0, 0]
+    print("Moving minus fixed sky gain", motion[0, 0], "correct injections", right)
+    grid = e["track_grid"]
+    np.testing.assert_allclose(grid[0, 3:11], t[0, 2:10], rtol=1e-8)
+    for k in (0, 1):
+        part = grid[grid[:, 0] == k]
+        assert len(part) == 13
+        best = part[:, [3, 7, 11, 12]].max(axis=0)
+        expected = [[667.07, 650.64, 652.72, 644.33], [959.02, 942.23, 944.68, 932.49]]
+        np.testing.assert_allclose(best, expected[k], atol=0.005, rtol=0)
+        print("Shared translation, width", k, "all and dark 2020", best.round(2))
+    for name, trial, nominal in zip(
+        ["early fit", "solo", "extreme", "inner", "March"],
+        [e["predict2_feb"], e["solo"], *e["split"], e["predict3_march"]],
+        [20, 27, 6, 4, 0],
+        strict=True,
+    ):
+        row = trial[:, 1]
+        ctrl = row[row[:, 1] > 80]
+        response = np.median(ctrl[:, 2:], axis=0)
+        injected = ctrl[:, 0, None] - np.median(ctrl[:, 0]) + 2.41 * ctrl[:, 2:]
+        recovered = (injected > 3 * ctrl[:, 0].std(ddof=1)).sum(0)
+        print(
+            "Transfer",
+            name,
+            response.round(3),
+            "high recovered",
+            recovered,
+            "of",
+            len(ctrl),
+        )
+        assert recovered[1] == nominal
+        assert len(ctrl) == 28 and len(response) == 3 and np.all(response > 0)
+
+
 def check(d, e):
     # Rounding tolerances are for comparing printed values only.
     def agree(x, y, tol=0.01):
@@ -152,6 +222,8 @@ def check(d, e):
     agree(mar, [[-10.08, 6.30], [9.34, 5.89]])
     agree(e["roll3"][:, 3], [2.37, 2.68, 2.75, 3.47])
     agree(e["response3"][-1], 0.95)
+    illumination(d, e, stars[-2])
+    tracks(e)
     scale = stars[-1] / stars[-2]
     for a in [1, scale]:
         print(

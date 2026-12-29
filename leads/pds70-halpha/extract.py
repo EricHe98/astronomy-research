@@ -9,7 +9,7 @@ import numpy as np
 from astropy.io import fits
 from scipy.ndimage import gaussian_filter
 
-from assess import quality
+from assess import inputs, quality
 from obtain import GROUPS, C, members
 
 
@@ -114,7 +114,50 @@ def bundle():
     np.savez_compressed("stamps.npz", **arrays)
 
 
+def check():
+    """Re-extract all original detector cutouts without replacing any reference."""
+    rows, data, _ = inputs()
+    i = 0
+    for group, visits in GROUPS.items():
+        for visit in visits:
+            if not (C / (visit + "_asn.fits")).is_file():
+                raise FileNotFoundError("Run obtain.py for all four groups first")
+            for name in members(visit):
+                row = rows[i]
+                assert (group, visit, name) == (row["group"], row["visit"], row["file"])
+                arrays, header = extract(name)
+                assert header["sha"] == row["sha"], f"Product changed: {name}"
+                for k in (
+                    "mjd",
+                    "t",
+                    "angle",
+                    "photflam",
+                    "sky",
+                    "x",
+                    "y",
+                    "rate",
+                    "sat",
+                ):
+                    np.testing.assert_allclose(
+                        float(row[k]),
+                        header[k],
+                        rtol=1e-10,
+                        atol=1e-12,
+                        err_msg=f"{name} {k}",
+                    )
+                for k, a in zip(("rate", "err", "dq", "cd", "xy"), arrays, strict=True):
+                    np.testing.assert_allclose(
+                        data[k][i], a, rtol=1e-10, atol=1e-10, err_msg=f"{name} {k}"
+                    )
+                i += 1
+    assert i == len(rows)
+    print("PASS", i, "archive products, ledger and cutouts")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        check()
+        sys.exit(0)
     for g in sys.argv[1:] or GROUPS:
         if g != "--bundle":
             save(g)
