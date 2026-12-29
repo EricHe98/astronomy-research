@@ -8,7 +8,7 @@ import numpy as np
 import broad
 from calibrate import calibration, field
 from motion import basis, fit_all, gradient_test
-from native import direct, ids, native
+from native import direct, ids, mask_injections, native
 from register import AXIS, CROSS, LABEL, POS, XY
 
 BANDS = ("212", "470")
@@ -84,10 +84,38 @@ def rows(data):
         "cross",
         *VARIANTS,
     ]
-    for b in (*BANDS, "444"):
+    for b in (*BANDS, "444", "210", "466"):
         if b == "444":
             start = 7
             fit, _, _ = broad.inspect(data["broad"])
+        elif b in ("210", "466"):
+            ref = {"210": "212", "466": "470"}[b]
+            start = 7
+            fit = np.array(
+                [
+                    fit_all(z, ref, i)
+                    for i, z in enumerate(data["neighbor" + ref], start)
+                ]
+            )
+            diff = (fit[0, :, :2] - fit[1, :, :2]) @ AXIS
+            dt = np.diff(data["neighbor_dates" + ref].mean(axis=1)).item()
+            print(
+                b,
+                "days",
+                dt,
+                "closure (nominal, range)",
+                diff[0],
+                diff.min(),
+                diff.max(),
+            )
+            assert (
+                879 < dt < 880
+                and np.all(diff > 0)
+                and all(flags(t[0], i) == "pass" for i, t in enumerate(fit, start))
+            )
+            np.testing.assert_allclose(
+                diff[0], 0.1127 if b == "210" else 0.1068, atol=0.0001
+            )
         else:
             start = 0
             fit, *_ = measure(data, b)
@@ -106,12 +134,27 @@ def rows(data):
 
 def check_csv(data, write):
     truth = list(rows(data))
+    # F470N minus F212N, holding the adjacent BS2 and BS1 out of the primary fit.
+    axial = {
+        (row[0], row[1]): float(row[truth[0].index("outward")]) for row in truth[1:]
+    }
+    offset = np.array(
+        [axial["470", s] - axial["212", s] for s in ("BS4", "BS3", "BS2", "BS1")]
+    )
+    residual = offset[:2] - offset[2:].mean()
+    print(
+        "F470N - F212N along the jet in mas, BS4 through BS1",
+        np.round(offset * 1000, 2),
+        "minus BS2/BS1 mean",
+        residual * 1000,
+    )
+    np.testing.assert_allclose(residual, [-0.00459, -0.01453], atol=0.00002)
     if write:
         with open("motions.csv", "w", newline="", encoding="utf8") as f:
             csv.writer(f, lineterminator="\n").writerows(truth)
     with open("motions.csv", encoding="utf8") as f:
         actual = list(csv.reader(f))
-    assert actual[0] == truth[0] and len(actual) == len(truth) == 25
+    assert actual[0] == truth[0] and len(actual) == len(truth) == 29
     for a, t in zip(actual[1:], truth[1:]):
         assert a[:6] == list(map(str, t[:6]))
         np.testing.assert_allclose(
@@ -235,6 +278,21 @@ def inspect(data, b, full):
         (gap > 0.099) & (gap < 0.113)
     )
     assert z[:, :, 3].min() > 0.72 and z[:, :, 2].min() > 0.92
+    clean = [data[f"clean{b}_{j}"] for j in (0, 1)]
+    z = direct(clean, b)
+    clean_gap = (z[:, 0, :2] - z[:, 1, :2]) @ AXIS
+    print(
+        "DQ=0 detector closure",
+        clean_gap.min(),
+        clean_gap.max(),
+        "minimum overlap, correlation",
+        z[:, :, 3].min(),
+        z[:, :, 2].min(),
+    )
+    assert len(clean_gap) == len(gap) and np.all(
+        (clean_gap > 0.103) & (clean_gap < 0.119)
+    )
+    assert z[:, :, 3].min() > 0.62 and z[:, :, 2].min() > 0.93
     rival = gradient_test(stamps[7:9], b, fit[7:9, 0, :2])
     print("tilted emissivity, equal/free axial shift, fitted closure", rival)
     np.testing.assert_allclose(
@@ -243,6 +301,11 @@ def inspect(data, b, full):
         atol=0.0001,
     )
     if full:
+        planted = mask_injections(stamps, clean, b)
+        print(
+            "DQ mask null and 128 mas injection range", planted.min(1), planted.max(1)
+        )
+        assert abs(planted - np.array([[0], [0.128]])).max() < err
         audit(stamps, b, closure[0], err)
     return closure[0], err
 
@@ -269,5 +332,5 @@ if __name__ == "__main__":
     print(
         "PASS",
         "including injections" if args.audit else "",
-        "— 24 measurements and 18 direct detector comparisons.",
+        "— 28 measurements and 18 direct detector comparisons.",
     )

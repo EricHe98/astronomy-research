@@ -1,12 +1,13 @@
 """Direct two-epoch fits to common-detector exposures, including incomplete stamps."""
 
 import concurrent.futures as cf
+import io
 
 import numpy as np
 from scipy.ndimage import map_coordinates
 
 from motion import correlate
-from obtain import WCS, C, headers, part
+from obtain import WCS, C, fits, headers, part
 from register import AXIS, DEG, DX, SKY, XY
 
 
@@ -25,7 +26,27 @@ def ids(b, j):
     ]
 
 
-def boxes(b, fn, base):
+def quality(fn, h, k, lo, hi):
+    """Fetch the calibrated DQ rows. JWST stores unsigned masks as offset int32."""
+    nx, ny = h["NAXIS1"], h["NAXIS2"]
+    assert 0 <= lo < hi <= ny
+    for ext in ("ERR", "DQ"):
+        start = k + 2880 * ((nx * ny * 4 + 2879) // 2880)
+        f = io.BytesIO(part((fn, start, start + 14400)))
+        h = fits.Header.fromfile(f)
+        assert (h["EXTNAME"], h["NAXIS1"], h["NAXIS2"], abs(h["BITPIX"])) == (
+            ext,
+            nx,
+            ny,
+            32,
+        )
+        k = start + f.tell()
+    assert h["BITPIX"] == 32 and h["BZERO"] == 2**31 and h["BSCALE"] == 1
+    raw = part((fn, k + 4 * nx * lo, k + 4 * nx * hi))
+    return np.frombuffer(raw, dtype=">u4").reshape(-1, nx) ^ np.uint32(2**31)
+
+
+def boxes(b, fn, base, clean=False):
     _main, h, k = headers(part((fn, 0, 115200)))
     w = WCS(h, fix=False)
     dx = DX[b]
@@ -41,19 +62,26 @@ def boxes(b, fn, base):
     co = (uv - [0, lo]).transpose(3, 0, 1, 2)[::-1]
     import scipy.ndimage as nd
 
+    if clean:
+        dq = quality(fn, h, k, lo, hi)
+        ok = np.isfinite(im) & (dq == 0)
+        valid = map_coordinates(ok.astype(float), co, order=1) > 1 - 1e-9
+        stamp = map_coordinates(np.where(ok, im, 0.0).astype("f"), co, order=1)
+        return np.where(valid, stamp, np.nan)
     good = nd.minimum_filter(np.isfinite(im).astype(float), 3)
     valid = map_coordinates(good, co, order=1) > 0.999
     stamp = map_coordinates(np.nan_to_num(im.astype("f")), co, order=3)
     return np.where(valid, stamp, np.nan)
 
 
-def build(b):
+def build(b, clean=False):
     d = np.load(C / f"{b}.npz")
     ties = d["ties"]
     roll = np.median(ties[:, 5:7] - ties[:, :2], axis=0)
-    with cf.ThreadPoolExecutor(4) as pool:
+    with cf.ThreadPoolExecutor(2 if clean else 4) as pool:
         pairs = [
-            [pool.submit(boxes, b, fn, roll * j) for fn in ids(b, j)] for j in [0, 1]
+            [pool.submit(boxes, b, fn, roll * j, clean) for fn in ids(b, j)]
+            for j in [0, 1]
         ]
         frames = [np.stack([p.result() for p in q]) for q in pairs]
     return frames
@@ -156,7 +184,7 @@ def overlap(pair, dx):
         np.array([u[n], u[m]]) / dx,
         method="Nelder-Mead",
         bounds=[(-0.35 / dx, 0.35 / dx)] * 2,
-        tol=1.0e-7,
+        options={"maxfev": 1200, "xatol": 1.0e-5, "fatol": 1.0e-8},
     )
     if not fit.success:
         raise ArithmeticError(fit.message)
@@ -171,3 +199,31 @@ def direct(frames, b):
             for right in frames[1]
         ]
     )
+
+
+def mask_injections(stamps, clean, b):
+    """Forward-translate each mosaic texture and replay the actual DQ footprints."""
+    from scipy.ndimage import shift
+
+    dx = DX[b]
+    truth = stamps[7:9, 0].astype(float)
+    assert np.isfinite(truth).all()
+    estimates = []
+    for closing in (0.0, 0.128):
+        late = np.stack(
+            [
+                shift(
+                    scene,
+                    (AXIS * (0.118 + sign * closing / 2))[::-1] / dx,
+                    order=1,
+                    mode="nearest",
+                )
+                for scene, sign in zip(truth, (1, -1))
+            ]
+        )
+        cutouts = [
+            np.where(np.isfinite(x), y, np.nan) for x, y in zip(clean, (truth, late))
+        ]
+        z = direct(cutouts, b)
+        estimates.append((z[:, 0, :2] - z[:, 1, :2]) @ AXIS)
+    return np.array(estimates)
