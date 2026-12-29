@@ -204,7 +204,7 @@ def opposition(d):
     ]
 
 
-def color(curves, energy=True):
+def color(curves, energy=True, absolute=False):
     # Blackbodies through SVO responses with fixed perturbations. Common total
     # system normalization and distance cancel in the amplitude ratio.
     out = []
@@ -223,4 +223,14 @@ def color(curves, energy=True):
         out.append(v)
     k, t = np.asarray(out)
     g = t / k
+    if absolute:
+        # Convert perturbed flux to fractional *binary* light, allowing
+        # either star to host a mode. Each row contains area, temperature.
+        area = np.array([2.20, 2.33])**2
+        response = g * ((area @ k[:, 0]) / (area @ t[:, 0]))
+        # Burkart et al. modelled emitted flux / cross-section ~9 at h91.
+        # At fixed ratio magnitude the extrema over phase are at ±1.
+        geo, thermal = response.T
+        mixed = np.array([(9*thermal + sign*geo) / (9+sign) for sign in (-1, 1)])
+        return response, mixed
     return g[1] / g[0], g.min() / g.max()

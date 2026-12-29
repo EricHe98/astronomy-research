@@ -9,6 +9,7 @@ import numpy as np
 C = Path("../../data/cache/koi")
 KIC = 8112039
 TIC = 272489043
+NEIGHBOR = 272489100  # Gaia 2078829459073922304, 76.06 arcsec away
 KEPLER = [
     "2009131105131",
     "2009166043257",
@@ -51,8 +52,10 @@ def uri(key):
         return f"mast:TESS/product/tess{a}-s{s:04d}-{TIC:016d}-{b}-s_lc.fits"
     if kind == "T":
         return f"mast:HLSP/tess-spoc/s{s:04d}/target/0000/0002/7248/9043/hlsp_tess-spoc_tess_phot_{TIC:016d}-s{s:04d}_tess_v1_lc.fits"
-    if kind == "Q":
-        return f"mast:HLSP/qlp/s{s:04d}/0000/0002/7248/9043/hlsp_qlp_tess_ffi_s{s:04d}-{TIC:016d}_tess_v01_llc.fits"
+    if kind in ("Q", "N"):
+        tic = NEIGHBOR if kind == "N" else TIC
+        version = 2 if s in (74, 75) else 1
+        return f"mast:HLSP/qlp/s{s:04d}/0000/0002/7248/{tic % 10000:04d}/hlsp_qlp_tess_ffi_s{s:04d}-{tic:016d}_tess_v0{version}_llc.fits"
     raise KeyError(key)
 
 
@@ -118,7 +121,7 @@ def series(key):
         assert (
             (main["KEPLERID"] == KIC and main["QUARTER"] == s)
             if k
-            else (main["TICID"] == TIC and main["SECTOR"] == s)
+            else (main["TICID"] == (NEIGHBOR if kind == "N" else TIC) and main["SECTOR"] == s)
         )
         if k:
             # Same seasonal attitude every four quarters, including Q0/Q1.
@@ -136,7 +139,7 @@ def series(key):
             for name in (
                 "TIME",
                 ("KSPSAP_FLUX" if "KSPSAP_FLUX" in cols.names else "DET_FLUX")
-                if kind == "Q"
+                if kind in ("Q", "N")
                 else "PDCSAP_FLUX",
                 "SAP_FLUX",
                 "SAP_QUALITY" if k else "QUALITY",
@@ -209,13 +212,13 @@ def responses():
     return curves
 
 
-QSETS = [[14, 15], [41], [54, 55], [81, 82]]
 TSETS = [[14, 15], [41], [54, 55], [74, 75], [81, 82]]
+QSETS = TSETS
 ALL = (
     [f"K{i}" for i in range(18)]
     + [f"T{s}" for s in TESS]
     + ["S14", "S15"]
-    + [f"Q{s}" for sect in QSETS for s in sect]
+    + [f"{tag}{s}" for tag in ("Q", "N") for sect in QSETS for s in sect]
 )
 
 

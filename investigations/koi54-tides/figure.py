@@ -153,7 +153,7 @@ def ratio(ax, x, d, rival):
         colors=GREEN,
         ls=":",
         lw=2.1,
-        label="Simple color floor",
+        label="Pure area/temperature limit",
     )
     ax.scatter(
         x[10:],

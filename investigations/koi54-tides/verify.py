@@ -61,7 +61,7 @@ def stats(rows):
         scores = ((d[key][:, None] - mu) / sp[:, None]) ** 2
         print(
             key,
-            "sealed scores",
+            "later-pair scores",
             scores[10:].sum(0),
             "collapsed",
             scores[10] + scores[11:].mean(0),
@@ -95,7 +95,35 @@ def stats(rows):
     solutions = competing(t, p, a, sp, sa)
     print("unresolved", solutions)
     np.testing.assert_allclose([v[0] for v in solutions], [21.38, 7.17], atol=0.03)
+    tone = solutions[0]
+    print("fixed-gain split (/d), amplitudes scaled by A90 (ppm)",
+          tone[5]/365.25, np.hypot(tone[1], tone[2])*291.2, np.hypot(tone[3], tone[4])*291.2)
+    np.testing.assert_allclose(tone[5]/365.25, 6.799e-5, atol=1.e-7)
     return d
+
+
+def controls(data):
+    k = fit(np.vstack([data[f"K{i}"] for i in range(18)]))
+    with np.load("curves.npz") as z:
+        for mode in (True, False):
+            gain, mixed = color(z, mode, absolute=True)
+            print("Fractional area/temperature response, 9:1 mixtures", gain, mixed)
+            assert .80 < mixed.min() < mixed.max() < .88
+
+    def residual(m):
+        v = m[:2] * np.exp(2j*np.pi*m[2:4])
+        return v[1] - k[5]*np.exp(2j*np.pi*k[4])*v[0]
+
+    with open("products.csv", newline="") as f:
+        crowd = [float(m["crowdsap"]) for m in csv.DictReader(f) if m["id"].startswith("T")]
+    assert len(crowd) == 9 and round(min(crowd),3)==.983 and round(max(crowd),3)==.990
+    for pair, expected in zip(QSETS[2:], [.484, .397, .389], strict=True):
+        m, q, n = [fit(np.vstack([data[tag + str(i)] for i in pair])) for tag in "TQN"]
+        # Full neighbor light accepted, relative to full target light.
+        leak = abs(residual(n))*10**(-.4*(12.0522-8.26636))
+        print(pair, "T/K amplitudes", m[:2]/k[:2], "QLP r (target, neighbor)", q[5], n[5],
+              "target difference and neighbor scale (ppm)", abs(residual(m)), leak)
+        assert abs(q[5] - expected) < .001 and 113 < abs(residual(m)) < 126 and 13 < leak < 15
 
 
 def checks(data, d):
@@ -196,6 +224,7 @@ if __name__ == "__main__":
                   table.round(3), sep="\n")
     r = ledger(data, args.write)
     d = stats(r)
+    controls(data)
     if args.audit:
         checks(data, d)
     else:
