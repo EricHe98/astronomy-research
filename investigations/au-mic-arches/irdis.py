@@ -46,7 +46,10 @@ def first_frame(i):
 
 
 def prepare(i, central=False):
-    im, angle, h = first_frame(i)
+    return prepare_frame(*first_frame(i), central=central)
+
+
+def prepare_frame(im, angle, h, central):
     off = [h["ESO INS1 DITH POSX"], h["ESO INS1 DITH POSY"]]
     parts, ctr = [], []
     for d in np.hsplit(im, 2):
@@ -67,6 +70,10 @@ def raw(y, items=None, central=False):
     images, centers, offsets, angles = map(
         np.array, zip(*map(partial(prepare, central=central), items))
     )
+    return assemble(y, items, central, images, centers, offsets, angles)
+
+
+def assemble(y, items, central, images, centers, offsets, angles):
     valid = np.isfinite(centers[:, :, 0]).sum(axis=0)
     assert min(valid) > len(items) / 2, (y, valid)
     ctr = np.nanmedian(centers - offsets[:, None, :], axis=0)
@@ -145,3 +152,57 @@ def implant(data, angles, t, height=0.070, width=0.14, scale=1.0, shade=0):
         for im in out[i]:
             im[inside] += bump
     return out
+
+
+def all_planes(row):
+    """Decompress once and rotate each integration at its own mid-angle."""
+    i = row["product"]
+    path = name(i)
+    cube = subprocess.run(
+        ["gzip", "-dc", path], stdout=subprocess.PIPE, check=True
+    ).stdout
+    with fits.HDUList.fromstring(cube) as hd:
+        h, pixels = hd[0].header, hd[0].data
+        assert (h["ESO INS4 DROT2 MODE"], h["ESO DET NDIT"], h["EXPTIME"]) == (
+            "ELEV",
+            11,
+            16.0,
+        ), i
+        assert pixels.shape == (11, 1024, 2048) and np.isfinite(pixels).all()
+        start, end = h["ESO TEL PARANG START"], h["ESO TEL PARANG END"]
+        offset = (end - start + 180) % 360 - 180
+        for j, plane in enumerate(pixels):
+            angle = start + offset * (j + 0.5) / len(pixels) + 135.99 - 1.75
+            yield prepare_frame(plane.astype(np.float32), angle, h, central=True)
+
+
+def nightly(y, rows):
+    """Use bounded RAM. One on-disk array per DIT index across the night."""
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        n = len(rows)
+        items = [q["product"] for q in rows]
+        images = [
+            np.memmap(Path(tmp) / str(j), dtype="f4", mode="w+", shape=(n, 2, 760, 760))
+            for j in range(11)
+        ]
+        centers, offsets, angles = (
+            np.empty((11, n, 2, 2)),
+            np.empty((11, n, 2)),
+            np.empty((11, n)),
+        )
+        for k, row in enumerate(rows):
+            for j, (pix, c, o, angle) in enumerate(all_planes(row)):
+                images[j][k], centers[j, k], offsets[j, k], angles[j, k] = (
+                    pix,
+                    c,
+                    o,
+                    angle,
+                )
+        for j in range(11):
+            data, theta, _ = assemble(
+                y, items, True, images[j], centers[j], offsets[j], angles[j]
+            )
+            yield data, theta

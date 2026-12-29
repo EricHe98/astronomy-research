@@ -41,6 +41,7 @@ def header(x, y, s, sub):
 def main():
     global fig
     a = np.load("strips.npz")
+    deep = np.load("late.npz")
     w, b = tracks(a)
     fig = plt.figure(figsize=(14.3, 11.3), facecolor="white")
     fig.text(
@@ -189,7 +190,7 @@ def main():
         0.545,
         0.402,
         "D    The 2023–24 infrared test failed",
-        "Added bends are recoverable. Weak observed bends do not prove dispersal.",
+        "352 integrations per late night. Weak bends do not prove dispersal.",
     )
     for panel, ys in enumerate([[2018, 2019, 20210903], [2021, 2023, 2024]]):
         for j, y in enumerate(ys):
@@ -197,17 +198,17 @@ def main():
                 [[left, 0.594][panel], 0.276 - j * 0.092, [0.396, 0.363][panel], 0.082]
             )
             f = GTEST[GROUND.index(y)]
-            h = spine(a[f"vlt{y}"])
+            h = spine(deep[f"deep{y}"][0] if y in (2023, 2024) else a[f"vlt{y}"])
             v = bend(h) * 1000
             ax.axhline(0, color="#bec8ce", lw=0.8)
             ax.axvline(1.36, ls=":", color=slate, lw=1.5)
             ax.axvline(f, ls="--", color=teal, lw=1.4)
             ax.plot(r, v[::-1], color="#96a1b1", lw=1.3)
             if panel and j:
-                for case, c in [("compact", blue), ("diffuse", gold)]:
+                for case, c in [(1, blue), (2, gold)]:
                     ax.plot(
                         r,
-                        bend(spine(a[case + str(y)])) * 1000,
+                        bend(spine(deep[f"deep{y}"][case])) * 1000,
                         color=c,
                         lw=1.1,
                         alpha=0.87,

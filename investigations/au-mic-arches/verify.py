@@ -48,7 +48,7 @@ def old(t):
     )
 
 
-def table(a):
+def table(a, deep):
     o = io.StringIO()
     w = csv.writer(o, lineterminator="\n")
     w.writerow(
@@ -66,6 +66,7 @@ def table(a):
         *[(f"B{y}", a[f"bar{y}"]) for y in BAR],
         *[(f"H{y}", a[f"vlt{y}"]) for y in GROUND],
         *[(y, a[y]) for y in KS],
+        *[(f"FullH{y}", deep[f"deep{y}"][0]) for y in (2023, 2024)],
     ]:
         h = spine(image)
         for sign, v in zip(["SE", "NW"], [h, h[::-1]]):
@@ -565,7 +566,99 @@ def verify(a):
         assert np.sum(abs(trials[:, 4]) < 0.15) == count
 
 
+def verify_depth(a):
+    """This is a retrospective reduction of two existing nights, not a new reserve."""
+    rows = [
+        q
+        for q in catalog()
+        if q["instrument"] == "IRDIS" and q["group"] in ("2023", "2024")
+    ]
+    assert len(rows) == len(set(a["full_sha256"])) == 64
+    np.testing.assert_array_equal(a["cube_ids"], [q["product"] for q in rows])
+    assert all(len(h) == 64 and int(h, 16) > 0 for h in a["full_sha256"])
+    assert sum(float(q["seconds"]) * 11 for q in rows) == 11264
+    for year, expected, delta, channels in [
+        (
+            2023,
+            [6.02, 0.80, -1.20, 6.48],
+            [[69.93, 47.08], [26.61, 11.11]],
+            [5.18, 7.05, -2.59, 7.85, 29.46],
+        ),
+        (
+            2024,
+            [-0.74, -5.98, -1.09, -0.70],
+            [[61.72, 37.71], [19.25, 9.99]],
+            [-0.49, -0.87, -0.40, 0.31, -1.87],
+        ),
+    ]:
+        x = INJECT[year]
+
+        def summary(h, x=x):
+            return np.interp([x, 1.36, -x], r, bend(h)) * 1000
+
+        def near(h, x=x):
+            absolute = peaks(h)[:, 0]
+            return absolute[abs(absolute - x) < 0.20]
+
+        base, compact, diffuse = map(spine, a[f"deep{year}"])
+        rest = spine(a[f"rest{year}"])
+        values = summary(base)
+        np.testing.assert_allclose([*values, summary(rest)[0]], expected, atol=0.02)
+        assert not len(near(base)) and not len(near(rest))
+        assert not len(near(base[::-1]))
+        print(
+            year,
+            "all planes: forecast/stall/NW (mas)",
+            values.round(2),
+            "without index 1",
+            round(summary(rest)[0], 2),
+        )
+        for side in (base, base[::-1]):
+            crests = local(side)
+            print("SE" if side is base else "NW", "local maxima", crests.round(3))
+            assert np.all(crests[:, 1] < 20)
+        for name, h, target in zip(
+            ["compact", "diffuse"], [compact, diffuse], delta, strict=True
+        ):
+            change = (summary(h) - values)[[0, 2]]
+            np.testing.assert_allclose(change, target, atol=0.02)
+            offsets = [near(side) - x for side in (h, h[::-1])]
+            if name == "compact":
+                assert all(len(u) == 1 and abs(u[0]) < 0.04 for u in offsets)
+            else:
+                assert [len(u) for u in offsets] == [int(year == 2023), 0]
+            print(
+                name,
+                "SE/NW increments (mas)",
+                change.round(2),
+                "crest offsets (arcsec)",
+                [u.round(3).tolist() for u in offsets],
+                "injected local maxima",
+                local(h).round(3),
+                local(h[::-1]).round(3),
+            )
+        for label, n in [("dit", 11), ("thirds", 5)]:
+            traces = a[label + str(year)]
+            assert traces.shape == (n, len(r))
+            heights = np.array([summary(h)[0] for h in traces])
+            found = [i for i, h in enumerate(traces) if len(near(h))]
+            assert found == ([4] if year == 2023 and label == "thirds" else [])
+            print(year, label, "bends", heights.round(2), "nearby crest indices", found)
+            if label == "thirds":
+                np.testing.assert_allclose(heights, channels, atol=0.02)
+                if found:
+                    print(
+                        "Last third SE and NW local maxima",
+                        local(traces[-1]),
+                        local(traces[-1, ::-1]),
+                    )
+                    assert np.max(local(traces[-1, ::-1])[:, 1]) > np.max(
+                        local(traces[-1])[:, 1]
+                    )
+
+
 DIGESTS = {
+    "late.npz": "bd096aa9121fb833a796cd5c1d3ec22c62a0556f75e93792d8167e3f763bdf33",
     "strips.npz": "9f638bfa01792903c183228492854a49b3c3bf2037fb477be9682c6d14703698",
     "archive.csv": "c857d32e29934cf7bc26941a87ff4f313068a9e60a4a4d59b94ed92611f6cdfa",
 }
@@ -579,8 +672,10 @@ if __name__ == "__main__":
     if "--audit" in sys.argv:
         audit(a)
     verify(a)
+    deep = np.load("late.npz")
+    verify_depth(deep)
     if "--write" in sys.argv:
-        Path("peaks.csv").write_text(table(a), encoding="utf8", newline="")
+        Path("peaks.csv").write_text(table(a, deep), encoding="utf8", newline="")
     else:
-        assert Path("peaks.csv").read_text() == table(a)
+        assert Path("peaks.csv").read_text() == table(a, deep)
     print("PASS • Hubble, VLT, controls and failed forecasts")

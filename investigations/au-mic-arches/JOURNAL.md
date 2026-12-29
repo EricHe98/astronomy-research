@@ -96,3 +96,23 @@ This retrospective check leaves the original negative result intact. It asks whe
 * Reduce each integration index across cubes separately. Interpolate the wrapped start/end parallactic angles at each midpoint, then use the existing central bright-pixel mask, two channels, 16-pixel halo scale and 17° rotation exclusion. Take the median of the 11 sky-aligned stacks per night. Do not combine raw planes across meridian rotation. The ideal white-noise gain is at most √11 ≈ 3.3 for averaging, probably smaller for medians and shared speckles. These are still just two nights.
 * Keep the original forecast radii 1.964″ and 2.056″, absolute peak tolerance 0.20″ and displacement screen. Measure the chord at the forecast, stall and reflected location. Report the index range, both channels, chronological thirds and the median excluding the original first plane. A supportive bend would peak within 0.15″ at >20 mas, beating the opposite side and the stall. Inspect incidental maxima across 1.20–2.65″ on the control side. Two nights cannot calibrate a rare false-alarm probability.
 * Before angular subtraction put the existing compact (70 mas) and diffuse (50 mas, 65% strength) warps through every integration. Report recovered heights above unmodified backgrounds and offsets on both sides, including any missed absolute crest. Distinguish sensitivity to a local bend from sensitivity to the original absolute-crest test. Do not turn an injection recovery into a claim of disappearance.
+
+### What the full nights showed
+
+The [depth protocol](https://github.com/EricHe98/astronomy-research/commit/bc1a9f7) preceded the rest of the reduction. ESO supplied all 64 complete cubes, including SPHER.2023-08-06T04:00:51.131. That gives 32 × 11 × 16 s per night, 11,264 s in all versus the original 63 × 16 s. Both detectors are simultaneous. These are two nights, with the same stars, orientation library and subtraction assumptions as before. We use the central region to locate the star. No separate detector-quality, flat-field or sky calibration enters this check.
+
+| Night | Bend at predicted radius / stall / opposite (mas) | Omitting first integration | Peak within 0.20″ | Strongest opposite-side local maximum in 1.20–2.65″ |
+|---|---|---|---|---|
+| 2023 Aug 6 | +6.02 / +0.80 / −1.20 | +6.48 | none | +3.76 mas |
+| 2024 Jun 12 | −0.74 / −5.98 / −1.09 | −0.70 | none | +0.89 mas |
+
+The nearest southeast local maxima are 14.83 mas at 1.875″ and 5.10 mas at 1.950″. Neither reaches 20 mas. None of the 22 individual readout-index stacks has a nearby absolute crest. Their forecast bends range from −1.0 to +13.0 mas in 2023 and −4.3 to +1.3 mas in 2024. The two channels give +5.2/+7.1 and −0.5/−0.9 mas. In chronological thirds the values are −2.6/+7.9/+29.5 and −0.4/+0.3/−1.9 mas. The final 2023 third alone has an absolute crest at 1.882″ with a local maximum of 44.6 mas at 1.875″. That same split has a 52.0 mas opposite-side bend at 1.250″. The splits share reference frames. Neither a single favourable split nor two nights calibrates a false-alarm rate.
+
+| Addition, night | Increase at planted radius SE / NW (mas) | Recovered absolute crest offset SE / NW (mas) |
+|---|---|---|
+| Compact 2023 | +69.9 / +47.1 | +12 / +38 |
+| Compact 2024 | +61.7 / +37.7 | +12 / +38 |
+| Diffuse 2023 | +26.6 / +11.1 | −40 / missed |
+| Diffuse 2024 | +19.3 / +10.0 | missed / missed |
+
+We subtracted the unmodified bend at each fixed radius to measure the increase. The diffuse 2024 injection makes a local maximum of 21.6 mas at 2.000″ but only 18.5 mas at the planted position and no qualifying absolute crest. A local maximum alone would exaggerate sensitivity. The small number of morphologies, different backgrounds and correlated residuals preclude a general completeness or dispersal claim.
