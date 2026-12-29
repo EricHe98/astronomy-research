@@ -48,9 +48,10 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 A failed test can leave a narrower finding intact. Each archived report explains what stopped the study and what evidence could reopen it.
 
-| Timing result | What survived | Why it stopped |
+| Object | What survived | Why it stopped |
 |---|---|---|
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
+| [The Serpens Bat Shadow](negative-results/serpens-shadow/README.md) | One edge brightened by about a quarter at 2.10 µm relative to its neighbors, including in detector-level checks. | Webb’s two filters disagree on the wings’ motion. Only one reserved strip test passed, and a same-visit color change could also pass. |
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|
