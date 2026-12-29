@@ -87,3 +87,7 @@ Searched the target, 2M1510, 2M1510 AB/ABb, 2MASS J15104786−2818174, 621259598
 - SIMBAD object and cone queries at Strasbourg and Harvard failed (404, timeout or 504). Search indexing may also miss recent manuscripts. Priority remains unresolved. Before circulation, check the SIMBAD bibliography, unpublished revisions or corrections and the original exposure mapping with the authors.
 
 **Disposition.** A focused archival measurement suitable in scale for a research note. The motion independently agrees with the photometric clock. The most useful next data would be a second reduction of individual line profiles and later well-separated high-resolution velocity pairs. An inference about the planet needs a separate joint eclipse, profile and dynamics analysis. No submission or outreach.
+
+## Retrospective check using the sky position
+
+The velocity forecast and the catalogue summary are already known. Before fitting Gaia DR4 transits, use the 100 and 400 d examples in Baycroft et al. and illustrative 1,000 and 2,000 d orbits. Measure sensitivity to a dark circular companion, allowing free orientation and phase. Refit position, proper motion and parallax every time. Compare with the wide companion where available, omit semesters and vary use of flagged samples. Also test whether the 103 mas imaging candidate would have left measurable curvature if it were a nearly dark companion in the sky plane. These are fixed scenarios, with no search for a best planet and no constraint on all eccentric or luminous companions.
