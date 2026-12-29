@@ -97,7 +97,8 @@ def field(ax, d, cc, day, k, layer, title):
     r = radius(layer, day)
     grid = np.arange(-52, 71) * 0.01 + r
     a, b = samples(d, grid, cc)
-    q = median((a - b)[0], 1)
+    keep = np.isfinite(a[0] - b[0]).mean(1) >= 0.7
+    q = np.where(keep, median((a - b)[0], 1), np.nan)
     v = []
     for c in np.array_split(controls(cc), 12):
         a, b = samples(d, grid, c)
@@ -215,8 +216,10 @@ def main():
         (228, B, "-", "228 ± 7 pc  ·  Yang et al."),
     ]:
         y = radius(z, dt)
-        dy = y * np.hypot(0.04 / 3.53, (7 / (2 * z) if z == 228 else 0))
-        ax.fill_between(dt / 365.25, y - dy, y + dy, color=c, alpha=0.12)
+        if z == 228:
+            ax.fill_between(
+                dt / 365.25, radius(221, dt), radius(235, dt), color=c, alpha=0.12
+            )
         ax.plot(dt / 365.25, y, style, color=c, label=label, lw=1.9)
     for i, k in enumerate(EARLY):
         peak = estimate(ds[k], cc, t[k])[1]
@@ -259,10 +262,11 @@ def main():
     g = f.add_gridspec(
         2, 2, left=0.488, right=0.967, bottom=0.127, top=0.457, wspace=0.20, hspace=0.72
     )
+    ds["4275"] = differ(im["oct80"], im["before80"])[0]
     for idx, (k, label, score) in enumerate(
         [
             ("4073", "C    March 2025  ·  F555W", "0/360 as high"),
-            ("4275", "D    October 2025  ·  F555W", "35/314 at 60%"),
+            ("4275", "D    October  ·  revised mask", "3/360 at 70%"),
             ("red", "E    June 2019  ·  F814W", "40/265"),
             ("uv", "F    October 2024  ·  F336W", "259/360"),
         ]
@@ -288,7 +292,7 @@ def main():
     f.text(
         0.055,
         0.050,
-        "B   Open circle marks the early glare-affected visit. Bands include distance uncertainty.   C–F   Teal window shows the forecast search. Rust marks the 330 pc prediction.",
+        "B   Open circle marks the early glare-affected visit. Band varies depth at fixed distance.   C–F   Teal window shows the forecast search. Rust marks the 330 pc prediction.",
         size=9.75,
     )
     f.text(

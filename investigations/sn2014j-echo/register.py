@@ -144,6 +144,40 @@ def run(key, ref):
     )
 
 
+def repeat_october(log, cache=C):
+    """Second pass on the background AND October image at the original registration."""
+    from astropy.io import fits
+    from extract import warp
+    from obtain import digest
+
+    result = {}
+    for bits in [80, 336]:
+        pre = []
+        ts = []
+        for row in log:
+            if row["key"] not in ("before", "4275"):
+                continue
+            path = cache / (row["root"] + "_flc.fits")
+            assert digest(path) == row["sha256"]
+            with fits.open(path, memmap=False) as h:
+                rate, _ = warp(h, good_bits=bits)
+            a = shift(rate.astype("f4").astype(float), np.array(row["transform"]))
+            if row["key"] == "before":
+                pre.append(a)
+                ts.append(row["duration"])
+            else:
+                current = encode(a)
+        pair = dict(oct80=current, before80=encode(stack(np.array(pre), np.array(ts))))
+        if bits == 80:
+            result = pair
+        else:
+            for key in pair:
+                # Only the working ring and controls need agree, not distant saturated pixels.
+                same = (xx**2 + yy**2) < (10.8**2)
+                np.testing.assert_array_equal(pair[key][same], result[key][same])
+    return result
+
+
 def package(keys, check=False):
     """Small replay inputs. Preserve all interpolated holes and both exposure splits."""
 
@@ -162,6 +196,10 @@ def package(keys, check=False):
                 a = f["parts"].astype(float)
                 for tag, idx in [("a", slice(0, 2)), ("b", slice(2, 4))]:
                     data[key + tag] = encode(stack(a[idx], t[idx]))
+    data.update(repeat_october(log))
+    with np.load(C / "registered-4073.npz") as f:
+        exposure = np.array([r["duration"] for r in log if r["key"] == "4073"])
+        data["march3"] = encode(stack(f["parts"][:3].astype(float), exposure[:3]))
     if check:
         from obtain import digest
 

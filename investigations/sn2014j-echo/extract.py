@@ -16,7 +16,7 @@ from obtain import CAL, GROUPS, C, digest
 RA, DEC = 148.9255833333, 69.67388888889
 
 
-def warp(h):
+def warp(h, good_bits=0):
     # Expand the full distorted WCS on a 0.32 arcsec grid, then interpolate it.
     t = np.linspace(-12, 12, 76)
     x, y = np.meshgrid(t, t)
@@ -51,7 +51,8 @@ def warp(h):
     a = ext.data[keep].astype(float)
     q = h["DQ", k].data[keep]
     assert ext.header["BUNIT"] == "ELECTRONS"
-    good = (q == 0) & np.isfinite(a)
+    # Zero retains the original masks. 80 admits stable warm/hot flags, 336 also permits bit 256.
+    good = ((q.astype(np.int64) & ~good_bits) == 0) & np.isfinite(a)
     # Mark any invalid bilinear corner bad. No cubic overshoot at chip edges.
     coords = [v - y0, u - x0]
     use = map_coordinates(good.astype(float), coords, order=1) > 1 - 1e-8

@@ -398,6 +398,36 @@ def audit():
         assert (sum(v[1:] >= v[0]), len(v) - 1) == (
             (10, 309) if layer == 228 else (3, 314)
         )
+    # Retrospective. Reuse the original transforms and control centers.
+    assert [f["root"] for f in log if f["key"] == "4073"][-1] == "jfeo02awq"
+    for key, ref, day, expected, count in [
+        ("march3", "before", "4073", [2.276, 3.346, 0.200], 0),
+        ("oct80", "before80", "4275", [2.293, 1.796, 0.379], 3),
+    ]:
+        d = differ(im[key], im[ref])[0]
+        r = radius(228, t[day])
+        a, c = angular_test(d, cc, r)
+        b, _ = angular_test(d, cc, radius(330, t[day]))
+        print(
+            "reduction sensitivity",
+            key,
+            a,
+            "330 pc",
+            b[1],
+            "sites",
+            sum(c >= a[1]),
+            len(c),
+        )
+        np.testing.assert_allclose([a[0], a[1], b[1]], expected, atol=0.002)
+        assert len(c) == 360 and sum(c >= a[1]) == count
+    np.testing.assert_array_equal(coverage(d, cc, r), [100, 360])
+    np.testing.assert_allclose(a[4], 0.220, atol=0.002)
+    v, _ = differential(
+        im["oct80"], im["4073"], cc, np.mean([radius(228, t[k]) for k in LATE])
+    )
+    print("revised mask direct test", v[0], sum(v[1:] >= v[0]), len(v) - 1)
+    assert len(v) == 361 and sum(v[1:] >= v[0]) == 84
+    np.testing.assert_allclose(v[0], 0.440, atol=0.002)
     for band in ["uv", "red"]:
         m = color(im, cc, t, log, band)
         print(band, t[band], m["gate"])
