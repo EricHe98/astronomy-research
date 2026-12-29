@@ -1,13 +1,13 @@
 # HE 1349−2305 · The 459- and 502-day forecasts miss a change in the gas disc
 
-The calcium light favoured receding gas in May 2025 and approaching gas in July. Neither fixed-period forecast predicted that switch. **A smoothly changing period can account for all four signs**, in a model tried after seeing the result.
+The calcium light favoured receding gas in May 2025 and approaching gas in July. Neither fixed-period forecast predicted that switch. One smooth change of period reproduces all four signs. **Two equally simple models fit the earlier observations better and miss one or both blue dates.** All three were tried after seeing the result.
 
 The white dwarf is the remnant of a star about 428 light-years away. Gas from broken planetary material circles it. Calcium in that gas glows at three recognizable wavelengths. Motion stretches the light from one side of the disc toward red and squeezes the other toward blue. A shift in the balance tells us where the light comes from, even though we cannot resolve the disc on the sky.
 
 **Why it matters.** Astronomers use this unusually fast-changing disc to test what turns an eccentric ring around a dead star. [Manser et al. (2021), §5.1](https://arxiv.org/pdf/2110.05533#page=10) proposed using later spectra to choose between two periods, explicitly warning that the pattern might change. Their warning matters. Choosing the better of the two forecasts would give a misleading observing calendar.
 
-* **Suggestive** · The reversal appears across three lines in both independent detector positions, but the endpoints differ by only about 2.3 standard errors with extraction floors.
-* **Probable** · A fixed-period waveform fails over 48 nights. This does not require an abrupt break. A 464-day map forecast remains compatible with the four 2025 points alone.
+* **Suggestive** · The endpoint reversal appears across three lines at both detector positions, but the endpoints differ by only about 2.3 standard errors with extraction floors.
+* **Probable** · One unchanged sinusoidal wave fails over 48 nights. This does not require an abrupt break. A 464-day map forecast remains compatible with the four 2025 points alone.
 * **Inconclusive** · Whether the orbit’s orientation actually turns faster. Changing excitation can illuminate different gas. The observing season also hides much of the blue half of any roughly annual cycle. **No unique new period or priority claim.**
 
 ![Three calcium lines in the original exposures switch from a red peak in May to a blue peak in July. Four forecasts, the 48-night record and both period scans show where the clocks fail.](disk.png)
@@ -63,9 +63,23 @@ We searched 200–1,000 days with weighted sine and cosine fits. A flexible comm
 
 Fit through 2024 only, smooth drift predicts +189.5, +130.6, −41.3 and −121.5 km/s. The four signs survive the common floor (+164, +98, −77, −153). This model was selected after inspection. The three FORS2 bridge nights alone shift the early preferred alias from 500.7 to 457.7 d. Manser et al. noted the 2011 antiphase behaviour and Dennihy et al. (2018) discussed density waves with changing cycles. Compare [Fröhlich & Regály 2024](https://arxiv.org/abs/2410.15084).
 
-The last fit describes two strong swings in about 702 days. A 358-day solution trails by only 1.3 in χ². A precise fundamental period is unjustified. In the single-wave model the price of sharing a period is Δχ² = 76.3. It stays 32.5 with the larger extraction errors and 22.5–76.3 deleting a year at a time with the original errors. The late period ranges from 346 to 382 days across those deletions. A year itself costs only 3.3 above the late minimum.
+The two-period fit with a second harmonic describes two strong swings in about 702 days. A 358-day solution trails by only 1.3 in χ². A precise fundamental period is unjustified. In the single-wave model the price of sharing a period is Δχ² = 76.3. It stays 32.5 with the larger extraction errors and 22.5–76.3 deleting a year at a time with the original errors. The late period ranges from 346 to 382 days across those deletions. A year itself costs only 3.3 above the late minimum.
 
 A stable simulated clock with the real cadence rarely produces such a split. A less favorable check that flips entire years of the observed residuals reaches this large a split in **20 of 1,024** sign patterns. This is a stress test with only ten seasons and fitted residuals. It cannot establish a probability of physical acceleration.
+
+## How much does the choice of clock matter?
+
+Imagine taking the same number of days off each year’s cycle, taking the same *fraction* off, or adding the same number of turns per year. Each rule has five fitted parameters. With at least 95 km/s of extraction uncertainty on every modern night, the rules fit the 44 nights through 2024 almost equally well. They give very different predictions.
+
+| What changes at a constant rate | Earlier χ² / 39 | May 2, May 20, June 28, July 16 predictions (km/s) | Joint 2025 χ², 4 nights |
+|---|---:|---|---:|
+| Days per turn | 12.50 | +164, +98, −77, −153 | 0.02 |
+| Log of days per turn | 10.97 | +227, +192, +54, −25 | 1.73 |
+| Turns per day | 10.92 | +242, +235, +146, +78 | 5.48 |
+
+Even the model that misses both blue dates stays within the earlier 9.49 screen once prediction and extraction uncertainties enter. Getting every sign right after choosing the rule is weak evidence for that rule. A fixed period with the shape and phase allowed to reset between eras also fits tolerably at these errors (χ² 37.1 / 41).
+
+**The next check is already in the archive.** Five 2026 spectra were still proprietary when we recorded [these predictions](JOURNAL.md#three-smooth-clocks). Near 9 June the three models expect −193 ± 120, −41 ± 127 or +95 ± 121 km/s. The signs differ, but another season may still leave two models tied.
 
 ## Physical scale
 

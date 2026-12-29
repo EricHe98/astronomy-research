@@ -81,6 +81,19 @@ def run(src, extended):
     trend = result["mask_check"]["trend"]["original"]
     np.testing.assert_allclose(trend["train"]["prediction"], [189.5,130.6,-41.3,-121.5],atol=.05)
     assert abs(trend["all"]["chi"] - 15.634) < .001 and abs(ff["464"]["distance"] - 4.884)<.001
+    laws = result["mask_check"]["trend"]["symmetric"]["rivals"]
+    keys = ("period", "log_period", "frequency")
+    train = [laws[k]["through_2024"] for k in keys]
+    np.testing.assert_allclose([r["chi"] for r in train], [12.502, 10.969, 10.923], atol=.001)
+    np.testing.assert_allclose([laws[k]["test_2025"][0] for k in keys], [.018, 1.732, 5.476], atol=.001)
+    assert [sum(np.sign(r["prediction"]) == [1, 1, -1, -1]) for r in train] == [4, 3, 2]
+    future = [laws[k]["through_2025"] for k in keys]
+    np.testing.assert_allclose([r["prediction"][3] for r in future], [-192.947, -41.488, 95.021], atol=.002)
+    from period import predictive_test
+    for r in future:
+        assert np.linalg.eigvalsh(r["correlation"]).min() > 0
+        assert predictive_test(r, r["prediction"])[0] == 0
+    np.testing.assert_allclose(predictive_test(future[0], future[2]["prediction"])[0], 9.495, atol=.002)
     result["measurements"] = rows
     result["nods"] = nods
     for i in (0, 1, 6, 7):
@@ -136,7 +149,11 @@ if __name__ == "__main__":
     from period import series
     table = series(published(), nights(data["measurements"]))
     table["symmetric_sigma"] = data["mask_check"]["trend"]["symmetric"]["sigma"]
-    assert table.to_csv(index=False, float_format="%.5f") == Path("velocities.csv").read_text()
+    assert table.to_csv(index=False, float_format="%.5f", lineterminator="\n") == Path("velocities.csv").read_text()
+    from period import scan
+    broad = table.assign(sigma=table.symmetric_sigma)
+    reset = scan(broad, split=True)
+    np.testing.assert_allclose([reset["p"], reset["chi"]], [457.8, 37.133], atol=.001)
     for key in ("fundamental", "harmonic"):
         x = data[key]
         print(

@@ -127,4 +127,20 @@ Errors are marginal predictive standard deviations assuming 32 km/s measurement 
 
 ### Retrospective phase model
 
-Integrate 1/P(t) with P linear around MJD 58000. Profile the mean, sine and cosine by generalized least squares at 55 starts, retaining the same annual kernel. The period bounds at that date are 280–720 d and the slope bounds ±0.065 d/d. The optimum lies near the lower slope boundary. Do not extrapolate. An extra sensitivity imposes 95 km/s or the larger extraction envelope on all 18 modern nights. It gives χ² 12.52 for smooth drift and Δχ² 16.67 for forcing a common frequency across otherwise separate era fits. This cannot date a discontinuity. The earlier 91/139/163/95 envelope alone gives 2.3σ endpoint separation before additional annual and independent terms. Original locks stay untouched.
+Integrate 1/P(t) with P linear around MJD 58000. Profile the mean, sine and cosine by generalized least squares at 55 starts, retaining the same annual kernel. The period bounds at that date are 280–720 d and the slope bounds ±0.065 d/d. The optimum lies near the lower slope boundary. Do not extrapolate that fit as an established ephemeris. An extra sensitivity imposes 95 km/s or the larger extraction envelope on all 18 modern nights. It gives χ² 12.52 for smooth drift and Δχ² 16.67 for forcing a common frequency across otherwise separate era fits. This cannot date a discontinuity. The earlier 91/139/163/95 envelope alone gives 2.3σ endpoint separation before additional annual and independent terms. Original locks stay untouched.
+
+### Three smooth clocks
+
+Post hoc for 2025 and prospective only for the unreleased 2026 season. We now vary the time dependence while keeping five fitted coefficients, the same slope and period bounds at MJD 58000, the same 55 starting points and the common 95 km/s minimum modern error. For u = (MJD−58000)/P₀ and s = dP/dt there, the three cycle counts are log(1+su)/s, (1−exp(−su))/s and u−su²/2. They share the same first two terms in a Taylor expansion. Their through-2025 fits give χ² = 12.52, 12.64 and 16.09 on 43 degrees of freedom. Such small costs reflect broad working errors. They cannot certify acceleration. Even the two-era fixed-period reset gives χ² = 37.13 / 41 at 457.8 d under the same floors.
+
+| ESO obs_id | MJD rounded | Linear period | Linear log-period | Linear frequency |
+|---:|---:|---:|---:|---:|
+| 4449501 | 61116 | +173 ± 117 | +231 ± 108 | +215 ± 111 |
+| 4449512 | 61138 | +89 ± 127 | +200 ± 112 | +232 ± 108 |
+| 4449521 | 61153 | +18 ± 131 | +158 ± 117 | +223 ± 109 |
+| 4779556 | 61200 | −193 ± 120 | −41 ± 127 | +95 ± 121 |
+| 4779563 | 61234 | −259 ± 108 | −181 ± 118 | −49 ± 124 |
+
+Only public metadata were used for these five exposures. Marginal working scales in km/s propagate the five-parameter local covariance without deflating the errors, plus an independent 35 km/s term, shared-year 30 km/s term and a 95 km/s extraction floor. These assume one mode and linearize near the best fit. Alias changes or larger systematics can widen them. The July and June signs alone will not decide the mechanism.
+
+On release, apply the same extraction and assess all five nights together without refitting or choosing a subset. Raise each floor for larger measured mask or nod shifts. Report the joint χ² and χ² + log determinant of the predictive covariance for all three laws. Lower is better. Even an exact match to the linear-period central values would cost the log-period alternative only 2.66 in χ². Keep the earlier annual and recent-only forecasts above distinct. A missing night leaves the five-night comparison incomplete.

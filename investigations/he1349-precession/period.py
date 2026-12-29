@@ -52,19 +52,29 @@ def past(d):
     return out
 
 
-def drift(d, times):
-    """Retrospective single smooth clock. Integrate cycles for P = p + slope*(t - 58000)."""
+def drift(d, times, law="period", future_sigma=None):
+    """Retrospective smooth clocks. All share P and dP/dt at MJD 58000."""
     from scipy.optimize import least_squares
 
     def design(t, q):
         p, slope = q
         u = (t - 58000) / p
-        a = 2*np.pi*(np.log1p(u*slope)/slope if abs(slope)>1.e-10 else u)
+        # Integrate cycles for linear P, linear log(P) or linear frequency.
+        if law == "period":
+            cycles = np.log1p(u*slope)/slope if abs(slope)>1.e-10 else u
+        elif law == "log_period":
+            cycles = -np.expm1(-u*slope)/slope if abs(slope)>1.e-10 else u
+        elif law == "frequency":
+            cycles = u - 0.5*slope*u**2
+        else:
+            raise ValueError(law)
+        a = 2*np.pi*cycles
         return np.column_stack([np.ones_like(t), np.cos(a), np.sin(a)])
 
     t = d.mjd.to_numpy()
     L = np.linalg.cholesky(kernel(t, d.sigma))
     y = np.linalg.solve(L, d.value)
+
     def solve(q):
         x = np.linalg.solve(L, design(t,q))
         b = np.linalg.lstsq(x, y, rcond=None)[0]
@@ -74,8 +84,56 @@ def drift(d, times):
                           xtol=1e-12,ftol=1e-12, x_scale=[400,.03])
             for p in range(300,711,40) for s in [-.05,-.025,0.,.025,.05]]
     opt = min((f for f in fits if f.success), key=lambda f:f.cost)
-    return dict(p=opt.x.tolist(), chi=2*opt.cost,
-                prediction=(design(times,opt.x)@solve(opt.x)[1]).tolist())
+    b = solve(opt.x)[1]
+    prediction = design(times, opt.x) @ b
+    out = dict(p=opt.x.tolist(), chi=2*opt.cost, prediction=prediction.tolist())
+    if future_sigma is None:
+        return out
+    # A new season. Propagate the five fitted coefficients in this local mode.
+    # Do not shrink any noise term when the residuals happen to be small.
+    assert not set(season(t)).intersection(season(times))
+
+    def jacobian(dates):
+        def direction(h):
+            return (design(dates, opt.x+h)-design(dates, opt.x-h)) @ b / (2*np.linalg.norm(h))
+        return np.column_stack([design(dates, opt.x), direction([.001,0]), direction([0,1e-7])])
+
+    W = np.linalg.solve(L, jacobian(t))
+    J = jacobian(times)
+    cov = J @ np.linalg.solve(W.T @ W, J.T) + kernel(times, future_sigma)
+    out["sigma"] = np.sqrt(np.diag(cov)).tolist()
+    out["correlation"] = (cov/np.outer(out["sigma"], out["sigma"])).tolist()
+    return out
+
+
+def predictive_test(model, velocities, extraction_sigma=None):
+    """Joint chi-square and twice negative log density, no common constant."""
+    sigma = np.asarray(model["sigma"])
+    cov = np.outer(sigma, sigma) * model["correlation"]
+    # New season only. Keep 95 km/s even if formal extraction errors are smaller.
+    if extraction_sigma is not None:
+        err = np.asarray(extraction_sigma)
+        assert err.shape == sigma.shape and np.all(err > 0)
+        cov += np.diag(np.maximum(err**2 - 95**2, 0))
+    values = np.asarray(velocities)
+    assert values.shape == sigma.shape and np.isfinite(values).all()
+    diff = values - model["prediction"]
+    chi = float(diff @ np.linalg.solve(cov, diff))
+    return chi, chi + np.linalg.slogdet(cov)[1]
+
+
+def shape_rivals(a):
+    """Same training data and bounds. Only the smooth evolution law varies."""
+    reserve = a[a.group == "reserve"]
+    earlier = a[a.group != "reserve"]
+    dates = np.array([61116., 61138., 61153., 61200., 61234.])
+    out = dict(mjd=dates.tolist())
+    for law in ("period", "log_period", "frequency"):
+        old = drift(earlier, reserve.mjd.to_numpy(), law, reserve.sigma.to_numpy())
+        new = drift(a, dates, law, np.full(len(dates), 95.0))
+        out[law] = dict(through_2024=old, through_2025=new,
+                        test_2025=predictive_test(old, reserve.value.to_numpy()))
+    return out
 
 
 def retrospective(d, enlarged):
@@ -95,6 +153,8 @@ def retrospective(d, enlarged):
             costs[str(p)] = float(r @ np.linalg.solve(m["cov"]+kernel(pre.mjd,pre.sigma),r))
         out[name] = dict(train=drift(a[a.group!="reserve"], dates), all=drift(a, dates),
                          earlier=costs, sigma=a.sigma.tolist())
+        if floor:
+            out[name]["rivals"] = shape_rivals(a)
     return out
 
 

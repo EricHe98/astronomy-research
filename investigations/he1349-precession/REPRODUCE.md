@@ -43,4 +43,20 @@ The [ESO TAP](https://archive.eso.org/tap_obs/) query in [archive.py](archive.py
 
 [windows.py](windows.py) and [bundle.py](bundle.py) reduce the public spectra. [moments.py](moments.py) integrates the lines and propagates flux and continuum errors. [nods.py](nods.py) uses the two original VIS frames identified by each 2025 product. The sky anchors are from the ESO UVES [860L](https://www.eso.org/observing/dfo/quality/UVES/txt/sky/gident_860L.dat), [800U](https://www.eso.org/observing/dfo/quality/UVES/txt/sky/gident_800U.dat) and [860U](https://www.eso.org/observing/dfo/quality/UVES/txt/sky/gident_860U.dat) tables. [calibrate.py](calibrate.py), [forecast.py](forecast.py), [period.py](period.py), [checks.py](checks.py) and [simulate.py](simulate.py) implement the controls, predictive scoring and sensitivity tests. [figure.py](figure.py) reads the same derived arrays as verification. The [journal](JOURNAL.md) gives prior searches, source credit, field exclusions and the prospective test of the next release.
 
-The verifier also checks velocities.csv (MJD, V50, original measurement error, group, symmetric measurement error in km/s). Add the separate annual and independent terms from forecast.kernel. The retrospective phase fit is in period.drift. Neither forecast lock is rewritten.
+The verifier also checks velocities.csv (MJD, V50, original measurement error, group, symmetric measurement error in km/s). Add the separate annual and independent terms from forecast.kernel. The retrospective phase fits are in `period.drift`. Neither forecast lock is rewritten. To audit the three time laws from the 48-night table alone, run this in the study directory. Reconstruct the future joint covariance as the outer product of the marginal scale vector with itself times the correlation matrix element by element.
+
+```py
+import pandas as pd
+from period import shape_rivals, predictive_test
+a = pd.read_csv("velocities.csv")
+a["sigma"] = a.symmetric_sigma
+models = shape_rivals(a)
+for law in ("period", "log_period", "frequency"):
+    item = models[law]
+    print(law, item["through_2024"]["prediction"], item["test_2025"])
+    print(item["through_2025"]["prediction"], item["through_2025"]["sigma"])
+# After release, in models["mjd"] order, with no missing nights
+# predictive_test(item["through_2025"], five_V50_values, five_extraction_errors)
+```
+
+`test_2025` contains the joint χ² and twice negative log density without the shared constant. The exact values from unrounded velocities are in `mask_check.trend.symmetric.rivals`. The table rounds inputs to five decimals.
