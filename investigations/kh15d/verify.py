@@ -681,6 +681,8 @@ def cross_checks(a, verbose=False):
             [np.interp(mu, V, row) - np.median(row[abs(V) > 130]) for row in a["slit" + night]]
         )
         assert height.shape == (7, 2) and (height.argmax(axis=0) == 3).all()
+        if night == "12":
+            assert np.max(np.abs(height[[0, -1]]/height[3])) < 0.065
         if verbose:
             print("slit offsets -6 to +6 step 2, March", night, (height / height[3]).round(2))
     if not verbose:
@@ -710,7 +712,76 @@ def cross_checks(a, verbose=False):
                 assert joint == (0 if label=="Silvia & Agol" else 117 if ratio==1 else 4773)
 
 
+
+def mirror_symmetry(data):
+    """Retrospective tests independent of orbit phase. Only the two resolved nights."""
+    from scipy.optimize import brentq, minimize_scalar
+
+    u = unpack(data)
+    marks = details(data)
+    rows, widths = [], []
+    for key in ("UVES", "Mar12"):
+        z, mark = u[key], marks[key]
+        mu = mark["fit"][2::3]
+        sx = ([standardized(data["uv1"]), standardized(data["uv2"]),
+               (standardized(data["1alt"])+standardized(data["2alt"]))/np.sqrt(2)]
+              if key == "UVES" else [standardized(row) for row in data["12"][1:]])
+        def difference(block):
+            p = linefit(combine(block), mu)
+            return p[6] - p[3]
+        dk = [difference(np.delete(z, i, axis=0)) for i in range(len(z))]
+        ds = [difference(row) for row in sx + list(np.array_split(z, 2))]
+        widths.append([difference(z), np.std(dk)*np.sqrt(len(z)-1), min(ds), max(ds)])
+        rows.append([*mu, *mark["sd"][:2]])
+    blue, red, sb, sr = np.array(rows).T
+
+    def cost(q):
+        # Each night has a free orbital speed. For direct B (blue) and A
+        # (red), enforce momentum balance. A static axial copy requires q=1.
+        centers = (q*blue+red)/(1+q)
+        var = (q*q*(sb*sb+9)+sr*sr+9)/(1+q)**2
+        cov = np.diag(var) + 1.5**2  # shared systemic velocity uncertainty
+        y = centers - 18.6
+        return y@np.linalg.solve(cov, y)
+
+    fit = minimize_scalar(cost, bounds=(0.3, 3), method="bounded")
+    def step(x):
+        return cost(x)-fit.fun-1
+    assert fit.success
+    return (np.array(widths), np.array([(red-18.6)/(18.6-blue), (red+blue)/2,
+                                        (red+1.2*blue)/2.2]),
+            np.array([fit.x, brentq(step, .3, fit.x), brentq(step, fit.x, 3),
+                      cost(1), cost(1.2)]))
+
+def observable_windows():
+    """Planning examples only. Grid extrema are not confidence bounds."""
+    days = np.array([datetime(2027, 2, j, 8, tzinfo=timezone.utc).timestamp()/86400
+                     + 2440587.5 - 2450000 for j in (7, 12)])
+    samples = np.r_[days-.03125, days, days+.03125]
+    rows = []
+    for name, model, steps in PUBLISHED:
+        grid = []
+        for shifts in product([-1, 0, 1], repeat=4):
+            p = model.copy()
+            p[:4] += np.multiply(steps, shifts)
+            grid.append(np.abs(np.diff(velocities(samples, p))).reshape(3, 2))
+        rows.append([np.abs(np.diff(velocities(days, model))).ravel(),
+                     np.min(grid, axis=(0,1)), np.max(grid, axis=(0,1))])
+    return days, np.array(rows)
+
 def verify(a):
+    widths, centers, profile = mirror_symmetry(a)
+    np.testing.assert_allclose(widths, [[9.91, 2.14, 8.75, 10.97],
+                                         [-0.37, 2.03, -3.82, 2.98]], atol=.02)
+    np.testing.assert_allclose(centers, [[1.225, 1.184], [22.50, 23.00], [18.99, 18.25]], atol=.006)
+    np.testing.assert_allclose(profile, [1.203, 1.054, 1.377, 1.974, .022], atol=.003)
+    print("Red minus blue widths, apparent ratios and centers, q profile", widths, centers, profile)
+    days, windows = observable_windows()
+    np.testing.assert_allclose(windows[:, 0], [[35.50, 123.06], [27.30, 114.06],
+                                                [112.10, 30.82]], atol=.02)
+    assert windows[0,2,0] < windows[2,1,0] and windows[0,1,1] > windows[2,2,1]
+    print("UTC dates JD-2450000, direct splits, grid limits", days, windows)
+
     winn_check()
     assert [loc(combine(standardized(z))) for z in a["10"]] == [4]*4
     assert len(a["uv1"]) == len(a["uv2"]) == 24
@@ -743,9 +814,13 @@ def verify(a):
     np.testing.assert_allclose(np.diff(predict(SILVIA)).ravel(), [85.86, 66.96, 103.81], atol=0.02)
     np.testing.assert_allclose(np.diff(predict(PRINTED)).ravel(), [49.96, 80.99, 120.07], atol=0.02)
     np.testing.assert_allclose(np.diff(predict(WINN)).ravel(), [118.52,37.73,69.72],atol=.02)
-    for ref, expected in [(WINN, 61.64), (SILVIA, 1.98), (POON, 51.80)]:
+    for ref, expected, mirror_cost in [(WINN, 61.64, 51.67), (SILVIA, 1.98, 4.17), (POON, 51.80, 43.24)]:
         vals = np.array([v["fit"][2::3] for v in d.values()])
         scales = np.hypot([v["sd"][:2] for v in d.values()], 3.0)
+        blue = predict(ref)[:, 0]
+        mirror = np.c_[blue, 2*ref[-1]-blue]
+        np.testing.assert_allclose(np.sum(((mirror-vals)/scales)[[0, 2]]**2),
+                                   mirror_cost, atol=.03)
         np.testing.assert_allclose(
             np.sum(((predict(ref) - vals) / scales)[[0, 2]] ** 2), expected, atol=0.03
         )
@@ -759,7 +834,7 @@ def verify(a):
 
 
 CHECKSUMS = {
-    "velocities.npz": "5357c195ea55a4514393eda64bd9e80b1316a301c36045f681f4410ebc2ec771",
+    "velocities.npz": "c2be00b7a50fdfde8d42bbb977ef1fc70afb6250ddbc8c05e329ba9e4664874a",
     "observations.json.gz": "b900b519948896f238d9f427273c5d5e723f35652cc152bc9418a424a0c2c805",
 }
 

@@ -57,7 +57,7 @@ Scores sum squared residuals divided by the squared uncertainty scales, adding 3
 
 **Which Winn epoch?** Table 3 prints JD 2452351.90. That gives 50.0, 81.0 and 120.1 km/s and a poor fit to the bright A sample. The published Fig. 11 curve is compatible with an epoch near 2452354.44, which restores the ordering in Hamilton et al. (2012). We use this reconstruction for comparison, with the same edge-on approximation as the other models. It is not an author correction. Poon’s Table A1 alternatives span 100–117 and 74–88 km/s on the resolved nights.
 
-**A reflection needs no tuning to compete.** In Herbst’s axial limit a direct line and its reflection have opposite velocities relative to the binary center. Here are the two-separation scores at the same 3 km/s floor.
+**A reflection needs no tuning to fit the separations.** In Herbst’s axial limit a direct line and its reflection have opposite velocities relative to the binary center. Here are the two-separation scores at the same 3 km/s floor.
 
 | Orbit | Both direct | A + reflection | B + reflection |
 |---|---:|---:|---:|
@@ -65,7 +65,9 @@ Scores sum squared residuals divided by the squared uncertainty scales, adding 3
 | Silvia & Agol | 2.06 | 8.03 | **0.92** |
 | Poon | 48.35 | 70.11 | 33.35 |
 
-The two-parameter moving-dust fit scores 0.99 **on four peak positions**. That score and the separation scores test different quantities.
+**Keeping the absolute velocities changes the comparison.** On the four peak positions the Silvia & Agol direct pair scores 1.98 and B plus its stationary reflection scores 4.17. The two-parameter moving-dust example scores 0.99. None of these scores identifies the light path.
+
+There is a check that does not need a calendar. If the blue lines come directly from B and the red ones from A, the lighter star should move faster around their common center. With systemic velocity +18.6 km/s, the two nights separately give apparent mass ratios B/A of **1.22 and 1.18**. An exact stationary reflection would instead give equal speeds on opposite sides of the center. The uncertainty in that center and the line shapes leaves both interpretations viable. In December the red peak is also about 10 km/s broader than the blue one. An exact, unchanged copy would struggle with this, but scattering off moving material could broaden it.
 
 ## Methods and error budget
 
@@ -76,11 +78,20 @@ The two-parameter moving-dust fit scores 0.99 **on four peak positions**. That s
 
 ## What could overturn this?
 
-* **A false second spectrum.** December’s red peak is 2.3 times as broad as the bright reference (Gaussian σ 25.0 vs 10.9 km/s). Lithium does not confirm the split. March 12’s blue peak at −29.2 km/s lies ~1.5 km/s from Earth's rest frame and the first exposure began in nautical twilight. The last three dark exposures still resolve it near −32 km/s. Both pairs recur in disjoint wavelength halves and the Keck peaks share a slit position.
+* **A false second spectrum.** December’s red peak is 2.3 times as broad as the bright reference (Gaussian σ 25.0 vs 10.9 km/s). Lithium does not confirm the split. March 12’s blue peak at −29.2 km/s lies ~1.5 km/s from Earth's rest frame and the first exposure began in nautical twilight. The last three dark exposures still resolve it near −32 km/s. Both pairs recur in disjoint wavelength halves. The Keck peaks share a slit position even when the displaced extractions use only sky from the opposite side.
 * **Changing visibility.** All four March 10 reductions peak at +4 km/s. With a red peak one quarter as high as blue, 8 km/s of added Gaussian smoothing and no velocity shifts, 4,773/8,192 Poon injections reproduce both the weak trough and a dominant peak in 0–8 km/s. Silvia & Agol gives 0, reflected Poon 1, printed Winn 0 and reconstructed Winn 5,619. With equal heights Poon gives 490 trough matches and 117 joint matches, Silvia & Agol zero. Different widths or extinction could change this retrospective check. March 10 stays outside the two-separation fit.
 * **Moving dust.** The tuned model is only a kinematic counterexample. For illustrative 150° backscattering, matching 3.6–5% of A requires intercepting 13–18% of the sky as seen from the stars. A 40° sector extending ±0.05 radians from the plane supplies only 0.15% of A’s light. Spreading it out also broadens the lines. Polarized spectra could test the light paths.
 
-**Deciding observation.** Obtain a velocity sequence across closest approach along with simultaneous brightness and polarization. For example, at JD 2461449.19 (2027 Feb 12, about 16:30 UTC), fixed direct-light predictions span **26–121 km/s**. The models place closest approach between Feb 7 and 12. Cover both flanks, roughly Feb 5–16, or repeat about 48 days later. These are illustrative dates with model spread, no guaranteed visibility or precision ephemeris. A repeatable pair in bright, weakly polarized light could anchor the orbit. If the split instead tracks polarized light through eclipse, the stellar velocities require a scattering model.
+### A practical test for observers
+
+The direct-light orbits predict **opposite changes** over five nights. At Maunakea the target is above 70° and the Sun below −41° throughout both illustrative 90-minute windows. These are predictions of line separation in km/s, assuming both stars are directly visible.
+
+| UTC window in 2027 | Poon | Winn reconstruction | Silvia & Agol |
+|---|---:|---:|---:|
+| Feb 7, 07:15–08:45 | 35.5 (34.2–36.8) | 27.3 (9.6–52.2) | 112.1 (108.4–113.7) |
+| Feb 12, 07:15–08:45 | 123.1 (122.8–123.2) | 114.1 (74.8–125.6) | 30.8 (22.7–39.5) |
+
+Parentheses span the sampled time and parameter grid, conditional on the stated masses. They are neither probability intervals nor a guarantee of visibility through the ring. Cover both flanks, roughly Feb 5–16. A repeatable pair in bright, weakly polarized light could anchor the orbit. If the split instead follows the polarized light, the velocities require a scattering model.
 
 ## External Handoff
 

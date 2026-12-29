@@ -205,7 +205,14 @@ def optimal(f, tr, off, offsets=(0,)):
 
     def extract(shift):
         wt = np.exp(-0.5 * ((dx + delta[:, :, None] - shift) / 1.35) ** 2)
-        return ((arr - sky[:, :, None]) * wt).sum(-1) / np.sum(wt**2, axis=-1)
+        # A fixed background at ±5–7 would use the off-axis test pixels
+        # to subtract themselves. Keep the original centered extraction.
+        bg = sky
+        if shift != 0:
+            ref = (dx * np.sign(shift) <= -5) & (abs(dx) <= 7)
+            bg = np.median(arr[:, :, ref], axis=-1)
+            wt = np.where(ref, 0.0, wt)
+        return ((arr - bg[:, :, None]) * wt).sum(-1) / np.sum(wt**2, axis=-1)
 
     return np.stack([extract(u) for u in offsets])
 
@@ -225,7 +232,7 @@ def oldcc(d):
     # Fixed nightly spatial shifts in pixels from the KH 15D continuum ridge
     # relative to the HD 36003 trace. No spectral velocities used.
     off = -0.56 if d.endswith("10") else 0.63
-    # Hold the sky positions fixed while stepping along the slit.
+    # For displaced tests use only the opposite side of the slit for sky.
     spatial = np.stack([optimal(f, tr, off, range(-6, 7, 2)) for f in q.koaid], axis=1)
     a = spatial[3]
 
