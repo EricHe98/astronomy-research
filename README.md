@@ -45,6 +45,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [51 Eridani](investigations/51-eri/README.md) | Could another planet explain the imaged giant's stretched orbit? | **Inconclusive** for a second planet. At 219 days the circular limit rises from 13 Jupiter masses in the known planet’s plane to 21 at arbitrary tilt. | **Established** 1.85-day rhythm in Gaia velocities and TESS light. Stellar oscillations could mimic a much closer companion. |
 | [Two pulsating stars per binary](investigations/two-pulsators/README.md) | Murphy et al. measured two pulse delays in each pair. Gaia DR4 published their sky orbits. | **Probable** masses near 1.7 and 1.5 Suns for KIC 9598448. TESS recovered the predicted opposing pulse shifts years later. | KIC 4471379 failed that timing check. Neither pair has two resolved spectral line systems here. |
 | [HAT-P-2](investigations/hat-p-2-tides/README.md) | Spitzer and Hubble teams reported two waves in step with a giant planet. | **Established** optical constraint. Six TESS sectors give 0.04 ± 0.08 times the predicted Hubble pattern. | Colors and observing dates differ. The cause of the infrared signal remains inconclusive. |
+| [TOI-1338 b](investigations/toi-1338/README.md) | Wang & Liu forecast the crossings. Stockdale and Schwarz reported late ground contacts. | Four TESS centers in 2025 came 34–58 minutes late. Two independent ground sites favor the December timing. | **Probable** forecast offset. The competing planet masses remain unresolved. |
 
 ### Leads awaiting telescope follow-up
 
