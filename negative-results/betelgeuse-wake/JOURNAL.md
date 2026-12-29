@@ -1,5 +1,7 @@
 # Did the wake around Betelgeuse repeat decades ago?
 
+In our recorded commit sequence the historical test (859544d) comes before the failed result and new spatial predictions (dd96679). Both spatial predictions failed in turn (35ba81b). This ordering cannot establish independent blinding. The surviving ultraviolet comparison is retrospective.
+
 ## Choice · 28 December 2026
 
 Literature and observation metadata only. No target science files opened.
