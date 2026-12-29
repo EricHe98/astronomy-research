@@ -30,9 +30,7 @@ def lines():
 
 
 def windows(v):
-    return np.array(
-        [(v >= 1200) & (v < 3500), abs(v) < 600, (v <= -1200) & (v > -3500)]
-    )
+    return np.array([(v >= 1200) & (v < 3500), abs(v) < 600, (v <= -1200) & (v > -3500)])
 
 
 def totals(o, label="arc"):
@@ -74,9 +72,7 @@ def stress(a, b, report=True):
             print(
                 key,
                 np.round(
-                    (b[key] / a[key])[..., 0, 6]
-                    if key != "wave"
-                    else (b[key] / a[key])[..., 6],
+                    (b[key] / a[key])[..., 0, 6] if key != "wave" else (b[key] / a[key])[..., 6],
                     3,
                 ),
             )
@@ -87,14 +83,12 @@ def ages():
     """Use each cube's own UTC start and the approximate explosion date."""
     with open("sources.csv", newline="") as f:
         times = [
-            row["utc_date"]
-            for row in csv.DictReader(f)
-            if row["product"].endswith("_s3d.fits")
+            row["utc_date"] for row in csv.DictReader(f) if row["product"].endswith("_s3d.fits")
         ]
     assert len(times) == len(LABELS)
-    return (
-        np.array(times, dtype="datetime64[ms]") - np.datetime64("1987-02-23")
-    ) / np.timedelta64(1, "D")
+    return (np.array(times, dtype="datetime64[ms]") - np.datetime64("1987-02-23")) / np.timedelta64(
+        1, "D"
+    )
 
 
 def extract_red(o, scale=1.0, shift=(0.0, 0.0), full=False):
@@ -110,6 +104,67 @@ def extract_red(o, scale=1.0, shift=(0.0, 0.0), full=False):
     return np.stack([red, o["red_moment"], blurred]).reshape(3, -1) @ weight
 
 
+def pointing(obs, full):
+    """Unregistered WCS apertures, common shifts and conservative continuum checks."""
+    raw, aligned = [], []
+    for o in obs:
+        y, x = np.indices(o["red_flux"].shape)
+        xy = o["m"] @ (np.stack([x.ravel(), y.ravel()]) - o["xy"][:, None])
+        for dest, zero in [(raw, np.zeros(2)), (aligned, o["offset"])]:
+            sel = np.linalg.norm(xy - zero[:, None], axis=0) <= 1.30
+            assert o["valid"].ravel()[sel].all()
+            dest.append(o["red_flux"].astype(float).ravel()[sel].sum())
+    print("1.30 arcsec sky circle, raw WCS and aligned", np.round([raw, aligned], 3))
+    np.testing.assert_allclose(
+        np.array(raw)[[0, 4, 2, 6]], [26.866, 60.376, 51.467, 117.2], atol=0.002
+    )
+    np.testing.assert_allclose(
+        np.array(aligned)[[0, 4, 2, 6]], [26.739, 60.093, 52.168, 117.38], atol=0.002
+    )
+    from ring import profile, R, M
+
+    ref = min(band(load(), 625), key=lambda r: abs(r["time"] - 59828))
+    radii = R[profile(ref["scene"]).argmax(1)]
+    az = np.pi * (np.arange(24) + 0.5) / 12
+    fit = np.linalg.lstsq(
+        np.stack([np.cos(az), np.sin(az), np.ones_like(az)], 1), radii, rcond=None
+    )[0]
+    np.testing.assert_allclose(M @ fit[:2], [16.04, 5.42], atol=0.02)
+    print("HST radial first harmonic, west/north mas", M @ fit[:2])
+    for i, j in [(0, 4), (1, 5), (2, 6), (3, 6)]:
+        a, b = obs[i], obs[j]
+        v = a["v"]
+        np.testing.assert_allclose(b["v"], v)
+        change = (b["arc"][:, 6] - a["arc"][:, 6]).astype(float)
+        # Treat each sideband RMS as coherent across the whole fast interval.
+        red = windows(v)[0]
+        floor = red.sum() * max(
+            np.sqrt(np.mean(change[(v * sign >= 4050) & (v * sign < 5000)] ** 2))
+            for sign in (-1, 1)
+        )
+        print(
+            "sideband floor, opposite blue sector increase",
+            round(floor, 3),
+            round((totals(b) - totals(a))[2, 2], 3),
+        )
+        assert abs(floor - [0.236, 0.220, 0.649, 1.088][i]) < 0.002
+        if not full:
+            continue
+        trials = []
+        for o in (a, b):
+            trials.append(
+                [
+                    extract_red(o, shift=radius * np.array([np.cos(t), np.sin(t)]))[0]
+                    for radius in [0.15, 0.20]
+                    for t in np.arange(8) * np.pi / 4
+                ]
+            )
+        lo = 0.9 * min(trials[1]) / (1.1 * max(trials[0]))
+        hi = 1.1 * max(trials[1]) / (0.9 * min(trials[0]))
+        assert abs(lo - [0.839, 0.556, 0.764, 0.645][i]) < 0.002
+        print(i, j, "200 mas arc range", round(lo, 3), round(hi, 3))
+
+
 def transport(obs, audit=False):
     """Retrospective. Can radial expansion move enough pre-existing flux into the arc?"""
     days = ages()
@@ -119,9 +174,7 @@ def transport(obs, audit=False):
     for i, o in enumerate(obs):
         k = windows(o["v"])[0]
         target = o["arc"][k, 6].astype(float)
-        np.testing.assert_allclose(
-            arc[i, :2], [target.sum(), target @ o["v"][k]], rtol=1e-6
-        )
+        np.testing.assert_allclose(arc[i, :2], [target.sum(), target @ o["v"][k]], rtol=1e-6)
         if audit:
             variants = np.array(
                 [
@@ -290,8 +343,7 @@ def imaging(data, full):
                     "drop three consecutive diameters",
                     [
                         round(
-                            np.median(np.delete(pairs(i), s))
-                            - np.median(np.delete(pairs(j), s)),
+                            np.median(np.delete(pairs(i), s)) - np.median(np.delete(pairs(j), s)),
                             1,
                         )
                         for s in np.arange(12).reshape(4, 3)
@@ -313,10 +365,15 @@ def imaging(data, full):
 
 
 if __name__ == "__main__":
+    from tracers import report
+
+    with np.load("tracers.npz") as data:
+        report(dict(data), "--audit" in sys.argv)
     obs = lines()
     audit_lines(obs)
+    pointing(obs, "--audit" in sys.argv)
     transport(obs, "--audit" in sys.argv)
     imaging(load(), "--audit" in sys.argv)
     print(
-        "PASS — seven spectroscopy cubes, 37 images and 27 individual F150W exposures"
+        "PASS — seven primary and three additional spectroscopy cubes, 37 images and 27 individual F150W exposures"
     )

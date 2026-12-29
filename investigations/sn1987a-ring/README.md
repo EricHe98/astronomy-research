@@ -1,18 +1,18 @@
 # SN 1987A · Established brightening of fast debris in the southwest
 
-A star exploded in the Large Magellanic Cloud in 1987. Decades later, gas racing away from us at about **2,200 km/s** is lighting up in the direction of the bright ring left by the star. Between 2022 and 2025, Webb saw the fast part of one spectral feature brighten **roughly two to three times**. A different instrument on Webb saw a similar increase in an iron line. Slower gas in the same patch showed no comparable surge.
+A star exploded in the Large Magellanic Cloud in 1987. Decades later, gas racing away from us at about **2,200 km/s** is lighting up, projected against the bright ring left by the star. Between 2022 and 2025, Webb saw the fast part of one spectral feature brighten **roughly two to three times**. A different instrument on Webb saw a similar increase in an iron line. Slower gas in the same patch showed no comparable surge.
 
 **What this adds.** Larsson and colleagues had mapped the debris. Kavanagh and colleagues measured early changes and predicted more. The September–October 2025 data test that prediction, including how much brighter the fast gas became relative to the slow gas. This is an archival measurement of a known interaction. Priority for the 2025 comparison is unresolved.
 
-**Established** refers to the increase in the selected velocity range. **Probable** describes the interpretation that much of this extra light comes from iron-bearing debris. The most important uncertainty is how precisely the images line up. Even summed over the whole area inside and around the ring, this fast component more than doubles. The fraction due to iron versus blended silicon near 1.64 µm, and whether more emitting material or stronger heating drives it, remain **inconclusive**.
+**Established** refers to the increase in the selected velocity range. **Probable** describes the interpretation that much of this extra light comes from iron-bearing debris. The most important uncertainty is how precisely the images line up. Even without aligning the images, this fast component more than doubles in a large circle. The exact change in the smaller arc is less secure. The fraction due to iron versus blended silicon near 1.64 µm, and whether more emitting material or stronger heating drives it, remain **inconclusive**.
 
-![Webb image and matched spectral maps of the southwest arc. The large redshifted peak grows in two instruments while the near-zero peak does not.](ring.png)
+![Webb image and matched spectral maps of the southwest arc. The large redshifted peak grows in both instruments. Iron fits its shape better than silicon moving at the same speeds.](ring.png)
 
 ## What could have fooled us
 
-The first two predictions **failed**. We found no reliable evidence that the infrared ring was expanding faster than its optical knots. One arc then caught our attention, but Hubble did not see the predicted optical brightening. Worse, the 2022 Webb camera mosaic understated flux compared with individual exposures. Its apparent 36% broadband increase shrinks to about 7%. **Do not use the mosaic ratio as a variability measurement.**
+The first two predictions **failed**. We found no reliable evidence that the infrared ring was expanding faster than its optical knots. One arc then caught our attention, but Hubble did not see the predicted optical brightening. Worse, the 2022 Webb camera mosaic understated flux compared with individual exposures. We withdrew the apparent 36% broadband increase. **Do not use the mosaic ratio as a variability measurement.**
 
-The deciding evidence comes from spectra. Motion shifts light to longer wavelengths, so a spectrum separates slow knots in the ring from much faster material projected against them. We fixed the patch, lines, speeds and growth tests before opening the cubes, then fixed the extraction on earlier years before opening the 2025 spectra. This follow-up was motivated by the images and published work. It was not the original hunt. [Timeline, controls and failed tests](JOURNAL.md) · [Replay](REPRODUCE.md).
+The deciding evidence comes from spectra. Motion shifts light to longer wavelengths, so a spectrum separates slow knots in the ring from much faster material projected against them. In our recorded commit sequence the velocity test precedes the 2025 spectral comparison. The added line-identification checks are retrospective. This follow-up was motivated by the images and published work. It was not the original hunt. [Timeline, controls and failed tests](JOURNAL.md) · [Replay](REPRODUCE.md).
 
 ## Prior measurements and this test
 
@@ -24,7 +24,7 @@ The deciding evidence comes from spectra. Motion shifts light to longer waveleng
 
 ## Measurements and physical scale
 
-Fluxes in 10⁻²³ W/cm², before extinction corrections. The fast interval is +1,200 to +3,500 km/s. The core covers ±600 km/s. The last column expands the fast measurement to the southern half in ring coordinates. Each row is one visit product. The two 2025 NIRSpec modes overlap in time and instrument calibration.
+Fluxes in 10⁻²³ W/cm², before extinction corrections. The fast interval is +1,200 to +3,500 km/s. These are window integrals. They omit parts of the lines included in published total fluxes. The core covers ±600 km/s. The last column expands the fast measurement to the southern half in ring coordinates. Each row is one visit product. The two 2025 NIRSpec modes overlap in time and instrument calibration.
 
 | UTC | Instrument and feature | Fast arc | Core | Wider arc | Southern half |
 |---|---|---:|---:|---:|---:|
@@ -57,6 +57,21 @@ We register NIRSpec's slow component against Hubble and MIRI's adjacent continuu
 
 These are **sensitivity ranges**, not confidence intervals. We place each visit at its least favorable of eight directions and allow opposing calibration errors. The control is the largest change in any other arc at the same velocities or any arc at mirrored blue velocities, including real emission. Even after subtracting that entire change from the adverse 100 mas comparison, the 2022–25 increases remain positive in both instruments. The shorter 2023–25 MIRI comparison fails this extreme test. There are too few independent visits to estimate a tail probability.
 
+**How far can we trust the location?** MIRI uses the 2022 F444W mosaic for the two earlier visits and a 2025 mosaic for the last. The demonstrated 2022 camera defect is in F150W. Switching to the Hubble F657N reference moves MIRI by 101–190 mas. That particular choice still gives 1.98× growth from 2022. At 200 mas with opposing flux scales, even **no increase in this small arc** is allowed (0.84–15.00× and 0.76–10.96× for the long comparisons). In a 1.30″ sky circle with no alignment beyond the archive coordinates, NIRSpec gives 26.87 → 60.38 and MIRI 51.47 → 117.20. The corresponding aligned circles give 26.74 → 60.09 and 52.17 → 117.38. The wide-field brightening survives.
+
+## Iron or silicon? A retrospective test
+
+An excited iron ion can release its energy in two different ways (G). If fast iron produced the extra light at 1.644 µm, we should see it brighten in the **same velocity channels** at 1.257 µm. Silicon travelling with that gas would put the peak about 350 km/s farther to the right. Both models can adjust their brightness, but neither can move the peak.
+
+| Change in the southwest | Extra 1.257 µm light | Biggest absolute control change | Fraction of the added 1.644 µm profile left over, iron vs silicon |
+|---|---:|---:|---:|
+| 2022–25, medium resolution | +27.98 | 3.10 | **5.4%** vs 52.6% |
+| 2024–25, high resolution | +19.22 | 1.36 | **5.0%** vs 63.0% |
+
+These percentages compare shapes. They do not measure chemical abundances. Keeping the earlier ratio of the two lines predicts 39.38 and 39.02 in 2025. We measured 38.54 and 39.03 using the same extraction. The 1.257 µm feature grew 2.87× since 2022 (2.80× using symmetric continuum bands). At the speeds where hydrogen could mimic it, a second hydrogen line changed by only +0.21 and +0.06. Webb also measured 2.63× growth in [Ar II] at 6.985 µm.
+
+**Probable** that iron dominates the increase in this arc. Silicon with a different speed distribution could mimic the match. The comparison reuses the same visits, with different wavelengths and a different order of background subtraction. [Extraction, dust alternative and tests that failed](JOURNAL.md#testing-the-element-identification).
+
 ## Could an already bright patch have moved into view?
 
 A patch coasting since 1987 would be about **9% farther from the center** in 2025 than in 2022. We traced the edges of our measuring window back to the 2022 maps and counted the light that would arrive if each parcel stayed just as bright. This retrospective test uses the same spectra. Panel D compares that prediction with the measurements.
@@ -68,7 +83,7 @@ A patch coasting since 1987 would be about **9% farther from the center** in 202
 
 ¹ Fluxes use the units above. The velocity is the centroid of the **difference spectrum** in the original arc. It locates the increase in velocity space. Shifting the apertures by 0.10″ can erase the much smaller change in the centroid of the entire fast component, so we infer no acceleration.
 
-**What remains open.** Simple outward expansion at constant light falls well short. A change in dust obscuration, a change in the gas itself or material crossing the larger boundary could still change what reaches us. The 1.644 µm blend can include [Si I]. The independent 5.340 µm [Fe II] line near the same velocity is the strongest reason to associate the change with fast iron-bearing ejecta. More mass, a specific shock speed or a unique heating mechanism would require a radiative model.
+**What remains open.** Simple outward expansion at constant light falls well short. A change in dust obscuration, a change in the gas itself or material crossing the larger boundary could still change what reaches us. The 1.644 µm blend can include [Si I]. Both the 1.257 µm profile and the 5.340 µm [Fe II] line associate the extra light with iron-bearing ejecta. More mass, a specific shock speed or a unique heating mechanism would require a radiative model.
 
 ## External Handoff
 

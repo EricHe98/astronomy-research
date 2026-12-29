@@ -5,7 +5,7 @@ import requests
 from astropy.io.votable import parse_single_table
 from scipy.ndimage import gaussian_filter
 
-from arc import aperture
+from arc import aperture, epochs
 from ring import load
 from spectra import (
     NAMES,
@@ -66,6 +66,12 @@ def synthetic(n, m, xy, d, curve):
 def pack(n, data, curve):
     z, v, m, xy = cube(n)
     d, corr = align(n, z, v, m, xy, data)
+    if "miri" in n:
+        # Retrospective stress. Pass the same HST scenes through the MIRI matcher.
+        optical = [dict(q, band="444") for q in epochs(data, 657)]
+        q, c = align(n, z, v, m, xy, optical)
+        alt, _ = integrate(n, z, v, m, xy, q)
+        print(n, "F657N shift mas, correlation and fast flux", np.linalg.norm(q - d)*1000, c, alt[windows(v)[0],6].sum())
     a = {"v": v, "m": m, "xy": xy, "offset": d, "registration": corr}
     assert np.max(np.abs(d)) < 0.36
     if "g140m" in n:
