@@ -162,6 +162,19 @@ def report(tess, gd, detail):
     near(variants, [-.205, -.193, -.202, -.204, -.202], .001)
     near(scores, [87.581, .335], .001)
     print("S104 phase closure, halves/PDC/FFIs, 2f and mirror scores", phase, variants, scores)
+    limit, bound, se, halves, alternate = m.delay_limit(tess)
+    near([limit,*bound,*se,*halves,alternate],
+         [7.738,20.674,1.769,2.393,.319,24.323,16.625,20.682],.001)
+    print("S94 available delay, required delay / excess amplitude, SE, halves, richer fit",
+          limit, bound, se, halves, alternate)
+    scores = [m.echo_challenge(tess,limit,n) for n in (8,12,24)]
+    near(scores, [[9,8,125.57],[9,8,120.38],[9,7,106.64]],.1)
+    print("Echo constraint, blocks / free phase wins / held-out loss difference",scores)
+    aliases, cross = m.cadence_test(tess)
+    near(aliases, [[529.1126,87.713,529.1066,12.140],[190.8504,86.273,190.9414,2.790]],.001)
+    near(cross, [[1.667,1.883,.009,.213,.386],[.597,.129,-.459,-.722,.140]],.001)
+    print("S104 SAP and FFI local alias peaks, predicted/observed amplitude, phase offset, residual/SE",
+          aliases,cross)
     print("two-wave timing sensitivity", m.timing_leverage(fits))
     print("Annual baseline coherence", m.long_test(gd))
     t, y, d = series(tess, 94)

@@ -184,7 +184,9 @@ def grid(t, y, d, frequencies, term=1, ground=None):
     from timing import trig
 
     x, v = design(t, y, d, ground)
-    base = np.delete(x, [x.shape[1] - 8 + term * 2, x.shape[1] - 7 + term * 2], axis=1)
+    # A new term (e.g. twice the beat) keeps the original four waves in place.
+    base = x if term is None else np.delete(
+        x, [x.shape[1] - 8 + term*2, x.shape[1] - 7 + term*2], axis=1)
     q = np.linalg.qr(base, mode="reduced")[0]
     r = v - q @ (q.T @ v)
     out = []
@@ -296,6 +298,127 @@ def short_power(t, y, dt, hours=24, shift=0):
         return np.sqrt(a[:, 2].sum() / a[:, 1].sum())
 
     return len(rows), rms(rows), jk([rms(rows[block != k]) for k in np.unique(block)])
+
+
+def delay_limit(tess):
+    """S94 lower bound on spin-phase half-range for nonnegative delayed copies."""
+    from timing import DAY, ORB
+    period = DAY * H[1]
+    # Even 2.2 solar masses makes a light crossing of the orbital separation short.
+    limit = 2 * (2.2 * 1.3271244e20 * (ORB * DAY / (2*np.pi))**2)**(1/3) / 299792458
+    cap = 2 * np.tan(2*np.pi * limit / period)
+
+    def bound(beta):
+        a = abs(waves(beta))
+        delta = abs(a[..., 1]-a[..., 3])
+        tau = period / (2*np.pi) * np.arctan(delta/(2*a[..., 0]))
+        return np.stack([tau, delta-cap*a[..., 0]], axis=-1)
+
+    t, y, d = series(tess, 94)
+    b, cut = tf(t, y, d, days=3)
+    halves = [bound(tf(t[k], y[k], d)[0])[0] for k in (t<t.mean(), t>=t.mean())]
+    return limit, bound(b), jk(bound(cut)), halves, bound(extra(t,y,d))[0]
+
+
+def cadence_test(tess):
+    """Profile the S104 harmonic and its strongest reflection on two time grids."""
+    from timing import DAY, ORB, trig
+    from scipy.spatial import cKDTree
+
+    t, y, d = series(tess, 104)
+    u, f, _ = tess["ap104"]
+    du = tess["pos104"][-1]
+    pivot = t.mean()
+    guess = 2 * (1 / np.sqrt(H[1]**2 + 4*H[2]*(pivot-H[0])) - 1/ORB)
+    tab = []
+    for center_freq in (guess, DAY/d-guess):
+        grid_freq = center_freq + np.arange(-120,121)*.001
+        results = []
+        for tt, yy, dt in [(t,y,d), (u,f,du)]:
+            gains = grid(tt, yy, dt, grid_freq, term=None)
+            best = gains.argmax()
+            results.extend([grid_freq[best],gains[best]])
+        tab.append(results)
+
+    # Use mutually covered times for the phasor comparison. Estimate only a
+    # real throughput from the original four rapid waves, excluding the test term.
+    overlap = (d+du)/(2*DAY)
+    i = cKDTree(u[:,None]).query(t[:,None])[0] < overlap
+    j = cKDTree(t[:,None]).query(u[:,None])[0] < overlap
+    visits = [(t[i],y[i],d),(u[j],f[j],du)]
+    assert np.array_equal(np.unique(t[i]//3),np.unique(u[j]//3))
+    pairs = []
+    for freq in (guess,tab[1][0]):
+        co = []
+        for tt, yy, dt in visits:
+            x, v = design(tt,yy,dt)
+            z = center(tt,trig((tt-pivot)*freq))*np.sinc(freq*dt/DAY)
+            b, drop = coef(tt,np.column_stack([x,z]),v,n=10,days=3)
+            co.append(waves(np.vstack([b,drop])))
+        short, long = co
+        scale = np.sum((long[:,:4]*short[:,:4].conj()).real,1)/np.sum(abs(short[:,:4])**2,1)
+        predicted = scale*short[:,4]
+        aligned = long[:,4]*np.exp(-1j*np.angle(predicted))
+        diff = aligned.real-abs(predicted)
+        pairs.append([abs(predicted[0]),abs(long[0,4]),turn(aligned[0]),diff[0],jk(diff[1:])])
+    return np.array(tab), np.array(pairs)
+
+
+def echo_challenge(tess, limit, knots=12, samples=21):
+    """Try to reproduce S94 with arbitrary nonnegative orbital weights and short delays."""
+    from scipy.optimize import nnls, minimize_scalar
+    from timing import DAY, orbit, phase, trig
+
+    t, y, dt = series(tess,94)
+    eps = 2*np.pi*limit/(DAY*H[1])
+    # Exact near-boundary case. Two equally bright flashes, separated by pi-2*eps,
+    # delayed by opposite amounts, have a first-sideband difference of 2 sin(eps).
+    sign = np.array([-1,1])
+    c = np.array([np.exp(1j*sign*(eps-k*(np.pi/2-eps))).mean() for k in (0,1,-1)])
+    assert np.isclose((abs(c[1])-abs(c[2]))/abs(c[0]), 2*np.sin(eps))
+    # Within each real exposure integrate two spin quadratures modulated by
+    # periodic triangular weights. All bins may brighten or vanish independently.
+    tt = t[:,None]+dt*((np.arange(samples)+.5)/samples-.5)/DAY
+    turn = orbit(tt) % 1
+    spin = trig(phase(tt,H))
+    def basis(j):
+        w = np.maximum(0,1-knots*abs((turn-j/knots+.5)%1-.5))
+        return (w[:,:,None]*spin).mean(axis=1)
+    x = center(t,np.column_stack([basis(j) for j in range(knots)]))
+    slow = [trig(orbit(t)*k) for k in range(1,9)]
+    slow += [trig(2*phase(t,H)),trig(2*(phase(t,H)-orbit(t)))]
+    u, v = center(t,np.column_stack(slow)), center(t,y)
+
+    def predict(train):
+        # Project out nuisances on the training dates only. Six-hour mean
+        # removal is separate on either side of each three-day boundary.
+        q = np.linalg.qr(u[train],mode="reduced")[0]
+        a = x[train] - q@(q.T@x[train])
+        b = v[train] - q@(q.T@v[train])
+        q,r = np.linalg.qr(a,mode="reduced")
+        h = q.T@b
+        free = np.linalg.solve(r,h)
+
+        def constrained(angle):
+            # For this shared phase origin, every permitted phasor is a
+            # nonnegative combination of the two edge directions.
+            s = angle + eps*sign
+            D = np.kron(np.eye(knots), np.array([np.cos(s),np.sin(s)]))
+            coeff, loss = nnls(r@D,h)
+            return loss,D@coeff
+
+        angles = np.arange(64)*2*np.pi/64
+        origin = min(angles,key=lambda phi:constrained(phi)[0])
+        opt = minimize_scalar(lambda phi:constrained(phi)[0],
+                              bounds=(origin-.1,origin+.1),method="bounded")
+        fit = np.column_stack([free,constrained(opt.x)[1]])
+        nuisance = np.linalg.lstsq(u[train],v[train,None]-x[train]@fit,rcond=None)[0]
+        return (v[:,None]-x@fit-u@nuisance)**2
+
+    mse = predict(np.ones(len(t),bool)).mean(axis=0)
+    groups = np.floor(t/3)
+    losses = np.array([predict(groups!=g)[groups==g].sum(0) for g in np.unique(groups)])
+    return len(losses), int((losses[:,1]>losses[:,0]).sum()), np.diff(losses.sum(0))[0]/mse[0]
 
 
 def symmetry(tess):

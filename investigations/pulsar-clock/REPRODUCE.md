@@ -15,7 +15,7 @@ cmp ledger.csv "$out/ledger.csv"
 
 The optional period-blind AR Sco scans require Astropy and take several minutes. The plot requires Matplotlib. Run the verifier normally with Python assertions enabled. It compares every ledger entry and refuses to replace an existing export. Line endings can differ in a Windows checkout. Compare decoded pixels when fonts and plotting versions match. PNG metadata may differ.
 
-The default run also prints the free daily phase test, window sensitivity, S104 relative harmonic phase and sampling-mirror scores, and separate ground comparisons against 2023 and 2026. See `short_power`, `symmetry` and `harmonic` in [measure.py](measure.py). These retrospective checks leave the original ledger unchanged.
+The default run also prints the free daily phase test, window sensitivity, S104 relative harmonic phase and sampling-mirror scores, and separate ground comparisons against 2023 and 2026. In [measure.py](measure.py), `delay_limit` and `echo_challenge` test the S94 geometric-delay model with three-day groups and integrated orbital templates. `cadence_test` scans ±0.12 cycle/day in steps of 0.001 for the S104 harmonic and reflection. For phase transfer retain overlapping 120 s and 200 s exposures, use the same time origin in both fits and fit one real scale from the other four complex amplitudes. Re-estimate that scale together with the waves on deleting each three-day group. These retrospective checks leave the original ledger unchanged.
 
 ## Inputs and computation
 
