@@ -4,7 +4,7 @@ import itertools
 
 import numpy as np
 from scipy.optimize import least_squares
-from sky import basis, setup, speed
+from sky import D, basis, setup, speed
 from velocities import seed, velocity
 
 EPOCH = 57936.875
@@ -236,3 +236,38 @@ def rvs_test(row, z, K, period=182.625):
     return np.array(
         [len(t), len(a), np.median(s), score, mult, se, u @ (w * u), (u - f) @ (w * (u - f))]
     )
+
+
+def same_scale(row, rotation=None, dist=D):
+    """One physical orbit on both axes for WOCS 4535, assuming negligible secondary light."""
+    _, b, _ = joint(row, rotation=rotation)
+    x = np.array(row["al"])
+    t, y = np.array(row["vel"]).T
+    _, _, _, _, q, r = setup(x)
+    sign = np.sign(b[6])
+    if rotation is not None:
+        phi = 2*np.pi*t/rotation
+        rot = np.c_[np.sin(phi), np.cos(phi)]
+
+    def project(u):
+        mat = basis(x, u[:4])
+        A = mat[:, :2] + u[4] * mat[:, 2:]
+        return A - q @ (q.T @ A)
+
+    def residual(u, report=False):
+        # The independent sky orbit partitions the relative signal between
+        # line motion and rotation. Retain both sky components as variables.
+        w = u[6:]
+        K = sign * speed(u[None, :4], np.linalg.norm(w), u[4], d=dist)[0]
+        dv = y - u[5] - K*velocity(t, u[:4])
+        if rotation is not None:
+            dv -= rot @ np.linalg.lstsq(rot, dv, rcond=None)[0]
+        if report:
+            m = masses(u[0], np.hypot(*u[2:4]), K, u[4], row['primary'][0])[1]
+            return K, m
+        return np.r_[r - project(u)@w, dv/3.5]
+
+    w = np.linalg.lstsq(project(b), r, rcond=None)[0]
+    fit = least_squares(residual, np.r_[b[:6], w], x_scale="jac", ftol=1e-10)
+    assert fit.success and abs(fit.x[4]) < 1 and np.hypot(*fit.x[2:4]) < 0.94
+    return np.r_[fit.x[0], *residual(fit.x, True), fit.fun@fit.fun]

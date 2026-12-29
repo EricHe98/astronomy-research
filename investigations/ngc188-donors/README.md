@@ -4,7 +4,7 @@
 
 In **five of ten** long-period systems with one visible set of spectral lines, Gaia measured the wobble well enough for our test. The sky motion predicts **0.97 ± 0.07 times** the speed measured in ground-based spectra, close to the full motion expected with very little companion light. The inferred companions weigh about **0.5–0.6 solar masses** using published estimates of the visible stars’ masses. WOCS 4970 and 4581 carry 84% of the statistical weight.
 
-**What this establishes.** The five measurements support the mass scale previously inferred for the population. They disfavor companions as massive as stars now leaving the cluster’s main sequence. **The masses alone leave the companions’ identities open.** A faint red dwarf can have the same mass and leave almost the same wobble as a white dwarf. Hubble independently detected the ultraviolet light of a hot white dwarf in just one of these five, WOCS 4348. The other four cannot be counted as four new white dwarfs.
+**What this establishes.** The five measurements support the mass scale previously inferred for the population. They disfavor companions as massive as stars now leaving the cluster’s main sequence. **The masses alone leave the companions’ identities open.** A faint red dwarf can have the same mass and leave almost the same wobble as a white dwarf. Hubble independently detected the ultraviolet light of a hot white dwarf in just one of these five, WOCS 4348. The other four cannot be counted as four new white dwarfs. If those four were ordinary red dwarfs, the expected weighted speed ratio would be **0.98**, indistinguishable here from 1.00 for dark remnants.
 
 **A surprise among the controls.** WOCS 4535, a fast-spinning blue straggler outside the original sample, had no published period in a recent formation study. Gaia DR4 already lists a 977-day orbit. Its predicted motion also appears in 23 older spectra. A joint fit gives **990 ± 7 days**. This retrospective result is separate from the five. Priority remains unresolved.
 
@@ -76,13 +76,26 @@ Masses are in solar units. Separation is the relative semimajor axis. Primary ma
 
 **Selection matters.** The rule preferentially keeps well-inclined, large orbits. At the assigned timings none of 42 controls passed. Injecting the same companion masses at random tilts into real comparison scans yielded 220/378 passes with negligible companion light and 167/378 with 30% suppression. Selected medians were 1.00 and 0.71. The rule favors brighter signals, yet preserves much of the contrast. The result applies to these five, with no estimate of how often mass transfer occurs.
 
+### How to tell a dead star from a dim star
+
+At the measured masses an ordinary red dwarf contributes little green light. Its infrared absorption lines should be easier to pick out as the two stars move in opposite directions. The estimates below use the [Mamajek dwarf sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt) and the total light measured by Gaia and [2MASS](https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=II/246/out).
+
+| WOCS | Predicted share of G | Predicted share of infrared Kₛ | Relative velocity semiamplitude |
+|---|---:|---:|---:|
+| 4581 | 0.37% | 2.7% | 32 km/s |
+| 4970 | 0.65% | 3.8% | 26 km/s |
+| 5434 | 0.49% | 3.7% | 29 km/s |
+| 8104 | 2.34% | 15.0% | 15 km/s |
+
+These are conditional predictions at the central masses. In the same five measurements the negligible-light and ordinary-star alternatives give almost identical χ² (0.73 and 0.76). Both treat the known white dwarf in 4348 as optically faint. The 30% suppression comparison tests much brighter companions. **8104 offers the largest expected infrared contrast**, but the stars’ lines separate less and its mass has a long upper tail. A convincing nondetection needs a measured recovery rate for faint secondary spectra at those velocity separations.
+
 ## WOCS 4535 · suggestive spectroscopic match
 
 We inspected part of the control velocity series before specifying this retrospective comparison. Gaia lists 977.3 ± 13.3 days. A separate search of 23 WIYN velocities over 26 years peaks at 1,006 days. The fixed Gaia orbit predicts a 6.99 km/s half-range. Choosing the better of the two directions reduces the velocity scatter from 5.60 to 3.84 km/s. The opposite direction gives 9.77 km/s. Both early and late spectra favor the same direction.
 
 Shuffling ten observing-year averages matched or beat the absolute alignment in 1,599 of 65,536 trials (2.44%, about 4.9% allowing two control checks). The result depends on how seasons are defined. The joint 990 ± 7 d fit gives K = 6.3 ± 1.3 km/s and M₂ ≈ 0.45 (0.34–0.56) M☉ for a 1.32 M☉ primary. Rapid rotation broadens the lines. Gaia’s separate spectrometer provided no usable velocities here. This is a candidate for repeat spectroscopy, excluded from all five-star estimates.
 
-Changing M₁ from 1.1 to 1.6 M☉ moves M₂ from 0.40 to 0.51 M☉. The joint dark-companion speed prediction divided by the fitted amplitude is 1.08. The original velocity search covered 200–3,000 days. A retrospective 0.65644-day rotation-timescale alias explains 72.2% of the variance against 71.5% at the long peak. Adding that short sinusoid to the joint orbit reduces M₂ to 0.23 M☉. Sparse sampling can produce aliases, so this is a sensitivity test.
+Changing M₁ from 1.1 to 1.6 M☉ moves M₂ from 0.40 to 0.51 M☉. The joint dark-companion speed prediction divided by the fitted amplitude is 1.08. The original velocity search covered 200–3,000 days. A retrospective 0.65644-day rotation-timescale alias explains 72.2% of the variance against 71.5% at the long peak. Adding that short sinusoid to the joint orbit reduces M₂ to 0.23 M☉. That fit requires the center of light to move **1.98 times** as fast as the visible star. This is incompatible with an ordinary faint companion in a single orbit. Requiring a common physical orbit at the cluster distance with negligible companion light gives 0.49 M☉ without the short wave and 0.47 M☉ with it. Sparse sampling can produce aliases. Neither calculation proves the short wave is rotation.
 
 **Deciding observation.** Sample several consecutive nights with multiple spectra per night in each season around 15 March 2027 and again around 15 March 2028. The joint fit predicts a shift from −33.3 to −45.5 km/s. Its 95% model range for the change is −16.5 to −6.6 km/s, before new measurement errors. A precise null shift would challenge this orbit.
 
@@ -98,4 +111,4 @@ Changing M₁ from 1.1 to 1.6 M☉ moves M₂ from 0.40 to 0.51 M☉. The joint 
 - Evan Linck and the Wisconsin cluster team — revisit primary masses with possible companion light.
 - Natalie Gosnell and the HST blue-straggler team — assess ultraviolet limits for 4581 and 4970.
 - Haotian Wang and colleagues — compare the individual Gaia orbit solutions and selection functions.
-- WIYN/Hydra observers — obtain velocities near opposite extrema for 4535 and extend the 8104 baseline.
+- WIYN/Hydra observers — sample 4535 within each night and across seasons. Near-infrared velocity teams could test 8104 for a second moving spectrum.

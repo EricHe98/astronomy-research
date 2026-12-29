@@ -79,3 +79,45 @@ def profile(row):
             scores.append(sum(joint(row, m2=m, start=start)[0][-2:]))
         out.append(min(scores) - sum(info[-2:]))
     return np.array(out)
+
+
+# 2MASS PSC, unique Ks < 15 match inside 1 arcsec, quality AAA and contamination flags 000.
+# The fifth retained object (4348) already has an ultraviolet white dwarf detection.
+KS = {
+    4581: ("00455675+8517296", 12.891, 0.030),
+    4970: ("00471341+8516398", 13.051, 0.035),
+    5434: ("00485459+8512366", 13.410, 0.035),
+    8104: ("00401555+8503482", 14.492, 0.083),
+}
+# Mamajek's 2022.04.16 field-dwarf sequence, M1.5V to M0V.
+# Mass in solar units, absolute Gaia G, absolute 2MASS Ks.
+DWARFS = np.array([[.47, 8.98, 5.75], [.50, 8.82, 5.64],
+                   [.54, 8.44, 5.36], [.57, 8.16, 5.15]])
+
+
+def red_dwarfs(d, predictions, shift=0.0):
+    """Could ordinary stars of the measured masses hide in the photocenters?"""
+    observed, errors, rival, lines = [], [], [], []
+    for k in [4348, *KS]:
+        row, f = d[k], predictions[k]
+        _, m, ratio, err = fit_stats(row, f)
+        observed.append(ratio[0])
+        errors.append(err)
+        if k == 4348:
+            rival.append(1.0)
+            continue
+        assert DWARFS[0, 0] <= m[0] <= DWARFS[-1, 0]
+        absolute = np.array([np.interp(m[0], DWARFS[:, 0], band) for band in DWARFS[:, 1:].T])
+        mag = absolute + 5*np.log10(100*D) + np.array([0.24, 0.03]) + shift
+        light = 10**(-0.4*(mag - [row["g"], KS[k][1]]))
+        mass_fraction = m[0] / (row["primary"][0]+m[0])
+        rival.append(abs(1-light[0]/mass_fraction))
+        lines.append([*light, rival[-1], f["z"][0, 5]/mass_fraction])
+    # Descriptive residuals conditional on the measured central masses.
+    # Do not count this as independent data or use it to identify the stars.
+    obs = np.array(observed)
+    var = np.square(errors)
+    cov = np.diag(var) + np.outer(obs, obs)*(0.073/D)**2
+    contrasts = [obs - 1, obs - rival, obs - 0.7]
+    costs = [r @ np.linalg.solve(cov, r) for r in contrasts]
+    return np.array(lines), np.r_[np.average(rival, weights=1/var), costs]

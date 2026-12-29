@@ -7,7 +7,7 @@ import io
 from pathlib import Path
 
 import numpy as np
-from compare import fit_stats, pool, profile, stress
+from compare import fit_stats, pool, profile, red_dwarfs, stress
 from controls import calibrate, describe
 from dynamics import check, estimates, future, joint, masses, rvs_test
 from numpy.testing import assert_allclose as same
@@ -229,12 +229,26 @@ def main():
     d = load()
     assert len(set(r["sid"] for r in d.values())) == 63
     assert sum(len(r["al"]) for r in d.values()) == 5081
-    from dynamics import rotation_check
+    from dynamics import rotation_check, same_scale
     assert {k for k in [*MEMBERS,4535] if "mass_bounds" not in d[k]} == {5325,8104}
     same(rotation_check(d[4535]), [.6564393,.72193,.22599], atol=.0001)
     p = predictions(d)
     compare_csv(table(d, p), "forecast.csv", 0.00011)
     physics(d, p)
+    lines, comparison = red_dwarfs(d, p)
+    print("ordinary G/Ks, speed ratio, relative K", lines.round(5), "mean, costs", comparison)
+    same(lines[:, 1], [0.02718, 0.03782, 0.03712, 0.14981], atol=0.00002)
+    same(lines[:, 3], [32.151, 26.249, 28.640, 15.418], atol=0.002)
+    same(comparison, [0.9802, 0.73, 0.76, 14.54], atol=0.006)
+    same([red_dwarfs(d, p, m)[1][0] for m in [-0.5, 0.5]], [0.9686, 0.9875], atol=0.0001)
+    row, period = d[4535], rotation_check(d[4535])[0]
+    alias = joint(row, rotation=period)[0]
+    same(alias[7]/abs(alias[4]), 1.977, atol=0.002)
+    dark = np.array([same_scale(row, r) for r in (None, period)])
+    same(dark[:, 2:], [[0.4861, 56.424], [0.4691, 51.927]], atol=0.002)
+    bracket = [same_scale(row, period, dist)[2] for dist in (1.70, 1.92)]
+    same(bracket, [0.4357, 0.4972], atol=0.0001)
+    print("4535 tied-scale orbit, with rotation, mass sensitivity", dark, bracket)
     extra(d, p)
     controls, sims = calibrate(d)
     describe(controls, sims)
