@@ -74,7 +74,7 @@ def shadow(ax):
         ax.errorbar(
             np.array(t)[idx],
             y[idx],
-            np.array([lo, hi])[:, idx],
+            np.maximum(np.array([lo, hi])[:, idx], .010),  # Stephan precession floor
             color=color,
             marker=mark,
             label=name,
@@ -86,7 +86,7 @@ def shadow(ax):
         xlim=(2014.4, 2019.98),
         ylim=(0.102, 0.218),
         ylabel="Offset from center (stellar radii)",
-        xlabel="Year of transit  ·  Stephan et al. (2022), Table 1",
+        xlabel="Stephan et al. (2022)  ·  year  ·  errors ≥0.01",
     )
     ax.legend(loc="upper left", handletextpad=0.3)
     ia = ax.inset_axes([0.54, 0.045, 0.44, 0.46])
@@ -256,7 +256,7 @@ def planted(ax, st):
     ax.text(
         -1.78,
         0.01,
-        "−2.69 ± 0.68 min",
+        f"{b[1]-a[1]:.2f} ± {np.hypot(u[1], v[1]):.2f} min".replace("-", "−"),
         va="center",
         color=teal,
         fontweight="bold",

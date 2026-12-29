@@ -9,7 +9,7 @@ import numpy as np
 from checks import calibrate, test_background, timing_checks
 from edges import events, load, run
 from obtain import SECTORS, file
-from physics import forecasts, geometry
+from physics import forecasts, geometry, published_shapes
 from stats import compare, season, stats
 
 
@@ -121,7 +121,7 @@ def main():
     import shadow
 
     shadow.verify(audit=args.audit)
-    err = timing_checks(d, x)
+    err, baseline = timing_checks(d, x)
     path = Path("injections.csv")
     if args.write or args.audit:
         result = calibrate(d)
@@ -140,7 +140,13 @@ def main():
         np.testing.assert_allclose(result, ref, atol=2e-4, rtol=0)
     floor = test_background(ref, delta)
     err = max(floor, err)
-    assert -delta > 3 * err and abs(err - 0.684) < 0.002
+    broad = max(err, baseline)
+    print("Shortening / uncertainty, broad and operational", -delta / broad, -delta / err)
+    np.testing.assert_allclose([-delta / broad, -delta / err], [2.94, 3.94], atol=.01)
+    assert 3 * broad >= -delta > 3 * err and abs(err - 0.684) < 0.002
+    shifts = published_shapes()
+    print("4.76 yr change, working shape, Jones geometry, Ahlers ratio", shifts)
+    np.testing.assert_allclose(shifts, [-3.240, -3.225, -3.251], atol=.002)
     if args.audit or args.write:
         m = forecasts()
         np.testing.assert_allclose(

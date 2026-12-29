@@ -219,7 +219,11 @@ def timing_checks(data, x):
         for new in combinations([a for a in SECS if a not in old], 2):
             contrasts.append(season(st, "K", new)[0][1] - season(st, "K", old)[0][1])
     print("sector orders", sum(u <= delta[1] + 1e-8 for u in contrasts), len(contrasts))
-    return max(err[1], abs(delta[1] - alt["released"]), abs(delta[1] - delta[11]))
+    operational = max(err[1], abs(delta[1] - alt["released"]), abs(delta[1] - delta[11]))
+    # The earlier broad wording also admits all alternate local baselines.
+    shifts = {k: abs(delta[1] - z) for k, z in alt.items()}
+    print("Largest alternate shift", max(shifts, key=shifts.get), max(shifts.values()))
+    return operational, max(shifts.values())
 
 
 def refine(data, primary):

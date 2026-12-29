@@ -95,6 +95,16 @@ def variants():
     }
 
 
+def published_shapes(years=4.76):
+    """Keep the frozen rate, stress the geometry at the observed time span."""
+    def change(**shape):
+        return trajectory(years, **shape)[0] - trajectory(0., **shape)[0]
+
+    # Jones et al. rounded a/R*, and Ahlers et al. abstract's radius ratio.
+    # Our light() expects (Req - Rpol) / Req, not Req / Rpol - 1.
+    return np.array([change(), change(b0=.195, scale=3.091), change(flat=1-1/1.089)])
+
+
 def forecasts():
     dt = (EPOCHS - REFERENCE) / 365.25
     print("spherical", width(0.2 + dt * RATE) - width(0.2))
