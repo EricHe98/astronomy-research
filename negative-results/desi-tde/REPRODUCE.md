@@ -2,7 +2,7 @@
 
 ## Offline check, no cache and no packages
 
-A fresh clone can verify every count the report's boundary rests on, because
+A fresh clone can verify the original survey counts, because
 `verify.py` reads only the committed CSV and JSON files beside it through the
 standard library.
 
@@ -16,7 +16,52 @@ numerators, and the requirement that every strong flare has a ledger row with
 a verdict and a reason. It can't tell whether an archive would return the same
 spectrum today, and it doesn't pretend to.
 
-## Manual inputs
+## Replay the follow-up offline
+
+Run from the root with Python 3.12. The extended checks used Linux Python 3.12.14. The last command needs no archive cache or network.
+
+```sh
+python3 -m venv .review
+.review/bin/python -m pip install numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 astropy==8.0.3 requests==2.34.2 matplotlib==3.11.2
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+case_dir=negative-results/desi-tde
+.review/bin/python "$case_dir/verify.py" --details --figure /tmp/flares.png --tables /tmp/flares
+```
+
+This recomputes the transfer rule for 183 objects and independently evaluates the eight retained template scores for each of seven worked examples. It refits the separate Hsiao, Nugent and line models, repeats and host wings, position profiles, three-band photometric forecasts and alternative light curves.
+
+| Export | Meaning |
+| --- | --- |
+| `all.csv` | 124 ledger rows plus 59 labelled comparison spectra keyed by 10000 + one-based [Table 2](https://doi.org/10.3847/1538-4357/ae7083/data1) row. Read TARGETIDs as strings. Blank comparison windows mean missing data. |
+| `matches.csv` | Five distinct blue winners, best non-Ia, joint winner and nearest catalogue-shift winner per object. They can overlap. |
+| `images.csv`, `rejected.csv`, `fields.csv` | Signed fluxes in µJy, errors and dates, six failed frames and control fits on nine i images. `repeat` marks the 23 extra image checks. |
+| `astrometry.csv`, `epochs.csv`, `seasons.csv` | Local east/north offsets in arcseconds (800 denotes rank 8 before DESI), Hα bands at each ledger redshift, and individual field repeat windows. |
+
+Read `review.npz` with `numpy.load(..., allow_pickle=False)`. Template sections in `segments` correspond to `measured` indices into the UTF-8 `matches` table. Reduced spectra are in `spectra` in `cohort` order. Entries r1, r2, r3, r8, r9, r11 and r18 hold coadded wavelength, flux density and inverse variance for the second analysis. The manually checked `citations` hold KiDS host data, the four Gaia alert magnitudes and the corresponding broker and Transients Survey checks.
+
+Add `--library` for the full ranking on the reduced spectra. It obtains only the [SNID 2.0 template library](https://people.lam.fr/blondin.stephane/software/snid/) if missing, checks its SHA-256 and compares each winning object, phase, shift and score.
+
+## Refresh the follow-up from archives
+
+Keep the previous environment for numeric replay. Use the separate SPARCL environment with the NumPy 1 and pandas 2 pins below for `earlier.py`. This can take hours and transfer several GB. The original catalogue search is unnecessary for the follow-up.
+
+```sh
+# From the root, after creating both environments
+.review/bin/python -m pip install pyarrow
+.venv/bin/python negative-results/desi-tde/earlier.py
+.review/bin/python negative-results/desi-tde/repeats.py
+.review/bin/python negative-results/desi-tde/difference.py
+.review/bin/python negative-results/desi-tde/verify.py --rebuild /tmp/fresh.npz
+```
+
+- `earlier.py` retrieves SPARCL records around all 124 positions plus comparison spectra. For four ambiguous main-survey TARGETIDs the exact release redshift identifies the intended coadd before fitting. Epoch wings require ≤1″ offset and exclude overlapping EDR data. SPARCL dates and selection MJD are in UTC.
+- `repeats.py` retrieves the [ZTF DR24](https://irsa.ipac.caltech.edu/Missions/ztf.html) index and reads rows from public light-curve partitions. Retain matching IDs within 2″ with at least three good detections. Exclude flagged measurements and errors outside (0, 0.5) mag. Night boundaries use integer heliocentric MJD. Ignore the small heliocentric shift relative to DESI UTC only in the 60/400-day comparisons. The original catalogue summaries are unchanged.
+- `difference.py` retrieves IBE difference stamps and PSFs. Dates use observed JD minus 2400000.5, lags use the recorded DESI start. Reject patches with absolute medians over 100 image units. Interpolate the projected PSF response on a 9×9 integer lattice to 0.10″ steps. The night jackknife alone omits the empirical offset floor. Resume interrupted downloads and inspect failures.
+- `--rebuild` uses those files in `data/cache/` and obtains any missing [Nugent](https://c3.lbl.gov/nugent/nugent_templates.html), [Hsiao and P48](https://sncosmo.github.io/data/) files. It writes a comparison packet and checks numerical agreement, including rejections. The manually cited context is copied. To verify it separately query ESO TAP `safcat.KiDS_DR5_0_ugriZYJHKs_cat_fits` within 4″ of both ledger positions for ID, RAJ2000, DECJ2000, Z_B, Z_B_MIN and Z_B_MAX. Check [Gaia21fum](https://gsaweb.ast.cam.ac.uk/alerts/alert/Gaia21fum/) and [ALeRCE](https://alerce.online/object/ZTF22aaaeohh). Hall’s final CSV has SHA-256 `e031a4d6e54a03670764cfbc1937c5d45844ca27e6b74d5c8563408754aa3867`.
+
+The [original plot and script](https://github.com/EricHe98/astronomy-research/tree/a769a498f4cbee58b34672851f559ccf18e35f3c/negative-results/desi-tde) are pinned there. The current `figure.py` redraws the follow-up.
+
+## Original survey inputs
 
 Three template spectra and one transient table arrive by hand, since neither
 archive offers a stable scripted route that I trusted.
@@ -72,7 +117,6 @@ python3.12 -m venv .venv
 .venv/bin/python negative-results/desi-tde/check_many.py 1000
 .venv/bin/python negative-results/desi-tde/exposures.py
 .venv/bin/python negative-results/desi-tde/ledger.py
-.venv/bin/python negative-results/desi-tde/figure.py
 .venv/bin/python negative-results/desi-tde/classify.py
 .venv/bin/python -m unittest discover -s tests -p test_desi_tde.py -v
 ```
