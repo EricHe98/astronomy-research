@@ -16,6 +16,8 @@ The second command includes all the first command's checks. It rebuilds the figu
 - [injections.csv](injections.csv) gives all outcomes in km/s. `index` is the zero-based product row. Offline verification checks dispositions. Repeating the injections requires the original structured backgrounds. The two wide coadds share a night.
 - [forecast.json](forecast.json) is the locked audit record. Each model stores its period, periastron epoch, eccentricity, angle in degrees, summed semi-amplitude and angle rate in arcsec/year. [forecast.py](forecast.py) propagates the early parameter covariance to a 13×13 prediction covariance for each fitted clock. [verify.py](verify.py) compares against the locked numbers before scoring. It contains the published comparison data (Triaud Table S2 and differences from Baycroft Tables 2–3). [orbit.py](orbit.py) and [physics.py](physics.py) fit the full orbit, aliases, season and model sensitivities. [figure.py](figure.py) plots the evidence.
 
+- [sky.npz](sky.npz) contains the Gaia DR4 transit summaries for AB and the wide C and a 21 × 21 pixel ESO MUSE white-light stamp. Columns for each star are barycentric JD TCB − 2,400,000, scan angle in degrees east of north, along-scan parallax factor, median position and working error (mas), count of accepted AF samples, then the all-valid median and error. Use at least three accepted samples. The sensitivity run also admits visits with only three or more valid AF measurements. [sky.py](sky.py) implements the independent, retrospective companion tests.
+
 ## Optional public archive replay
 
 Add Astropy 8.0.3 and requests 2.34.2. The offline commands above do not import [archive.py](archive.py). The following commands use the network on a fresh checkout and write only to the ignored repository cache under `data/cache/2m1510/`.
@@ -23,7 +25,10 @@ Add Astropy 8.0.3 and requests 2.34.2. The offline commands above do not import 
 ```sh
 python3 lines.py
 python3 forecast.py
+python3 sky.py
 ```
+
+The third command refetches Gaia DR4 epoch astrometry for 6212595980928732032 and 6212595980924278144 from [ESA](https://gea.esac.esa.int/archive/), including flagged CCDs, and [ESO MUSE ADP.2021-07-26T20:53:10.901](https://dataportal.eso.org/dataPortal/file/ADP.2021-07-26T20:53:10.901). It rebuilds the transit arrays and image in the cache and compares them with the committed values.
 
 The first downloads the 34 ESO [UVES](https://archive.eso.org/scienceportal/home) red products and two standards, checks IDs and array hashes, remeasures every exposure, compares correlation arrays and repeats 456 injections. The second independently regenerates the forecast in the cache from the saved early measurements and ESO metadata. No science outcome is withheld on a modern replay. For the actual development sequence see [b9f22ad](https://github.com/EricHe98/astronomy-research/commit/b9f22ad) and [66b82cd](https://github.com/EricHe98/astronomy-research/commit/66b82cd).
 

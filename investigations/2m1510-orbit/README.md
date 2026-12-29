@@ -4,7 +4,7 @@
 
 We went back to the spectra. **The eclipse period predicted the motion more accurately on all ten nights held aside in 2023.** The root-mean-square error in velocity separation was **0.41 km/s** versus **5.44 km/s** for the longer period. The independent clock check is the light curve. The spectra-only period lies 0.09σ from the eclipse period and predicts the eclipse −0.50 ± 1.47 h from the observed time. Keck checks amplitude and shape inside the training span (0.41 km/s RMS).
 
-**No evidence for the proposed polar planet remains in these spectra.** A planet is still possible. A slow turn of the orbit inspired the proposal of a planet circling over the brown dwarfs’ poles. These measurements can distinguish the two periods easily but cannot distinguish that slow turn from no turn. The pair’s mass also depends on how much light comes from other sources.
+**The remeasured velocity separations give no evidence for the proposed polar planet.** They also lack the precision to rule it out. A slow turn of the orbit inspired the proposal of a planet circling over the brown dwarfs’ poles. These measurements can distinguish the two periods easily but cannot distinguish that slow turn from no turn. The pair’s mass also depends on how much light comes from other sources.
 
 [Triaud et al.](https://doi.org/10.1038/s41550-020-1018-2) discovered the eclipsing pair. [Millward & Kunovac](https://arxiv.org/abs/2510.14801) measured the shorter period and diagnosed the mixed MJD/BJD dates. We find discrepancies up to 21.75 km/s in the velocity separations themselves and four rows matching the wide star’s `S1510B` exposures. **Priority unresolved** because the SIMBAD history could not be retrieved.
 
@@ -25,7 +25,7 @@ These two brown dwarfs are young enough to test how rapidly objects below the hy
 
 | Physical quantity | Value and assumption |
 |---|---|
-| Distance | About 119 light-years from Gaia DR3 parallax 27.39 ± 0.19 mas |
+| Distance | About 118 light-years from Gaia DR4 parallax 27.600 ± 0.075 mas (DR3 gave 119 light-years) |
 | Inclination and sum of radii | 88.466 ± 0.030° and 0.3145 ± 0.0057 solar radii from the eclipse fit, with geometry assumptions in that paper |
 | Relative velocity semi-amplitude | 34.14 ± 0.32 km/s |
 | Relative semimajor axis | 0.06227 ± 0.00056 AU, about 9.3 million km |
@@ -49,6 +49,21 @@ The small winning χ² reflects generous errors. The difference remains at least
 **Physical cross-check.** Fit all 29 night means leaving the period free. The orbit places the 2017 eclipse 0.50 ± 1.47 hours early relative to the photometric ephemeris. The signed Keck differences from Triaud Table S2 agree within 0.61 km/s without fitting any offset. Those spectra use another instrument and wavelength range, though their published analysis shares some assumptions about the two stars. Errors combine the larger of the working fit error and a four-season jackknife with the largest shift across extraction and blend checks, in quadrature.
 
 **What could overturn this?** A second independent extraction showing the two peaks in A arise from the instrument or other stars, or new velocity pairs missing the shorter orbit by several km/s, would challenge the reconciliation. A stationary third set of lines with 10% of the pair’s correlation strength changes the inferred mass by about 5 Jupiter masses in a stress test. We see no such central peak. A spectrally different contaminant remains possible. When the eclipse clock is imposed and the orbital ellipse is allowed to turn, the 1/5 km/s resolved/blended floors give +138 ± 2,539 arcsec/yr (Δχ² = 0.036 for −343 relative to best). Scaling both errors to the measured scatter gives +138 ± 926 arcsec/yr (Δχ² = 0.27). Both include zero and Baycroft’s shaded range in D. A longer baseline with substantially finer velocity precision is needed.
+
+### Could Gaia see the planet tug on the pair?
+
+**Inconclusive for the proposed planet.** Gaia measures motion across the sky. A massive companion far from the pair can make the pair’s light appear to wobble. The two example planets in Baycroft et al. would move it too little for Gaia DR4 to decide. A much heavier, slower example would have stood out.
+
+| Circular, dark companion | Predicted wobble (mas) | Largest fitted upper envelope across checks (mas) |
+|---|---:|---:|
+| 10 Earth masses, 100 days · Baycroft example | 0.002 | 0.91 |
+| 100 Earth masses, 400 days · Baycroft example | 0.050 | 1.35 |
+| 1 Jupiter mass, 1,000 days · sensitivity example | 0.29 | 1.09 |
+| 5 Jupiter masses, 2,000 days · sensitivity example | 2.23 | 1.41 |
+
+Retrospective checks on 83 visits allow any sky orientation and phase. The envelope encloses the single-period 95% Gaussian fit region under each error model. These four examples cannot exclude all possible planet orbits.
+
+**A different companion would be harder to hide.** [Calissendorff et al.](https://arxiv.org/abs/1906.05871) reported a candidate about four Earth–Sun distances away in projection. If its true separation equaled that projection, a 17.68-Jupiter-mass object on a circular orbit with 10% of the optical light would worsen Gaia’s fit by Δχ² = 74.6, over 31 across the checks. More distance along our line of sight or similar shares of mass and light could hide it. This tests one geometry of a possible contaminant, separate from the planet hypothesis.
 
 [Replay the analysis](REPRODUCE.md) · [All measurements](velocities.csv) · [Frozen predictions](forecast.json) · [Controls, alternatives and citations](JOURNAL.md)
 

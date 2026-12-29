@@ -302,6 +302,7 @@ def paired_null(a, f):
 
 def verify():
     from physics import nights, physical, stats, uncertainty
+    from sky import check as sky_check
 
     d = data()
     a = d[d.start > 60000]
@@ -370,8 +371,9 @@ def verify():
         _, h, _ = fit(t, y, s, p=p)
         print("joint fixed", p, h @ h)
     stats(d)
+    sky_check()
     print(
-        "PASS — 34 spectra, 456 injections, 10 forecast nights, 7 Keck epochs, orbital and precession checks"
+        "PASS — 34 spectra, 456 injections, 10 forecast nights, 7 Keck epochs, precession, Gaia and MUSE checks"
     )
 
 
