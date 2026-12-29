@@ -390,10 +390,15 @@ def run(offline=False):
         fontsize=10.8,
     )
     fig.savefig((HERE if offline else J) / "timing.png", dpi=165)
-    if offline:
-        return
-    fig.savefig(J / "preview.png", dpi=102)
+    if not offline:
+        fig.savefig(J / "preview.png", dpi=102)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--archive", action="store_true",
+                        help="refit archive rows and save new binned results in the cache")
+    run(offline=not parser.parse_args().archive)
