@@ -106,6 +106,9 @@ def fields(o):
 
 
 def pixels(o, pair):
+    for k in ("may","july"):
+        b, early, late = fixed(o,k)
+        close(native.forecast_positions(k),[b,b+early,b+late],atol=.00051)
     a = native.data()
     print("edge margins", a["limits"][:28].min(0), a["limits"][28:].max(0))
     assert np.min(a["limits"][:28]) > 70 and np.max(a["limits"][28:]) < -10
@@ -222,6 +225,12 @@ def dynamics(o, v, pair, loc):
             err = d - est[0]
             vals.append(float(err @ np.linalg.solve(model[0] + cov, err)))
         print("stress", cov, vals)
+    # Optimistic sensitivity treating four HST orbits as independent.
+    optimistic=obs.copy()
+    optimistic[-1,3:]/=2
+    penalty=[score(o,optimistic,s)[0] for s in BRANCHES]
+    close(penalty,[27.55,6.73],atol=.02)
+    print("Half-scatter forecasts",penalty)
     pred = []
     for branch in BRANCHES:
         sc, est, err, early, t0 = score(o, obs, branch)
@@ -286,6 +295,54 @@ def dynamics(o, v, pair, loc):
     print("Keck epoch", [predict(o, p, m) for m in (B, EARLY, LATE)])
 
 
+def photometry(images,pair,label):
+    """Relative flux calibration on the primary and local control apertures."""
+    from peaks import N, STEP, spin, bandpass, noise
+    def aperture(frame,pos,r):
+        px,py = np.rint(np.array(pos)*[-1,1]/STEP).astype(int)+N
+        a=frame[py-13:py+14,px-13:px+14]
+        if a.shape!=(27,27): return np.nan
+        dy,dx=np.indices(a.shape)
+        dist=np.hypot((dx-13+px-N)*STEP+pos[0],(dy-13+py-N)*STEP-pos[1])
+        core=a[dist<=r*STEP]
+        sky=a[(dist>=8*STEP)&(dist<13*STEP)]
+        if np.isfinite(core).mean()<.9 or np.isfinite(sky).mean()<.75:return np.nan
+        return np.nansum(core-np.nanmedian(sky))*len(core)/np.isfinite(core).sum()
+    for r in (3,4,5):
+        center=aperture(images[0],[0,0],r)
+        for knot in pair[:,:2]:
+            ratio=aperture(images[0],knot,r)/center
+            blank=np.array([aperture(images[0],spin(knot,i*5),r) for i in range(1,72)])/center
+            print('Aperture pixels, fraction, blank count and robust scale, implied H, radius m',
+                r,round(ratio,6),np.isfinite(blank).sum(),
+                np.round(1.4826*np.nanmedian(abs(blank-np.nanmedian(blank))),5),
+                np.round(17.96-2.5*np.log10(ratio),3),np.round(771*np.sqrt(ratio),1))
+    if label=="may":
+        z=bandpass(images[0],.92)/noise(images[0])
+        print("Other knot score",z[N-57,N+238])
+        close(z[N-57,N+238],4.326,atol=.002)
+    # Fit the same Gaussian and tilted sky at fixed positions in each
+    # visit (no maximization over position on weak individual orbits).
+    def amplitude(image,pos):
+        i,j=np.rint(np.array(pos)*[-1,1]/STEP).astype(int)+N
+        y,x=np.mgrid[-5:6,-5:6]
+        data=image[j+y,i+x]
+        dx=i+x-N+pos[0]/STEP
+        dy=j+y-N-pos[1]/STEP
+        use=np.isfinite(data)
+        G=np.exp(-.5*(dx**2+dy**2)/1.05**2)
+        D=np.stack([G,np.ones_like(G),dx,dy],axis=-1)
+        return np.linalg.lstsq(D[use],data[use],rcond=None)[0][0]
+    for j,knot in enumerate(pair[:,:2]):
+        f=np.array([amplitude(im,knot)/amplitude(im,[0,0]) for im in images])
+        if label=="may": close(f[0],[.004949,.004886][j],atol=2e-6)
+        print('Matched fractions, repeat scatter, H and radius m',f,np.std(f[1:],ddof=1),
+              17.96-2.5*np.log10(f[0]),771*np.sqrt(f[0]))
+    # Absorbing sphere, Sun at 1 au. beta is radial acceleration / solar gravity.
+    beta=3*1361/(4*299792458*1600*np.array([67.,73.,.036]))/(1.3271244e20/AU**2)
+    print("Radiation beta for B, C, 36 mm dust",beta)
+
+
 def propagation_check(o):
     # Independent finite displacement vs the linear impulse approximation.
     # Use a boosted accuracy on dimensionless 1-au positions. A common
@@ -343,6 +400,23 @@ if __name__ == "__main__":
     images, pair = fields(orb)
     native_positions = pixels(orb, pair)
     dynamics(orb, images, pair, native_positions)
+    import mutual
+    inner=points(images,pair,"inner")
+    gap=points(images,pair)
+    mutual.compare(orb,inner,gap,BRANCHES,B_RANGE,CHECKS)
+    for rows in (inner,gap):
+        # No common-origin constraint. Allow independent 3D position and velocity.
+        mat=(orb.matrix(rows[:-1,0])[:,:,:6]/rows[:-1,3:,None]).reshape(-1,6)
+        proj=orb.matrix([rows[-1,0]])[0,:,:6]
+        print("Unconstrained May position errors",np.sqrt(np.diag(proj@np.linalg.inv(mat.T@mat)@proj.T)))
+    for label in ("2015","2018","may"):
+        im=pk.load(label)
+        knots=pk.search(im)[:2][::-1] if label!="may" else pair
+        print(label)
+        photometry(im,knots,label)
+    from dynamics import MU
+    for beta in (1.e-8,1.e-5):
+        print("Radiation beta, 2015 to May 2024",beta,orb.matrix([gap[-1,0]])@orb.impulse(gap[0,0])[:,3]*(beta*MU*1e12))
     print(
         "PASS · both old pairs recovered, no locked late association, two retrospective peaks"
     )

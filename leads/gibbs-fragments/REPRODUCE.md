@@ -2,7 +2,7 @@
 
 ## Offline
 
-Start at the repository root in a clean clone. With the packages installed, neither command needs the network, a catalog service or a data cache. Tested under Linux with Python 3.12, NumPy 2.5.5, SciPy 1.18.1, pyerfa 2.0.1.5 and Matplotlib 3.11.2.
+Start at the repository root in a clean clone. With the packages installed, neither command needs the network, a catalog service or a data cache. Reference stack for the original reduction includes Python 3.12, NumPy 2.5.5, SciPy 1.18.1, pyerfa 2.0.1.5 and Matplotlib 3.11.2.
 
 ```sh
 cd leads/gibbs-fragments
@@ -12,7 +12,7 @@ python3 figure.py
 git diff --check
 ```
 
-The verifier prints every local maximum above the reporting threshold, detector support, rotations and recoveries, the full split checks, pixel fits, date deletions, rival costs and predictions. Earlier fields each return two matches because the same pair matches both forecasts. Both 2024 fields return zero. For May, `published spacings and measured configuration` reports the three additional recovery counts at the observed contrast. `native.shape_test` uses the unresampled cutouts and per-frame primary widths in `frames.json`. Its four numbers per rival are prediction costs relative to two compact sources, ordered by spacecraft orbit. A positive number favors the pair. The last line should start with `PASS`. A match of the replay confirms the calculations, including the failed identification. The figure is generated from the same inputs. Font rendering can differ between systems.
+The verifier prints every local maximum above the reporting threshold, detector support, rotations and recoveries, the full split checks, pixel fits, date deletions, rival costs and predictions. Earlier fields each return two matches because the same pair matches both forecasts. Both 2024 fields return zero. For May, `published spacings and measured configuration` reports the three additional recovery counts at the observed contrast. `native.shape_test` uses the unresampled cutouts and per-frame primary widths in `frames.json`. Its four numbers per rival are prediction costs relative to two compact sources, ordered by spacecraft orbit. A positive number favors the pair. The last line should start with `PASS`. A match of the replay confirms the calculations, including the failed identification. The figure is generated from the same inputs. Filled circles use the retrospective coupled integration in `mutual.py`. Open circles use the original approximation including the Sun and planets only, with an optional transverse push. The solver tests zero internal masses against the original predictions, then fits half, primary-only, nominal and double masses. The verifier prints both components of the fit, alternate uncertainty choices, Gaussian and aperture fluxes and the unconstrained extrapolation. Font rendering can differ between systems.
 
 ### Data behind the figure
 

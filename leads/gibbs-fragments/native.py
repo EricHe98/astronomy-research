@@ -12,6 +12,14 @@ from scipy.optimize import least_squares
 from peaks import FIELD, STEP, N, spin
 
 
+def forecast_positions(k):
+    return np.array(
+        [[-7.459, -1.773], [-8.445, -2.007], [-8.117, -1.928]]
+        if k == "may" else
+        [[-9.836, -2.289], [-11.134, -2.589], [-10.699, -2.486]]
+    )
+
+
 def build():
     from combine import inverse, read
 
@@ -23,11 +31,7 @@ def build():
             a, w, _ = read(m["root"])
             xy = np.array(m["center"])
             p = w.all_pix2world([xy], 0)[0]
-            delta = (
-                np.array([[-7.459, -1.773], [-8.445, -2.007], [-8.117, -1.928]])
-                if k == "may"
-                else np.array([[-9.836, -2.289], [-11.134, -2.589], [-10.699, -2.486]])
-            )
+            delta = forecast_positions(k)
             uv = w.all_world2pix(p + delta / [3600 * np.cos(np.deg2rad(p[1])), 3600], 0)
             limits.append(np.minimum(uv, np.array(a.shape)[::-1] - 1 - uv).min(axis=1))
             if k == "july":

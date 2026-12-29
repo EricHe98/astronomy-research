@@ -9,7 +9,8 @@ from matplotlib.colors import LinearSegmentedColormap
 from scipy.ndimage import map_coordinates
 
 import peaks as pk
-from verify import BRANCHES, CHECKS, Analysis, Orbit, fixed, points, score
+import mutual
+from verify import B_RANGE, BRANCHES, CHECKS, Analysis, Orbit, fixed, points, score
 
 ink = "#102e44"
 note = "#435d6d"
@@ -173,7 +174,7 @@ left = chart(
 right = chart(
     0.53,
     "D    21 Jan 2027  /  conditional on the match",
-    ["Early gravity", "Early + force", "Late + force", "Late gravity"],
+    ["2011 split","2011 + push","2013 + push","2013 split"],
     (1.5, 2.57),
     [1.6, 1.8, 2, 2.2, 2.4],
 )
@@ -198,24 +199,28 @@ left.axvspan(
     -rows[-1, 1] - rows[-1, 3], -rows[-1, 1] + rows[-1, 3], color=obs, alpha=0.08
 )
 err(left, 1, -rows[-1, 1], rows[-1, 3], obs, "D")
+coupled = mutual.compare(o,points(v,pair,"inner"),rows,BRANCHES,B_RANGE,CHECKS,scales=(1,))
 for j, span in enumerate(BRANCHES):
     col = [early, late][j]
     _, p, e, *_ = score(o, rows, span)
-    err(left, j * 2, -p[0], e[0], col)
+    err(left,j*2-.16,-p[0],e[0],col,hollow=True)
+    y,cy,_,_,u,cu=coupled[j]
+    err(left,j*2+.16,-y[1,0],np.sqrt(cy[1,0,0]),col)
+    err(right,3*j+.18,-u[0,1,0],np.sqrt(cu[0,1,0,0]),col)
     for force in [None, 4]:
         _, _, _, _, p, cov = Analysis(o, rows, force).solution(span, CHECKS)
         err(
             right,
-            [[0, 1], [3, 2]][j][int(force is not None)],
+            [[-.18, 1], [2.82, 2]][j][int(force is not None)],
             -p[0, 0],
             np.sqrt(cov[0, 0, 0]),
             col,
-            hollow=force is not None,
+            hollow=True,
         )
 text(
     0.045,
     0.023,
-    "Bars show ±1 standard error within each model or the full orbit scatter for the measurement. Open circles allow a small push along the orbit.",
+    "Filled circles include mutual gravity. Open circles omit it. Bars show local model errors or full orbit scatter. Push fits add a transverse force.",
     9,
 )
 fig.savefig("fragments.png", dpi=185, facecolor=fig.get_facecolor())
