@@ -132,4 +132,3 @@ Selection remains the central caveat. Cluster candidates were chosen for excess 
 - The SPHEREx Science Team can check the byte-range Level 2 extraction, dichroic pairing and synthetic WISE calibration against instrument knowledge we don't have.
 - Provide [evidence.json](data/evidence.json), [results.csv](data/results.csv), the recovered 121-row table and the crowding flags, and ask whether a published source table changes the sample.
 - This is a research lead for the maintainer. No one was contacted, and nothing has been submitted.
-
