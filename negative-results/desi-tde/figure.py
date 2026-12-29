@@ -1,128 +1,268 @@
-"""Spectra and cleaned light curves for the deciding objects.
+"""Redraw the follow-up from the reduced evidence. No archive or job submissions."""
 
-The pipeline measured every lead at its DESI catalogue redshift, and for two
-of these four objects that redshift is wrong. Plotting them in the catalogue
-frame would show what the ranking saw while putting every line marker in the
-wrong place, so the spectra here sit in the best available rest frame and
-each title says which redshift the pipeline used. JOURNAL.md reconciles the
-competing values for ranks 1 and 18.
-"""
-import os
-import sys
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes  # noqa: E402
+import independent as alt
+import supernova as sn
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exposures import cleaned  # noqa: E402
-from plots import cached  # noqa: E402
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..", "..")
-
-# targetid, plotted redshift, title. Ranks 2 and 3 keep their catalogue
-# redshift, because nothing here disputes it.
-OBJECTS = [
-    (39628007786155359, 0.047,
-     "rank 1: SN Ia 2021aexj, plotted at TNS z=0.047\n"
-     "pipeline measured it at DESI z=0.020"),
-    (39627842551552063, None,
-     "rank 2: unclassified fast flare, DESI z=0.103"),
-    (39633493369555948, None,
-     "rank 3: known TDE 2022emf, DESI z=0.081"),
-    (39628036651352323, 0.0344,
-     "rank 18: SN Ib/c 2021too, plotted at z=0.034\n"
-     "pipeline measured it at DESI z=0.367"),
-]
-LINES = [(4686, "He II"), (4861, "H$\\beta$"), (5007, "[O III]"),
-         (6563, "H$\\alpha$")]
-BANDS = [("zg", "tab:green"), ("zr", "tab:red"), ("zi", "tab:purple")]
+INK = "#162D46"
+TEAL = "#007870"
+RED = "#B53E29"
+PLUM = "#775399"
+GRAY = "#566B81"
+PAPER = "#FAFBFD"
+BANDS = ["#18756B", "#D05F2F", "#71519B"]
 
 
-def binned(wave, flux, ivar, mask, z):
-    w = wave / (1 + z)
-    good = (mask == 0) & (ivar > 0) & (w > 3600) & (w < 7300)
-    bins = np.arange(3600, 7300, 8)
-    idx = np.digitize(w[good], bins)
-    bx, by = [], []
-    for j in range(len(bins)):
-        if (idx == j).any():
-            bx.append(bins[j])
-            by.append(np.median(flux[good][idx == j]))
-    return np.array(bx), np.array(by)
+def draw(path, table, ys, pieces, images, scores, spectra, history, wing):
+    with mpl.rc_context(
+        {
+            "font.family": "DejaVu Sans",
+            "font.size": 10.5,
+            "axes.labelcolor": INK,
+            "text.color": INK,
+            "axes.spines.right": False,
+            "axes.spines.top": False,
+            "axes.edgecolor": "#B8C4CE",
+            "xtick.color": GRAY,
+            "ytick.color": GRAY,
+            "legend.frameon": False,
+            "legend.fontsize": 9.2,
+            "axes.titleweight": "bold",
+            "axes.titlesize": 13,
+            "figure.facecolor": PAPER,
+        }
+    ):
+        fig, ((a, b), (c, d)) = plt.subplots(2, 2, figsize=(14.6, 9.4))
+        fig.subplots_adjust(
+            top=0.805, bottom=0.106, left=0.070, right=0.975, wspace=0.215, hspace=0.54
+        )
+        fig.text(
+            0.07,
+            0.935,
+            "Two likely explosions in a search for torn-apart stars",
+            fontsize=22,
+            weight="bold",
+        )
+        fig.text(
+            0.07,
+            0.895,
+            "The colour and timing tests narrow the alternatives. No new tidal disruption is established.",
+            fontsize=13,
+            color=GRAY,
+        )
 
+        def caption(ax, title, note):
+            ax.set_title(title, loc="left", pad=28)
+            ax.text(0, 1.037, note, transform=ax.transAxes, fontsize=10, color=GRAY)
+            ax.grid(axis="y", color="#D0DCE3", alpha=0.55, lw=0.6)
+            ax.set_axisbelow(True)
 
-def draw_lightcurve(ax, d, row, label=True):
-    for band, colour in BANDS:
-        x = d[d.filtercode == band]
-        if len(x):
-            ax.errorbar(x.mjd, x.mag, yerr=x.magerr, fmt=".", ms=2,
-                        alpha=0.5, color=colour, lw=0.4,
-                        label=band if label else None)
-    ax.axvline(row.min_mjd, color="k", lw=1.4)
-    if row.max_mjd > row.min_mjd:
-        ax.axvspan(row.min_mjd, row.max_mjd, color="k", alpha=0.15)
+        caption(
+            a,
+            "A   A Type Ia pattern predicts the red side",
+            "Rank 2   /   One DESI spectrum, two separate wavelength intervals",
+        )
+        a.axvspan(3800, 6250, color="#E5F2FA", ec="none")
+        a.axvspan(6350, 8350, color="#FCEBDE", ec="none")
+        z = table[table["rank"] == 2]
+        seq = [
+            (z.index[5], RED, "Other supernova (Ic)"),
+            (z.index[0], TEAL, "Type Ia (SN 2008C)"),
+        ]
+        j = 0
+        for lo in sn.bands():
+            sl = slice(j, j + len(lo))
+            a.plot(
+                sn.W[lo],
+                ys[2][sl] * 100,
+                color=INK,
+                lw=1.6,
+                label="DESI" if j == 0 else None,
+                zorder=5,
+            )
+            for k, col, name in seq:
+                a.plot(
+                    sn.W[lo],
+                    pieces[k][sl] * 100 * table.loc[k, "scale"],
+                    color=col,
+                    lw=1.9 if col == TEAL else 1.25,
+                    ls="-" if col == TEAL else "--",
+                    label=name if j == 0 else None,
+                )
+            j += len(lo)
+        a.text(
+            0.035,
+            0.902,
+            "FIT HERE",
+            color="#23638D",
+            weight="bold",
+            transform=a.transAxes,
+        )
+        a.text(
+            0.59,
+            0.902,
+            "PREDICT HERE",
+            color="#974A2A",
+            weight="bold",
+            transform=a.transAxes,
+        )
+        a.set(
+            xlim=(3760, 8400),
+            xlabel="Observed wavelength (Å)",
+            ylabel="Spectral contrast (%)",
+        )
+        mn, mx = a.get_ylim()
+        a.set_ylim(mn - 0.22 * (mx - mn), mx + 0.12 * (mx - mn))
+        hd, lb = a.get_legend_handles_labels()
+        a.legend(
+            [hd[i] for i in (0, 2, 1)],
+            [lb[i] for i in (0, 2, 1)],
+            loc="lower left",
+            ncol=3,
+            columnspacing=0.85,
+        )
 
+        caption(
+            b,
+            "B   The flash fades on a second telescope",
+            "ZTF difference flux   /   Three points set the scale. The gap hides maximum.",
+        )
+        g = images.loc[(images["rank"] == 2) & ~images.repeat].sort_values("lag")
+        # Plot model points only where a frame exists. There is no observation of peak.
+        for col, band, mark in zip(BANDS, ("zg", "zr", "zi"), ("o", "s", "^")):
+            use = g.band == band
+            t = g[use]
+            b.errorbar(
+                t.lag,
+                t.flux,
+                t.se,
+                marker=mark,
+                ms=4.8,
+                lw=1.1,
+                color=col,
+                ls="none",
+                capsize=2,
+                label=band[1],
+            )
+            # Offset only predicted points for readability.
+            b.errorbar(
+                t.lag + 0.78,
+                t.predicted,
+                t.norm_se,
+                marker=mark,
+                ms=4.6,
+                color=col,
+                mfc="white",
+                lw=0.9,
+                ls="none",
+            )
+        b.axvspan(-23.97, -1.1, ec="none", color="#EDF1F6")
+        b.axvline(0, color=GRAY, lw=1, ls=":")
+        b.axhline(0, color=GRAY, lw=0.7)
+        b.text(-21.9, 64, "23-day gap", fontsize=9.5, color=GRAY)
+        b.text(-7, 78, "DESI", color=GRAY, fontsize=9.5)
+        handles, _ = b.get_legend_handles_labels()
+        handles.append(
+            Line2D(
+                [], [], marker="o", mfc="white", mec=INK, ls="none", label="Ia forecast"
+            )
+        )
+        b.legend(
+            handles=handles,
+            loc="upper right",
+            ncol=4,
+            columnspacing=0.65,
+            handlelength=1,
+        )
+        b.set(
+            xlabel="Days from the DESI spectrum",
+            ylabel="Extra light (µJy)",
+            ylim=(-22, 87),
+            xlim=(-28, 68),
+        )
 
-def main():
-    v = pd.read_csv(os.path.join(HERE, "vetted.csv"))
-    keys = {(int(r.targetid), r.survey)
-            for r in v[v.targetid.isin([x[0] for x in OBJECTS])].itertuples()}
-    spectra = cached(keys)
-    fig, axes = plt.subplots(4, 2, figsize=(13, 11))
-    for i, (tid, z_plot, title) in enumerate(OBJECTS):
-        r = v[v.targetid == tid].iloc[0]
-        wave, flux, ivar, mask = spectra[(tid, r.survey)]
-        bx, by = binned(wave, flux, ivar, mask,
-                        r.z if z_plot is None else z_plot)
-        ax = axes[i, 0]
-        ax.plot(bx, by, lw=0.8, color="k")
-        ax.set_xlim(3600, 7300)
-        lo, hi = np.nanpercentile(by, [1, 99.5])
-        pad = 0.25 * (hi - lo)
-        ax.set_ylim(lo - 0.2 * pad, hi + pad)
-        for j, (x, name) in enumerate(LINES):
-            ax.axvline(x, color="tab:red", lw=0.7, alpha=0.55)
-            ax.text(x, hi + (0.95 if j % 2 == 0 else 0.45) * pad, name,
-                    fontsize=8, color="tab:red", ha="center", va="top")
-        ax.set_title(title, loc="left", fontsize=10)
-        ax.set_xlabel("rest wavelength at the plotted redshift (Angstrom)")
-        ax.set_ylabel("DESI flux\n($10^{-17}$ erg s$^{-1}$ cm$^{-2}$ $\\AA^{-1}$)",
-                      fontsize=9)
-
-        ax = axes[i, 1]
-        path = os.path.join(ROOT, "data", "raw", "ztf", f"lead-{tid}.csv")
-        d = cleaned(pd.read_csv(path), r.target_ra, r.target_dec)
-        draw_lightcurve(ax, d, r)
-        ax.invert_yaxis()
-        ax.legend(fontsize=8, ncol=3, loc="best")
-        ax.set_xlim(r.mean_mjd - 500, r.mean_mjd + 500)
-        ax.set_xlabel("MJD (black line: DESI exposure)")
-        ax.set_ylabel("ZTF catalogue mag")
-        if i == 1:
-            # Rank 2 turns on a handful of points, which the thousand-day
-            # panel compresses into the exposure line.
-            inset = inset_axes(ax, width="44%", height="62%", loc="center left",
-                               borderpad=1.5)
-            near = d[(d.mjd > r.min_mjd - 35) & (d.mjd < r.min_mjd + 75)]
-            for band, colour in BANDS:
-                x = near[near.filtercode == band]
-                inset.errorbar(x.mjd - r.min_mjd, x.mag, yerr=x.magerr,
-                               fmt="o", ms=3.5, lw=0.7, color=colour)
-            inset.axvline(0, color="k", lw=1.2)
-            inset.invert_yaxis()
-            inset.set_xlim(-35, 75)
-            inset.set_xlabel("days from DESI", fontsize=8)
-            inset.set_ylabel("mag", fontsize=8)
-            inset.tick_params(labelsize=8)
-            inset.set_title("rank 2 flare", fontsize=9, loc="left")
-    fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figure.png"), dpi=150)
+        caption(
+            c,
+            "C   A second flare resembles a fading supernova",
+            "Rank 8, Gaia21fum   /   Compare at each galaxy’s narrow-line redshift",
+        )
+        for i, z, col, name in [
+            (18, 0.0346, TEAL, "Known SN 2021too"),
+            (8, 0.0391, INK, "Gaia21fum"),
+        ]:
+            x, y, w = alt._clean(*spectra[i], z)
+            f, wt = alt.bins(x, y, w)
+            u = alt.OBS / (1 + z)
+            sm = alt.smooth(wt, 2)
+            p = alt.smooth(wt * f, 2) / np.maximum(sm, 1e-9)
+            p[(sm < 0.01) | (u > 8850) | (u < 4000)] = np.nan
+            c.plot(u, p * 100, lw=1.9 if i == 18 else 1.6, color=col, label=name)
+        c.axvspan(7570 / 1.0391, 7710 / 1.0346, color="#F8D6BE", alpha=0.65, zorder=0)
+        c.set(
+            xlim=(3995, 9000),
+            xlabel="Rest wavelength (Å)",
+            ylabel="Masked, smoothed contrast (%)",
+        )
+        mn, mx = c.get_ylim()
+        c.set_ylim(mn - 0.04 * (mx - mn), mx + 0.20 * (mx - mn))
+        c.text(
+            0.63, 0.897, "Earth’s O₂", transform=c.transAxes, color=RED, fontsize=9.5
+        )
+        c.legend(loc="upper left", ncol=1)
+        caption(
+            d,
+            "D   The broad wings were there 19 years earlier",
+            "Rank 283   /   Both shaded bands avoid the narrow hydrogen core",
+        )
+        x = np.arange(6105, 7000, 10)
+        for left, right in ((6460, 6520), (6610, 6670)):
+            d.axvspan(left, right, color="#DDECE9", ec="none")
+        for h, col, style in zip(
+            history[history["rank"] == 283].sort_values("lag").itertuples(),
+            (PLUM, RED, INK),
+            ("--", ":", "-"),
+        ):
+            f = wing[h.Index]
+            l, r = [
+                np.nanmedian(f[(x > start) & (x < end)])
+                for start, end in [(6380, 6430), (6770, 6830)]
+            ]
+            norm = l + (x - 6405) * (r - l) / (6800 - 6405)
+            d.plot(
+                x,
+                f / norm,
+                label=("SDSS " if h.lag < -365 else "DESI ") + str(h.date),
+                lw=1.65,
+                color=col,
+                ls=style,
+            )
+        d.axhline(1, color=GRAY, lw=0.8, ls="--")
+        d.set(
+            xlim=(6340, 6870),
+            xlabel="Rest wavelength (Å)",
+            ylabel="Flux / local continuum",
+        )
+        d.legend(loc="upper right")
+        fig.text(
+            0.07,
+            0.025,
+            "A, C, D show spectral profiles. In B, filled points show observations ±1 error scale. Open symbols show forecasts shifted 0.78 day right, with shared scale uncertainty only.",
+            fontsize=10,
+            color=GRAY,
+        )
+        fig.savefig(path, dpi=170)
+        plt.close(fig)
 
 
 if __name__ == "__main__":
-    main()
+    from verify import details
+
+    details(
+        Path(__file__).with_name("review.npz"),
+        figure=Path(__file__).with_name("figure.png"),
+    )
