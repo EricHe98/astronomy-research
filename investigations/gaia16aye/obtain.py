@@ -266,7 +266,21 @@ def field():
 
 def target():
     ref = np.load("field.npz", allow_pickle=False)
-    a, k, lost = compact(data([TARGET]))
+    raw = data([TARGET])
+    a, k, lost = compact(raw)
+    # Rebuild the frozen medians, then verify the separate AGIS-only
+    # column is exactly a one-CCD deletion, not a broad quality cut.
+    extreme = []
+    for row in raw.itertuples():
+        if row.transit_id not in k:
+            continue
+        y = vector(row.centroid_pos_al)[1:]
+        for j in np.flatnonzero(abs(y - np.nanmedian(y)) > 100):
+            extreme.append((row.transit_id, j + 1, y[j]))
+    assert len(extreme) == 1 and extreme[0][:2] == ("100475055698753033", 1)
+    assert abs(extreme[0][2] - 1202.464) < 0.001
+    assert a[:, 9].sum() - a[:, 10].sum() == 1 and a[k.index(extreme[0][0]), 10] == 8
+    assert raw.loc[raw.transit_id == extreme[0][0], "used_by_agis_al"].iloc[0].split(",")[1].strip() == "false"
     np.testing.assert_array_equal(ref["predicted_ids"], k)
     np.testing.assert_array_equal(ref["missing"], sorted(lost))
     np.testing.assert_allclose(ref["forecast"], a[:, :7], rtol=0, atol=1e-9)

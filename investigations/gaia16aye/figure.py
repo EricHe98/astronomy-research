@@ -9,8 +9,8 @@ from matplotlib.ticker import MultipleLocator
 
 from lens import PAPER, geometry, images
 from motion import coords, tracks
-from physics import positions, summer
-from study import ALL, SMOOTH, fit, observations, rival
+from physics import positions, summer, scale_budget
+from study import ALL, SMOOTH, calibrate, fit, grouped, observations, rival
 
 navy = "#142f46"
 teal = "#006e72"
@@ -44,6 +44,8 @@ a, d = observations()
 tr = tracks(a, SMOOTH)
 test = fit(a, tr)
 angle = test["angle"]
+error = scale_budget(a, d, tr, calibrate(d), test, grouped(a, tr)[0])
+late = np.linalg.norm(positions(np.array([summer(2027)]), SMOOTH, angle)[0])
 cost, single, single_shift = rival(a, tr)
 fig = plt.figure(figsize=(13.4, 10.6), facecolor="white")
 fig.text(
@@ -184,13 +186,13 @@ ax.errorbar(
 ax.set(
     xlim=bounds,
     ylim=bounds,
-    xlabel="Predicted shift along scan  (mas)",
-    ylabel="Measured shift  (mas)",
+    xlabel="Residualized predicted shift (mas)",
+    ylabel="Residualized measured shift (mas)",
 )
 ax.legend(loc="upper left", borderaxespad=0.55, handlelength=1.75)
 j = np.argmin(x)
 ax.annotate(
-    "24% of the weight",
+    f"{(test['z'][j] / test['e'][j])**2 / test['info']:.0%} of the weight",
     xy=(x[j], y[j]),
     xytext=(-1.30, -2.07),
     fontsize=9.3,
@@ -209,7 +211,7 @@ ax.text(
 ax.text(
     0.96,
     0.11,
-    f"{angle:.2f} ± 0.37 mas",
+    f"{angle:.2f} ± {error:.2f} mas",
     color=teal,
     ha="right",
     fontsize=14,
@@ -254,7 +256,7 @@ ax.set(
     ylabel="G light / usual brightness",
 )
 ax.annotate(
-    "5.43× seen",
+    f"{g[i] / base:.2f}× seen",
     xy=(x[i], g[i] / base),
     xytext=(7740, 5.2),
     fontsize=10,
@@ -262,7 +264,7 @@ ax.annotate(
     arrowprops={"arrowstyle": "->", "color": navy},
 )
 ax.annotate(
-    "1.07× limit",
+    f"{single[i]:.2f}× limit",
     xy=(x[i], single[i]),
     xytext=(7492, 2.55),
     fontsize=10,
@@ -276,7 +278,7 @@ ax = panel(
     [0.555, 0.12, 0.413, 0.27],
     "D",
     "Where to look in August 2027",
-    "The foreground pair should be about 53 mas southwest.",
+    f"The foreground pair should be about {late:.0f} mas southwest.",
 )
 dates = np.linspace(summer(2019), summer(2030), 600)
 years = 2019.62 + (dates - summer(2019)) / 365.25
@@ -290,7 +292,7 @@ spread = np.array(
     [
         sep(p, s)
         for p in (PAPER, SMOOTH, ALL)
-        for s in (angle - 0.37123, angle + 0.37123)
+        for s in (angle - error, angle + error)
     ]
 )
 ax.fill_between(

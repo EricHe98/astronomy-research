@@ -236,6 +236,36 @@ def line(name, r):
     return r
 
 
+def budget_branches(a, d, tr):
+    """Evaluate actual angular changes, using identical fits for text and figure."""
+    g = d["g"]
+    baseline = np.linalg.lstsq(
+        np.c_[tr["A"], np.ones(len(a))] / g[:, 0, None], np.ones(len(a)), rcond=None
+    )[0].sum()
+    c = g[:, 2] - g[:, 3]
+    ok = np.isfinite(c)
+    c -= np.nanmedian(c)
+    pa = np.arctan2(a[:, 5], a[:, 4])
+    extra = np.c_[
+        a[:, 15],
+        np.log(g[:, 0] / baseline),
+        np.cos(2 * pa),
+        np.sin(2 * pa),
+        np.cos(3 * pa),
+        np.sin(3 * pa),
+    ]
+    return {
+        "calibration": {
+            "scan + chromatic": fit(a, tr, extra=extra),
+            "measured colour": fit(*subset(a, tr, ok), extra=np.c_[extra, c, c * a[:, 15]][ok]),
+        },
+        "trajectory": {
+            "round": fit(a, tracks(a, PAPER, 0.252)),
+            "full": fit(a, tracks(a, ALL, 0.248)),
+        },
+    }
+
+
 def check(a, d):
     tr = tracks(a, SMOOTH)
     base = plate(a)
@@ -246,9 +276,6 @@ def check(a, d):
     line("total", test(a, base, tr["combined"]))
     line("light only", test(a, base, tr["V"] + tr["L"]))
     line("single", test(a, base, tr["V"] + tr["L"] + tr["S"]))
-    for p, b, caption in [(PAPER, 0.252, "round"), (ALL, 0.248, "full")]:
-        alt = tracks(a, p, b)
-        line(caption, fit(a, alt))
     unstable = (
         np.ptp([tracks(a, p)["combined"] for p in (PAPER, SMOOTH, ALL)], axis=0) > 0.02
     )
@@ -270,23 +297,9 @@ def check(a, d):
     line("AGIS", fit(b, tr))
     for x in [0.1, 0.3, 0.0]:
         line("floor " + str(x), fit(a, tr, floor=x))
-    c = g[:, 2] - g[:, 3]
-    ok = np.isfinite(c)
-    c -= np.nanmedian(c)
-    pa = np.arctan2(a[:, 5], a[:, 4])
-    extra = np.c_[
-        a[:, 15],
-        np.log(g[:, 0] / baseline),
-        np.cos(2 * pa),
-        np.sin(2 * pa),
-        np.cos(3 * pa),
-        np.sin(3 * pa),
-    ]
-    line("chromatic and scan", fit(a, tr, extra=extra))
-    line(
-        "measured colour",
-        fit(*subset(a, tr, ok), extra=np.c_[extra, c, c * a[:, 15]][ok]),
-    )
+    for label, variants in budget_branches(a, d, tr).items():
+        for name, model in variants.items():
+            line(label + " " + name, model)
     for shift in [-0.002, 0.002]:
         b = a.copy()
         b[:, 0] += shift

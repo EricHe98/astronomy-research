@@ -6,7 +6,7 @@ import numpy as np
 
 from lens import PAPER, REF, binary, delta, earth, geometry, images
 from motion import coords, plate, project, regress, rms, tracks
-from study import ALL, SMOOTH, fit, matrix, test
+from study import ALL, SMOOTH, budget_branches, fit, matrix, test
 
 
 def positions(t, p, theta):
@@ -138,8 +138,7 @@ def stress(a, tr):
     return np.array(fixed), best
 
 
-def physical_check(a, field, primary, stats):
-    tr = tracks(a, SMOOTH)
+def scale_budget(a, d, tr, field, primary, stats):
     # A deliberately wide sensitivity range. These terms are not independent
     # random variables. This is a working error scale, not a calibrated CI.
     noise = max(
@@ -152,11 +151,22 @@ def physical_check(a, field, primary, stats):
         abs(fit(a, tracks(a, SMOOTH, f))["angle"] - primary["angle"])
         for f in [0.15, 0.30]
     )
-    extra = np.hypot(0.08, 0.061)  # scan/color sensitivity and photometric family
+    shifts = {
+        k: max(abs(r["angle"] - primary["angle"]) for r in group.values())
+        for k, group in budget_branches(a, d, tr).items()
+    }
+    extra = np.linalg.norm(list(shifts.values()))
+    print("max angular changes (mas)", shifts)
     err = np.sqrt(noise**2 + b**2 + extra**2)
     print(
         "field/statistical, light sensitivity, extra and combined", noise, b, extra, err
     )
+    return err
+
+
+def physical_check(a, d, field, primary, stats):
+    tr = tracks(a, SMOOTH)
+    err = scale_budget(a, d, tr, field, primary, stats)
     sky = predictions(primary["angle"], err)
     speed, best = stress(a, tr)
     return err, sky, speed, best

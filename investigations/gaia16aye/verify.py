@@ -73,6 +73,19 @@ def main():
     )
     np.testing.assert_allclose(snr, [1.3040, 2.4261], atol=0.0001)
     tr = tracks(a, SMOOTH)
+    # Influence of the single rejected AF detector on the robust visit medians.
+    bad = np.flatnonzero(a[:, 9] != a[:, 10])
+    assert d["predicted_ids"][bad].tolist() == ["100475055698753033"]
+    clipped = a.copy()
+    clipped[bad, 7:9] = a[bad, 11:13]
+    clip = fit(clipped, tr)
+    assert abs(clip["angle"] - primary["angle"]) < 0.001
+    print("drop rejected AF1", clip["angle"], clip["gain"], clip["chi"])
+    i = primary["z"].argmin()
+    retained = primary["info"] / np.sum((tr["D"] / primary["e"]) ** 2)
+    np.testing.assert_allclose([3.04 * tr["D"][i], 3.04 * primary["z"][i], retained],
+                               [-0.319, -1.908, 0.301], atol=0.001)
+    assert primary["dof"] == 100
     # Test the literal Table 5 orbit with 25% baseline foreground, alongside
     # the brightness update. Neither fits a sky scale at the fixed score.
     unrefined = test(a, plate(a), tracks(a, PAPER, 0.25)["combined"])
@@ -103,7 +116,7 @@ def main():
     ratio = d["g"][pick, 0] / baseline
     print("7659 single cap and observed ratio", amp[pick], ratio)
     assert 51.2 < free < 51.3 and amp[pick] < 1.08 and ratio > 5.2
-    err, sky, speed, best = physical_check(a, out, primary, blocks)
+    err, sky, speed, best = physical_check(a, d, out, primary, blocks)
     assert abs(err - 0.371) < 0.001 and best[0] > 260
     np.testing.assert_allclose(
         sky[[0, 2]], [[-16.02, -16.66], [-37.03, -37.93]], atol=0.01
@@ -124,6 +137,8 @@ def main():
     lights = imaged_separation(primary["angle"])
     np.testing.assert_allclose(lights[:, 2], [52.81, 52.96, 53.31], atol=0.01)
     assert abs(lights[1, 3] - 225.5) < 0.01
+    print("G contrast, lens offset from blended centroid",
+          -2.5*np.log10(.22/.78), .78*lights[1, 2])
     if opt.finite:
         from calibration import finite
         from lens import predict
