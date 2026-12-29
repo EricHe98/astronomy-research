@@ -195,6 +195,28 @@ def geometry(ax, r, x):
     )
 
 
+def repeat(ax, r, ph):
+    from tess import SOURCE, centered, read
+
+    with np.load(SOURCE) as packet:
+        sector, t, f, sign, values = read(r, packet, ph, False)
+    x, y = centered(r, sector, t, f, sign, values)
+    ax.plot([-20, 20], [-20, 20], c=INK, lw=1.2)
+    ax.axhline(0, color="#626c70", ls="--", lw=1)
+    order = (-1, 1) if r.KIC == 9598448 else (1, -1)
+    for j, direction in enumerate(order):
+        m = np.sign(sign) == direction
+        ax.scatter(x[:, m], y[:, m], c=[A, B][j], marker=["o", "^"][j],
+                   s=33, linewidth=.5, edgecolors="white", alpha=.85)
+    ax.set(xlim=(-20, 20), ylim=(-24, 24), xticks=[-15, 0, 15],
+           yticks=[-20, -10, 0, 10, 20],
+           xlabel="Predicted delay (minutes)", ylabel="TESS delay (minutes)")
+    ax.text(.045, .96, f"{len(t)} sectors · {len(f)} modes",
+            fontsize=9, va="top", color=MUTED, transform=ax.transAxes)
+    ax.text(.5, -.235, "RMS about prediction " + f"{np.mean((x-y)**2)**.5:.1f} min",
+            fontsize=9, ha="center", color=MUTED, transform=ax.transAxes)
+
+
 def main():
     plt.rcParams.update(
         {
@@ -208,10 +230,10 @@ def main():
     )
     d, z, _ = inputs()
     fig, axes = plt.subplots(
-        2, 3, figsize=(14, 10.6), gridspec_kw={"width_ratios": [1.23, 1, 0.93]}
+        2, 4, figsize=(18.2, 10.6), gridspec_kw={"width_ratios": [1.23, 1, .93, .98]}
     )
     fig.subplots_adjust(
-        left=0.071, right=0.975, top=0.807, bottom=0.137, wspace=0.285, hspace=0.665
+        left=0.057, right=0.975, top=0.807, bottom=0.137, wspace=0.31, hspace=0.665
     )
     fig.text(
         0.034,
@@ -223,7 +245,7 @@ def main():
     fig.text(
         0.035,
         0.913,
-        "Kepler measured opposite pulse delays. Gaia saw the orbit on the sky. Together they give a mass for each star.",
+        "Kepler saw opposite delays. Gaia measured the tilt. Years later TESS recovered both clocks clearly in the first binary only.",
         fontsize=12,
         color=MUTED,
     )
@@ -233,6 +255,7 @@ def main():
             "A    Two clocks in one light curve",
             "B    Predicting later Gaia visits",
             "C    Projected orbits",
+            "D    Did the clocks repeat?",
         ],
     ):
         fig.text(ax.get_position().x0, 0.86, h, fontsize=12, fontweight="bold")
@@ -240,14 +263,15 @@ def main():
         for row, k in enumerate([9598448, 4471379]):
             r = next(d[d.KIC == k].itertuples())
             x = z[str(k)]
-            a, b, c = axes[row]
-            for ax in (a, b, c):
+            a, b, c, later = axes[row]
+            for ax in axes[row]:
                 axstyle(ax)
             delays(a, r, ph)
             prediction(b, r, x)
             geometry(c, r, x)
+            repeat(later, r, ph)
             fig.text(
-                0.071,
+                0.057,
                 a.get_position().y1 + 0.014,
                 f"KIC {k}    /    {r.P:,.0f} days    /    tilt {fit(x, r).inc:.1f}°",
                 color=MUTED,
@@ -257,7 +281,7 @@ def main():
     fig.text(
         0.035,
         0.036,
-        "A   Curves use the published light times.     B   Shifts relative to the early single-star fit, with 0.15 mas floor.     C   One of two orientations, markers at periastron.",
+        "A   Curves use the published light times.     B   Shifts relative to the early single-star fit, with 0.15 mas floor.     C   One of two orientations, markers at periastron.     D   Sector phases centered within each mode. Diagonal = prediction, dashed = no delay.",
         color=MUTED,
         fontsize=9,
     )

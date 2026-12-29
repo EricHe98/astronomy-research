@@ -2,13 +2,15 @@
 
 In one point of light about 3,340 light-years away, one set of pulses arrives early while another runs late. Four years of Kepler measurements show the two stars taking turns on the near side of their orbit. Gaia measured the tiny sideways motion of their combined light. **Together the two observations put the stars in KIC 9598448 at about 1.7 and 1.5 times the Sun’s mass.**
 
+Years later, **TESS saw the same five pulses run early or late as predicted for KIC 9598448**. In 2019 one set arrived about half an hour ahead of the other, relative to their average timing. In 2021 the order reversed. That test failed for the second pair.
+
 **Probable · KIC 9598448.** Allowing the full working noise floor gives 1.54–1.89 and 1.35–1.65 solar masses (central 68% of a sensitivity experiment). **Suggestive · KIC 4471379.** The same method gives about 1.9 and 1.8, but a shallower tilt could make both much heavier. Those ranges depend on two stars supplying the clocks and the light. No spectrum here separates both sets of absorption lines.
 
 Murphy and colleagues discovered the timing signals. Gaia DR4 already reports both sky orbits. The contribution here is to combine the two projected sizes with the orbit’s tilt, measure both masses without choosing a primary mass from a stellar model, and test when that works. **Priority unresolved.** This is a measurement of known binaries.
 
-![For each binary, Kepler pulse delays move in opposite directions. Later Gaia positions follow the early binary prediction more closely than the single-star prediction. Projected orbits show the center of light moving much less than either star.](orbits.png)
+![For each binary, Kepler pulse delays move in opposite directions. Later Gaia positions follow the early binary prediction more closely than the single-star prediction. Projected orbits show the center of light moving much less than either star. TESS later recovered the opposing delays for only the first pair.](orbits.png)
 
-**Reading the figure.** Each dot in A measures one oscillation mode over 12 days. Straight clock drifts are removed. The curves use the published orbit. In B, each purple point is a later Gaia visit excluded from the early fit. The diagonal predicts its motion along Gaia’s particular scan direction. A single star would sit on the dashed line. C shows one possible orientation with the published periastron argument fixed. The plus sign marks the center of mass. The dashed ellipse is the much smaller path that Gaia sees.
+**Reading the figure.** Each dot in A measures one oscillation mode over 12 days. Straight clock drifts are removed. The curves use the published orbit. In B, each purple point is a later Gaia visit excluded from the early fit. The diagonal predicts its motion along Gaia’s particular scan direction. A single star would sit on the dashed line. C shows one possible orientation with the published periastron argument fixed. The plus sign marks the center of mass. The dashed ellipse is the much smaller path that Gaia sees. In D, each dot compares one mode in one TESS sector with the older Kepler prediction, after subtracting separate means. A clock that keeps perfect time without orbital motion would sit at zero.
 
 ## What the measurements add
 
@@ -58,6 +60,20 @@ We used **all 24** published double pulsators and 1,986 usable Gaia rows for 23 
 | Full floor, 2.5th–97.5th percentiles | 1.48–2.31, 1.29–2.03 | 1.25–5.29, 1.16–5.01 |
 
 The adopted floor is large compared with the residuals. Gains are screening scores, not formal significance. Doubling that floor puts both below the full-sample threshold. The tighter pair meets the goal of better than 25% typical precision under the working floor. The other misses. Simulated 55° and 75° orbits gave about the expected central coverage, but near face-on systems failed badly. The upper tails deserve particular caution.
+
+## Could all five pulses come from one star?
+
+Before retrieving TESS brightnesses, we [specified a second-spacecraft test](JOURNAL.md#new-cross-instrument-test-specified-before-tess-flux-retrieval). Each star should carry all its oscillations along the same path. Subtracting the two groups’ delays should therefore erase the orbital signal if the pulses all come from one star. We kept the Kepler frequencies, signs and published orbits, allowing a different constant phase for each mode.
+
+| TESS timing check | KIC 9598448 | KIC 4471379 |
+|---|---:|---:|
+| Pipeline sectors / observing campaigns | 7 / 4 | 6 / 3 |
+| Typical timing miss, two clocks vs no delay (RMS minutes) | **2.2 vs 11.8** | 6.7 vs 6.6 |
+| Difference between groups, two clocks vs one light path (RMS minutes, additional check) | **1.5 vs 23.3** | 6.4 vs 3.7 |
+| Best signed orbital sizes in seconds, fixing orbit shape | −910 and +954 | −812 and −684 |
+| Signs and sizes predicted from Kepler | −833 and +953 | −633 and +589 |
+
+**KIC 9598448 passes.** All five modes prefer the predicted changes. The two signs survive dropping any observing campaign, allowing slow drifts and adding two more sectors from TESS images. **KIC 4471379 fails.** Its predicted delay swing is only nine minutes per mode over the sampled dates, versus about thirty for the first pair. The TESS data actually fit better with all five pulses on one path. Intrinsic pulse changes, crowding or a wrong mode assignment could explain the disagreement. We use neither TESS fit to revise the masses.
 
 ## What could overturn this
 

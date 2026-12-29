@@ -289,8 +289,12 @@ def verify(write=False, audit=False):
     cat = pd.read_csv("published.csv", dtype={"source_id": str}).set_index("KIC")
     rv = pd.read_csv("velocities.csv", dtype={"transit_id": str})
     assert len(rv) == 183 == rv.transit_id.nunique() and cat.m2.isna().all()
+    import tess
+
     with np.load("pulses.npz") as delays:
         for r in d[d.KIC.isin(FOLLOW)].itertuples():
+            if r.KIC in tess.SETS:
+                tess.check(r, delays)
             g = cat.loc[r.KIC]
             assert r.source_id == g.source_id
             detailed(r, z[str(r.KIC)], delays, g, rv, audit)
