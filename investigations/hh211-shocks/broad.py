@@ -22,7 +22,11 @@ def fetch(fn, b="470"):
     lo, hi = int(locations[:, 1].min()) - r, int(locations[:, 1].max()) + r + 1
     assert 0 <= lo < hi <= h["NAXIS2"]
     start, stop = k + lo * nx * 4, k + hi * nx * 4
-    raw = part((fn, start, stop))
+    # Bound transfers for the very large IC 348 mosaic.
+    block = 4_000_000
+    raw = b"".join(
+        part((fn, i, min(stop, i + block))) for i in range(start, stop, block)
+    )
     im = np.frombuffer(raw, dtype=">f4").reshape(-1, nx)
     w.wcs.crpix[1] -= lo
     dx = DX[b]
@@ -52,3 +56,29 @@ def neighbors(b):
     name = {"212": "clear-f210m", "470": "f444w-f466n"}[b]
     data = [fetch(f"jw{visit}_nircam_{name}_i2d.fits", b) for visit in VISITS]
     return np.stack([d[0] for d in data], axis=1), np.array([d[1] for d in data])
+
+
+def intermediate():
+    """Same F162M filter on the two earlier dates. Keep the complete mosaic time support."""
+    names = [
+        f"jw{v}_nircam_f150w2-f162m_i2d.fits" for v in (VISITS[0], "04866-o001_t001")
+    ]
+    data = [fetch(fn, "212") for fn in names]
+    dates = [headers(part((fn, 0, 144000)))[1]["MJD-AVG"] for fn in names]
+    return np.stack([x[0] for x in data], axis=1), np.column_stack(
+        [[x[1][0] for x in data], dates, [x[1][1] for x in data]]
+    )
+
+
+def local_time():
+    # The IC 348 mosaic spans 18 days. These are the F162M frames overlapping
+    # the bow centers in ESA JWST ObsCore. Confirm coverage in each detector WCS.
+    times = []
+    for name in ("00003_nrcb3", "00004_nrcb4"):
+        fn = "jw04866001001_02101_" + name + "_cal.fits"
+        primary, sci, _ = headers(part((fn, 0, 144000)))
+        assert primary["PUPIL"] == "F162M" and primary["FILTER"] == "F150W2"
+        xy = WCS(sci, fix=False).all_world2pix(SKY + XY[7:9] / DEG, 0)
+        assert ((xy >= 0) & (xy < 2048)).all(1).any()
+        times.append([primary["EXPSTART"], primary["EXPEND"]])
+    return np.array(times)

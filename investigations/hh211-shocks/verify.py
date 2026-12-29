@@ -7,9 +7,9 @@ import numpy as np
 
 import broad
 from calibrate import calibration, field
-from motion import basis, fit_all, gradient_test
+from motion import basis, fit_all, gradient_test, correlate
 from native import direct, ids, mask_injections, native
-from register import AXIS, CROSS, LABEL, POS, XY
+from register import AXIS, CROSS, LABEL, POS, XY, DX
 
 BANDS = ("212", "470")
 PRIOR = [None, None, None, 79, 81, 77, 83, 115, 34, 82, 83]
@@ -66,6 +66,20 @@ def measure(data, b):
     return fit, closure, radial, err, scale, (broad, tight, keep, halves, variants)
 
 
+def shape_range(pairs, band):
+    """Cross aperture, smoothing and background choices. Keep even weak matches."""
+    from itertools import product
+
+    shifts = []
+    for r, s, t in product(
+        [0.6, 0.975, 1.3, 1.625, 1.8], [0.015, 0.038, 0.09], [0.12, 0.26, None]
+    ):
+        a, b = [correlate(pair, DX[band], r, s, t)[:2] for pair in pairs]
+        shifts.append((a - b) @ AXIS)
+    assert len(shifts) == 45 and np.isfinite(shifts).all()
+    return min(shifts), max(shifts)
+
+
 def rows(data):
     yield [
         "filter",
@@ -84,10 +98,34 @@ def rows(data):
         "cross",
         *VARIANTS,
     ]
-    for b in (*BANDS, "444", "210", "466"):
+    for b in (*BANDS, "444", "210", "466", "162"):
         if b == "444":
             start = 7
             fit, _, _ = broad.inspect(data["broad"])
+        elif b == "162":
+            start = 7
+            fit = np.stack([fit_all(pair, "212", 7) for pair in data["intermediate"]])
+            assert all(flags(t[0], 7) == "pass" for t in fit)
+            shift = (fit[0, :, :2] - fit[1, :, :2]) @ AXIS
+            dates = data["intermediate_dates"]
+            local = data["local_dates"] - dates[0, 1]
+            print("Local F162M detector baselines", local)
+            assert np.all((732.50 < local) & (local < 732.53))
+            print(
+                "F162M earliest / mosaic mean / latest days",
+                dates[1] - dates[0, ::-1],
+                "axial shift",
+                shift,
+            )
+            np.testing.assert_allclose(
+                [shift[0], shift.min(), shift.max()],
+                [0.097372, 0.089306, 0.109218],
+                atol=0.00001,
+            )
+            assert (
+                732 < dates[1, 0] - dates[0, 2] < 733
+                and 746 < dates[1, 1] - dates[0, 1] < 747
+            )
         elif b in ("210", "466"):
             ref = {"210": "212", "466": "470"}[b]
             start = 7
@@ -154,7 +192,7 @@ def check_csv(data, write):
             csv.writer(f, lineterminator="\n").writerows(truth)
     with open("motions.csv", encoding="utf8") as f:
         actual = list(csv.reader(f))
-    assert actual[0] == truth[0] and len(actual) == len(truth) == 29
+    assert actual[0] == truth[0] and len(actual) == len(truth) == 31
     for a, t in zip(actual[1:], truth[1:]):
         assert a[:6] == list(map(str, t[:6]))
         np.testing.assert_allclose(
@@ -259,6 +297,10 @@ def inspect(data, b, full):
         )
     strict = native(stamps, frames, b)
     z = direct(frames, b)
+    cross = (z[:, 0, :2] - z[:, 1, :2]) @ CROSS
+    print("Individual detector transverse shifts", cross)
+    if b == "212":
+        np.testing.assert_allclose(cross, [-0.001496, -0.001318], atol=1e-5)
     raw = z[:, :, :2] @ AXIS
     gap = raw[:, 0] - raw[:, 1]
     print(
@@ -328,9 +370,18 @@ if __name__ == "__main__":
         print("F444W predicted range", predicted, "observed", change, "floor", error)
         np.testing.assert_allclose([change[0], error], [0.01512, 0.03107], atol=0.0001)
         assert abs(change[0] - 0.017) < 2 * error
+        for band, key, exp in [
+            ("212", "images212", [0.0704, 0.1202]),
+            ("470", "images470", [0.0976, 0.1207]),
+            ("212", "intermediate", [0.0831, 0.1162]),
+        ]:
+            pairs = data[key] if key == "intermediate" else data[key][7:9]
+            lo, hi = shape_range(pairs, band)
+            print(key, "shape envelope", lo, hi)
+            np.testing.assert_allclose([lo, hi], exp, atol=0.0001)
         check_csv(data, args.write)
     print(
         "PASS",
         "including injections" if args.audit else "",
-        "— 28 measurements and 18 direct detector comparisons.",
+        "— 30 measurements and 18 same-detector pairs.",
     )

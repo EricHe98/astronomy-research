@@ -7,7 +7,7 @@ from scipy.ndimage import map_coordinates
 
 from native import direct
 from register import AXIS, CROSS, DX, LABEL, XY
-from verify import BANDS, measure, rms
+from verify import BANDS, measure, rms, shape_range
 
 INK = "#122d44"
 BLUE = "#006fa6"
@@ -136,6 +136,10 @@ def contrasts(ax, data, results):
     for k, b in enumerate(BANDS):
         _, gap, _, err, _, ctrl = results[k]
         y = 1.8 - k * 0.95
+        lo, hi = shape_range(data["images" + b][7:9], b)
+        ax.plot(
+            [lo * 1000, hi * 1000], [y + 0.22] * 2, color=COL[k], lw=1.8, marker="|"
+        )
         ax.errorbar(
             gap[0] * 1000,
             y,
@@ -178,7 +182,7 @@ def contrasts(ax, data, results):
     ax.text(
         0.02,
         -0.32,
-        "Thick bars use compact controls. Thin bars include broad sources.\nTicks show detector pairs. ¹ Earlier speeds over 2.41 years.",
+        "Upper brackets span shapes. Thick / thin bars use tight / broad pairs.\nTicks show detector pairs. ¹ Earlier speeds over 2.41 years.",
         transform=ax.transAxes,
         fontsize=9,
         color=GREY,
@@ -191,7 +195,9 @@ def individual(ax, data, results):
     for k, b in enumerate(BANDS):
         ties = data["ties" + b]
         sigma = np.std((ties[:, 5:7] - ties[:, :2]) @ AXIS)
-        z = results[k][0][3:, 0, :2] @ AXIS
+        # Order by position along the sky axis. Knot 5 is beyond BS4.
+        order = 3 + np.argsort(XY[3:] @ AXIS)
+        z = results[k][0][order, 0, :2] @ AXIS
         ax.errorbar(
             np.arange(len(z)) + (k - 0.5) * 0.25,
             1000 * z,
@@ -202,10 +208,10 @@ def individual(ax, data, results):
             capsize=3,
             label=["2.12 µm", "4.70 µm"][k],
         )
-    ax.set_xticks(range(8), ["K2", "K3", "K4", "K5", "BS4", "BS3", "BS2", "BS1"])
+    ax.set_xticks(range(8), ["K" + LABEL[i] if i < 7 else LABEL[i] for i in order])
     ax.set(xlim=(-0.65, 7.6), ylim=(-156, 265), ylabel="Axial shift (milliarcseconds)")
     ax.legend(ncol=2, loc="upper left", frameon=False, fontsize=9)
-    ax.axvspan(3.56, 5.44, color="#e6eff1", zorder=-3)
+    ax.axvspan(2.56, 5.44, color="#e6eff1", zorder=-3)
     ax.text(
         0.02,
         -0.32,

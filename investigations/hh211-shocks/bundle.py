@@ -7,7 +7,7 @@ import re
 import numpy as np
 from scipy.ndimage import map_coordinates
 
-from broad import extract, neighbors
+from broad import extract, neighbors, intermediate, local_time
 from native import build, ids
 from obtain import WCS, C, fits, get, headers, name, part
 from register import AXIS, CROSS, DEG, DX, POS, SKY, export
@@ -90,6 +90,8 @@ def package():
         bundle["early" + b], bundle["late" + b] = build(b)
         bundle[f"clean{b}_0"], bundle[f"clean{b}_1"] = build(b, clean=True)
         bundle["neighbor" + b], bundle["neighbor_dates" + b] = neighbors(b)
+    bundle["intermediate"], bundle["intermediate_dates"] = intermediate()
+    bundle["local_dates"] = local_time()
     bundle["field"] = overview()
     bundle["broad"], bundle["broad_dates"] = extract()
     return bundle
