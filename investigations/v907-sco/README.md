@@ -4,6 +4,8 @@
 
 As the pair moves around a third star, its light has farther to travel at some times than at others. That alone missed the observed timings by **2.64 minutes** on average (weighted RMS). Letting the third star also speed up and slow down the pair’s own orbit cut the error to **13 seconds**. Switching how we locate the middle of an eclipse raises that last figure to as much as **37 seconds**. The change of pace survives.
 
+**Could the extra light travel alone do it?** That would require a change of at least **57 km/s** in the pair’s motion toward or away from us. Two spectrographs independently put the entire swing at just **26–27 km/s**. Even getting the date of closest approach wrong cannot bridge that gap. This [speed check](#a-speed-check-without-a-three-body-fit) assumes the spectroscopic amplitude carries over to 2025.
+
 **What was actually predicted?** The curvature, including its sign, size and timing. We fitted the mean timing and drift of each type of eclipse to the new data. Observers would still need an updated timetable for individual eclipses. Only **31 of 42** eclipse windows passed. Both windows nearest the predicted peak failed the quality cut. All three sectors together span just over half an outer orbit.
 
 ![V907 Sco. Spectroscopic velocities, individual deepening eclipses and TESS difference contours above the timing test. Both kinds of eclipse follow the green three-body prediction much more closely than the dashed travel-only curve.](timing.png)
@@ -45,6 +47,18 @@ The contribution is the **2025 timing measurement and discrimination between ind
 | **Joint velocities + numerical gravity and travel** | **0.224 min** | **20.3** |
 
 There are 27 nominal degrees of freedom, 24 with the cubic. The errors are correlated, so χ² measures discrepancy here. We do not convert these differences into odds. Fitting an optional multiplier on the extra gravity signal gives **1.04** where the forecast is 1.00. The three-sector deletion jackknife gives a rough scale error of **0.12**. The two eclipse types separately give 1.04 and 1.03. Leaving out each entire sector while fitting the reference lines, then predicting it, gives 0.31 min combined RMS with gravity versus 7.64 min without.
+
+### A speed check without a three-body fit
+
+Imagine that the eclipses keep perfect time, but the pair moves farther away. Each extra second of delay then means another 300,000 km for the light to travel. The rate at which the delay grows measures the pair’s average speed away from us. Compare that rate from TESS sectors 91 to 92 with the rate from 92 to 93. Subtraction cancels any constant error in the assumed eclipse period.
+
+| Change in rate expressed as a velocity | Primary | Secondary |
+|---|---:|---:|
+| Required if all the timing curvature came from distance | −57.4 km/s | −67.8 km/s |
+| Distance alone, at the phase predicted by the joint spectra | +14.3 km/s | +14.8 km/s |
+| Timing response including gravity, in the same units | −56.8 km/s | −65.5 km/s |
+
+These are **equivalent** velocities. The stars need not actually accelerate by that much if the interval between eclipses changes. The two clocks sample different dates. Both exceed the full available velocity range even with alternative eclipse shapes (magnitudes 52–56 and 63–67 km/s). A bias that moves the middle sector’s timings opposite to both flanking sectors by a few minutes could still mimic the effect. This is a retrospective check on the same timing data.
 
 ### Did the stars also cover more of each other?
 

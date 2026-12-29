@@ -4,9 +4,9 @@ from itertools import product
 
 import numpy as np
 from assess import comparison, detrend, injected, membership, signal, variables
-from eclipses import catalog
+from eclipses import DAY, catalog
 from geometry import early, incl
-from orbits import GSUN, analytic, centers, fit, reflex
+from orbits import C, GSUN, analytic, centers, fit, reflex
 from scipy.optimize import brentq
 
 
@@ -93,6 +93,30 @@ def simulations(raw, v, lt, dy, rv_order=True):
             if factor == 1:
                 counts.append(sum(g >= target))
     return np.array([sum(signed >= target - 1e-7), *counts])
+
+
+def travel_speed(v, delays):
+    """Difference of consecutive sector slopes, as apparent velocity (km/s).
+
+    A constant and linear trend vanish separately for each eclipse type.
+    Weight both time and delays identically. Non-overlapping groups make
+    each secant a convex combination of cross-sector pairwise secants,
+    hence bounded by the extrema of d(delay)/dt for pure light travel.
+    """
+    speeds, sensitivity = [], []
+    for parity in (0, 1):
+        m = v[:, 1] % 2 == parity
+        t = v[m, 2]
+        g = v[m, 0, None] == [91, 92, 93]
+        assert g.any(axis=0).all() and np.all(np.diff(v[m, 0]) >= 0)
+        w = g / v[m, -1, None]**2
+        w /= w.sum(axis=0)
+        # Coefficients of the three means (minutes), using dates in days.
+        dt = np.diff(t @ w)
+        a = C / DAY * np.array([1 / dt[0], -sum(1 / dt), 1 / dt[1]])
+        speeds.append(a @ (w.T @ delays[m]))
+        sensitivity.append(abs(a).sum())  # km/s per minute of bounded sector bias
+    return np.asarray(speeds), np.asarray(sensitivity)
 
 
 def timing(v, raw, x):
@@ -211,6 +235,10 @@ def physics(raw, e, v, x):
                 4,
             ),
         )
+    speed, _ = travel_speed(v, v[:, 3, None] + np.asarray(shifts).T)
+    envelope = np.column_stack([speed.min(axis=1), speed.max(axis=1)])
+    print("disk-profile apparent velocity changes (km/s)", envelope.round(2))
+    np.testing.assert_allclose(envelope, [[-55.97, -51.94], [-66.60, -63.46]], atol=0.03)
     bad = np.isin(v[:,1], [770,783])
     print("partial flanks", v[bad,1], shifts[0][bad],
           "RMS without", comparison(v[~bad], v[~bad,3],lt[~bad],dy[~bad])[5])

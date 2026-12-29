@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from assess import benchmark, comparison, detrend, measure, signal, trials
-from controls import phase_check, physics, simulations, tilt, timing, velocities
+from controls import phase_check, physics, simulations, tilt, timing, travel_speed, velocities
 from eclipses import DAY
 from orbits import centers, clocks, fit, forecast, reflex
 
@@ -179,6 +179,20 @@ def main():
     v = v[:, :20]
     x = models["Joint"]
     lt, dy, _ = signal(v, x)
+    # Retrospective physical veto, in km/s. Test the observed velocities
+    # independently by instrument using only the velocity pairs.
+    spans = np.array([2 * fit(spec["rv"], inst=i)[0][4] for i in (0, 1)])
+    print("CHIRON and Gaia separate full velocity spans (km/s)", spans.round(3))
+    np.testing.assert_allclose(spans, [27.059, 26.162], atol=0.003)
+    speed, rate = travel_speed(v, np.column_stack([v[:, 3], lt, lt + dy]))
+    print("change of apparent velocity (km/s): data, travel, total", speed.round(2))
+    np.testing.assert_allclose(speed, [[-57.44, 14.30, -56.81], [-67.80, 14.76, -65.51]], atol=0.02)
+    np.testing.assert_allclose(travel_speed(v, v[:, 2] - 60800)[0], 0, atol=1e-8)
+    print("minimum worst sector bias for joint travel alone (min)",
+          (abs(speed[:, 0] - speed[:, 1]) / rate).round(2))
+    # At the sole APOGEE epoch even the extreme forecasts nearly coincide.
+    apo = [float(reflex(58264.847, orb)[0]) for orb in models.values()]
+    np.testing.assert_allclose(apo, [7.634, 7.571, 6.694], atol=0.002)
     for (key, orb), expected in zip(models.items(), [0.2242, 1.1658, 2.3322], strict=True):
         l, b, _ = signal(v, orb)
         r = comparison(v, v[:, 3], l, b)
