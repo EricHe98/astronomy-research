@@ -485,43 +485,8 @@ def readable(obj, n=0):
     return compact(obj)
 
 
-def steady_grid(times, error=10.0, pmin=120.0, pmax=10800.0):
-    """All linear ephemerides within error seconds of every supplied center."""
-    t = np.sort(np.asarray(times))
-    t = t - t[0]
-    span = t[-1]
-    assert 4 * error < pmin and np.all(np.diff(t) > 2 * error)
-    # Each interior point of a clock deviates from the interpolation
-    # through the first/last measurements by at most twice the tolerance.
-    # At most one integer can do this per endpoint count for this span.
-    n = np.arange(
-        int(np.ceil((span - 2 * error) / pmax)), int(np.floor((span + 2 * error) / pmin)) + 1
-    )
-    first, last = int(n[0]), int(n[-1])
-    assert span / last > 4 * error
-    for center in t[1:-1]:
-        pos = n * (center / span)
-        n = n[np.abs(pos - np.rint(pos)) * span <= (2 * error + 1e-6) * n]
-        if not len(n):
-            break
-    candidates = []
-    for count in n:
-        m = np.rint(count * t / span)
-        # A common intercept exists iff all intercept intervals overlap
-        # pairwise. Intersect the resulting bounds on the period.
-        i, j = np.triu_indices(len(t), 1)
-        dm = m[j] - m[i]
-        if np.any(dm <= 0):
-            continue
-        diff = t[j] - t[i]
-        low = max(pmin, np.max((diff - 2 * error) / dm))
-        high = min(pmax, np.min((diff + 2 * error) / dm))
-        if low <= high + 1e-10:
-            candidates.append([int(count), float(low), float(high)])
-    return dict(ends=[first, last], n=last - first + 1, feasible=candidates)
-
-
 def clock_checks(table):
+    from verify import steady_grid
     # Independent per-visit fits. Do not read the published cycle numbers.
     c = pd.read_csv(P / "centres.csv", usecols=["t", "visit", "lo", "hi"]).sort_values("t")
     t = c.t.to_numpy()
