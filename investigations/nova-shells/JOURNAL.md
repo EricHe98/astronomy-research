@@ -1,5 +1,7 @@
 # Can we watch the debris of two stellar explosions grow?
 
+In our recorded commit sequence the two-field design (b89dcd1) precedes the first shell results (b4efad9). The predictions at 0c38f0a use V5668 Sgr to specify a test on V339 Del. This establishes the order of the records, without independently dating first access to the public images.
+
 ## Selection · 28 December 2026 UTC · literature and archive metadata only
 
 Three questions before opening any new science arrays.
