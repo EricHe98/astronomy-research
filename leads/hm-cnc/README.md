@@ -6,7 +6,7 @@ Two white dwarfs circle each other every 5 minutes and 22 seconds. Their orbit i
 
 **Suggestive long-term trend, inconclusive cause.** The timing record still leans toward a decline in the rate of acceleration. But **none of the three changing-acceleration forecasts passed all the planned tests**. They did better in 2022–23 than in 2024. It would be risky to extrapolate any one into a date when the orbit will start widening.
 
-The X-ray pulse peaks when the patch of hot gas comes into view. If the impact spot moves just 12° around the star, its light can peak 11 seconds earlier with the same orbital clock. That is the scale of the 10.8 ± 3.9 s shift we see relative to the optical clock between April 2022 and late 2024. A third star could also change the light travel time. Measuring the helium lines from the two stars alongside the pulses would help separate the explanations.
+The X-ray pulse peaks when the patch of hot gas comes into view. If the impact spot moves just 12° around the star, its light can peak 11 seconds earlier with the same orbital clock. That is the scale of the **10.8 ± 5.3 s** shift between April 2022 and late 2024 relative to the optical forecast. The uncertainty includes both the X-ray measurements (3.9 s) and uncertainty in how the optical clock evolves (3.5 s). A third star could also change the light travel time. Measuring the helium lines from the two stars alongside the pulses would help separate the explanations.
 
 ![Two white dwarfs with an illustrative gas stream, the two NICER pulse profiles, four later timing tests, the combined timing record and the independent ZTF optical check.](pulse.png)
 
@@ -37,7 +37,7 @@ We converted spacecraft time to barycentric TDB, accounted for uneven exposure i
 | April 2023 | +1.47 ± 2.80 | −2.50 / +7.75 | −7.16 / 0 | −6.96 / +3.48 |
 | Nov–Dec 2024 | −6.63 ± 2.78 | −5.56 / +13.23 | −12.88 / 0 | −12.51 / +5.84 |
 
-The planned rule required a better fit in **both** time blocks, a total gain of at least 9 in squared residuals divided by measurement variance, and acceptable prediction errors. All three cubics lost in 2024. For the published X-ray pair the cubic also lost overall.
+The planned rule required a better fit in **both** time blocks, a total gain of at least 9 in squared residuals divided by measurement variance, and acceptable prediction errors. All three cubics lost in 2024. Taking the four dates together, even a constant delay relative to the optical cubic remains compatible with the data (χ² 4.58 on 3 degrees of freedom with correlated clock errors). For the published X-ray pair the cubic also lost overall.
 
 | Quadratic → cubic | Common-error score | With forecast covariance | Including log determinant |
 |---|---:|---:|---:|
@@ -52,6 +52,8 @@ Lower is better. The last column penalizes broad forecasts. The papers do not pr
 The Zwicky Transient Facility (ZTF) independently sees the pulse in visible light. We [specified this check](https://github.com/EricHe98/astronomy-research/commit/63831cbd434460feb188d8a770f660f681d5fcd9) after the X-ray tests, before requesting the images. All 891 selected cutouts were recovered. Three edge frames failed. Fitting both stars and a local sky on the remaining 888 gives a **13.8 ± 1.0%** semi-amplitude on HM Cnc and less than 1% at both comparison positions.
 
 Against the published optical cubic, the pulse moved **25 ± 14 s earlier** from 2022–23 to 2024–26. That agrees in direction with the X-rays. It also allows no change within two standard errors. The intervals cover different dates and the last includes two years beyond NICER. All three [ground score comparisons](JOURNAL.md#optical-image-check) cross zero when we resample whole nights. The optical check cannot decide whether the hot spot moved.
+
+**Did the optical and X-ray pulses move together?** Restricting the comparison to ZTF images within 60 days of a late NICER campaign gives 115 images in 2022–23 and 59 in 2024. The optical peak led the X-ray peak by 80 ± 11 s, then 82 ± 19 s. The change, **2 ± 22 s**, is too uncertain to distinguish a shared shift from the X-ray spot moving by 11 s. These observations are close in time but not simultaneous.
 
 Five XMM-Newton observations from 2002–16 provide a separate timing record. Allowing one unknown lag for that instrument gives χ² of 7.86 for the new full-span quadratic and 2.76 for the cubic on four degrees of freedom. Both are compatible. These observations test the long gap between instruments and cannot verify the 2024 shift by themselves.
 
@@ -70,7 +72,7 @@ The joint fit is retrospective and excludes ZTF. A detached pair evolving only t
 ## What could overturn this?
 
 1. **The pulse moves on the star.** A separate offset for the last campaign fits a −10.5 ± 3.9 s step and takes the inferred derivative from −4.2 to −6.0. Two subdivisions of the same campaign cannot decide between that step and a change in the orbit. Follow the stars directly in spectroscopy.
-2. **The instruments time different parts of a changing pulse.** Both halves of NICER's energy range, both detector pools and twice the pulse frequency show shifts between 10.5 and 11.1 s. Sliding the whole April 2022 profile by 11.2 s and changing only its height and baseline fits the 2024 shape (χ² 60.7 / 61). This supports the measured displacement. It cannot exclude a hot spot moving as a unit.
+2. **The instruments time different parts of a changing pulse.** Both halves of NICER's energy range, both detector pools and twice the pulse frequency show shifts between 10.5 and 11.1 s. Sliding the whole April 2022 profile by 11.2 s and changing only its height and baseline fits the 2024 shape (χ² 60.7 / 61). Using individual photon phases in a wider band and only stretches longer than one cycle gives 10.3 s. This supports the measured displacement. It cannot exclude a hot spot moving as a unit.
 3. **Early epochs carry too much weight.** Giving ACIS, HRC and NICER separate offsets without XMM or optical data gives +1.2 ± 3.0 instead of −3.4 ± 1.5 with one zero. The sign of that X-ray-only estimate is fragile. [The journal](JOURNAL.md) records the background flare, endpoint leverage and all failed gates.
 
 [Offline replay and archive provenance](REPRODUCE.md) · [Pointing ledger](visits.csv) · [Ground photometry](ztf.csv)

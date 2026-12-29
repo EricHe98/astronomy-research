@@ -90,7 +90,7 @@ def sky(d, a):
     return np.hypot(east, north)
 
 
-def reduce_one(obs):
+def reduce_one(obs, wide=False):
     keys = json.loads((C / f"{obs}.json").read_text())
     orbit = [C / Path(k).name for k in keys if "orb" in k or "ROS.ASC" in k]
     (event,) = [C / Path(k).name for k in keys if "evt" in k or "PIEVLI" in k]
@@ -115,7 +115,7 @@ def reduce_one(obs):
         )
         if inst == "NICER":
             s = tab["PI"]
-            src = (s >= 25) & (s < 70)
+            src = (s >= 30) & (s < 100) if wide else (s >= 25) & (s < 70)
             sub = s < 40
             det = tab["DET_ID"] < 34
             bkg = (s >= 150) & (s < 600)
@@ -156,6 +156,39 @@ def reduce_one(obs):
     keep = np.searchsorted(gti.ravel(), t, side="right") % 2 == 1
     assert keep.mean() > 0.99
     return inst, t[keep], group[:, keep], gti, tz
+
+
+def unbinned_moment(t, gti):
+    """First harmonic weighted by the exposure density at each photon's phase."""
+    phi = optical(t) % 1
+    density = np.zeros(len(t))
+    for a, b in gti:
+        start, end = optical(np.array([a, b]))
+        # Number of integers k such that start <= phi+k < end.
+        density += (np.ceil(end - phi) - np.ceil(start - phi)) * (b - a) / (end - start)
+    assert len(t) > 0 and np.all(density > 0)
+    z = np.sum(np.exp(2j * np.pi * phi) / density)
+    return len(t), z.real, z.imag
+
+
+def long_gtis(visits):
+    """Retrospective sensitivity to the band, GTI length and phase binning."""
+    from verify import P
+
+    nicer = visits[(visits.instrument == "NICER") & (visits.counts > 0)].sort_values("bmjd")
+    out = []
+    for _, g in nicer.groupby((nicer.bmjd.diff() > 30).cumsum()):
+        times, intervals = [], []
+        for obs in g.obs:
+            _, t, group, gt, _ = reduce_one(obs, wide=True)
+            intervals.append(gt[np.diff(gt).ravel() > P])
+            times.append(t[group[0]])
+        gti = np.vstack(intervals)
+        assert np.all(np.diff(gti.ravel()) >= 0)
+        t = np.hstack(times)
+        keep = np.searchsorted(gti.ravel(), t, side="right") % 2 == 1
+        out.append([g.bmjd.min(), *unbinned_moment(t[keep], gti)])
+    return np.array(out)
 
 
 def dwell(gti):
@@ -289,6 +322,7 @@ def assemble(late=False, xmm=False, check=False):
             )
         )
     pd.DataFrame(out).to_csv(outdir / "visits.csv", index=False, lineterminator="\n")
+    result["nicer_long"] = long_gtis(pd.DataFrame(out))
     np.savez_compressed(outdir / "folds.npz", **result)
     if check:
         pd.testing.assert_frame_equal(

@@ -516,6 +516,77 @@ def shifts(g):
     return np.array(delta)
 
 
+def phase_budget(g):
+    """Contrast two campaigns. Their common early alignment cancels."""
+    late = g.tail(4)
+    train = g.iloc[:-4]
+    measure_var = late.err.to_numpy() ** 2 + uncertainty(train) ** 2
+    d = np.array([-1.0, 0.0, 0.0, 1.0])
+    forecasts = predict(train, late.mjd)
+    lag, cov = forecasts["opt3"]
+    base = np.sqrt((d*d) @ measure_var)
+    shape = np.sqrt(d @ cov @ d)
+
+    # Estimate shape uncertainty a second way, removing whole optical years.
+    a = pd.read_csv("optical.csv")
+    block = np.floor((a.bmjd - EPOCH) / 365.25)
+    changes = []
+    for k in np.unique(block):
+        keep = a[block != k]
+        b = solve(basis(keep.bmjd), keep.delay.to_numpy(),
+                  np.hypot(keep.stat.to_numpy(), 0.014 * P))[0]
+        changes.append(d @ basis(late.mjd) @ b)
+    jack = np.std(changes) * np.sqrt(len(changes) - 1)
+
+    # Test all four dates against constant lag, allowing a free common zero.
+    w = np.linalg.inv(cov + np.diag(measure_var))
+    y = late.oc.to_numpy() - lag
+    r = y - (w @ y).sum() / w.sum()
+    return [d @ y, base, shape, jack, np.hypot(base, max(shape, jack)), r @ w @ r]
+
+
+def relative(g, days):
+    """Optical minus local X-ray phase, assigning each image only once."""
+    c = g[g.inst == "NICER"].reset_index(drop=True)
+    z = zsample()
+    dr = np.abs(c.mjd.to_numpy()[None, :] - z.bmjd.to_numpy()[:, None])
+    near = dr.argmin(axis=1)
+    rows = []
+    floor = uncertainty(g[g.mjd < 59200])
+    for start, end in [(len(c) - 4, len(c) - 1), (len(c) - 1, len(c))]:
+        ok = (dr.min(axis=1) <= days) & (near >= start) & (near < end)
+        a, j = z[ok], near[ok]
+        lag = c.oc.to_numpy()[j]
+        err = np.hypot(floor, c.err.to_numpy()[j])
+        dt, se = zfit(a, lag=lag)[2:4]
+        # Correlate all frames sharing a NICER phase. Fold differences on the circle.
+        changes = []
+        for k in np.unique(j):
+            step = err * (j == k)
+            diff = zfit(a, lag=lag + step)[2] - zfit(a, lag=lag - step)[2]
+            changes.append(((diff + P/2) % P - P/2) / 2)
+        rows.append([len(a), dt, np.hypot(se, np.linalg.norm(changes))])
+    return np.array(rows)
+
+
+def drift_checks(g):
+    budget = phase_budget(g)
+    print("2024 minus 2022, measurement / optical shape / year JK / total, four-date chi²", budget)
+    np.testing.assert_allclose(budget, [-10.802, 3.935, 3.526, 3.408, 5.284, 4.577], atol=.002)
+    with np.load("folds.npz") as f:
+        dates, n, x, y = f["nicer_long"].T
+    assert len(n) == 12 and np.all(np.diff(dates) > 0)
+    np.testing.assert_equal(n[-4:], [27944, 39388, 28739, 32982])
+    dt = np.arctan2(y, x) * P / (2 * np.pi)
+    np.testing.assert_allclose(dt[-4:], [98.866, 96.804, 96.153, 88.612], atol=.001)
+    print("unbinned long-GTI lags, endpoint change", dt, dt[-1] - dt[-4])
+    for days, expected in [(30, [-7.53, 25.14]), (60, [-2.05, 21.85]), (90, [-5.57, 18.04])]:
+        rows = relative(g, days)
+        delta = [rows[1, 1] - rows[0, 1], np.hypot(*rows[:, 2])]
+        np.testing.assert_allclose(delta, expected, atol=.006)
+        print("optical−X-ray within", days, "days, N, lag, error, change", rows, delta)
+
+
 def zcompare(g, channel="flux", verbose=True):
     t = (g.bmjd.to_numpy() - EPOCH) * DAY
     scales = g[g.year <= 2021].groupby("fid").flux.median()
@@ -725,7 +796,7 @@ def audit():
     assert v.obs.nunique() == len(v) == 52 and (v.counts == 0).sum() == 4
     assert v.counts.sum() == 491195
     with np.load("folds.npz") as archive:
-        assert set(archive.files) == set(v.loc[v.counts > 0, "obs"])
+        assert set(archive.files) == set(v.loc[v.counts > 0, "obs"]) | {"nicer_long"}
         for r in v[v.counts > 0].itertuples():
             arr = archive[r.obs]
             assert arr.shape == (8, B) and np.isfinite(arr).all() and arr.min() >= 0
@@ -863,6 +934,7 @@ def main():
         [-10.802, -10.845, -10.613, -11.081, -10.527, -11.101],
         atol=0.002,
     )
+    drift_checks(g)
     print("profile translation", shift())
     assert abs(shift()[0] + 11.19) < 0.01
     assert aliases(g).min() > 1025 and len(aliases(g)) == 12
