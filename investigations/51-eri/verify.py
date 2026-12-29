@@ -117,6 +117,26 @@ def field_checks(a, d):
         assert len(vals) == n and sum(radii >= np.linalg.norm(delta)) == nabove
 
 
+def detector_check(a, d):
+    """Retrospective. Same photons, alternate weighting and colour nuisance."""
+    tab = d["af"]
+    raw = tab[tab[:, 6] == 1]
+    assert (len(tab), len(raw)) == (861, 829)
+    b = a[raw[:, 0].astype(int)].copy()
+    assert np.max(np.abs(raw[:, 1] - b[:, 0])) < 40 / 86400
+    b[:, 0] = raw[:, 1]
+    theta = np.deg2rad(raw[:, 2])
+    b[:, 4:6] = np.c_[np.cos(theta), np.sin(theta)]
+    b[:, 7:9] = raw[:, 3:5]
+    y = b[:, 7] - outer(b)[0]
+    trial = (P, 0, 0)
+    fit = Search(b, float(d["agis_noise"]), grid=np.array([trial]), nuisance=raw[:, 5])
+    r = fit.fit(y, trial)
+    print("AGIS AF + colour nuisance, 219.15 d, mas and gain", r["amp"], r["gain"])
+    near([r["amp"], r["gain"]], [.06606, 4.463], atol=.002)
+    near([d["gaia_source"][6], d["nss_two_body_orbit"][7]], [71.311, 7.347], atol=.001)
+
+
 def short(d):
     assert len(np.unique(d["rv_id"])) == 53 and (d["rv"][:, 3] == 0).sum() == 48
     primary, match, n = velocity(d)
@@ -204,17 +224,21 @@ def predictions(a, rv):
                 costs.max(),
                 np.median(np.sum((k @ beta) ** 2, axis=0)),
             )
-    for p in [P, *MODE, 231.5, 257.5, 365.25]:
+    # Balmer's 0.6 yr is an illustration. Scan nearby circular periods.
+    for p in [P, *MODE, 212., 215., 218., 220., 222., 225., 227., 230., 231.5, 257.5, 365.25]:
         r = multi(a, y, rv, p)
         chi = np.diag(np.cumsum(r[:, :3], axis=1))
         print("20 MJ, sequential change from null", p, chi)
         if p == P:
             near(chi, [14.081, 19.961, 25.166], atol=0.01)
+        if p == 225.:
+            near(chi[-1], 3.52, atol=.01)
         if p != 365.25:
             near(chi[0], score(a, y, p, 20)[-1], atol=0.001)
     for name, u, v, f, h in scenarios(a):
         c = multi(u, v, rv, P, floor=f, extra=h)
         print(name, "combined", np.diag(np.cumsum(c[:, :3], axis=1)))
+    near(multi(a, y, rv, P, ecc=.8)[-1, :3].sum(), -6.823, atol=.01)
     for opts in [
         {"ecc": 0.1},
         {"ecc": 0.35},
@@ -255,6 +279,8 @@ def limits(a):
             fmt="%.10g",
         )
     near(np.loadtxt("limits.csv", delimiter=",", skiprows=1), out, atol=1.0e-7)
+    semi = out[np.abs(out[:, 0] - 183).argmin()]
+    near(mass(semi[0], semi[5]), 79.83, atol=.02)
     tt = tilt(a)
     near(tt[:, 2].min(), 42.597, atol=0.002)
     print("minor axis, free cap, minimum tilt from face-on", tt.round(4))
@@ -276,6 +302,7 @@ if __name__ == "__main__":
     a = np.vstack([read(), read(False)])
     d = np.load("checks.npz", allow_pickle=False)
     unit(a)
+    detector_check(a, d)
     short(d)
     field_checks(a, d)
     predictions(a, d["rv"])

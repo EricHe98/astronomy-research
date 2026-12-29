@@ -328,6 +328,23 @@ def tess():
     return arrays
 
 
+def individual_af(d):
+    """AF time, scan angle, centroid, error, colour factor, AGIS inclusion.
+    The first index points at the retained visit ordered by time.
+    """
+    ids=compact(d)[1]
+    rows=[]
+    for i,m in enumerate(d.set_index('transit_id').loc[ids].itertuples()):
+        used=np.array([x.strip()=='true' for x in m.used_by_agis_al.strip('()').split(',')])
+        t=vector(m.obs_time_tcb)/86400e9+5197.5+m.obs_time_bary_corr/86400e9
+        raw=np.c_[np.repeat(i,len(t)),t,vector(m.scan_pos_angle),vector(m.centroid_pos_al),
+                  vector(m.centroid_pos_error_al),vector(m.colour_factor_al),used]
+        ok=np.isfinite(raw).all(1)&(raw[:,4]>0)
+        ok[0]=False
+        rows.append(raw[ok])
+    return np.vstack(rows)
+
+
 def supplemental():
     h = hgca().set_index("Gaia")
     names = [TARGET] + pool().source_id.to_list()
@@ -376,7 +393,7 @@ def supplemental():
             "period period_error eccentricity arg_periastron t_periastron semi_amplitude_primary center_of_mass_velocity gof significance rv_n_obs_primary rv_n_good_obs_primary",
         ),
         ("nss_masses", "m1 m2_lower"),
-        ("gaia_source", "parallax parallax_error pmra pmdec ruwe phot_g_mean_mag"),
+        ("gaia_source", "parallax parallax_error pmra pmdec ruwe phot_g_mean_mag vbroad vbroad_error pseudocolour"),
     ]:
         t = tap(
             f"select * from gaiadr4.{table} where source_id={TARGET}",
@@ -384,6 +401,9 @@ def supplemental():
         )
         assert len(t) == 1 and t.source_id.iloc[0] == TARGET
         arrays[table] = t[cols.split()].to_numpy(float)[0]
+    ast = data([TARGET])
+    arrays["af"] = individual_af(ast)
+    arrays["agis_noise"] = ast.agis_source_excess_noise.iloc[0]
     np.savez_compressed("checks.npz", **arrays, **tess())
 
 
