@@ -59,6 +59,87 @@ def powerlaw(q, age, day):
     return np.array(base)
 
 
+def response_match(d, ctrl, stars, color, extra=None):
+    """Retrospective response by CCD row, FoV and pooled window type.
+
+    Take one nearest-flux crossing from each distinct standard. Then combine
+    the closest three stars in flux and BP−RP (ties stable). Do not use the
+    extension statistic or Hubble-fit quality in selecting standards.
+    """
+    train = ctrl["valid"] & np.isin(ctrl["id"] % 8, TRAIN)
+    bp = stars[:, 3]
+    if extra is not None:
+        from scans import decode
+
+        more, add_bp = extra
+        other = decode(more)
+        other["id"] = other["id"] + len(bp)
+        bp = np.r_[bp, add_bp]
+        ctrl = {k: np.concatenate([ctrl[k], val]) for k, val in other.items()}
+        train = np.r_[train, other["reason"] == 0]
+    ids = ctrl["id"].astype(int)
+    lsf = d["lsf"].copy()
+    diagnostics = []
+    for i in np.flatnonzero(d["main"]):
+        cell = (train & (ctrl["fov"] == d["fov"][i])
+                & (np.maximum(ctrl["cl"], 1) == max(d["cl"][i], 1)))
+        same = cell & (ctrl["row"] == d["row"][i])
+        dist = abs(2.5*np.log10(ctrl["flux"][same] / d["flux"][i]))
+        j = np.flatnonzero(same)
+        order = np.argsort(dist, kind="stable")
+        _, ix = np.unique(ids[j[order]], return_index=True)
+        near = j[order[ix]]
+        assert len(near) >= 3
+        dm = 2.5*np.log10(ctrl["flux"][near] / d["flux"][i])
+        dc = bp[ids[near]] - color[i]
+        # Equal distance per 0.5 mag in each coordinate. No color penalty
+        # if the contemporaneous measurement is absent.
+        cost = dm**2 + np.nan_to_num(dc)**2
+        sel = np.argsort(cost, kind="stable")[:3]
+        v = ctrl["v"][near[sel]]
+        lsf[i] = unit(np.median(v.real, axis=0) + 1j*np.median(v.imag, axis=0))
+        diagnostics.append([len(np.unique(ids[cell])), len(near), np.min(abs(dc)),
+                            np.median(abs(dc[sel])), np.median(abs(dm[sel]))])
+    return dict(d, lsf=lsf), np.array(diagnostics)
+
+
+def aperture_edge(d, stack, edge=450.):
+    """Crop the deformed WFC3 template at a conservative AL half-window.
+
+    Recompute the template response for every trial size, so the fitted
+    static rival is subjected to exactly the same crop as the forecast.
+    """
+    from hubble import X, Y
+
+    ok = np.hypot(X, Y) <= 12
+    z = stack[:, ok].astype(float)
+    z /= z.sum(1, keepdims=True)
+    m = d["main"]
+    profiles = []
+    for angle, length in zip(d["pa"][m], d["len"][m], strict=True):
+        phi = np.deg2rad(angle)
+        sky = 39.62*(Y[ok]*np.cos(phi) - X[ok]*np.sin(phi))
+        origin = z @ sky
+        # The WFC3 PSF is removed at the spatial frequency corresponding
+        # to the dilated image. Keep its calibration stars unchanged.
+        u = SCALE[:, None] * K / length
+        phase = np.exp(2j*np.pi*sky[:, None]*u.ravel())
+        stars = (z[1:] @ phase) * np.exp(-2j*np.pi*origin[1:, None]*u.ravel())
+        psf = (np.maximum(np.median(stars.real, 0), .1)
+               + 1j*np.median(stars.imag, 0))
+        pos = (sky - origin[0])[:, None] * SCALE
+        keep = abs(pos) < edge
+        g = z[0] * keep.T
+        g /= g.sum(1, keepdims=True)
+        # The centroid is a fitted shift. Remove its fractional origin
+        # before projecting the retained flux onto the five harmonics.
+        y = np.einsum("ij,jik->ik", g, phase.reshape(len(sky), len(SCALE), -1))
+        y *= np.exp(-2j*np.pi*origin[0]*u)
+        profiles.append(y / psf.reshape(u.shape))
+    p = d["lsf"][m]
+    return mixture(d["v"][m], p, p[:, None, :] * np.asarray(profiles))[0]
+
+
 def response_check(ctrl, stars):
     u = ctrl["valid"] & ~np.isin(ctrl["id"] % 8, TRAIN)
     v = ctrl["v"][u]

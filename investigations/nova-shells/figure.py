@@ -197,7 +197,7 @@ def draw():
     fig.text(
         0.039,
         0.942,
-        "Two expanding nova shells, seen one scan at a time",
+        "The changing light of two nova shells, one scan at a time",
         fontsize=21,
         weight="bold",
     )

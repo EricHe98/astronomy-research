@@ -14,6 +14,8 @@ from radio import compare_radio
 from scans import panel
 from sensitivity import (
     alternatives,
+    aperture_edge,
+    response_match,
     fixed_layers,
     matched,
     powerlaw,
@@ -121,6 +123,33 @@ def audit_band(d, ctrl, z, k, b):
     )
 
 
+def instrument_sensitivity(z, k, d, ctrl):
+    """Retrospective. Neither color nor cropping selects the main visits."""
+    m, day, age, w = sample(d)
+    colors = z[k + "color"]
+    assert np.sum(age < 1) == (2 if k == "sgr" else 23)
+    assert len(z[k + "blueids"]) == 8
+    assert not set(z[k + "ids"]) & set(z[k + "blueids"])
+    assert len(z[k + "blue"]) == len(set(z[k + "bluetid"]))
+    tests = []
+    for tag, extra in [("local", None), ("plus blue", (z[k + "blue"], z[k + "bluebp"]))]:
+        changed, summary = response_match(d, ctrl, z[k + "stars"], colors, extra)
+        tests.append(changed)
+        print(k, tag, "cell stars, same-row stars, nearest color, median color and flux gaps (mag)",
+              np.nanpercentile(summary, [0, 50, 100], axis=0).round(3))
+    for band in (502, 657):
+        stack = z[k + str(band)]
+        for tag, q in [
+            ("local", fit(tests[0], m, stack)[0]),
+            ("plus blue", fit(tests[1], m, stack)[0]),
+            ("450 mas crop", aperture_edge(d, stack)),
+            ("crop plus matched blue", aperture_edge(tests[1], stack)),
+        ]:
+            result = growth(q, age, w)
+            print(k, band, tag, "static, expanding, gain", result[2:].round(6))
+            assert result[-1] > 0
+
+
 def check(z, k, audit):
     d, ctrl = objects(z, k)
     assert z[k + "ids"][0] == NOVA[k] and len(set(z[k + "ids"])) == 33
@@ -156,6 +185,7 @@ def check(z, k, audit):
         )
         compare_radio(z, d)
     assert response_check(ctrl, z[k + "stars"]) == ((1005, 1) if sgr else (1604, 2))
+    instrument_sensitivity(z, k, d, ctrl)
     q = rings(d, m)[0]
     s, r, delta = compare(q, t)
     print(

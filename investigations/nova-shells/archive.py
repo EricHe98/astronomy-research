@@ -189,6 +189,40 @@ def wfc3(key, band):
     return mast(f"hst_14787_{v}_wfc3_uvis_f{band}n_id9z{v}_drc.fits")
 
 
+def blue_controls(key):
+    """Retrospective blue standards beyond the original 0.45° fields."""
+    import pandas as pd
+    from scans import transit
+
+    limits = [(12, 13), (13, 14.3)] if key == "sgr" else [(13, 14.3), (14.3, 16)]
+    x, y = XY[key]
+    standards, scans = [], []
+    for lo, hi in limits:
+        t = query(f"""select top 16 g.source_id,g.ra,g.dec,g.phot_g_mean_mag as g,
+                g.bp_rp,g.ruwe,distance(point('ICRS',g.ra,g.dec),point('ICRS',{x},{y})) as sep
+                from gaiadr4.gaia_source g
+                where 1=contains(point('ICRS',g.ra,g.dec),circle('ICRS',{x},{y},5.0))
+                and g.phot_g_mean_mag >= {lo} and g.phot_g_mean_mag < {hi}
+                and g.ruwe<1.3 and g.ipd_frac_multi_peak=0 and g.bp_rp between -0.6 and 0.15
+                order by sep""")
+        # Keep the four bluest per bin, excluding local controls by distance.
+        stars = t[t.sep > .45].sort_values(["bp_rp", "source_id"]).head(4)
+        assert len(stars) == 4
+        batch = stars.source_id.tolist()
+        for r in gaia(batch).itertuples():
+            a = transit(r, len(standards)*4 + batch.index(r.source_id))
+            if a[8] == 0:
+                scans.append((r.transit_id, a))
+        standards.append(stars)
+    stars = pd.concat(standards)
+    scans.sort(key=lambda item: item[0])
+    # Store only usable blue comparison transits, retaining the raw identifiers.
+    return {key+"blueids": stars.source_id.to_numpy(dtype="U20"),
+            key+"bluebp": stars.bp_rp.to_numpy(),
+            key+"bluetid": np.array([tid for tid, _ in scans]),
+            key+"blue": np.stack([a for _, a in scans]).round(7)}
+
+
 def build():
     """Re-extract compact offline inputs. All raw downloads stay under C."""
     from hubble import stamps
@@ -197,8 +231,11 @@ def build():
     from spectra import strips
 
     pack = {}
+    phot = gaia(list(NOVA.values()), kind="EPOCH_PHOTOMETRY").set_index("transit_id")
+    assert phot.index.is_unique
     for k, source in NOVA.items():
         stars = field(k)
+        pack.update(blue_controls(k))
         pack[k + "ids"] = np.asarray([source, *stars.source_id], dtype="U20")
         pack[k + "stars"] = stars[["ra", "dec", "g", "bp_rp", "ruwe", "sep"]].to_numpy(
             dtype=float
@@ -208,6 +245,8 @@ def build():
             assert len(tid) == len(np.unique(tid)) and tid.dtype.kind == "U"
             pack[k + label] = a
             pack[k + label + "tid"] = tid
+        t = phot.reindex(pack[k + "novatid"])
+        pack[k + "color"] = (t.bp_mag - t.rp_mag).to_numpy()
         for band in (502, 657):
             z, pos = stamps(k, band)
             pack[k + str(band)] = z
