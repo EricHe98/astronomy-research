@@ -160,3 +160,56 @@ def physical_check(a, field, primary, stats):
     sky = predictions(primary["angle"], err)
     speed, best = stress(a, tr)
     return err, sky, speed, best
+
+
+def orbit_feedback(a, theta):
+    """Retrospective scale sensitivity on one local, dimensionless branch."""
+    from scipy.optimize import minimize_scalar
+    from lens import scale
+
+    # In the point-source path p[5] enters only through the angular
+    # scale for GM. Hold the fitted dimensionless state vector fixed.
+    def score(value):
+        p = SMOOTH.copy()
+        p[5] = np.log10(0.0092 / value)
+        tr = tracks(a, p)
+        result = test(a, matrix(a, tr), tr["D"], theta=value)
+        return (
+            binary(np.array([REF]), p)[1][2],
+            result["angle"],
+            result["chi"],
+            result["fixed"],
+            result["gain"],
+        )
+
+    base = scale(SMOOTH)[0]
+    fit = minimize_scalar(
+        lambda v: score(v)[3], bounds=(base - 0.2, base + 0.2), method="bounded"
+    )
+    assert fit.success
+    report = np.array([[v, *score(v)] for v in (base, theta, fit.x)])
+    print(
+        "dynamic scale, period, fitted amplitude, free and tied cost, free gain",
+        report.round(5),
+    )
+    p = SMOOTH.copy()
+    p[5] = np.log10(0.0092 / fit.x)
+    return report, imaged_separation(fit.x, p)
+
+
+def imaged_separation(theta, p=SMOOTH, blend=0.22):
+    """Foreground light and minor images relative to the major image."""
+    t = np.array([summer(2027)])
+    u, r, rot = geometry(t, delta(t), p)
+    pos, mu = images(u, r, p[6], detail=True)
+    major = mu[0].argmax()
+    mu[0, major] = 0
+    flux = blend / (1 - blend)
+    out = []
+    for share in [0, 0.15, 0.5]:
+        orbit = (share - p[6] / (1 + p[6])) * r[0]
+        centre = (flux * orbit + mu[0] @ pos[0]) / (flux + mu.sum())
+        v = theta * (rot @ (centre - pos[0, major]))
+        out.append([*v, np.linalg.norm(v), np.degrees(np.arctan2(v[1], v[0])) % 360])
+    print("Aug 2027 light N E rho PA", np.round(out, 4))
+    return np.asarray(out)

@@ -7,7 +7,7 @@ import numpy as np
 from calibration import ALL, SMOOTH, train
 from lens import ERR, PAPER
 from motion import ids, plate, tracks
-from physics import physical_check
+from physics import imaged_separation, orbit_feedback, physical_check
 from study import (
     calibrate,
     check,
@@ -109,6 +109,21 @@ def main():
         sky[[0, 2]], [[-16.02, -16.66], [-37.03, -37.93]], atol=0.01
     )
     np.testing.assert_allclose(speed[[0, 1, 6], 2], [147.51, 92.25, 26.68], atol=0.01)
+    feedback, linked = orbit_feedback(a, primary["angle"])
+    np.testing.assert_allclose(
+        feedback[:, :4],
+        [
+            [3.04055, 2.90029, 3.15817, 26.679],
+            [3.15817, 2.78164, 3.10530, 32.061],
+            [3.03894, 2.90201, 3.15767, 26.665],
+        ],
+        atol=0.001,
+    )
+    assert abs(feedback[-1, 4] - 27.189) < 0.002
+    np.testing.assert_allclose(linked[1, 2:], [50.96, 225.50], atol=0.01)
+    lights = imaged_separation(primary["angle"])
+    np.testing.assert_allclose(lights[:, 2], [52.81, 52.96, 53.31], atol=0.01)
+    assert abs(lights[1, 3] - 225.5) < 0.01
     if opt.finite:
         from calibration import finite
         from lens import predict
