@@ -241,6 +241,56 @@ def detailed(r, x, z, g, rv, audit):
             np.testing.assert_allclose(quant[:, 1:], expect[k], atol=0.012)
 
 
+def cross_checks(d, z, cat, rv):
+    """Retrospective sensitivities with the original survey gates untouched."""
+    sample = d.loc[~d.KIC.isin(GIANT)].set_index("KIC")
+    assert set(sample.index) == set(cat.index) and len(cat) == 24
+    assert sample.source_id.sort_index().equals(cat.source_id.sort_index())
+    assert cat.table.value_counts().to_dict() == {
+        "two_body": 7, "acceleration": 2, "multiple": 1,
+    }
+    assert set(cat.index[cat.table == "acceleration"]) == {7838908, 8443311}
+    np.testing.assert_allclose(
+        cat.loc[[8233072, 10035772, 11445913, 8264543], "period"],
+        [2054.335, 1645.923, 89.536, 314.062], atol=.001,
+    )
+    for r in d[d.KIC.isin([9598448, 4471379, 8264543, 8233072])].itertuples():
+        k = r.KIC
+        x = z[str(k)]
+        f = fit(x, r)
+        floor_rows = []
+        for floor in (0., .034, .08, .15, .3):
+            trial = fit(x, r, floor=floor)
+            gain = fit(x, r, kind="base", floor=floor).chi - trial.chi
+            floor_rows.append([floor, gain, trial.chi, trial.inc])
+        print(k, "floor, gain, cost, folded tilt", np.round(floor_rows, 3).tolist())
+        if k == 8264543:
+            np.testing.assert_allclose(floor_rows[0][1], 627.97, atol=.01)
+            print("Near miss, masses at published tilt", masses_at(r, cat.loc[k, "inclination"]))
+            continue
+        # A flux-weighted spectrum with equal absorption per unit G light
+        # would follow the photocentre. The two possible nodes reverse the sign.
+        rel_au = (r.a1 + r.a2) / (499.004784 * np.sqrt(1 - f.ci**2))
+        delta = f.axis / (f.plx * rel_au)
+        if k == 8233072:
+            h = r.a1 / (r.a1 + r.a2)
+            print("Secondary fractions, sky fit + timing axes", h - delta, h + delta)
+            assert h - delta < 0 and h + delta > 1
+            continue
+        count = coverage(x, r, int(round(f.inc)), amp=f.axis)
+        cycles = np.ptp(x[:, 0]) / r.P
+        rms = np.sqrt(np.mean((x[:, 3] - f.pred)**2))
+        slope = compare(r, rv)[0, 0]
+        print(k, "cycles, RMS, central recoveries / 256, abs slope model and observed",
+              cycles, rms, count, delta, slope)
+        assert count == {9598448: 164, 4471379: 175}[k]
+        np.testing.assert_allclose(
+            [delta, slope, rms],
+            {9598448: [.08336, -.357, .034], 4471379: [.17982, -.536, .0345]}[k],
+            atol=.0006,
+        )
+
+
 def verify(write=False, audit=False):
     d, z, fore = inputs()
     early = {k: v[split(v)] if len(v) else v for k, v in z.items()}
@@ -289,6 +339,7 @@ def verify(write=False, audit=False):
     cat = pd.read_csv("published.csv", dtype={"source_id": str}).set_index("KIC")
     rv = pd.read_csv("velocities.csv", dtype={"transit_id": str})
     assert len(rv) == 183 == rv.transit_id.nunique() and cat.m2.isna().all()
+    cross_checks(d, z, cat, rv)
     import tess
 
     with np.load("pulses.npz") as delays:

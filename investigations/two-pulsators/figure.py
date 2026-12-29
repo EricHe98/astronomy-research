@@ -273,7 +273,7 @@ def main():
             fig.text(
                 0.057,
                 a.get_position().y1 + 0.014,
-                f"KIC {k}    /    {r.P:,.0f} days    /    tilt {fit(x, r).inc:.1f}°",
+                f"KIC {k}    /    {r.P:,.0f} days    /    tilt {np.degrees(np.arccos(fit(x, r).ci)):.1f}°",
                 color=MUTED,
                 fontsize=10.5,
                 fontweight="bold",

@@ -154,6 +154,9 @@ def benchmarks(d, z):
 def coverage(x, r, angle, amp=0.3, n=256):
     """Conditional interval check, actual scan geometry, injected .15 mas floor.
 
+    Called with the science-star cadence and measured axis for each retained
+    pair, and with fixed .30 mas on the historical giant controls. Fold the
+    tilt because the retrieval tests mass, invariant under i -> 180 - i.
     Same independent sky projection as simulate. Add independent floor noise
     in coefficient space, then propagate 256 fresh draws for each mock.
     """

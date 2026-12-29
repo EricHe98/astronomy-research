@@ -33,7 +33,7 @@ Gaia’s `ORBITAL_M1` entries give no single secondary mass. The allowed catalog
 | Mass ratio, secondary / primary | 0.874 | 0.931 |
 | Minimum masses if edge-on (M☉) | 1.51 + 1.32 | 1.09 + 1.01 |
 | Relative semimajor axis, Earth–Sun distances | 3.71 | 2.95 |
-| Fitted parallax, approximate distance | 0.977 mas, 3,340 ly | 0.598 mas, 5,450 ly |
+| Fitted parallax, raw inverse distance (no zero-point or distance-prior correction) | 0.977 mas, 3,340 ly | 0.598 mas, 5,450 ly |
 | Combined absolute G, ignoring extinction | 1.43 | 1.16 |
 | Secondary share of G light, two possible signs | 38% or 55% | 30% or 66% |
 | Component velocity semiamplitudes (km/s) | 12.4 and 14.2 | 13.7 and 14.7 |
@@ -42,16 +42,16 @@ The clocks give the mass ratio even when the two stars look equally bright. The 
 
 ## Methods and error budget
 
-We used **all 24** published double pulsators and 1,986 usable Gaia rows for 23 matches. Of 13 primary periods ≤1,500 days, four passed the sky prediction. The 11 longer orbits cover less than a cycle in Kepler. One passed the numerical gates but failed the physical orientation check. [Every decision](decisions.csv) includes misses. The fraction passing measures neither binary prevalence nor the fraction with reliable published clocks.
+We used **all 24** published double pulsators and 1,986 usable Gaia rows for 23 matches. Of 13 primary periods ≤1,500 days, four passed the sky prediction. The 11 longer orbits cover less than a cycle in Kepler. One passed the numerical gates but failed the physical orientation check. [Every decision](decisions.csv) includes misses. A [retrospective catalog comparison](published.csv) covers the full roster, including one unmapped star. Gaia gives seven main-table orbits, one multiple-orbit entry and two acceleration fits. The fraction passing measures neither binary prevalence nor the fraction with reliable published clocks.
 
 1. **Predict the sky.** Fit position, proper motion and parallax to the first three quarters of Gaia crossings. Add four sky coefficients multiplying the two Kepler orbital coordinates at the published period, eccentricity and periastron time. Predict the final quarter [without refitting](forecast.csv). Gain is the reduction in weighted squared errors compared with one star. Require >25 early, >0 later and >40 across all dates. Each crossing gets its internal error plus 0.15 milliarcsecond (mas) in quadrature.
 2. **Recover the tilt.** The ratio of singular values of the sky coefficient matrix is |cos i|. A separate fit fixes the published periastron direction. The absolute node and which side is brighter remain ambiguous. If the two projected orbital sizes in light-seconds are x₁ and x₂, the true relative size in AU is (x₁ + x₂)/(499.005 sin i). Cube this and divide by the period in years squared for total solar masses. Split that mass with q = x₁/x₂. The light centroid moves through the relative orbit multiplied by |secondary light fraction − q/(1+q)|.
-3. **Check both clocks.** Remeasure Kepler mode phases, including possible reflections above the sampling limit. For the figure require residual scatter below 0.15 radians, a retrospective display choice. Using median delays at thresholds from 0.12 to 0.25 changes the first pair to 1.65–1.71 and 1.42–1.55 M☉ and the second to 1.93–1.98 and 1.76–1.86. These checks share Kepler photons. We retain the published axes.
-4. **Propagate errors.** Vary all six timing inputs using their asymmetric errors and refit the full sky model in 2,048 draws. Compare 91-day residual blocks with a more pessimistic experiment adding the entire independent crossing error. Neither models every spatial calibration error. [Calibration and sensitivity tests](JOURNAL.md) include correlated orbital inputs, semester deletions, scan harmonics, extra acceleration and a forced annual orbit.
+3. **Check both clocks.** Remeasure Kepler mode phases, including possible reflections above the sampling limit. For the figure require residual scatter below 0.15 radians, a retrospective display choice. Using median delays at thresholds from 0.12 to 0.25 changes the first pair to 1.65–1.71 and 1.42–1.55 M☉ and the second to 1.93–1.98 and 1.76–1.86. These checks share Kepler photons. We retain the published axes. In KIC 4471379 even the two clean positive-delay modes span 539–626 s.
+4. **Propagate errors.** Vary all six timing inputs using their asymmetric errors and refit the full sky model in 2,048 draws. Compare 91-day residual blocks with a more pessimistic experiment adding the entire independent crossing error. We lack Murphy’s joint timing posterior and do not propagate a full Gaia calibration covariance. Neither experiment covers every correlated error. [Calibration and sensitivity tests](JOURNAL.md) include correlated orbital inputs, semester deletions, scan harmonics, extra acceleration and a forced annual orbit.
 
 | Test | KIC 9598448 | KIC 4471379 |
 |---|---:|---:|
-| Early / later / total gain | 49.5 / 33.2 / 69.7 | 81.8 / 37.4 / 112.4 |
+| Early / later / total gain | 49.5 / 33.2 / 69.7 | 81.8 / 37.4 / 112.3 |
 | Cost of fixing periastron direction | 0.01 | 0.03 |
 | Advantage over acceleration / annual orbit | 66.8 / 62.3 | 105.1 / 107.4 |
 | Residual cost / degrees of freedom | 4.09 / 81 | 4.48 / 82 |
@@ -59,7 +59,7 @@ We used **all 24** published double pulsators and 1,986 usable Gaia rows for 23 
 | **Full noise floor, 16th–84th percentiles** | **1.54–1.89, 1.35–1.65** | **1.45–2.64, 1.34–2.46** |
 | Full floor, 2.5th–97.5th percentiles | 1.48–2.31, 1.29–2.03 | 1.25–5.29, 1.16–5.01 |
 
-The adopted floor is large compared with the residuals. Gains are screening scores, not formal significance. Doubling that floor puts both below the full-sample threshold. The tighter pair meets the goal of better than 25% typical precision under the working floor. The other misses. Simulated 55° and 75° orbits gave about the expected central coverage, but near face-on systems failed badly. The upper tails deserve particular caution.
+The adopted floor is large compared with the residuals. The 0.15 mas allowance was chosen before fitting, not inferred from the stars. Actual residual RMS is 0.034 and 0.035 mas. Keeping just the internal errors changes the residual costs to 62.4/81 and 75.7/82 and changes the folded tilts by less than 0.4°. Gains are screening scores, not formal significance. Doubling that floor puts both below the full-sample threshold. The first pair meets the goal of better than 25% typical precision under the working floor. The other misses. For mock orbits at the measured sizes, actual dates and rounded tilts, the nominal 68% intervals captured the tilt in 164/256 and 175/256 trials. This checks the tilt conditional on exact timing orbits over only 1.29 and 1.96 Gaia cycles. Near face-on tests on benchmarks failed badly. The upper tails deserve particular caution.
 
 ## Could all five pulses come from one star?
 
@@ -79,9 +79,9 @@ Before retrieving TESS brightnesses, we [specified a second-spacecraft test](JOU
 
 **First, the wrong clocks.** Beating modes can mimic orbital delays. A single star with reflected sampling frequencies can even appear to supply two clocks. That risk costs us a mass for KIC 2571868. The two featured pairs retain multiple modes with each sign after explicitly testing the reflected frequencies. A common light path should cancel when we subtract the two sets of delays. Instead the remaining scatter is 1,238 and 761 seconds. Subtracting the published two-star prediction leaves just 68 and 76 seconds. Grouping by sign was retrospective, so this is a consistency check. A resolved velocity orbit contradicting either projected size would supersede these masses.
 
-**Second, a third source of light.** A stationary companion or unrelated star can dilute the motion. Variable contamination or another orbit can also change its shape. Neither featured pair has a second Gaia DR3 source within 4″, and dropping semesters or adding scan terms moves the tilts by at most 2.2°. The Gaia spectra do not establish two moving line systems. A single blended velocity curve cannot settle which star supplies the light.
+**Second, a third source of light.** A stationary companion or unrelated star can dilute the motion. Variable contamination or another orbit can also change its shape. Neither featured pair has a second Gaia DR3 source within 4″, and dropping semesters or adding scan terms moves the tilts by at most 2.2°. The Gaia spectra do not establish two moving line systems. If absorption strength traced G light and the measured velocity were a simple light-weighted average, its slope against relative velocity would have magnitude 0.083 and 0.180 respectively. The measured slopes are −0.36 and −0.54 (54 and 637 of 4,096 block flips as extreme). Neither clears a five-target correction. Different line strengths, template selection and blending prevent a clean velocity confirmation.
 
-**Third, weak or misleading predictions.** KIC 6509175 has strong velocity support for an orbit but fails the astrometric residual test. KIC 8264543 has two plausible clocks and a Gaia orbit but misses the combined gain cut. The [journal](JOURNAL.md) keeps both. The strongest practical follow-up is high-resolution spectroscopy at opposite velocity extrema for KIC 9598448.
+**Third, weak or misleading predictions.** KIC 6509175 has strong velocity support for an orbit but fails the astrometric residual test. KIC 8264543 shows how the error allowance affects selection. The combined gain is 34.5 against a required 40, but 628 with internal errors alone. Gaia reports a 314.06 d orbit at 69.72 ± 2.84°, close to our 68.28°. We preserve the miss without rejecting the binary. The [journal](JOURNAL.md) keeps both. The strongest practical follow-up is high-resolution spectroscopy at opposite velocity extrema for KIC 9598448.
 
 [Offline replay and data sources](REPRODUCE.md) · [Selection, nulls and prior work](JOURNAL.md)
 

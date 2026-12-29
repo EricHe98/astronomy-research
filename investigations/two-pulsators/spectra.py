@@ -110,24 +110,32 @@ def packet(d):
 
 
 def catalogue(d):
-    ids = ",".join(d[d.KIC.isin(FOLLOW)].source_id)
+    """Every Murphy binary, including the failed DR3→DR4 match."""
+    from obtain import GIANT
 
-    def get(name, cols="*"):
-        return tap(f"SELECT {cols} FROM gaiadr4.{name} WHERE source_id IN ({ids})")
+    rows = d.loc[~d.KIC.isin(GIANT), ["KIC", "source_id", "dr3_source_id"]]
+    # Query the unchanged identifier as a check for the one unmapped target.
+    # Keep its DR4 identifier missing unless there is a probable association.
+    ids = ",".join(rows.source_id.fillna(rows.dr3_source_id.astype(str)))
+    available = set(rows.source_id.dropna())
+
+    def get(name):
+        table = tap(f"SELECT * FROM gaiadr4.{name} WHERE source_id IN ({ids})")
+        assert set(table.source_id) <= available
+        return table
 
     for name in (
-        "nss_two_body_orbit_supp",
-        "nss_masses_supp",
-        "nss_multiple_orbits",
-        "rvs_two_body_orbit",
+        "nss_two_body_orbit_supp", "nss_acceleration_astro_supp",
+        "nss_non_linear_spectro", "nss_masses_supp", "rvs_two_body_orbit",
     ):
         assert get(name).empty, name
     n = get("nss_two_body_orbit")
     m = get("nss_masses")
-    g = get(
-        "gaia_source",
-        "source_id,bp_rp,ruwe,radial_velocity,rv_nb_transits,parallax,ipd_frac_multi_peak",
-    )
+    many = get("nss_multiple_orbits")
+    acc = get("nss_acceleration_astro")
+    cols = "source_id,bp_rp,ruwe,radial_velocity,rv_nb_transits,parallax,ipd_frac_multi_peak"
+    g = tap(f"SELECT {cols} FROM gaiadr4.gaia_source WHERE source_id IN ({ids})")
+    assert set(g.source_id) == available
     keys = [
         "source_id",
         "solution_type",
@@ -157,13 +165,22 @@ def catalogue(d):
         "fluxratio_upper",
         "flag",
     ]
+    where = []
+    for label, records in [("two_body", n), ("multiple", many), ("acceleration", acc)]:
+        part = records.reindex(columns=keys).copy()
+        # Preserve the long decimal bitset, including after the left join.
+        part["flags"] = records["flags"].map(str)
+        part["table"] = label
+        where.append(part)
+    ast = pd.concat(where, ignore_index=True)
     out = (
-        n[keys]
-        .merge(m[bounds], validate="one_to_one")
-        .merge(g, on="source_id", suffixes=("", "_source"), validate="one_to_one")
+        rows[["KIC", "source_id"]]
+        .merge(ast, how="left", validate="one_to_one")
+        .merge(m[bounds], how="left", validate="one_to_one")
+        .merge(g, how="left", on="source_id", suffixes=("", "_source"), validate="one_to_one")
     )
-    assert len(out) == 5
-    return d[["KIC", "source_id"]].merge(out, validate="one_to_one")
+    assert len(out) == 24 and out.solution_type.count() == 10
+    return out
 
 
 def compare(r, rv):
