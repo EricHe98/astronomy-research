@@ -5,8 +5,19 @@ import requests
 from astropy.io.votable import parse_single_table
 from scipy.ndimage import gaussian_filter
 
+from arc import aperture
 from ring import load
-from spectra import NAMES, C, align, aperture, continuum, cube, get, header, integrate
+from spectra import (
+    NAMES,
+    C,
+    align,
+    channel_factor,
+    continuum,
+    cube,
+    get,
+    header,
+    integrate,
+)
 from verify import windows
 
 
@@ -39,7 +50,7 @@ def synthetic(n, m, xy, d, curve):
         .astype(float)
     )
     wn = wav[i:j]
-    w = aperture(n, m, xy, (ny, nx), d)[6]
+    w = aperture(m, xy, (ny, nx), d)[6]
     coverage = np.isfinite(z) @ w / w.sum()
     throughput = np.interp(wn, *curve) / wn
     flux = (
@@ -81,6 +92,12 @@ def pack(n, data, curve):
     b, s = continuum(z, v)
     resid = z - b - v[:, None, None] * s
     a["maps"] = np.array([np.nan_to_num(resid[g]).mean(axis=0) for g in k], dtype="f4")
+    # Retain the frequency-weighted spatial integral and first moment for
+    # arbitrary apertures. The display maps above remain in MJy / sr.
+    red = np.nan_to_num(resid[k[0]]).reshape(k[0].sum(), -1)
+    weight = channel_factor(n, m, v)[k[0]]
+    a["red_flux"] = (weight @ red).reshape(z.shape[1:]).astype("f4")
+    a["red_moment"] = ((weight * v[k[0]]) @ red).reshape(z.shape[1:]).astype("f4")
     a["valid"] = np.isfinite(resid[k.any(axis=0)]).all(axis=0)
 
     # Registration, pixel phase, continuum, seeing, spectral extraction.

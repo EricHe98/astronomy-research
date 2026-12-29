@@ -1,11 +1,12 @@
 """Offline checks from reduced maps and sector spectra. No network or data cache."""
 
+import csv
 import sys
 
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 
-from arc import epochs, ratio
+from arc import aperture, epochs, ratio
 from calibrate import inject
 from ring import agg, band, change, load, pairs
 
@@ -80,6 +81,103 @@ def stress(a, b, report=True):
                 ),
             )
     return limits(slice(8))
+
+
+def ages():
+    """Use each cube's own UTC start and the approximate explosion date."""
+    with open("sources.csv", newline="") as f:
+        times = [
+            row["utc_date"]
+            for row in csv.DictReader(f)
+            if row["product"].endswith("_s3d.fits")
+        ]
+    assert len(times) == len(LABELS)
+    return (
+        np.array(times, dtype="datetime64[ms]") - np.datetime64("1987-02-23")
+    ) / np.timedelta64(1, "D")
+
+
+def extract_red(o, scale=1.0, shift=(0.0, 0.0), full=False):
+    """Sum flux, radial-velocity moment and an extra-blurred control in a sky aperture."""
+    red, valid = o["red_flux"], o["valid"]
+    lo, hi = (0.0, 1.3) if full else (0.68 * scale, 1.08 * scale)
+    w = aperture(o["m"], o["xy"], red.shape, o["offset"] + shift, lo, hi)
+    weight = w.sum(axis=0) if full else w[6]
+    assert np.all(valid.ravel()[weight > 0])
+    blurred = gaussian_filter(red * valid, 0.60) / np.maximum(
+        gaussian_filter(valid.astype(float), 0.60), 0.01
+    )
+    return np.stack([red, o["red_moment"], blurred]).reshape(3, -1) @ weight
+
+
+def transport(obs, audit=False):
+    """Retrospective. Can radial expansion move enough pre-existing flux into the arc?"""
+    days = ages()
+    arc = np.array([extract_red(o) for o in obs])
+    whole = np.array([extract_red(o, full=True)[0] for o in obs])
+    shifts = []
+    for i, o in enumerate(obs):
+        k = windows(o["v"])[0]
+        target = o["arc"][k, 6].astype(float)
+        np.testing.assert_allclose(
+            arc[i, :2], [target.sum(), target @ o["v"][k]], rtol=1e-6
+        )
+        if audit:
+            variants = np.array(
+                [
+                    extract_red(o, shift=0.10 * np.array([np.cos(t), np.sin(t)]))
+                    for t in np.arange(8) * np.pi / 4
+                ]
+            )
+            np.testing.assert_allclose(variants[:, 0], o["shift"][8:, 0, 6], rtol=1e-6)
+            vel = variants[:, 1] / variants[:, 0]
+            shifts.append((vel.min(), vel.max()))
+    results = {}
+    for i, j in [(0, 4), (1, 5), (2, 6), (3, 6)]:
+        # Pull the 2025 boundaries back in angle. Integrated light is conserved
+        # in this null, so the rise in area cancels the surface brightness fall.
+        growth = days[j] / days[i]
+        pred = extract_red(obs[i], 1 / growth)
+        forward = extract_red(obs[j], growth)
+        diff = arc[j] - arc[i]
+        extra_v = diff[1] / diff[0]
+        print(
+            f"{LABELS[i]} age ratio {growth:.4f}, expansion alone {pred[0]:.2f}, "
+            f"observed {arc[j, 0]:.2f}, observed / predicted {arc[j, 0] / pred[0]:.2f}, "
+            f"extra blur {arc[j, 2] / pred[2]:.2f}, forward {forward[0] / arc[i, 0]:.2f}, "
+            f"added light {extra_v:+.0f} km/s"
+        )
+        print(
+            f"all azimuths to 1.30 arcsec {whole[i]:.2f} to {whole[j]:.2f}, "
+            f"ratio {whole[j] / whole[i]:.2f}"
+        )
+        if audit:
+            print(
+                "centroids, extremes with independent 100 mas shifts",
+                np.round(
+                    [
+                        arc[i, 1] / arc[i, 0],
+                        arc[j, 1] / arc[j, 0],
+                        *shifts[i],
+                        *shifts[j],
+                    ],
+                    1,
+                ),
+            )
+        results[i] = (pred[0], whole[j] / whole[i], extra_v)
+        assert forward[0] > arc[i, 0] and arc[j, 2] > pred[2]
+        assert 2150 < extra_v < 2350
+    np.testing.assert_allclose(
+        list(results.values()),
+        [
+            [13.563, 2.256, 2272.345],
+            [21.174, 1.627, 2251.205],
+            [24.011, 2.208, 2247.128],
+            [31.641, 1.596, 2212.615],
+        ],
+        rtol=0,
+        atol=0.002,
+    )
 
 
 def audit_lines(obs):
@@ -215,7 +313,9 @@ def imaging(data, full):
 
 
 if __name__ == "__main__":
-    audit_lines(lines())
+    obs = lines()
+    audit_lines(obs)
+    transport(obs, "--audit" in sys.argv)
     imaging(load(), "--audit" in sys.argv)
     print(
         "PASS — seven spectroscopy cubes, 37 images and 27 individual F150W exposures"

@@ -1,10 +1,10 @@
 # SN 1987A · Established brightening of fast debris in the southwest
 
-A star exploded in the Large Magellanic Cloud in 1987. Decades later, gas racing away from us at about **2,200 km/s** is lighting up behind the bright ring left by the star. Between 2022 and 2025, Webb saw the fast part of one spectral feature brighten **roughly two to three times**. A different instrument on Webb saw a similar increase in an iron line. Slower gas in the same patch showed no comparable surge.
+A star exploded in the Large Magellanic Cloud in 1987. Decades later, gas racing away from us at about **2,200 km/s** is lighting up in the direction of the bright ring left by the star. Between 2022 and 2025, Webb saw the fast part of one spectral feature brighten **roughly two to three times**. A different instrument on Webb saw a similar increase in an iron line. Slower gas in the same patch showed no comparable surge.
 
 **What this adds.** Larsson and colleagues had mapped the debris. Kavanagh and colleagues measured early changes and predicted more. The September–October 2025 data test that prediction, including how much brighter the fast gas became relative to the slow gas. This is an archival measurement of a known interaction. Priority for the 2025 comparison is unresolved.
 
-**Established** refers to the increase in the selected velocity range. **Probable** iron-rich ejecta account for much of it. The most important uncertainty is how precisely the images line up. The rise survives widening the measurement to half the ring. The fraction due to iron versus blended silicon near 1.64 µm, and whether more emitting material or stronger heating drives it, remain **inconclusive**.
+**Established** refers to the increase in the selected velocity range. **Probable** describes the interpretation that much of this extra light comes from iron-bearing debris. The most important uncertainty is how precisely the images line up. Even summed over the whole area inside and around the ring, this fast component more than doubles. The fraction due to iron versus blended silicon near 1.64 µm, and whether more emitting material or stronger heating drives it, remain **inconclusive**.
 
 ![Webb image and matched spectral maps of the southwest arc. The large redshifted peak grows in two instruments while the near-zero peak does not.](ring.png)
 
@@ -57,7 +57,18 @@ We register NIRSpec's slow component against Hubble and MIRI's adjacent continuu
 
 These are **sensitivity ranges**, not confidence intervals. We place each visit at its least favorable of eight directions and allow opposing calibration errors. The control is the largest change in any other arc at the same velocities or any arc at mirrored blue velocities, including real emission. Even after subtracting that entire change from the adverse 100 mas comparison, the 2022–25 increases remain positive in both instruments. The shorter 2023–25 MIRI comparison fails this extreme test. There are too few independent visits to estimate a tail probability.
 
-**Strongest objection.** A moving patch could simply enter the aperture. But the wider southern extraction more than doubles in both instruments, and the adjacent arcs show no compensating loss of comparable size. This favors a real rise in emitted light over redistribution within that area. It cannot exclude transport across the larger boundary or a change in extinction. The 1.644 µm blend can include [Si I]. The independent 5.340 µm [Fe II] line near the same velocity is the strongest reason to associate the change with fast iron-bearing ejecta. More mass, a specific shock speed or a unique heating mechanism would require a radiative model.
+## Could an already bright patch have moved into view?
+
+A patch coasting since 1987 would be about **9% farther from the center** in 2025 than in 2022. We traced the edges of our measuring window back to the 2022 maps and counted the light that would arrive if each parcel stayed just as bright. This retrospective test uses the same spectra. Panel D compares that prediction with the measurements.
+
+| Fast feature | 2025 arc if expansion alone | Measured 2025 arc | All directions, center to 1.30″, 2022 → 2025 | Gas velocity from the added light¹ |
+|---|---:|---:|---:|---:|
+| NIRSpec G140M | 13.56 | 38.59 | 26.06 → 58.80 (2.26×) | +2,272 km/s |
+| MIRI | 24.01 | 53.61 | 49.40 → 109.10 (2.21×) | +2,247 km/s |
+
+¹ Fluxes use the units above. The velocity is the centroid of the **difference spectrum** in the original arc. It locates the increase in velocity space. Shifting the apertures by 0.10″ can erase the much smaller change in the centroid of the entire fast component, so we infer no acceleration.
+
+**What remains open.** Simple outward expansion at constant light falls well short. A change in dust obscuration, a change in the gas itself or material crossing the larger boundary could still change what reaches us. The 1.644 µm blend can include [Si I]. The independent 5.340 µm [Fe II] line near the same velocity is the strongest reason to associate the change with fast iron-bearing ejecta. More mass, a specific shock speed or a unique heating mechanism would require a radiative model.
 
 ## External Handoff
 
@@ -65,4 +76,4 @@ These are **sensitivity ranges**, not confidence intervals. We place each visit 
 2. Patrick Kavanagh and the MIRI team could repeat Table 9 with the identical 2025 southern aperture.
 3. The JWST GO 7806 investigators could check the two 2025 gratings and individual dither spectra.
 4. Measure [Fe II] 1.534, 1.600 and 5.340 µm with a common spatial response to separate excitation from emitting volume.
-5. A stable wide-aperture flux after independent background and registration corrections would overturn the luminosity interpretation.
+5. If independent reductions recover steady wide-aperture flux or find a calibration drift of this size, revisit the brightening claim.

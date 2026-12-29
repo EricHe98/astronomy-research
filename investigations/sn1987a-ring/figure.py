@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 
 from ring import M, band, load
-from verify import lines, stress, totals
+from verify import ages, extract_red, lines, stress, totals
 
 blue = "#185fa1"
 red = "#ad3518"
@@ -160,14 +160,18 @@ for j, (i, k, lim, name) in enumerate(
     ax.xaxis.set_major_locator(MultipleLocator(1000))
     ax.legend(frameon=False, loc="upper left", fontsize=9)
 ax = fig.add_subplot(grid[1, 0])
-ax.set_title("D   Growth since 2022", loc="left", pad=10)
+ax.set_title("D   Can motion explain the rise?", loc="left", pad=10)
+days = ages()
 ax.axvline(1, ls="--", lw=1.2, c="#536677")
 for y, (i, k, label) in zip([2.25, 1.2], [(0, 4, "1.644 µm"), (2, 6, "5.340 µm")]):
     lo, hi, _ = stress(s[i], s[k], False)
     x = totals(s[k])[0, 6] / totals(s[i])[0, 6]
+    coast = extract_red(s[i], days[i] / days[k])[0] / totals(s[i])[0, 6]
+    ax.scatter(coast, y, s=60, c=red, marker="x", linewidths=2.1, zorder=3)
     ax.errorbar(x, y, xerr=[[x - lo], [hi - x]], color=teal, capsize=4, fmt="o", lw=2.1)
     ax.text(1.18, y + 0.21, f"{label}     {x:.2f}×", size=10, weight="bold")
-ax.text(1.08, 0.63, "unchanged", size=9, color="#536677")
+ax.scatter(1.0, 0.72, s=60, c=red, marker="x", linewidths=2.1, zorder=3)
+ax.text(1.18, 0.72, "Expansion alone", size=9, color=red, va="center")
 ax.set(
     xlim=(0.5, 4.5),
     ylim=(0.45, 3),
@@ -185,7 +189,7 @@ fig.text(
 fig.text(
     0.033,
     0.024,
-    "D   Bars span independent 0.05″ center shifts and ±10% flux scales at both dates. They show sensitivity to assumptions, not confidence intervals.",
+    "D   Dots show the measured ratio. Bars span independent 0.05″ shifts and ±10% scales. Crosses assume constant light carried outwards from 1987.",
     size=10,
 )
 fig.savefig("ring.png", dpi=175)

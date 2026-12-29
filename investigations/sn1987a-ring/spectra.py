@@ -8,7 +8,7 @@ from astropy.wcs import WCS
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.optimize import minimize
 
-from arc import M, epochs
+from arc import aperture, epochs
 from obtain import C, get, star
 
 NAMES = [
@@ -96,36 +96,20 @@ def align(n, z, v, m, xy, data):
     return d.x, 1 - d.fun
 
 
-def aperture(n, m, xy, shape, offset, lo=0.68, hi=1.08, step=16, start=1):
-    y, x = np.indices(shape)
-    ti = (np.arange(step) + 0.5) / step - 0.5
-    base = np.linalg.solve(M, m)
-    a = (
-        base @ np.stack((x - xy[0], y - xy[1])).reshape(2, -1)
-        - np.linalg.solve(M, offset)[:, None]
-    )
-    u, v = (
-        a[:, :, None]
-        + (base @ np.array(np.meshgrid(ti, ti)).reshape(2, -1))[:, None, :]
-    )
-    dist = np.hypot(u, v)
-    group = np.floor((np.arctan2(v, u) * 12 / np.pi - start) % 24 / 3)
-    return np.array(
-        [np.mean((dist >= lo) & (dist < hi) & (group == i), axis=1) for i in range(8)]
-    )
+def channel_factor(n, m, v):
+    """One MJy/sr in one channel and spaxel, in 10^-23 W/cm^2."""
+    rest = 5.3401693 if "miri" in n else 1.6440
+    nu = 1.0e9 * np.diff(v).mean() / rest / (1 + (v + 286.7) / 299792.458) ** 2
+    return nu * 0.1 * abs(np.linalg.det(m)) / 206264.806**2
 
 
 def integrate(
     n, z, v, m, xy, offset, lo=0.68, hi=1.08, low=4050, high=5000, step=16, start=1
 ):
-    w = aperture(n, m, xy, z.shape[1:], offset, lo, hi, step, start)
+    w = aperture(m, xy, z.shape[1:], offset, lo, hi, step, start)
     b, s = continuum(z, v, low, high)
     q = (z - b - v[:, None, None] * s).reshape(len(v), -1)
     area = np.isfinite(q) @ w.T
     cover = area / w.sum(axis=1)
     spec = np.nan_to_num(q) @ w.T / np.maximum(cover, 0.001)
-    # velocity element converted to frequency, channels in 10^-23 W/cm^2
-    rest = 5.3401693 if "miri" in n else 1.6440
-    nu = 1.0e9 * np.diff(v).mean() / rest / (1 + (v + 286.7) / 299792.458) ** 2
-    flux = spec * nu[:, None] * 0.1 * abs(np.linalg.det(m)) / 206264.806**2
-    return flux, cover
+    return spec * channel_factor(n, m, v)[:, None], cover
