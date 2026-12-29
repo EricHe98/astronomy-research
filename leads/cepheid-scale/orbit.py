@@ -417,3 +417,58 @@ def companion_speed(inc, primary):
 
     secondary = brentq(lambda m: masses(inc, m) - primary, 1.0, 10.0)
     return 21.908 * primary / secondary
+
+
+def mass_budget(inc, sigma_inc, k2, goal=0.10):
+    """First-order, two opposite extrema. Hold the primary elements fixed."""
+    # q = M1/M2. M1 = f(M) q (1+q)^2 / sin(i)^3.
+    q = k2 / 21.908
+    tilt = 3 * sigma_inc * RAD / np.tan(inc * RAD)
+    response = 1 + 2*q/(1+q)
+    if abs(tilt) >= goal:
+        return tilt, np.nan
+    return tilt, np.sqrt(2*(goal**2 - tilt**2)) * k2 / response
+
+
+def velocity_floor(packet):
+    """Ideal Doppler information in one E140M spectrum, not a predicted ETC S/N."""
+    from scipy.ndimage import gaussian_filter1d
+    from scipy.signal import fftconvolve
+
+    c = 299792.458
+    dv = c / 91700
+    w0, dx = packet["uv_grid"]
+    bins = np.arange(1250, 1651, 25)
+    # STIS IHB Table 13.15, blaze peak and perfect slit transmission.
+    sensitivity = np.array([2.1, 2.6, 2.6, 2.4, 2., 1.7, 1.3, 0.93, 0.74]) * 1e11
+    counts = 2480 * packet["uv_flux"] * np.interp(bins, bins[::2], sensitivity)
+    lines = packet["uv_lines"] / 10000.
+    # Eight points per detector pixel. Add the Gaussian resolution difference
+    # between R=50,000 BOSZ and E140M, then integrate across each detector pixel.
+    step = dv/8
+    fine = np.arange(int((lines.shape[1]-1)*dx*c/dv)*8)*step
+    w = w0*np.exp(fine/c).reshape(-1,8).mean(1)
+    v = np.arange(lines.shape[1])*dx*c
+    base = np.array([np.interp(fine, v, f) for f in lines])
+    sigma = c*np.sqrt(45800.**-2 - 50000.**-2)/2.355
+    base = gaussian_filter1d(base, sigma/step, axis=1)
+    # Avoid resonance and possible interstellar lines. Apply the same mask to the full grid.
+    avoid = [1260, 1302, 1305, 1335, 1394, 1403, 1527, 1548, 1551, 1608]
+    keep = np.min(np.abs(w[:,None]-avoid), axis=1) > 2.5
+    results = []
+    for rotation in (0, 25, 50, 100, 150, 200):
+        y = base
+        if rotation:
+            xi = np.arange(-int(rotation/step), int(rotation/step)+1)*step/rotation
+            mu2 = np.maximum(0, 1-xi**2)
+            kernel = 2*0.6*np.sqrt(mu2) + np.pi*0.4*mu2/2
+            y = fftconvolve(y, (kernel/kernel.sum())[None,:], axes=1, mode="same")
+        y = y.reshape(len(lines), -1, 8).mean(2)
+        slope = np.gradient(y, dv, axis=1)
+        info = np.zeros(len(lines))
+        for center, weight in zip(bins, counts):
+            band = abs(w-center)<12.5
+            used = band & keep
+            info += weight * np.sum(slope[:,used]**2/y[:,used], axis=1) / y[:,band].mean(1)
+        results.append(1/np.sqrt(info))
+    return counts, np.array(results)

@@ -181,6 +181,41 @@ def packets(ids, photo=None):
     return {sid: reduce_scan(b, photo) for sid, b in d.groupby("source_id")}
 
 
+def ultraviolet():
+    """Compact, continuum-normalized stellar models and the observed G140L flux scale."""
+    from astropy.io import fits
+
+    name = "oe2e03010_x1d.fits"
+    p = download(C / name, "https://mast.stsci.edu/api/v0.1/Download/file",
+                 {"uri": "mast:HST/product/" + name}, b"SIMPLE")
+    with fits.open(p) as h:
+        header, row = h[0].header, h[1].data[0]
+        assert header["TARGNAME"] == "V-FN-VEL" and header["OPT_ELEM"] == "G140L"
+        assert header["ROOTNAME"] == "oe2e03010" and len(h[1].data) == 1
+        use = (row["DQ"] == 0) & np.isfinite(row["FLUX"]) & (row["ERROR"] > 0)
+        w = row["WAVELENGTH"][use]
+        f = row["FLUX"][use].astype(float)
+        bins = np.arange(1250, 1651, 25)
+        flux = np.array([np.median(f[abs(w - x) < 12.5]) for x in bins])
+        assert flux.min() > 0
+
+    url = "https://archive.stsci.edu/hlsps/bosz/bosz2024/"
+    wave = "bosz2024_wave_r50000.txt"
+    w = np.loadtxt(download(C / wave, url + "wavelength_grids/" + wave, {}, b"5.000"))
+    ix = (w > 1230) & (w < 1670)
+    dw = np.log(w[ix][-1]/w[ix][0]) / (ix.sum()-1)
+    assert np.max(abs(np.log(w[ix]/w[ix][0]) / dw - np.arange(ix.sum()))) < 0.02
+    models = []
+    for t in (14500, 15000, 15500):
+        name = f"bosz2024_ap_t{t}_g+4.0_m+0.00_a+0.00_c+0.00_v2_r50000_resam.txt.gz"
+        p = download(C / name, url + "r50000/m+0.00/" + name, {}, b"\x1f\x8b")
+        intensity, continuum = np.loadtxt(p)[ix].T
+        r = intensity / continuum
+        assert 0 < r.min() < r.max() < 2.
+        models.append(np.rint(r*10000).astype("<u2"))
+    return dict(uv_flux=flux, uv_grid=np.array([w[ix][0], dw]), uv_lines=np.array(models))
+
+
 def archive():
     import json
     from hashlib import sha256
@@ -310,6 +345,7 @@ def archive():
         md["extra"][name] = rows(res)
     assert var[["source_orbital_period","orbit_k","orbit_tp","orbit_eccentricity","orbit_omega"]].isna().all().all()
     md["vari_orbit_null"] = True
+    out.update(ultraviolet())
     md["download_sha256"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(USED)}
     out["meta"] = json.dumps(md, allow_nan=False)
     return out

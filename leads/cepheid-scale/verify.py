@@ -10,7 +10,7 @@ import numpy as np
 import orbit as o
 from scipy.optimize import brentq
 
-DIGEST = "96f50ba8b557c1eca8d7b4a88f745f437b9adf0d8d16f2e5480c07617fae0c34"
+DIGEST = "51cb74ad3c7f4ea4aee731d1135f132bb242dd11a777ce9b4b410a334cffc421"
 
 
 def near(v, expected, tol=0.006):
@@ -23,7 +23,7 @@ def load():
     with np.load(f, allow_pickle=False) as raw:
         a = dict(raw)
     meta = json.loads(str(a.pop("meta")))
-    assert len(meta["download_sha256"]) == 23
+    assert len(meta["download_sha256"]) == 28
     assert meta["vari_orbit_null"]
     extra = meta["extra"]
     assert all(not v for k,v in extra.items() if k != "rvs_two_body_orbit")
@@ -183,6 +183,18 @@ def verify(args):
         detail("K2 model predictions", i, [o.companion_speed(i, m) for m in [prior["m1"], 6.40]])
     near([o.companion_speed(z[3], m) for m in [prior["m1"], 6.4]], [28.092, 32.972])
     near([o.companion_speed(tab["inclination"], m) for m in [prior["m1"], 6.4]], [28.389, 33.309])
+    # How well do we actually need to measure the hot star at the two extrema?
+    k2 = 21.908 * o.masses(z[3]) / 4.09
+    swing_delta = 2*(k2 - 21.908*o.masses(z[3], 3.744)/3.744)
+    budget = o.mass_budget(z[3], np.sqrt(cov[2, 2]), k2)
+    near([swing_delta, *budget], [4.654, 0.0681, 1.512], 0.001)
+    assert np.isnan(o.mass_budget(z[3], 4.34, k2)[1])
+    counts, floor = o.velocity_floor(a)
+    near([a["uv_flux"][10]*1e15, counts[10]], [5.557, 2.343])
+    near(floor[2:4], [[1.195, 1.236, 1.274], [2.802, 2.896, 2.986]])
+    assert np.all(np.diff(floor, axis=0) > 0)
+    detail("Difference in UV swings, tilt fraction, per-epoch goal", swing_delta, *budget)
+    detail("Ideal E140M counts/pixel by band", counts, "velocity errors (km/s)", floor)
     for dd in [-10.0, 0.0, 10.0]:
         detail("quadrature velocities per unit K", dd, o.rvterms(dates - 2400000 + dd)[:, 0])
     for period in [471.793425, 365.25, 235.89671, 943.58685, 463.6985]:

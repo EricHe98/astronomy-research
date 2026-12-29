@@ -2,7 +2,7 @@
 
 Astronomers use pulsing stars called Cepheids to measure distances to galaxies. To check how well models describe those stars, it helps to weigh one in a binary. FN Velorum has two clocks. It expands and contracts every **5.32 days** and orbits a hot companion every **472 days**. The orbit tells us how the stars move. Hubble's ultraviolet spectrum helps estimate how much of the pair's mass belongs to the companion.
 
-**Observing lead.** Gaia DR4 published the tilt. Spectra from Gaia’s separate radial-velocity instrument reproduce the ground orbit once we remove the star’s pulsation. The companion’s temperature is still uncertain. Our two conditional 16th–84th percentile intervals span **4.12–7.26 solar masses** after correcting the mass function (previously 4.10–7.24). A direct mass remains **inconclusive**.
+**Observing lead.** Gaia DR4 published the tilt. Spectra from Gaia’s separate radial-velocity instrument reproduce the ground orbit once we remove the star’s pulsation. The companion’s temperature is still uncertain. Our two conditional 16th–84th percentile intervals span **4.12–7.26 solar masses** after correcting the mass function (previously 4.10–7.24). A direct mass remains **inconclusive**. A fast-spinning companion would blur its ultraviolet lines enough that even two well-timed spectra could miss a 10% mass target.
 
 **What failed.** Two of 24 nearby comparison stars beat the predeclared score. Both have real published orbits. Our detection screen is **inconclusive**. The conditional mass calculation stands separately on the published orbit and can be repeated without using our astrometric fit. A separate check using 32 Gaia spectra recovers the motion predicted from ground-based observations. We claim neither discovery of the binary nor priority for a mass determination. Full-text priority remains unresolved.
 
@@ -59,7 +59,9 @@ Using the flagged Gaia mass only as a low-mass example gives K₂ = 28.1 km/s ve
 
 The optimal orbital windows around **5 June and 13–14 December 2027** precede and follow the [HST Cycle 35](https://www.stsci.edu/contents/newsletters/2026-volume-43-issue-02/hubble-cycle-35-call-for-proposals) start on 1 November 2027. The in-cycle alternative is **13–14 December 2027 and 19 September 2028**. [Velocity forecast](JOURNAL.md#velocity-forecast).
 
-Exposure feasibility remains open. Archival STIS G140L `oe2e03010` gives roughly 5.4 × 10⁻¹⁵ erg cm⁻² s⁻¹ Å⁻¹ at 1500 Å with E(B−V) = 0.56–0.60. The review’s rough E140M estimate is only 2.3 counts/pixel per 2,480 s before slit losses. A B5.5 V star’s projected rotation could broaden the lines. Verify signal and velocity precision with ETC and scheduling with APT before proposing visits. See [Evans et al. on V350 Sgr](https://arxiv.org/abs/2505.13627).
+**Identifying the companion is easier than weighing the Cepheid.** The two Hubble temperature scales in the table predict a ~60 km/s swing, but differ by just **4.65 km/s** over that swing. A 10% mass needs about **1.51 km/s per visit** at our local tilt precision. The full tilt stress test alone exceeds 10%.
+
+We combined FN Vel’s actual Hubble ultraviolet flux with three model spectra. In 2,480 s of STIS E140M per visit, the ideal one-visit photon error is **1.2–1.3 km/s** for 50 km/s projected rotation and **2.8–3.0 km/s** at 100 km/s. Rotation is unknown. These are optimistic [planning estimates](JOURNAL.md#velocity-forecast) before light losses and calibration errors. Check rotation, exposure time (ETC) and visibility (APT) before proposing visits. See [Evans et al. on V350 Sgr](https://arxiv.org/abs/2505.13627).
 
 ## What could overturn the interpretation?
 
