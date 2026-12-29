@@ -65,3 +65,24 @@ Checked 28 December 2026, including 27 November–28 December. Names included Ga
 ### Additional checks before inspecting epoch spectra
 
 The astrometric signal is already known. Can we separate the light of the two foreground stars from that of the temporarily magnified giant? Wyrzykowski et al. used three visible bands to estimate blend light (V 17.98, I 16.09 mag), separated spectra and proposed a velocity check with a 7.6 km/s primary semiamplitude. Public DR4 metadata show a *combined* velocity of −47.19 ± 2.23 km/s over 40 transits and mean spectrum S/N 5.50. At a foreground fraction of 0.22, the expected perturbation of a blended line is only about 1.7 km/s. Do not assign the catalog velocity to the lens. Check for an independent line system only if real injections at this contrast can recover the component and sign. In low-resolution BP/RP try a simpler test. Fit a constant spectrum plus a source tracing the published magnification. A genuine cool foreground population must account for the blend light in both arms, with stable color away from peak and under campaign deletions. Compare the fraction in each band to the existing three-band contrast and check for image overlap or detector-state offsets. No identification from a noisy difference spectrum. A null velocity result should only get a short note.
+
+### What survives in color
+
+Retrospective checks following [the plan](https://github.com/EricHe98/astronomy-research/commit/9057d1d). Of 112 position visits, 100 have both BP and RP, all at gate 4 and window class 0 in the prism data. Rejecting any crowding-table entry leaves 89 visits. In each band fit flux = constant + source × predicted magnification, using equal fractional weights. The constant fractions are 0.221, 0.216 and 0.226 in G, BP and RP. Splitting the series at JD 2457745 gives 0.213/0.228, 0.201/0.227 and 0.210/0.240. All 100 give 0.220, 0.214, 0.229. With magnification below four the 83 retained visits give 0.228, 0.215, 0.232. The inferred color BP−RP is 2.091 for the constant light and 2.027 for the giant. The difference of 0.063 mag has a 0.063 mag delete-group error (26 groups separated by gaps over 30 d). Using the alternative trajectories shifts the difference to 0.065 and 0.159. The BP and RP prism subdivisions give constant shares of 0.215/0.213 and 0.217/0.233. They share the band photometry and have no absolute spectral calibration. The original blend is plausible in both arms. A different red contaminant remains possible. The earlier V and I values use different filters.
+
+**Velocity sensitivity.** All 42 individual radial velocities are invalid or absent. On 40 uncontaminated [RVS spectra](https://arxiv.org/abs/2612.04042), even three idealized black Ca lines (850.035, 854.444 and 866.452 nm in vacuum, Gaussian σ 12 km/s, 18% baseline contribution, no dilution at peak) shifted between −47 ± 3.8 km/s differ by only 1.30 formal noise units combined. We sum squared flux differences divided by the pixel variances on the 846–870 nm grid. Even opposite quadratures at every visit (±7.6 km/s) give 2.43. This optimistic triplet calculation ignores covariance and other lines. We do not infer an orbit from it.
+
+### Predict the missing peaks
+
+This split was chosen retrospectively. Fix the rounded published orbit, 3.04 mas, 25% foreground light and 15% of that from the smaller component. Withhold *positions* by predicted source magnification. Refit only the five ordinary astrometric terms outside each cut, separately for each model. The light-only rival includes the orbital motion of the foreground light. The point-lens rival follows the published center of mass. Neither is the optimized single lens described above.
+
+| Excluded from fit | Visits | Binary RMS, mas | Light only | Point lens |
+|---|---:|---:|---:|---:|
+| Magnification ≥1.5 | 21 | 0.122 | 1.370 | 1.394 |
+| ≥2 | 17 | 0.121 | 1.522 | 1.547 |
+| ≥3 | 9 | 0.130 | 1.648 | 1.877 |
+| Calendar years 2016–17 | 41 | 0.129 | 1.050 | 1.001 |
+
+Giving all three fits six more terms for changing light and motion raises the ≥2 errors to 0.42, 2.21 and 1.81 mas. With 2016–17 removed they reach 1.74, 3.25 and 2.29 mas. Ordinary visits alone do little to determine all those extra terms. The close prediction through the event depends on a physical model for the foreground. These nested tests reuse the same sky data and carry no independent significance.
+
+A 29 December retry identified [the SIMBAD counterpart](https://simbad.harvard.edu/simbad/sim-id?Ident=Gaia+16aye) by its DR3 ID and 2MASS name in the indexed record. The full bibliography was still unavailable. The priority caveat stands.

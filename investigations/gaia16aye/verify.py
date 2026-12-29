@@ -8,7 +8,16 @@ from calibration import ALL, SMOOTH, train
 from lens import ERR, PAPER
 from motion import ids, plate, tracks
 from physics import physical_check
-from study import calibrate, check, fit, observations, rival, test
+from study import (
+    calibrate,
+    check,
+    fit,
+    hidden_peaks,
+    light_test,
+    observations,
+    rival,
+    test,
+)
 
 
 def main():
@@ -48,6 +57,21 @@ def main():
     )
     assert exceed == 0 and blocks[:, 2].min() > 3 and blocks[:, 5].min() > 97
     np.testing.assert_allclose(blocks[:, 4], [0.117, 0.209, 0.171], atol=0.001)
+    peaks = np.array(list(hidden_peaks(a)))
+    np.testing.assert_array_equal(peaks[:3, 0], [21, 17, 9])
+    np.testing.assert_allclose(
+        peaks[1, 1:], [0.121, 1.5224, 1.547, 0.4203, 2.2082, 1.8112], atol=0.00055
+    )
+    light, jack, snr = light_test(a, d)
+    np.testing.assert_allclose(
+        light[[0, 1, 2, 7, 8, 9]],
+        [0.22054, 0.21552, 0.22554, 2.09056, 2.02728, 0.06328],
+        atol=0.00005,
+    )
+    np.testing.assert_allclose(
+        jack[[0, 1, 2, 9]], [0.00545, 0.00890, 0.00889, 0.06330], atol=0.00005
+    )
+    np.testing.assert_allclose(snr, [1.3040, 2.4261], atol=0.0001)
     tr = tracks(a, SMOOTH)
     # Test the literal Table 5 orbit with 25% baseline foreground, alongside
     # the brightness update. Neither fits a sky scale at the fixed score.

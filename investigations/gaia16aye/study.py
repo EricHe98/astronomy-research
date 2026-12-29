@@ -310,3 +310,105 @@ def check(a, d):
     v = test(a, np.c_[matrix(a, tr), tr["D"]], perp)
     line("additional rotation", v)
     return primary, stats, flips
+
+
+def hidden_peaks(a):
+    """Retrospective prediction. No fitted bending scale, peak positions or fluxes."""
+    from motion import regress
+
+    tr = tracks(a, PAPER, 0.25)
+    blend = tr["V"] + tr["L"]
+    masks = [tr["A"] >= t for t in (1.5, 2, 3)]
+    masks.append((a[:, 0] >= 7388.5) & (a[:, 0] < 8119.5))  # 2016 and 2017
+    for mask in masks:
+        scores = []
+        for x in (plate(a), matrix(a, tr)):
+            for shift in (tr["combined"], blend, blend + tr["S"]):
+                y = a[:, 7] - 3.04 * shift
+                b = regress(y[~mask], x[~mask], np.hypot(a[~mask, 8], 0.2))[1]
+                scores.append(np.mean((y[mask] - x[mask] @ b) ** 2) ** 0.5)
+        print(
+            "Hidden visits",
+            sum(mask),
+            "RMS binary, light, point, then free blend",
+            np.round(scores, 4),
+        )
+        yield [sum(mask), *scores]
+
+
+def light_test(a, d):
+    """The color and line sensitivities do not feed into the astrometry."""
+    with np.load("light.npz", allow_pickle=False) as aux:
+        np.testing.assert_array_equal(aux["ids"], d["predicted_ids"])
+        state = (aux["state"] == [4, 4, 0]).all(1)
+        full = np.isfinite(d["g"][:, 2:4]).all(1)
+        clean = full & state & ~aux["crowd"]
+        assert (full.sum(), (full & state).sum(), clean.sum()) == (100, 100, 89)
+        print(
+            "Both colors, common gate and class, no crowd entry:",
+            full.sum(),
+            (full & state).sum(),
+            clean.sum(),
+        )
+        # BP and RP catalog magnitude zero points cancel within a band.
+        bands = 10 ** (-0.4 * d["g"][:, 2:4])
+        flux = np.c_[d["g"][:, 0], bands]
+        for i, arm in enumerate(("bp", "rp")):
+            raw = aux[arm]
+            flux = np.c_[flux, bands[:, i, None] * raw / raw.sum(1, keepdims=True)]
+        print("Clean with shape values", np.isfinite(flux[clean]).all(1).sum())
+        wave = 846 + 0.025 * np.arange(961)
+
+        def lines(v):
+            dv = 299792.458 * (wave[:, None] / [850.035, 854.444, 866.452] - 1) - v
+            return np.exp(-0.5 * (dv / 12) ** 2).sum(axis=1)
+
+        assert len(np.unique(aux["rv_ids"])) == 42 and aux["rv_mask"].sum() == 2
+        line_snr = [
+            np.sqrt(
+                (aux["rv_ivar"] * (0.18 * (lines(-47 + s) - lines(-47 - s))) ** 2).sum()
+            )
+            for s in (3.8, 7.6)
+        ]
+        print("Idealized velocity separations 7.6,15.2 km/s", line_snr)
+
+    def measure(use, amp):
+        # Constant plus source with equal fractional weights within each band.
+        keep = use & np.isfinite(flux).all(1)
+        f = flux[keep]
+        X = np.c_[amp[keep], np.ones(len(f))]
+        giant, other = np.array(
+            [
+                np.linalg.lstsq(X / y[:, None], np.ones(len(y)), rcond=None)[0]
+                for y in f.T
+            ]
+        ).T
+        color = lambda v: -2.5 * np.log10(v[1] / v[2])
+        return np.r_[
+            other / (giant + other),
+            color(other),
+            color(giant),
+            color(other) - color(giant),
+        ]
+
+    amp = tracks(a, SMOOTH)["A"]
+    groups = ids(a[:, 0], 30)
+    best = measure(clean, amp)
+    jack = np.stack(
+        [measure(clean & (groups != j), amp) for j in np.unique(groups[clean])]
+    )
+    err = jack.std(0) * np.sqrt(len(jack) - 1)
+    print(
+        "Fractions G BP RP, two subdivisions each, BP-RP constant / giant / difference"
+    )
+    print("clean", best.round(5), "group errors", len(jack), err.round(5))
+    for name, mask, p in [
+        ("all matched", full, SMOOTH),
+        ("A<4", clean & (amp < 4), SMOOTH),
+        ("early", clean & (a[:, 0] < 7745), SMOOTH),
+        ("late", clean & (a[:, 0] >= 7745), SMOOTH),
+        ("published", clean, PAPER),
+        ("finite", clean, ALL),
+    ]:
+        print(name, sum(mask), measure(mask, tracks(a, p)["A"]).round(4))
+    return best, err, line_snr

@@ -2,6 +2,7 @@
 
 import gzip
 import io
+import itertools
 import time
 import zipfile
 from pathlib import Path
@@ -294,6 +295,61 @@ def target():
     v.to_csv("visits.csv", index=False, lineterminator="\n", float_format="%.15g")
 
 
+def light_check():
+    """Retrospective detector-state cut and line information, never used for the lock."""
+    wanted = np.load("field.npz", allow_pickle=False)["predicted_ids"]
+
+    def one(kind):
+        d = data([TARGET], kind).set_index("transit_id", verify_integrity=True)
+        assert d.index.is_unique
+        return d
+
+    xp = one("EPOCH_SPECTRUM_XP").loc[wanted]
+    crowd = one("EPOCH_SPECTRUM_XP_CROWDING")
+    rv = one("EPOCH_SPECTRUM_RVS")
+    er = one("EPOCH_PARAMETERS_RVS_SINGLE").loc[rv.index]
+    assert not er.rv_validity_flag.any() and er.radial_velocity.isna().all()
+    assert rv.is_contaminated.dtype.kind == "b" and len(rv) == 42
+    ok = rv.loc[~rv.is_contaminated]
+    errors = np.stack(ok.flux_error.map(vector))
+    assert errors.shape == (40, 961)
+    # Total inverse variance per channel suffices for a fixed hypothetical shift.
+    inv = np.zeros_like(errors)
+    np.divide(1, errors**2, out=inv, where=np.isfinite(errors) & (errors > 0))
+
+    # Flux-calibrated integrated BP/RP is already in field.npz. Compress the raw
+    # prism data to broad, internal shape indices, never an absolute flux scale.
+    def shape(b, edges):
+        y = []
+        for row in xp.itertuples():
+            pw, fl = (
+                vector(getattr(row, b + "_" + s)) for s in ("pseudo_wavelength", "flux")
+            )
+            assert np.all(np.diff(pw) > 0)
+            grid = np.arange(edges[0], edges[-1], 0.5)
+            f = np.interp(grid, pw, fl, left=np.nan, right=np.nan)
+            y.append(
+                [
+                    f[(grid >= lo) & (grid < hi)].mean()
+                    for lo, hi in itertools.pairwise(edges)
+                ]
+            )
+        return np.array(y)
+
+    np.savez_compressed(
+        "light.npz",
+        ids=wanted,
+        state=xp[["bp_gate", "rp_gate", "window_class"]].to_numpy(int),
+        crowd=xp.index.isin(crowd.index),
+        bp=shape("bp", [16, 22, 28]),
+        rp=shape("rp", [16, 28, 40]),
+        rv_ids=rv.index.to_numpy(str),
+        rv_mask=rv.is_contaminated.to_numpy(),
+        rv_ivar=inv.sum(0),
+    )
+
+
 if __name__ == "__main__":
     field()
     target()
+    light_check()
