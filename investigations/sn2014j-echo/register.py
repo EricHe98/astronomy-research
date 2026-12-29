@@ -61,7 +61,7 @@ def register(a, ref):
     return par, quality, np.std(m, axis=0)
 
 
-def shift(a, par):
+def shift(a, par, strict=False):
     # Interpolate only the valid footprint. Null pixels in the stack stay masked.
     xy = (
         np.array([yy, xx]) / STEP
@@ -70,6 +70,10 @@ def shift(a, par):
     )
     ok = np.isfinite(a)
     wt = map_coordinates(ok.astype(float), xy, order=1)
+    if strict:
+        return np.where(
+            wt > 1 - 1e-8, map_coordinates(np.where(ok, a, 0), xy, order=1), np.nan
+        )
     approx = smooth(np.clip(a, -50, 500), 1, 0.05)
     # Fill small holes before the spline. Exclude pixels that depended strongly on the fill.
     filled = np.where(ok, a, np.nan_to_num(approx))
@@ -184,7 +188,56 @@ def package(keys, check=False):
         f.write("\n")
 
 
+def strict_test():
+    """Check all contributing bilinear pixels, before stacking and subtraction."""
+    from echo import THETA, differ, radius, ridge, samples
+    from verify import load
+
+    log, _, cc, t = load()
+    rf = radius(228, t["4073"])
+
+    def reduce(key, plant=False):
+        images, ts = [], []
+        for row in log:
+            if row["key"] != key:
+                continue
+            pix, info = prepare(row["root"])
+            assert info["sha256"] == row["sha256"]
+            transform = np.array(row["transform"])
+            if plant:
+                # Undo the alignment to put an artificial arc in the opposite
+                # sector of each native tangent-plane grid before resampling.
+                matrix = np.eye(2) + transform[:, 1:] * (STEP / 8)
+                y, x = (
+                    np.linalg.inv(matrix)
+                    @ (np.stack([yy, xx]).reshape(2, -1) - STEP * transform[:, :1])
+                ).reshape(2, *xx.shape)
+                x -= cc[0]
+                y -= cc[1]
+                angle = np.arctan2(-x, -y)
+                valid = (angle > np.deg2rad(60)) & (angle < np.deg2rad(170))
+                offset = np.hypot(x, y) - rf - 0.035 * np.sin(5 * angle)
+                pix += 4 * valid * np.exp(-0.5 * (offset / 0.085) ** 2)
+            images.append(shift(pix, transform, strict=True))
+            ts.append(row["duration"])
+        assert len(images) == 4
+        return stack(np.array(images), np.array(ts))
+
+    base = reduce("before")
+    clean = differ(reduce("4073"), base, outside=cc)[0]
+    added = differ(reduce("4073", True), base, outside=cc)[0]
+    row = ridge(clean, cc, rf)
+    profiles = samples(added - clean, [rf], cc, THETA)[1]
+    print("Strict ridge", row, "median increment for planted 4", np.nanmedian(profiles))
+    np.testing.assert_allclose(
+        [*row[:4], np.nanmedian(profiles)], [2.296, 2.460, 0, 360, 3.277], atol=0.002
+    )
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--strict"]:
+        strict_test()
+        raise SystemExit
     if sys.argv[1:] in (["--bundle"], ["--check"]):
         package(list(GROUPS), check=sys.argv[1] == "--check")
     else:

@@ -24,6 +24,7 @@ from echo import (
     plane,
     profiles,
     radius,
+    ridge,
     tilted,
 )
 
@@ -183,6 +184,38 @@ def color(images, cc, days, log, band):
     return out
 
 
+def stationary_test(im, cc, rf):
+    # Retrospective. Repeat the *2025* search at the same radius on every
+    # earlier optical date, regardless of where the early echo was then.
+    early = np.array(
+        [angular_test(differ(im[k], im["before"])[0], cc, rf)[0][1] for k in EARLY]
+    )
+    print("Maximum in March window at each earlier epoch", early)
+    assert max(early) < 0.89
+    for target, ref, expected in [
+        ("4073", "before", [2.276, 2.387, 0]),
+        ("4073", "1415", [2.286, 2.143, 0]),
+        ("4073a", "beforea", [2.296, 2.763, 0]),
+        ("4073b", "beforeb", [2.316, 2.720, 0]),
+        ("beforea", "beforeb", [2.436, 1.370, 10]),
+    ]:
+        d, _ = differ(im[target], im[ref], outside=cc)
+        row = ridge(d, cc, rf)
+        print(
+            "Local ridge, radius/contrast/control count/N/arc/opposite",
+            target,
+            ref,
+            row,
+        )
+        np.testing.assert_allclose(row[:3], expected, atol=0.001)
+        if target.startswith("4073"):
+            assert (
+                row[2] == 0 and row[3] == 360 and abs(row[0] - rf) < 0.05 and row[1] > 2
+            )
+        else:
+            assert row[2] >= 10
+
+
 def audit():
     from echo import tau
 
@@ -295,6 +328,7 @@ def audit():
         wfc3[2] < 0.005 and n == 360 and np.array_equal(arc[:, 2], [102, 2, 2, 2, 15])
     )
     day = t["4073"]
+    stationary_test(im, cc, radius(228, day))
     r = march["228"][0]
     z = depth(r, day)
     print(

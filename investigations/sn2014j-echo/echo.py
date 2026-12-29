@@ -54,7 +54,7 @@ def center(a):
     return cx, cy
 
 
-def differ(a, b):
+def differ(a, b, *, outside=None):
     aa = smooth(a, 1.25)
     bb = smooth(b, 1.25)
     u = (
@@ -65,6 +65,14 @@ def differ(a, b):
     x = np.stack(
         [bb[u], np.ones(u.sum()), xx[u], yy[u], (bb - smooth(bb, 2))[u]], axis=1
     )
+    if outside is not None:
+        # Place even the comparison arcs outside the photometric fit. Include
+        # gradients of the reference to absorb a residual subpixel shift.
+        cols = [bb, np.ones_like(bb), xx, yy, bb - smooth(bb, 2), *np.gradient(bb)]
+        u = (np.hypot(xx - outside[0], yy - outside[1]) > 11.7) & np.all(
+            np.isfinite([aa, *cols]), axis=0
+        )
+        x = np.column_stack([v[u] for v in cols])
     y = aa[u]
     w = np.ones(len(y))
     for j in range(6):
@@ -78,6 +86,8 @@ def differ(a, b):
         - par[3] * yy
         - par[4] * (bb - smooth(bb, 2))
     )
+    if outside is not None:
+        d -= par[5] * cols[5] + par[6] * cols[6]
     return d, par
 
 
@@ -273,3 +283,28 @@ def differential(second, first, cc, r, fraction=0.70):
     outer = curves[:, 17:26].mean(1)
     inner = curves[:, 1:10].mean(1)
     return outer - inner, curves[0]
+
+
+def ridge(d, cc, radius):
+    """Search the original side alone, with flanking radii as local sky."""
+    centers = np.vstack([cc, controls(cc)])
+    grid = radius + np.arange(-12, 13) * 0.01
+    a, b = samples(d, grid, centers)
+    inner = samples(d, grid - 0.25, centers)[0]
+    outer = samples(d, grid + 0.25, centers)[0]
+    local = a - 0.5 * (inner + outer)
+    valid = (np.isfinite(local).sum(2) >= 77).all(1)
+    assert valid[0]
+    profiles = median(local[valid], 2)
+    idx = np.argmax(profiles[0])
+    mx = profiles.max(1)
+    return np.array(
+        [
+            grid[idx],
+            mx[0],
+            sum(mx[1:] >= mx[0]),
+            len(mx) - 1,
+            median(a[0, idx]),
+            median(b[0, idx]),
+        ]
+    )

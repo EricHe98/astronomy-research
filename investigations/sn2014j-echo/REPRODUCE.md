@@ -9,7 +9,7 @@ python3 figure.py
 git diff --check
 ```
 
-The verifier reconstructs the center, early maxima, tilted predictions, sector and exposure splits, field comparisons, artificial arcs, October failures, color tests and physical scales. It asserts the main numbers and ends with `PASS`. The plot command regenerates [echo.png](echo.png). Compare decoded PNG pixels if libraries change the metadata.
+The verifier reconstructs the center, early maxima, tilted predictions, sector and exposure splits, field comparisons, artificial arcs, October failures, color tests and physical scales. It also scans the March window on every earlier optical date and repeats the late detection using radial flanks in place of the opposite fan. It asserts the main numbers and ends with `PASS`. The plot command regenerates [echo.png](echo.png). Compare decoded PNG pixels if libraries change the metadata.
 
 ## Inputs and decision history
 
@@ -42,8 +42,9 @@ python3 register.py training
 python3 obtain.py 4073 4275 uvpre uv redpre red
 python3 register.py 4073 4275 uvpre uv redpre red
 python3 register.py --check
+python3 register.py --strict
 ```
 
-The final command compares the original file digests, registration parameters and every packed image pixel without overwriting the evidence. If MAST recalibrates a file or numerical libraries change interpolation, inspect the disagreement. Use `register.py --bundle` only to intentionally replace the two replay inputs in a separate checkout. Rebuild from empty cache after any extraction change.
+The check command compares the original file digests, registration parameters and every packed image pixel without overwriting the evidence. The strict command reuses the eight registered-grid inputs from March and 2006, replaces the spline with an all-valid bilinear stencil and tests a planted arc through stacking and subtraction. It does not rewrite the reference. If MAST recalibrates a file or numerical libraries change interpolation, inspect the disagreement. Use `register.py --bundle` only to intentionally replace the two replay inputs in a separate checkout. Rebuild from empty cache after any extraction change.
 
 [extract.py](extract.py) evaluates distorted WCS coordinates and samples only where all contributing bilinear corners have zero DQ. It uses SCI PHOTFLAM and the nominal native pixel area. [register.py](register.py) fills holes locally for spline translation, rejects weak footprint support and combines exposures with a five-scale outlier cut. The single October exposure lacks multi-frame rejection. [echo.py](echo.py) smooths with a 1.25-pixel Gaussian, matches the reference over 3.55″–8.9″ and samples opposite rays. Neither this relative calibration nor the asinh compression is designed for precision absolute colors. Control stripes enter after subtraction. Their recovery measures field-rank sensitivity only.
