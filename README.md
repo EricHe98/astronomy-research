@@ -53,6 +53,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [WR 21a](investigations/wr21a-tides/README.md) | Barbá et al. reported eclipses and eleven oscillation peaks. | A 28-hour wave predicted all four later TESS signs and has support from Gaia and ASAS-SN. The strongest published wave failed the test. | **Probable** 27 waves per orbit. A tidal origin is **suggestive**. |
 | [WD 1054−226](investigations/wd1054/README.md) | Dust repeatedly dims a white dwarf roughly every 23 minutes. | **Established** timing mismatch. The 2026 minimum came 7.8 ± 0.9 minutes early. A revised clock that predicted it missed two ground campaigns by 9–10 minutes. | The shadow pattern probably changes. The motion of the underlying material remains uncertain. |
 | [E0102](investigations/e0102/README.md) | Banovetz et al. used the fastest knots to estimate an upper age of 1,738 years. | **Probable** expansion of 124 automatically selected bright patches by about 3.3% per century. The search did not recover the published fast knots. | No clear lag on the previously slower side. Braking and changing illumination prevent dating the explosion. |
+| [V5668 Sgr and V339 Del](investigations/nova-shells/README.md) | Hubble resolved two known nova shells. | **Probable** growth of the optical pattern. The age-scaled images beat a single fixed shell in both Gaia histories. | Changing illumination can mimic part of the growth. The Delphinus oxygen spectrum misses the predicted enlargement. |
 
 ### Leads awaiting telescope follow-up
 
