@@ -16,6 +16,7 @@ from mapping import (
     comparable,
     difference,
     gradient,
+    joint,
     ledger,
     no_blends,
     nuisance,
@@ -164,6 +165,12 @@ def verify():
             print(visit, field, "light centre, adjusted, extrema", w.round(4))
             assert np.all(w[1:] * sign > 0)
     assert (translation(a, sp, fe) * np.array([1, 1, -1, -1])[:, None] > 0).all()
+    wide, tight, tied = joint(a, sp, fe)
+    print("Joint centre and wavelength grid: 2019 Fe/k, 2025 Fe/k", wide, tight)
+    print("Minimum 2019 minus 2025 contrast for repeated errors (Fe, k)", tied)
+    close(wide, [[-.095, .480], [.090, .187], [-.445, .247], [-.307, -.197]], atol=.0006)
+    close(tight, [[.121, .276], [.148, .187], [-.217, -.024], [-.296, -.252]], atol=.0006)
+    close(tied, [.183, .287], atol=.0006)
     close(no_blends(a, sp), [0.265, -0.246], atol=0.001)
     sim, mx = nuisance(a, sp)
     close(sim, [-0.093, 0.003, 0.097], atol=0.001)

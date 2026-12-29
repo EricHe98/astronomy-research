@@ -149,6 +149,39 @@ def translation(a, sp, fe):
     return np.array(out)
 
 
+def joint(a, sp, fe):
+    """Envelope for simultaneous registration errors, not an error distribution."""
+    result = []
+    for visit in SEPT:
+        g = a[(a.visit == visit) & (a.mas.abs().between(25, 75))].sort_values("mas")
+        assert g.mas.tolist() == [-75, -50, -25, 25, 50, 75]
+        # A common centring shift selects rows 100 mas apart. Under linear
+        # interpolation of log ratios, the extrema are at the knots.
+        dv = np.arange(-5.0, 5.01, 0.25)
+        v = (g.dv.values[None, :] + dv[:, None]).reshape(-1, 1, 1)
+        ids = np.tile(g.index, len(dv))
+        iron = compute(fe[ids], v)[0][:, FE].mean(axis=1)
+        mg = compute(sp[ids, :1], v, lower=np.array([45]), upper=np.array([155]))[1][:, 0]
+        for field in (iron, mg):
+            lo, hi = np.split(field.reshape(len(dv), 6), 2, axis=1)
+            # Both sides can have their own wavelength error. Axis 2 is
+            # the slit-centre displacement (-25, 0, +25 mas respectively).
+            result.append(hi[:, None, :] - lo[None, :, :])
+    pairs = np.array(result)
+    wide = np.array([[p.min(), p.max()] for p in pairs])
+    # Deliberately smaller shifts of the order seen in the scans. Interpolate
+    # between sampled log ratios. No attempt to assign a pointing probability.
+    small = pairs[:, abs(dv) <= 2][:, :, abs(dv) <= 2]
+    mid = small[..., 1:2]
+    step = 0.6 * mid + 0.4 * small[..., [0, 2]]
+    tight = np.array([[min(m.min(), p.min()), max(m.max(), p.max())]
+                      for m, p in zip(mid, step, strict=True)])
+    # Repeat identical registration errors on both dates. The sign of
+    # each gradient and the change between dates are separate questions.
+    tied = np.min(pairs[:2] - pairs[2:], axis=(1, 2, 3))
+    return wide, tight, tied
+
+
 def nuisance(a, sp, trials=2048):
     """Null of identical Mg k shapes across each strip. Pair-specific throughput,
     shifts, line spread, sampling and pipeline noise. Not an atmospheric null."""

@@ -1,6 +1,6 @@
 # Betelgeuse · A probable reversal across the star’s ultraviolet atmosphere
 
-Hubble looked across Betelgeuse just before its Great Dimming in 2019 and again six years later. The **southeast was brighter both times**. But the balance of blue and red light within specific iron and magnesium lines told a different story. In September 2019 the northwest had the larger blue-to-red ratio. In September 2025 the southeast did.
+Hubble looked across Betelgeuse just before its Great Dimming in 2019 and again six years later. The **southeast was brighter both times**. But the balance of blue and red light within specific iron and magnesium lines told a different story. In September 2019 the northwest had the larger blue-to-red ratio. In September 2025 the southeast did. **Magnesium gives the clearest evidence.** Even shifting both the pointing and the wavelength calibration in the least favorable directions leaves it on opposite sides. For iron those errors together can erase the reversal.
 
 **Why it matters.** A companion moving through Betelgeuse’s atmosphere might leave a wake. [Dupree et al. (2026)](https://doi.org/10.3847/1538-4357/ae2ed5) found that the central iron signatures looked similar at roughly this point in the proposed orbit, with or without a Great Dimming. A model can match the centre and still get the two sides wrong. The measurements below give modellers a second target at nearly identical viewing angles.
 
@@ -53,8 +53,10 @@ For Hubble STIS E230M we used the four excited Fe II lines near 2693, 2725, 2728
 | Iron, moving the centre up to 25 mas along the scan | +0.056 to +0.204 | −0.303 to −0.021 |
 | Mg k, same shift | +0.090 to +0.187 | −0.307 to −0.197 |
 | Iron, independent wavelength shifts up to ±5 km/s | +0.072 to +0.330 | −0.243 to −0.014 |
+| Iron, both shifts together | −0.095 to +0.480 | −0.445 to +0.247 |
+| Mg k, both shifts together | +0.090 to +0.187 | −0.307 to −0.197 |
 
-These ranges test one systematic at a time. They are not confidence intervals. Movement across the slit, a different weighting of bright patches or joint errors remain possible. Using iron **peak heights** weakens the 2025 contrast to −0.032. Magnesium still reverses when integrated away from strong narrow blends (+0.265 to −0.246). A shared profile with shifts, instrumental broadening and noise gave changes below 0.18 in 2,048 trials, versus 0.476 observed in k. This challenge only tests the specified instrumental model.
+The ranges are sensitivity tests, not confidence intervals. With a smaller combined displacement (10 mas and 2 km/s) the iron ranges are +0.121 to +0.276 and −0.217 to −0.024. Even on the wider grid the decrease in iron contrast survives **if the errors repeat** on both dates. Changing illumination across the slit or real changes during the 85 and 94 minutes separating the two sides could still imitate a spatial pattern. Using iron **peak heights** weakens the 2025 contrast to −0.032. Magnesium still reverses when integrated away from strong narrow blends (+0.265 to −0.246). A shared profile with shifts, instrumental broadening and noise gave changes below 0.18 in 2,048 trials, versus 0.476 observed in k. This challenge only tests the specified instrumental model.
 
 **Adversarial check.** We chose the September pair after examining iron. Among 53 overlapping pairs from different seasons within 5° of the same slit angle, 21 show an iron change at least this large and five do in Mg k. These counts describe a variable atmosphere. They do not give a discovery probability. On 31 clean paired scans, adding the iron contrast to a model of orientation, brightness imbalance and wavelength shift cut the magnesium prediction error from 0.273 to 0.186 log units when leaving out whole seasons. This association is **suggestive**. The [journal](JOURNAL.md) includes the unsuccessful density test, all other epochs and the effect of excluding both years.
 
