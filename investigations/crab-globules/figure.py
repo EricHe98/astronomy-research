@@ -52,7 +52,7 @@ def main():
     fig.text(
         0.052,
         0.915,
-        "Hubble follows cold knots across the expanding wreckage of the supernova seen in 1054.",
+        "The typical shadow moves at 480 km/s on the sky. A shared flow predicts early displacements as well as individual tracks.",
         fontsize=13,
         color=GREY,
     )
@@ -190,7 +190,7 @@ def main():
             label=f"{name}  {np.sqrt(np.mean(err**2)):.1f}",
         )
     ax.set_xlabel("34 knots ordered by increasing error in the 2017 table")
-    ax.set_ylabel("1990s to 2003 position error (mas)")
+    ax.set_ylabel("1990s to 2003 displacement error (mas)")
     ax.grid(axis="y", color=PALE)
     ax.set_ylim(-9, max(290, errs.max() + 15))
     ax.set_xlim(0, 35)

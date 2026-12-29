@@ -470,6 +470,56 @@ def shared_motion(d, res):
             assert margin[2].min() < 0 < margin[2].max()
 
 
+def per_knot(d, res):
+    """Working scale per accepted green track, not a Gaussian error or a fit weight."""
+    x, _, g = unpack(d)
+    recent = res["mg"]
+    v = recent["v"]
+    ok = recent["mask"]
+    spread = np.zeros(len(d))
+    n = np.zeros(len(d), int)
+    for code, a in res.items():
+        if code == "mg" or "r" in code:
+            continue
+        m = ok & a["mask"]
+        spread[m] = np.maximum(spread[m], np.linalg.norm((a["v"] - v)[m], axis=1))
+        n[m] += 1
+    scale = np.where(ok, np.maximum(spread, 6.1), np.nan)
+    early = res["ea"]
+    k = ok & early["mask"]
+
+    # Fit each coordinate on its own accepted sample, then correlate only common residuals.
+    def departures(a, axis):
+        z = x[:, axis]
+        use = a["mask"]
+        u = a["v"][:, axis]
+        return u[k] - np.polyval(np.polyfit(z[use], u[use], 1), z[k])
+
+    corr = [
+        np.corrcoef(departures(recent, j), departures(early, j))[0, 1] for j in range(2)
+    ]
+    slope = np.polyfit(v[ok, 0], d.pmx.to_numpy()[ok] * 1000, 1)[0]
+    print("Early/recent residual r, published vs recent east slope", corr, slope)
+    np.testing.assert_allclose([*corr, slope], [-0.0822, 0.3467, 1.3090], atol=0.0002)
+    coast = FREE * x
+    duration = (early["t1"] - early["t0"])[k, None]
+    errors = []
+    for p in [coast, v]:
+        delta = (p - early["v"])[k]
+        offset = np.array([delta[g[k] != i].mean(0) for i in g[k]])
+        errors.append(rms((delta - offset) * duration))
+    print(
+        "Off-field drift calibrated on earlier images, coasting and individual (mas)",
+        errors,
+    )
+    np.testing.assert_allclose(errors, [45.2, 49.0], atol=0.06)
+    assert np.sum(scale > 6.1) == 24
+    np.testing.assert_allclose(
+        scale[[11, 15, 19, 21, 44]], [6.1, 6.1, 8.084, 7.181, 6.1], atol=0.001
+    )
+    return n, scale
+
+
 def ledger(d, res):
     frames = []
     for code, a in res.items():
@@ -498,7 +548,11 @@ def ledger(d, res):
                 }
             )
         )
-    return pd.concat(frames, ignore_index=True)
+    tab = pd.concat(frames, ignore_index=True)
+    n, scale = per_knot(d, res)
+    tab.loc[tab.pair == "mg", "other_green"] = n
+    tab.loc[tab.pair == "mg", "vector_scale_masyr"] = scale
+    return tab
 
 
 def output(d, data, vis, res, budgets):
