@@ -425,5 +425,70 @@ def build():
         )
 
 
+
+def calibration():
+    """Build only the retrospective proper-motion and optical checks."""
+    from astropy.io import fits
+
+    ids = pd.read_csv("controls.csv", dtype={"source_id": str}).source_id.tolist()
+    ast = tap("dr3_motion", "select source_id,ra,dec,pmra,pmdec,phot_g_mean_mag "
+              f"from gaiadr3.gaia_source where source_id in ({','.join(ids)})")
+    ast = ast.set_index("source_id").loc[ids]
+    assert len(ast) == len(ids) == 25
+    path = C.parent / "sizing45"
+    path.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for tag in ("mod_005", "stis_007"):
+        name = f"hd158485_{tag}.fits"
+        p = download(path/name, "https://ssb.stsci.edu/trds/calspec/"+name, {}, b"SIMPLE")
+        assert fits.getheader(p)["TARGETID"].upper() == "HD158485"
+        files[tag] = fits.getdata(p)
+    # First four intervals are UV checks, the next 26 optical. IR is model only.
+    edges = np.r_[np.arange(2500., 10001., 250.), 50000., 280000.]
+
+    def integrate(w, f, edges=edges):
+        cut = (w >= edges[0]-100) & (w <= edges[-1]*1.01)
+        w, f = w[cut], f[cut]
+        assert np.all(np.diff(w) > 0) and w[0] < edges[0] and w[-1] > edges[-1]
+        out = []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            b = np.r_[lo, w[(w > lo) & (w < hi)], hi]
+            out.append(np.trapezoid(np.interp(b, w, f), b))
+        return np.array(out)
+
+    f, mod = files["stis_007"], files["mod_005"]
+    good = (f["DATAQUAL"] == 1) & (f["TOTEXP"] > 0)
+    obs = integrate(f["WAVELENGTH"][good], f["FLUX"][good], edges[:-2])
+    obs /= integrate(mod["WAVELENGTH"], mod["FLUX"], edges[:-2])
+    passband()  # ensures the official grids and DR4 response are present
+    w = np.loadtxt(path/"wave")
+    with zipfile.ZipFile(path/"pass.zip") as z:
+        b = np.loadtxt(io.BytesIO(z.read(
+            "gaia-dr4-passbands/GaiaDR4_G_GBP_GRP_Passbands/ExtPhotSystemDR4_v3.5.txt")))
+    h = np.interp(w/10, b[:, 0], np.where(b[:, 1] < 2, b[:, 1], 0), left=0, right=0)
+    base = "https://archive.stsci.edu/hlsps/bosz/bosz2024/r500/"
+    rows = []
+    for metal in (-0.25, 0.):
+        for g in (4., 4.5):
+            for t in range(7500, 9751, 250):
+                name = f"bosz2024_ap_t{t}_g+{g:.1f}_m{metal:+.2f}_a+0.00_c+0.00_v0_r500_resam.txt.gz"
+                p = download(path/name, base+f"m{metal:+.2f}/"+name, {}, b"\x1f\x8b")
+                flux = np.loadtxt(p)[:, 0]
+                rows.append([metal, g, t, np.trapezoid(flux*h*w, w), *integrate(w, flux)])
+    out = dict(source_id=np.array(ids), dr3=ast.to_numpy(float), ratio=obs, grid=np.array(rows))
+    np.savez_compressed(C/"calibration.npz", **out)
+    with np.load("calibration.npz") as ref:
+        np.testing.assert_array_equal(out["source_id"], ref["source_id"])
+        for k in ["dr3", "ratio", "grid"]:
+            np.testing.assert_allclose(out[k], ref[k], rtol=1e-9)
+    print("Matched DR3 IDs, motions, CALSPEC spectrum ratios and BOSZ integrals.")
+
+
 if __name__ == "__main__":
-    build()
+    import sys
+    if sys.argv[1:] == ["--calibration"]:
+        calibration()
+    elif len(sys.argv) == 1:
+        build()
+    else:
+        raise SystemExit("usage: python3 obtain.py [--calibration]")

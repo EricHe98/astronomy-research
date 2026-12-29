@@ -12,6 +12,8 @@ python3 verify.py --details --table /tmp/controls.csv --figure /tmp/binary.png
 cmp controls.csv /tmp/controls.csv
 ```
 
+The default verifier also checks [calibration.npz](calibration.npz). It stores the same 25 source IDs and their DR3 positions, east and north proper motions and G, plus 30 STIS/model flux ratios and 40 BOSZ rows. The rows give metallicity, log g, temperature, integrated G photon weight, 30 band integrals from 0.25 to 1 μm in 0.025 μm steps, then integrals over 1–5 and 5–28 μm. Use `python3 obtain.py --calibration` with the archive dependencies below to rebuild only these checks. This compares against the packet without refitting TESS. [CALSPEC](https://ssb.stsci.edu/trds/calspec/) inputs are `hd158485_stis_007.fits` and `hd158485_mod_005.fits`. The optical test uses only good samples with positive exposure time. CALSPEC's infrared model extension is never counted as observational evidence.
+
 The last controls column reports the second clock’s explained fraction, used to set its own injection threshold. Panel C subtracts the same single-star plate from data and prediction and tests the residual norm against the profiled χ². The default path checks the packet digest and every row of the comparison table, solves the two timing models and their block deletions, fits the benchmark and target orbits, checks the controls, velocity, stellar models and injection grids, and raises on regression failures. Detailed mode adds the mode omissions, scan alternatives, proper-motion window and block results. The output options write separate products. Expect slight last-digit differences in continuous fits and possible renderer differences across platforms.
 
 ## Packet

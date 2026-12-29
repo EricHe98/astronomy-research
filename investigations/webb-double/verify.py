@@ -303,6 +303,58 @@ def physical(d, x, meta, preds):
     )
 
 
+
+def retrospective(d, meta):
+    path = HERE / "calibration.npz"
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == (
+        "fb51c76fb7743a9e96990b4b08483fa8c014fcfd5c2059bc1bd98a577b7767a9")
+    with np.load(path, allow_pickle=False) as f:
+        ids, dr3, grid, obs = [f[k] for k in ("source_id", "dr3", "grid", "ratio")]
+    assert ids.tolist() == [meta["ids"]["HD"], *meta["controls"]]
+    cat = {row["source_id"]: row for row in meta["catalogue"]["gaia_source"]}
+    hg = np.array([-8.987, 14.651])  # Brandt HGCA pmRAhg and pmDEhg in mas/yr
+
+    def motion(x):
+        chi, co, _ = sky.fit(x, np.empty((len(x), 0)))
+        return co[[3, 2]], chi/(len(x)-5)
+
+    offsets, quality = [], []
+    for i, (sid, row) in enumerate(zip(ids, dr3, strict=True)):
+        ra, dec, gx, gy, mag = row
+        c = cat[sid]
+        sep = 3600*np.hypot((c["ra"]-ra)*np.cos(np.deg2rad(dec)), c["dec"]-dec)
+        assert sep < 0.5 and abs(mag-c["phot_g_mean_mag"]) < 0.2
+        x = sky.unique_visits(sky.select(d["HD" if i == 0 else f"C{i-1}"]))
+        pm, chi = motion(x[x[:, 0] < 57902])
+        offsets.append(np.linalg.norm([gx, gy]-pm))
+        quality.append(chi)
+    x = sky.unique_visits(sky.select(d["HD"]))
+    early = x[x[:, 0] < 57902]
+    mu, _ = motion(early)
+    assert len(early) == 37
+    sem = np.floor((early[:, 0]-56890)/182.625)
+    deletes = [np.linalg.norm(motion(early[sem != k])[0]-hg) for k in np.unique(sem)]
+    others = np.array(offsets[1:])
+    stable = others[np.array(quality[1:]) < 2]
+    print("EDR3 vs early DR4, HG distance, semester min/max, field median",
+          offsets[0], mu, np.linalg.norm(mu-hg), min(deletes), max(deletes), np.median(others))
+    np.testing.assert_allclose([*mu, offsets[0], min(deletes), max(deletes)],
+                               [-9.05455, 14.68107, 0.20314, 0.0288, 0.1203], atol=0.0001)
+    assert (others >= offsets[0]).sum() == 4 and len(stable) == 16 and stable.max() < offsets[0]
+    table = lim.optical_table(grid, obs)
+    diff = lim.infrared_difference(table)
+    print("BOSZ T1,T2, optical/UV RMS and nominal IR offsets", table.round(3))
+    print("IR differences vs refitted single", diff.round(3))
+    np.testing.assert_allclose(table[1, 2:], [1.179, 6.033, 1.836, 2.729], atol=0.002)
+    np.testing.assert_allclose(diff, [[1.075,1.656], [1.009,1.482],
+                                      [0.102,0.154], [0.008,0.012]], atol=0.002)
+    variants = [dict(gravity=4.), dict(gravity=4.5), dict(metal=0.), dict(spline=False)]
+    spread = np.array([lim.infrared_difference(lim.optical_table(grid, obs, **kw))
+                       for kw in variants])
+    print("IR variant range", spread.min(0).round(3), spread.max(0).round(3))
+    assert abs(spread[:, 2:]).max() < 0.20
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--details", action="store_true")
@@ -313,6 +365,7 @@ def main():
     digest = hashlib.sha256(PACKET.read_bytes()).hexdigest()
     print("Archive packet", digest)
     assert digest == "3ddaec8ef6b16a01758c40346f6625f36b2304326d8848fc83d5c8b09b7f2902"
+    retrospective(d, meta)
     field, tab, txt = ledger(d, meta)
     if args.table:
         args.table.write_bytes(txt.encode())

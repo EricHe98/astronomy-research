@@ -291,6 +291,56 @@ def ir_scale(q, beta):
     return np.array([1.62, 2.53]) * curvature(q, beta) / curvature(0.818, 0.322)
 
 
+
+def optical_table(rows, obs, metal=-0.25, gravity=4.2, spline=True):
+    """Differential BOSZ model. Nothing beyond the optical is fitted."""
+    from scipy.interpolate import CubicSpline
+    from scipy.optimize import minimize_scalar
+
+    selected = rows[rows[:, 0] == metal]
+    temp = np.unique(selected[:, 2])
+    lo, hi = np.split(selected[:, 3:], 2)
+    flux = lo + (hi-lo)*(gravity-4.)/0.5
+    interp = CubicSpline(np.log(temp), np.log(flux))
+
+    def curve(t):
+        assert temp[0] <= t <= temp[-1]
+        if spline:
+            a = np.exp(interp(np.log(t)))
+        else:
+            a = np.array([np.interp(t, temp, v) for v in flux.T])
+        return a[1:]/a[0]  # Normalize each atmosphere by its Gaia G photons.
+
+    ref = curve(8550)
+    exponent = np.log(7690/9010)/np.log(0.818)
+
+    def calc(t, q, beta):
+        tb = t*q**exponent
+        ratio = ((1-beta)*curve(t) + beta*curve(tb))/ref
+        frac = ratio[:-2]/obs
+        optical = frac[4:]
+        norm = np.sum(optical)/np.sum(optical**2)
+        res = 100*(frac*norm-1)
+        return np.r_[t, tb, np.mean(res[4:]**2)**0.5,
+                     np.mean(res[:4]**2)**0.5, 100*(ratio[-2:]*norm-1)]
+
+    def free(q, beta):
+        low = max(7500, 7500/q**exponent) + 0.001
+        sol = minimize_scalar(lambda t: calc(t, q, beta)[2],
+                              bounds=(low, 9749), method="bounded")
+        assert sol.success
+        return calc(sol.x, q, beta)
+
+    cases = [(1, 0), (0.818, 0.322), (0.818, 0.42), (0.93, 0.44), (0.98, 0.49)]
+    return np.vstack([calc(8550, 1, 0), calc(9010, 0.818, 0.322),
+                      *[free(q, beta) for q, beta in cases]])
+
+
+def infrared_difference(table):
+    """Percent binary offset relative to the similarly refitted single star."""
+    return 100*((100+table[3:, 4:])/(100+table[2, 4:])-1)
+
+
 def velocity(t, spec):
     # The derivative of the positive path delay gives positive (red) velocity.
     from sky import elements, orbit

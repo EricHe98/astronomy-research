@@ -2,9 +2,9 @@
 
 One of the stars used to check the James Webb Space Telescope’s brightness measurements is actually a pair. Each star pulses. As one moves towards us, its pulses arrive early while the other’s arrive late. [Lv et al. (2026)](https://doi.org/10.3847/2041-8213/aeb301) discovered this and showed how one possible pair of stars would change the expected infrared spectrum.
 
-**Suggestive.** At the catalogue distance, Lv’s illustrative pair predicts a 1.75 milliarcsecond (mas) orbit of the centre of light. We fit **0.16 mas** at the TESS period. The example fits the Gaia positions poorly even with distance, orientation and motion free. There is an unresolved conflict. The smaller orbit explains very little of an earlier Hipparcos–Gaia proper-motion anomaly.
+**Suggestive.** At the catalogue distance, Lv’s illustrative pair predicts a 1.75 milliarcsecond (mas) orbit of the centre of light. We fit **0.16 mas** at the TESS period. The example fits the Gaia positions poorly even with distance, orientation and motion free. The older Hipparcos–Gaia motion is still puzzling, but most of the discrepancy disappears when we refit the same observing window with Gaia’s newer reductions.
 
-**Why Webb users care.** Lv’s model offsets are 1.6% at 1–5 μm and 2.5% at 5–28 μm. In an illustrative colour calculation, near twins (mass ratio 0.93–0.98) shrink both offsets to roughly 0.3% or less. An unequal pair with a brighter-than-expected cooler star can raise them to about 1.8% and 2.8%. The reviewers’ MAST inventory lists MIRI/IFU programmes 1050 and 1523 for this target, with no NIRCam counterpart in the reviewed inventory. Neither scenario supplies a Webb correction. That requires a new atmosphere fit.
+**Why Webb users care.** If two stars have nearly the same temperature, treating them as one changes little about the predicted colour of their light. A much cooler companion could add infrared light that the optical measurements barely reveal. We tested both possibilities against the actual Hubble standard spectrum. The change from single to double is below 0.2% for the near twins we tried and roughly 1–2% for the unequal examples. **These are model differences. They do not measure a Webb calibration error.**
 
 **How much light could star B supply?** At the published mass ratio and four solar masses the optical ranges are **41–49%** for one orbit and **38–52%** with a short alias and drift. Allow the timing fits and their block deletions to vary together (mass ratio 0.62–1.03) and the ranges widen to **34.3–54.3%** and **31.2–57.0%**. The example’s 31–33% share cannot be evaluated separately from its specific mass ratio. Priority remains unresolved.
 
@@ -22,7 +22,7 @@ One of the stars used to check the James Webb Space Telescope’s brightness mea
 | Unresolved orbit | [Gaia DR4](https://gea.esac.esa.int/archive/) main 41.715 ± 0.049 d, 0.168 ± 0.026 mas. Alternative 380.47 ± 3.54 d, 0.202 ± 0.056 mas | TESS elements fixed before opening Gaia positions. Fits of 0.162 and 0.157 mas. The catalogue and our fit share Gaia photons |
 | Component light | Lv et al. example, bolometric luminosity ratio 0.42 | Our projection through Gaia G gives B a 0.322 share versus 0.450 of the mass. The discrepancy is too large for the observed motion in the tested models |
 | Earlier constraints | McAlister et al. (1987) speckle non-detection at ≈38 mas, [Gaia DR3](https://gea.esac.esa.int/archive/) DSC binary probability 0.99999744 and MSC fit 7,600/7,599 K, discussed by Lv et al. | The expected separation fits below that resolution. Similar fitted temperatures make twins worth testing but do not resolve the stars. |
-| Older motion | [Kervella et al.](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/657/A7), 5.15σ Hipparcos–Gaia anomaly, ≈0.285 mas/yr | A 37-crossing EDR3-window approximation gives 0.006–0.009 mas/yr from the small orbit versus ≈0.24 for the illustrative 1.75 mas orbit. |
+| Older motion | [Kervella et al.](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/657/A7), 5.15σ Hipparcos–Gaia anomaly, ≈0.285 mas/yr. Lv et al. predicted 0.357 (+0.090/−0.098) mas/yr | A 37-crossing EDR3-window approximation gives 0.006–0.009 mas/yr from the small orbit versus ≈0.24 for the illustrative 1.75 mas orbit. |
 
 ### Physical scale
 
@@ -62,9 +62,25 @@ Adding scan-angle harmonics and field offsets as well gives a **1.19 mas** first
 
 **Check the spectra.** The 50 Gaia velocities favour a weak signal opposite star A’s velocity (−1.75 ± 0.32 km/s). Allowing a separate annual term gives −1.94 ± 0.75 km/s. A free annual wave alone fits nearly as well. Different lines weight the stars differently. **Inconclusive** for individual velocities, masses or a third body.
 
+### What happens to the infrared prediction?
+
+We used the [Hubble STIS spectrum and CALSPEC model](https://www.stsci.edu/hst/instrumentation/reference-data-for-calibration-and-tools/astronomical-catalogs/calspec) to compare single and double stars. For this retrospective test we refitted temperature and normalization to the same 26 optical bands in each case. The table shows the extra infrared flux predicted **relative to the similarly refitted single star**. Only the optical light entered the fits.
+
+| Assumed mass ratio, G light share | Optical RMS | Extra at 1–5 μm | Extra at 5–28 μm |
+|---|---:|---:|---:|
+| Single, 8,604 K | 0.43% | Reference | Reference |
+| 0.818, 32.2% · light split challenged by Gaia | 0.75% | 1.08% | 1.66% |
+| 0.818, 42% · cooler but brighter than in the example | 0.88% | 1.01% | 1.48% |
+| 0.93, 44% · near twins | 0.36% | 0.10% | 0.15% |
+| 0.98, 49% · near twins | 0.42% | 0.01% | 0.01% |
+
+Keeping the original 9,010/7,690 K pair and the CALSPEC temperature instead gives +1.84% and +2.73%, close to Lv’s +1.62% and +2.53%. The choice of temperature scale matters. The refitted models miss the unused 0.25–0.35 μm data by 4.9–10.0% RMS. Composition, rotation, reddening and gravity are not jointly determined. The table illustrates sensitivity and cannot select an atmosphere for calibration.
+
+[Webb programme 1050](https://www.stsci.edu/jwst/phase2-public/1050.pdf) observed HD 158485 with MIRI. [Programme 1523](https://www.stsci.edu/jwst/phase2-public/1523.pdf) lists the same star as HR 6514 for a crossed-dichroic external flat. We have not used Webb itself to set the model scale.
+
 ## What would overturn this
 
-**Earlier motion is the clearest objection.** The small-orbit prediction falls about five quoted errors short of Kervella’s anomaly. The larger orbit gets closer in size but misses its direction. DR4 minus [Brandt’s long-baseline HGCA motion](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/254/42) is −0.076 east and +0.034 north mas/yr, smaller than the EDR3 difference. The catalogues share observations. A wider third body or bright-star EDR3 calibration could contribute. Neither explanation is established.
+**Earlier motion is the clearest objection.** The small orbit falls about five quoted errors short of Kervella’s anomaly. The larger one gets closer in size but misses its direction. Against [Brandt’s long-baseline HGCA motion](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/254/42), the EDR3 catalogue differs by 0.263 mas/yr. Refit only the 37 DR4 crossings in the EDR3 window and the difference shrinks to **0.074 mas/yr** (0.029–0.120 leaving out one semester at a time). Changing the time span alone does not explain this. We cannot reconstruct EDR3’s exact calibration, scan selection or weights. The measurements overlap, so this comparison cannot prove a systematic error or exclude an additional companion.
 
 A resolved contrast near the example’s 0.81 magnitude in G, together with a dynamical mass ratio near 0.82, would require an unmodelled cancellation or an astrometric error. A ratio close to unity could preserve ordinary stellar scaling. The timing ratio varies from 0.62 to 1.03 across deletions without shared curvature and 0.87 to 0.97 with it. We cannot tell which star is brighter from a light-centre orbit alone. A resolved orbit and multi-band contrasts would decide how much of the predicted infrared difference survives.
 
