@@ -132,6 +132,48 @@ def compare(q, c, key="reported", reps=4096):
     return out
 
 
+def equal_power(a, q, c, field="flux"):
+    """Retrospective equal-rms rival with free phase and harmonic mix in each band."""
+    from scipy.optimize import brentq
+
+    # Fit the paired epochs independently, allowing each detector its own
+    # wavelength trend and residual scatter. Hold those scales fixed in the null.
+    refs = []
+    for key in ("file", "file_red"):
+        s = a[a.file.isin(q[key])].reset_index(drop=True)
+        assert len(s) == len(q)
+        g, b, *_ = stats_spx(s, field)
+        g, b = g.sum(axis=0), b.sum(axis=0)
+        ss, nd = 0., -4
+        for _, r in s.groupby("block"):
+            x = np.c_[np.ones(len(r)), r.wl - r.wl.mean()] / r.sigma.to_numpy()[:, None]
+            z = (r[field] / r.sigma).to_numpy()
+            ss += np.linalg.norm(z - x @ np.linalg.pinv(x) @ z)**2
+            nd += len(r) - np.linalg.matrix_rank(x)
+        var = max(1, (ss - b @ np.linalg.solve(g, b)) / nd)
+        refs.append((g/var, b/var))
+    (blue, b), (red, r) = refs
+    # Intrinsic two-harmonic rms is ||coefficients||/sqrt(2). The
+    # Lagrange multiplier adds opposite diagonal penalties to the bands.
+    # Positive definite penalized matrices certify a global minimum.
+    def solve(lam):
+        return (np.linalg.solve(blue + lam*np.eye(4), b),
+                np.linalg.solve(red - lam*np.eye(4), r))
+
+    def mismatch(lam):
+        u, v = solve(lam)
+        return u @ u - v @ v
+
+    bound = 1 - 1e-9
+    lam = brentq(mismatch, -bound*np.linalg.eigvalsh(blue)[0],
+                 bound*np.linalg.eigvalsh(red)[0], xtol=1e-16)
+    x, y = solve(0)
+    u, v = solve(lam)
+    delta = (u-x)@blue@(u-x) + (v-y)@red@(v-y)
+    assert np.isclose(u@u, v@v)
+    return np.r_[delta, np.linalg.norm([x, y, u], axis=1)/np.linalg.norm(c)]
+
+
 def summarize(a, coef):
     print(pd.crosstab(a.det, a.window))
     print(a.groupby("det")[["flux", "bright", "raw", "wide", "ctrl2", "ctrl3"]].median().round(2))

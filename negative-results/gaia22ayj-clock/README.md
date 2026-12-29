@@ -74,9 +74,9 @@ The independent optical template gave 0.54 ± 0.12 in reserved W1 observations, 
 
 ### What could overturn this
 
-**Neighbour contamination.** Allowing its width and shifts changes the contrast from 1.23 to 1.09. Widening four PSFs gives 1.30. Equal injected pulses leak −0.009 optical units through displaced PSFs. The WISE reserved stack peaks near the target but the full stack has a larger residual near the neighbour. A scan-dependent bias remains plausible.
+**Neighbour contamination.** Allowing its width and shifts changes the contrast from 1.23 to 1.09. Widening four PSFs gives 1.30. Freeing the target position gives 1.58. Equal injected pulses leak −0.009 optical units through displaced PSFs. The WISE reserved stack peaks near the target but the full stack has a larger residual near the neighbour. A scan-dependent bias remains plausible.
 
-**Color versus phase.** Equal total variability with a wavelength-dependent delay could mimic a projected difference. Rapid simultaneous photometry resolving the neighbor from 0.9 to 4 µm could separate a delay from fading pulse amplitude. If it finds equal in-phase pulses, our interpretation fails. Strong polarization makes cyclotron emission plausible. Identifying it requires phase-resolved spectroscopy or polarimetry.
+**Could equally strong flashes simply arrive at different times?** We let the timing and relative strengths of both peaks vary independently in each band. The best equal-strength fit cost an extra 17.9 in χ² on the same 57 pairs. This falls to 7.5 when we let the fitted position move and to 3.0 after also omitting the most influential window. A simple delay is disfavored, but this retrospective check covers only the first two harmonics, and the bright neighbor still matters. Rapid simultaneous photometry resolving the neighbor from 0.9 to 4 µm could separate a delay from fading pulse amplitude. If it finds equal in-phase pulses, our interpretation fails. Strong polarization makes cyclotron emission plausible. Identifying it requires phase-resolved spectroscopy or polarimetry.
 
 [Reproduce the results](REPRODUCE.md) · [Decision history and failed checks](JOURNAL.md)
 

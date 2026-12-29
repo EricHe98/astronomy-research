@@ -10,7 +10,7 @@ from model import HERE, Fit
 from pulses import FORECAST, score, stats
 from reserve import gain
 from scipy.signal import lombscargle
-from spectral import compare, pairs, prepare, stats_spx
+from spectral import equal_power, compare, pairs, prepare, stats_spx
 from transfer import injection, optical, transfer
 
 
@@ -178,6 +178,18 @@ def check(data, extra=False):
         )
         if i == 1:
             physical(r["blue"],unit)
+            # Equal pulse power with no optical shape or phase constraint.
+            for field, expected, minimum in [
+                ("flux", [17.874, 1.710, .589, 1.111], 8.593),
+                ("mobile", [7.475, 2.450, .870, 1.408], 2.987),
+            ]:
+                fit = equal_power(a, q, c[0], field)
+                deletes = [equal_power(a, q[q.window != w], c[0], field)[0]
+                           for w, block in q.groupby("window") if len(block) > 2]
+                assert len(deletes) == 4
+                np.testing.assert_allclose(fit, expected, atol=.001)
+                np.testing.assert_allclose(min(deletes), minimum, atol=.001)
+                print("Equal rms", field, fit.round(3), "deletions", np.round(deletes, 3))
             print("Pair scales by window",np.round(r["visits"],4))
             print("Paired control, nuisance and injected scales", {
                k:round(float(r[k]),4) for k in ["ctrl2","ctrl3","flex","wide","mobile",
