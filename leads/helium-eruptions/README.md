@@ -1,6 +1,6 @@
 # KL Dra · Suggestive wave growth and a chance to measure stage-A superhumps
 
-A white dwarf pulls helium from a companion into a disk. During two eruptions, the disk’s regular pulse grew from about 2–3% to 5% of the extra light. That could mean the disk was changing shape. But the pulse is much easier to see once the disk brightens, and a third eruption showed no such growth.
+A white dwarf pulls helium from a companion into a disk. In two eruptions, 200-second images suggest that a regular pulse grew from about 2–3% to 5% of the extra light. Faster measurements of one rise put the early value closer to 4%. That could mean the disk was changing shape. But the pulse is much easier to see once the disk brightens, and a third eruption showed no such growth.
 
 **The observations do not establish a delay.** In both reserved eruptions, adding a wave of constant strength (about 2 electrons/s, roughly 40–60% of the quiet light depending on the assumed brightness) made it visible before the rise in 256 of 256 trials. Adding a wave that followed the disk’s excess light at a constant 5.3% gave **0 of 256** in each. The first experiment tests a large fixed signal. It cannot date the birth of the wave.
 
@@ -39,6 +39,8 @@ Moving the time origin 3.6 hours later raises the first scores to 23.8 and 19.8.
 Four nearby frequency bands and off-target pixels all score below 8 on the two reserved late windows. ZTF caught brighter light in all three events, but its last nearby sector 83 point was at +6.86 h, before the plateau. This analysis has no ATLAS data. A galaxy 5.7″ away is unresolved in TESS. TESS reductions share photons.
 
 **The strongest objection is that a brighter disk makes the same fractional wave easier to detect.** In a retrospective fit allowing amplitude to follow the changing excess light, the wave rises from 2.1 ± 1.2% to 5.4 ± 0.6% and from 3.1 ± 1.7% to 5.4 ± 0.8%. For sector 85 it falls from 3.7 ± 0.6% to 3.0 ± 0.8%. Allowing the frequency to move also narrows the first contrast. Neither a fixed physical onset nor a common growth rate follows. Injecting the same 5.3% fractional signal into the first 18 hours gives 174/256 and 176/256 recoveries. Sector 81 has only 200 s full frames, sector 85 has 120 s pixels, and even the 20 s sector 83 pixels miss the downlink gap. Continuous, spatially resolved fast photometry is needed to measure stage A.
+
+**What did the fastest images catch?** We went back to TESS’s public 20-second light curve for sector 83. The wave measured 4.3 ± 1.5% over the first 18 hours and 5.6 ± 0.4% over the next 18. Split at the downlink and the early average hides an important difference. Before the gap we find 1.1 ± 1.5%, and from the first data after it through hour 18 we find 5.8 ± 1.4%. The missing five hours could hide growth or a change in the light used to measure it. These are the same eruption and telescope, with finer sampling.
 
 [Selection, controls and failed checks](JOURNAL.md) · [Reproduce](REPRODUCE.md) · [All timing tests](measurements.csv) · [Every rise](rises.csv)
 

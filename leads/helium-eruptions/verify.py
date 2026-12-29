@@ -5,12 +5,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
-from assess import HERE, results, morphology, save, maps
+from assess import fast_check, HERE, results, morphology, save, maps
 
 
 def rebuild():
     from fetch import C
-    if not all(any(C.glob(name+"_*.fits")) for name in ("kl","in","zt")):
+    if not (C/"kl-fast-83.fits").exists() or not all(any(C.glob(name+"_*.fits")) for name in ("kl","in","zt")):
         raise SystemExit("No complete raw cache. Run python3 fetch.py before --rebuild, or omit --rebuild for offline verification.")
     # Compare every new product with the committed reference before using it.
     # Neither a successful rebuild nor a failed comparison changes the references.
@@ -67,6 +67,14 @@ def run():
     assert len(early)==230
     j = np.diff(early).argmax()
     np.testing.assert_allclose(early[j:j+2],[7.58,12.85],atol=.005)
+    e = log.query("event == 'kl83_35777'").iloc[0]
+    shape, gap, pieces = fast_check(data.query("event == @e.event and kind == 'fast'"), e)
+    np.testing.assert_allclose([shape[k] for k in ("risepct", "riseerr", "peakpct", "peakerr")],
+                               [4.277, 1.502, 5.637, .427], atol=.003)
+    np.testing.assert_allclose(gap, [7.618, 12.773], atol=.001)
+    np.testing.assert_allclose(pieces, [[1359, 1.092, 1.450], [935, 5.773, 1.360],
+                                       [3197, 5.637, .457]], atol=.003)
+    print("S83 fast SAP before gap, after gap, plateau (N, %, block error)", pieces.round(3))
     assert (v.superhump > 80).all() and (v.orbit < 4).all()
     assert (v[["shift-0.15", "shift0.15"]].min(axis=1) > 55).all()
     assert (v[["side", "off-10", "off-5", "off5", "off10"]].max(axis=1) < 8).all()

@@ -8,6 +8,18 @@ from scipy.ndimage import median_filter
 import hashlib
 
 
+def fast_sap():
+    # Retrospective comparison. Do not fold the fast series into rise selection.
+    with fits.open(C / "kl-fast-83.fits") as h:
+        hdr, z = h[1].header, h[1].data
+        assert h[0].header["TICID"] == 1884076062 and h[0].header["SECTOR"] == 83
+        assert hdr["BJDREFI"] == 2457000 and hdr["TIMESYS"] == "TDB"
+        assert abs(hdr["TIMEDEL"]*86400 - 20) < .01
+        keep = (z["QUALITY"] == 0) & np.isfinite(z["TIME"]) & np.isfinite(z["SAP_FLUX"])
+        return pd.DataFrame(dict(t=z["TIME"][keep].astype(float),
+                                 y=z["SAP_FLUX"][keep].astype(float), core=np.nan, side=np.nan))
+
+
 def save(dest):
     rises_log = []
     series = []
@@ -52,6 +64,8 @@ def save(dest):
                     windows = [("ffi", d), ("sap", sap(name, n, n + 1))]
                     if name == "kl" and n == 85:
                         windows.append(("corner", reduce(file, omit_corner=True)))
+                    if name == "kl" and n == 83:
+                        windows.append(("fast", fast_sap()))
                     for kind, q in windows:
                         if q is None:
                             continue
@@ -256,6 +270,33 @@ def shape_check(d, e):
             fit(b >= 0, w) for w in np.arange(f - 1.5, f + 1.51, 0.1)
         )
     return ans
+
+
+def fast_check(d, e):
+    """Compare contiguous pieces of the rise without smoothing across the downlink."""
+    x, y = d.t.to_numpy() - e.time, d.y.to_numpy()
+    base = np.median(y[(x >= -2.3) & (x < -1.5)])
+    dt = np.median(np.diff(x))
+    f = freq(e["name"])
+    first = x[(x >= 0) & (x < .75)]
+    gap = first[np.argmax(np.diff(first)) : np.argmax(np.diff(first)) + 2]
+    split = gap.mean()
+    rows = []
+    for low, high in [(0, split), (split, .75), (.75, 1.5)]:
+        j = (x >= low) & (x < high)
+        t, flux = x[j], y[j]
+        env = median_filter(flux, size=2*int(.04/dt)+1) - base
+        a = 2*np.pi*f*t
+        scale = env*np.sinc(dt*f)
+        design = np.c_[np.vander(t-t.mean(), 4), scale*np.cos(a), scale*np.sin(a)]
+        b = np.floor((t-t.min())*24)
+
+        def fit(q):
+            return 100*np.linalg.norm(np.linalg.lstsq(design[q], flux[q], rcond=None)[0][-2:])
+
+        jk = [fit(b != k) for k in np.unique(b)]
+        rows.append([len(t), fit(b >= 0), np.std(jk)*np.sqrt(len(jk)-1)])
+    return shape_check(d, e), gap*24, np.array(rows)
 
 
 def results(dest=HERE):

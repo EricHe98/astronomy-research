@@ -1,5 +1,5 @@
 from pathlib import Path
-import io, zipfile, requests
+import hashlib, io, zipfile, requests
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 
@@ -118,6 +118,23 @@ def spoc(job):
                 raise RuntimeError(f"SPOC lookup or download failed for {k} sector {n}") from e
 
 
+def fast83():
+    # Versioned SPOC light curve. The custom TESSCut products still use array digests.
+    path = C / "kl-fast-83.fits"
+    url = ("https://stpubdata.s3.amazonaws.com/tess/public/tid/s0083/0000/0018/8407/6062/"
+           "tess2024249191853-s0083-0000001884076062-0280-a_fast-lc.fits")
+    if path.exists():
+        data = path.read_bytes()
+    else:
+        response = requests.get(url, timeout=100)
+        response.raise_for_status()
+        data = response.content
+    if hashlib.sha256(data).hexdigest() != "0f36370806c83acde3d677a14a7de9185ba765433bea91548757888f950b98e2":
+        raise ValueError("Changed S83 KL Dra fast light curve")
+    if not path.exists():
+        path.write_bytes(data)
+
+
 def high(names, start=27, end=1000):
     jobs = [
         (k, n) for k in names for n in coverage((k, targets[k])) if start <= n < end
@@ -157,6 +174,7 @@ if __name__ == "__main__":
     download(["kl"])
     download(["in", "zt"], 56)
     high(["kl"])
+    fast83()
     high(["in", "zt"], 56)
     for n in ["kl", "in", "zt"]:
         ground(n)
