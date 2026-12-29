@@ -13,7 +13,7 @@ say what kind of dust could make it. The light curves then bring in the
 independent sixteen years of WISE, and the last row keeps the two checks
 that could embarrass the spectrum result on the same page: the
 simultaneous dichroic pairs, which don't care about epoch or scale, and
-the 3.3 um PAH index against its control scatter. Stars Test C excluded
+the matched stars in the oldest sample. Stars Test C excluded
 from the headline appear as open grey crosses in the age panel instead
 of disappearing.
 """
@@ -39,13 +39,13 @@ HERE = Path(__file__).resolve().parent
 GROUPS = {
     "young": dict(label="Young full disks (<10 Myr)", short="Young\n<10 Myr",
                   color="#0072B2", marker="o", linestyle="-"),
-    "old_10_25": dict(label="Old, figure-recovered 10–25 Myr", short="Old\n10–25 Myr",
+    "old_10_25": dict(label="Candidates 10–25 Myr", short="Old\n10–25 Myr",
                       color="#E69F00", marker="s", linestyle="-"),
-    "old_25plus": dict(label="Old, figure-recovered >25 Myr", short="Old\n>25 Myr",
+    "old_25plus": dict(label="Candidates >25 Myr", short="Old\n>25 Myr",
                        color="#D55E00", marker="^", linestyle="-"),
-    "confirmed": dict(label="Confirmed systems", short="Confirmed",
+    "confirmed": dict(label="Accretor sightlines", short="Confirmed",
                       color="#009E73", marker="*", linestyle="--"),
-    "diskless": dict(label="Diskless controls", short="Diskless",
+    "diskless": dict(label="Comparison stars", short="Diskless",
                      color="#666666", marker="o", linestyle="-"),
 }
 HEADLINE = ("young", "old_10_25", "old_25plus")
@@ -121,7 +121,7 @@ def age_panel(fig, ax, results, evidence):
     control = evidence["controls"]["f46"]
     median, sigma = control["median"] or 0.0, control["robust_sigma"] or 0.05
     ax.axhspan(median - 3 * sigma, median + 3 * sigma, color="0.65", alpha=0.30,
-               linewidth=0, label="Diskless median ±3σ")
+               linewidth=0, label="Control median ±3σ")
     ax.axhline(median, color="0.35", lw=0.9)
     for age in (10, 25):
         ax.axvline(age, color="0.75", lw=0.9, linestyle=":")
@@ -176,7 +176,7 @@ def age_panel(fig, ax, results, evidence):
 
 
 def rim_panel(ax, results):
-    _panel(ax, "c", "Rim temperature where the excess is detected")
+    _panel(ax, "c", "Blackbody temperature for detected excesses")
     names = (*HEADLINE, "confirmed")
     for x, name in enumerate(names):
         d = _stars(results, name)
@@ -297,7 +297,7 @@ def lightcurve_panel(ax, results, epochs):
 
 
 def pair_panel(ax, results):
-    _panel(ax, "e", "Simultaneous dichroic pairs agree with the spectra?")
+    _panel(ax, "e", "Simultaneous colours in each exposure")
     pairs = ["pair_D1D4", "pair_D2D5", "pair_D3D6"]
     control = results[results.analysis_group == "diskless"]
     for x, pair in enumerate(pairs):
@@ -331,37 +331,33 @@ def pair_panel(ax, results):
     ax.legend(fontsize=8.5, frameon=False, loc="upper left")
 
 
-def pah_panel(ax, results, evidence):
-    _panel(ax, "f", "3.3 µm PAH index")
-    control = evidence["controls"]["pah"]
-    median, sigma = control["median"] or 0.0, control["robust_sigma"] or 0.05
-    ax.axhspan(median - sigma, median + sigma, color="0.65", alpha=0.30, linewidth=0)
-    ax.axhline(median + 3 * sigma, color="0.35", lw=1.0, linestyle="--")
-    ax.text(4.42, median + 3 * sigma, "  control +3σ", fontsize=8.5, color="0.3",
-            va="bottom", ha="right")
-    names = (*HEADLINE, "confirmed", "diskless")
-    for x, name in enumerate(names):
-        d = _finite(_stars(results, name), "pah")
-        style = GROUPS[name]
-        if not len(d):
-            continue
-        ax.scatter(x + _jitter(d.id, 0.36), d.pah, marker=style["marker"],
-                   s=72 if name == "confirmed" else 42, color=style["color"],
-                   edgecolor="0.25", linewidth=0.4, alpha=0.88, zorder=3)
-        q = d.pah.quantile([0.25, 0.5, 0.75])
-        ax.plot([x - 0.28, x + 0.28], [q[0.5]] * 2, color="0.15", lw=2.4, zorder=4)
-        ax.plot([x, x], [q[0.25], q[0.75]], color="0.15", lw=1.2, zorder=4)
-        stack = evidence.get("groups", {}).get(name, {}).get("pah_stack", {})
-        if stack.get("pah_stack") is not None:
-            err = stack.get("pah_stack_bootstrap_sigma") or 0
-            ax.errorbar([x + 0.34], [stack["pah_stack"]], yerr=[err], fmt="D", ms=6,
-                        color="0.1", ecolor="0.1", capsize=3, zorder=5)
-    ax.set_xticks(range(len(names)), [GROUPS[n]["short"] for n in names])
-    ax.set_xlim(-0.55, len(names) - 0.3)
-    ax.set_ylabel("PAH index (feature / continuum − 1)")
-    ax.legend(handles=[Line2D([], [], marker="D", color="0.1", linestyle="none",
-                              label="Group stack ± bootstrap")],
-              fontsize=8.5, frameon=False, loc="upper right")
+def control_panel(ax, results, evidence):
+    """One dot per complete same-cluster pair. No bin-level pseudo-replication."""
+    _panel(ax, "f", "Older than 25 Myr  ·  matched stars")
+    good = results[~results.severely_blended]
+    z = good[good.analysis_group == "old_25plus"].merge(
+        good[good.group == "diskless"], left_on="id", right_on="matched_to",
+        suffixes=("", "_ref"), validate="one_to_one")
+    cut = evidence["controls"]["f46"]["threshold_median_plus_3sigma"]
+    ax.axvline(cut, ls=":", lw=1, color=".25")
+    ax.axhline(cut, ls=":", lw=1, color=".25")
+    ax.plot([-.29, .65], [-.29, .65], color=".45", lw=1, ls="--", label="Equal excess")
+    for pleiades, color, marker, label in [(False, "#0072B2", "o", "Other clusters"),
+                                           (True, "#D55E00", "^", "Pleiades")]:
+        d = z[z.cluster.eq("Melotte_22") == pleiades]
+        ax.errorbar(d.f46_ref, d.f46, xerr=d.f46_err_control_ref,
+                    yerr=d.f46_err_control, color=color, ecolor=color, fmt=marker,
+                    markersize=5, elinewidth=.75, alpha=.72, label=label)
+    stats = evidence["retrospective"]["pairs"][1]
+    ax.text(.015, .965, f"{stats['n']} pairs in {stats['clusters']} clusters\n"
+            f"Above the cut on one side only\n"
+            f"{stats['candidate_only']} candidates, {stats['control_only']} control",
+            transform=ax.transAxes, va="top", fontsize=9)
+    ax.legend(loc="upper right", frameon=True, framealpha=.97, edgecolor="none", fontsize=8)
+    ax.set_xlim(-.29, .65)
+    ax.set_ylim(-.29, .65)
+    ax.set_xlabel("Comparison star · 4.6 µm fractional excess")
+    ax.set_ylabel("Candidate · 4.6 µm fractional excess")
 
 
 def main(data_dir=None, output=None):
@@ -388,7 +384,7 @@ def main(data_dir=None, output=None):
     rim_panel(axes[1, 0], results)
     lightcurve_panel(axes[1, 1], results, epochs)
     pair_panel(axes[2, 0], results)
-    pah_panel(axes[2, 1], results, evidence)
+    control_panel(axes[2, 1], results, evidence)
     fig.tight_layout(h_pad=2.2, w_pad=2.4)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=200)

@@ -24461,5 +24461,211 @@
    "n_exp_ok": 339,
    "exclusion_reason": ""
   }
- ]
+ ],
+ "retrospective": {
+  "hold_cluster": {
+   "control_threshold": 0.18326096364075423,
+   "old_max": 0.5054402275434324,
+   "old_median": -0.010030323850051648,
+   "detections": 11,
+   "brightest_ids": [
+    "g5524170104143518336"
+   ],
+   "n_above_half": 1,
+   "pairs": {
+    "n": 27,
+    "clusters": 7,
+    "original_shared_templates": 23,
+    "candidate_only": 6,
+    "control_only": 1,
+    "discordant_p": 0.125,
+    "median_difference": 0.052770790426829695,
+    "delete_cluster_sigma": 0.052745911288088705,
+    "delta_mass_max": 0.24999994040000006
+   }
+  },
+  "max_f46_over25": 0.46658087633356193,
+  "confirmed_without_doubles": {
+   "n": 17,
+   "detections": 15,
+   "median": 1.4016111188414764
+  },
+  "class_ii": [
+   {
+    "n": 17,
+    "detections": 17,
+    "median": 1.1777201176530372
+   },
+   {
+    "n": 1,
+    "detections": 0,
+    "median": -0.046829653971514784
+   }
+  ],
+  "clean_young_cii": 70,
+  "clean_control_by_age": [
+   {
+    "n": 85,
+    "detections": 9,
+    "median": 0.017132840930231263
+   },
+   {
+    "n": 46,
+    "detections": 2,
+    "median": -0.020752422036433765
+   }
+  ],
+  "ic348": {
+   "n": 10,
+   "detections": 7,
+   "median": 0.18974502556690725
+  },
+  "pairs": [
+   {
+    "n": 9,
+    "clusters": 4,
+    "original_shared_templates": 8,
+    "candidate_only": 6,
+    "control_only": 0,
+    "discordant_p": 0.03125,
+    "median_difference": 1.4789721996041365,
+    "delete_cluster_sigma": 1.777081962055227,
+    "delta_mass_max": 0.06674742699999991
+   },
+   {
+    "n": 27,
+    "clusters": 7,
+    "original_shared_templates": 23,
+    "candidate_only": 5,
+    "control_only": 1,
+    "discordant_p": 0.21875,
+    "median_difference": 0.05753700913486054,
+    "delete_cluster_sigma": 0.03762499731132605,
+    "delta_mass_max": 0.24999994040000006
+   }
+  ],
+  "all_long_only": {
+   "bins": [
+    {
+     "n": 33,
+     "detections": 9,
+     "median": 0.03380411017980167
+    },
+    {
+     "n": 56,
+     "detections": 12,
+     "median": 0.010347420773212795
+    }
+   ],
+   "delta_f46": 0.023456689406588876,
+   "fisher_p": 0.6082566385440864
+  },
+  "clean_long_only": {
+   "bins": [
+    {
+     "n": 10,
+     "detections": 4,
+     "median": 0.1276056071041145
+    },
+    {
+     "n": 36,
+     "detections": 8,
+     "median": 0.010347420773212795
+    }
+   ],
+   "delta_f46": 0.11725818633090171,
+   "fisher_p": 0.41569670464795394
+  },
+  "cluster": {
+   "clean": {
+    "f46": {
+     "clusters": [
+      7,
+      8
+     ],
+     "difference": 0.1944477982133269,
+     "extreme": 643,
+     "total": 6435,
+     "p": 0.09992229992229992
+    },
+    "f35": {
+     "clusters": [
+      7,
+      8
+     ],
+     "difference": 0.28374880572781147,
+     "extreme": 70,
+     "total": 6435,
+     "p": 0.010878010878010878
+    }
+   },
+   "long_only": {
+    "f46": {
+     "clusters": [
+      5,
+      8
+     ],
+     "difference": 0.11367489055941513,
+     "extreme": 622,
+     "total": 1287,
+     "p": 0.48329448329448327
+    },
+    "f35": {
+     "clusters": [
+      5,
+      8
+     ],
+     "difference": 0.11096840393723453,
+     "extreme": 300,
+     "total": 1287,
+     "p": 0.2331002331002331
+    }
+   }
+  },
+  "wise": {
+   "max_sep": 0.9281493720876629,
+   "clean_both": {
+    "bins": [
+     {
+      "n": 9,
+      "detections": 6,
+      "median": 0.8182397276046101
+     },
+     {
+      "n": 12,
+      "detections": 1,
+      "median": -0.005212716604236806
+     }
+    ],
+    "delta_f46": 0.8234524442088469,
+    "fisher_p": 0.015789473684210527
+   },
+   "clean_any_excess": {
+    "bins": [
+     {
+      "n": 12,
+      "detections": 8,
+      "median": 0.6446978241186265
+     },
+     {
+      "n": 18,
+      "detections": 3,
+      "median": -0.01005063551530383
+     }
+    ],
+    "delta_f46": 0.6547484596339304,
+    "fisher_p": 0.008614813472384686
+   },
+   "poor_profile": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     13
+    ]
+   ]
+  }
+ }
 }

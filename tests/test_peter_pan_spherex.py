@@ -107,14 +107,25 @@ class ArchiveBookkeepingTest(unittest.TestCase):
         self.assertFalse(archive.flag_mask(0))
         for bit in archive.MASK_BITS:
             self.assertTrue(archive.flag_mask(1 << bit), bit)
-        # OVERFLOW, FULLSAMPLE and SOURCE don't reject a pixel. SOURCE marks
+        self.assertTrue(archive.flag_mask((1 << 12) | (1 << 21)))
+        # OVERFLOW and SOURCE alone do not reject a pixel. SOURCE marks
         # pixels mapped to a known source, so masking it would remove the
         # stars the fit exists to measure.
-        for bit in (1, 12, 21):
+        for bit in (1, 21):
             self.assertFalse(archive.flag_mask(1 << bit), bit)
         self.assertTrue(archive.flag_mask((1 << 21) | (1 << 10)))  # SOURCE plus HOT
         self.assertEqual(list(archive.flag_mask([0, 1 << 21, 1 << 29])),
                          [False, False, True])
+
+    def test_spherex_export_preserves_bit_words_and_subday_times(self):
+        import tempfile
+        d = pd.DataFrame(dict(core_flags=[2**21, 2**21+2**12, np.nan],
+                              mjd=[60800.123456, 60800.125671, 60800.16]))
+        with tempfile.TemporaryDirectory() as folder:
+            path = archive._write_gzip(d, Path(folder) / "test.csv.gz")
+            replay = pd.read_csv(path, dtype={"core_flags":"Int64"})
+        self.assertEqual(list(replay.core_flags.iloc[:2]), [2**21, 2**21+2**12])
+        np.testing.assert_allclose(replay.mjd, d.mjd, rtol=0., atol=1.e-10)
 
     def test_propagation_applies_cos_dec_and_tolerates_missing_motion(self):
         anchor = 57388.5  # MJD of 2016.0 in this module's convention
@@ -239,6 +250,40 @@ class TierTest(unittest.TestCase):
                      comparison(0.4, n_b=2)):
             self.assertEqual(analysis.tier_for(head, 0.2, strong, strong)["tier"],
                              "Inconclusive", head)
+
+
+class ReviewTest(unittest.TestCase):
+    def test_held_cluster_never_enters_the_template(self):
+        stars = pd.DataFrame(dict(id=list("abc"), cluster=list("xxz"),
+                                  group=["old", "diskless", "diskless"],
+                                  mass=[1.]*3, bp_rp=[1.]*3))
+        flux = np.ones((3,len(analysis.CENT)))
+        _, _, info = analysis.template_shapes(stars, flux, hold_cluster=True)
+        self.assertEqual(info[0]["template_ids"], "c")
+        self.assertEqual(info[1]["template_ids"], "c")
+        self.assertEqual(info[2]["template_ids"], "b")
+
+    def test_clusters_are_the_units(self):
+        x = pd.DataFrame(dict(age=[15, 15, 20, 30, 35], cluster=list("aabcd"),
+                              value=[4, 4, 3, 1, 0]))
+        got = analysis.cluster_contrast(x, "value")
+        self.assertEqual((got["total"], got["extreme"]), (6, 2))
+        self.assertEqual(got, analysis.cluster_contrast(x.iloc[1:], "value"))
+
+    def test_pair_uses_declared_matches_and_cluster_deletions(self):
+        a = pd.DataFrame(dict(id=list("abc"), cluster=list("xxz"), mass=[1]*3,
+                              f46=[.4, .5, -.1], rim_detected=[True, True, False],
+                              template_ids=["u;w", "w", "v"]))
+        b = pd.DataFrame(dict(id=list("uvw"), cluster=list("xxz"), mass=[1]*3,
+                              f46=[0., .3, .3], rim_detected=[False, True, True],
+                              matched_to=list("abc")))
+        r = analysis.paired_control(a, b.iloc[::-1])
+        self.assertEqual([r["n"], r["clusters"], r["original_shared_templates"]], [3, 2, 1])
+        self.assertEqual([r["candidate_only"], r["control_only"]], [1, 1])
+        self.assertAlmostEqual(r["median_difference"], .2)
+        self.assertAlmostEqual(r["delete_cluster_sigma"], .35)
+        with self.assertRaises(ValueError):
+            analysis.paired_control(a, b.assign(cluster="x"))
 
 
 class PermutationTest(unittest.TestCase):

@@ -3,7 +3,7 @@
 Usage: ``python analysis.py [--data-dir DIR] [--permutations N]``
 
 The program reads the committed tables in ``data/`` -- ``sample.csv``,
-``spherex.csv.gz``, ``wise.csv.gz``, ``ben_matches.csv`` and
+``spherex.csv.gz``, ``wise.csv.gz``, ``allwise-quality.csv``, ``ben_matches.csv`` and
 ``confirmed.csv`` -- and writes ``results.csv``, ``spectra.csv``,
 ``epochs.csv`` and ``evidence.json`` back to the same directory. It
 downloads nothing. One input still has to be committed by hand: the WISE
@@ -330,7 +330,7 @@ def _match_distance(target, control):
     return float(sum(terms)), "+".join(used)
 
 
-def template_shapes(sample, flux):
+def template_shapes(sample, flux, hold_cluster=False):
     """Unscaled diskless template shape per star, with its provenance.
 
     Each shape is the median normalised spectrum of the 12 nearest
@@ -350,11 +350,12 @@ def template_shapes(sample, flux):
     shapes = np.full_like(flux, np.nan)
     bin_counts = np.zeros_like(flux)
     infos = []
+    cluster = sample.cluster.fillna("").to_numpy() if hold_cluster else None
     for i in range(len(sample)):
         target = sample.iloc[i]
         ranked = []
         for j in controls:
-            if j == i:
+            if j == i or (hold_cluster and cluster[i] and cluster[i] == cluster[j]):
                 continue
             d, used = _match_distance(target, sample.iloc[j])
             if np.isfinite(d):
@@ -1634,6 +1635,125 @@ def spectra_table(results, state):
     return pd.DataFrame(rows)
 
 
+def cluster_contrast(frame, key):
+    """Exact two-sided sensitivity with one median per cluster.
+
+    This changes the estimand and omits mass stratification. The resulting
+    reference distribution assumes exchangeable cluster age labels.
+    """
+    from itertools import combinations
+    tab = frame.groupby("cluster").agg(age=("age", "median"), y=(key, "median"))
+    if frame.groupby("cluster").age.nunique().max() != 1:
+        raise ValueError("Inconsistent cluster ages")
+    x, young = tab.y.to_numpy(), tab.age.to_numpy() <= 25
+    if not np.isfinite(x).all() or not 0 < young.sum() < len(x):
+        raise ValueError("Cluster contrast needs two complete groups")
+    observed = np.median(x[young]) - np.median(x[~young])
+    perm = np.asarray(list(combinations(range(len(x)), young.sum())))
+    mask = np.ones((len(perm), len(x)), bool)
+    mask[np.arange(len(perm))[:, None], perm] = False
+    rival = np.median(x[perm], axis=1) - np.median(x[np.where(mask)[1]].reshape(len(perm), -1), axis=1)
+    hits = int(np.sum(abs(rival) >= abs(observed)-1.e-12))
+    return dict(clusters=[int(young.sum()), int((~young).sum())], difference=observed,
+                extreme=hits, total=len(perm), p=hits/len(perm))
+
+
+def paired_control(stars, controls):
+    """Keep the assigned pair intact, including when omitting a cluster."""
+    from scipy.stats import binomtest
+    z = stars.merge(controls, left_on="id", right_on="matched_to",
+                    validate="one_to_one", suffixes=("", "_control"))
+    if (z.cluster != z.cluster_control).any():
+        raise ValueError("Paired controls must belong to the same cluster")
+    diff = z.f46 - z.f46_control
+    shared = sum(c in tpl.split(";") for c, tpl in zip(z.id_control, z.template_ids))
+    only = (z.rim_detected & ~z.rim_detected_control).sum()
+    reverse = (~z.rim_detected & z.rim_detected_control).sum()
+    jk = np.array([diff[z.cluster != c].median() for c in z.cluster.unique()])
+    return dict(n=len(z), clusters=len(jk), original_shared_templates=shared,
+                candidate_only=int(only), control_only=int(reverse),
+                discordant_p=binomtest(only, only+reverse).pvalue if only+reverse else 1.,
+                median_difference=diff.median(),
+                delete_cluster_sigma=np.std(jk) * np.sqrt(len(jk)-1) if len(jk)>1 else None,
+                delta_mass_max=(z.mass-z.mass_control).abs().max())
+
+
+def transfer_templates(results, flux):
+    """Exclude the entire target cluster from its reference spectrum."""
+    shape, _, _ = template_shapes(results, flux, hold_cluster=True)
+    model = np.array([scale_template(f, s)[0] for f, s in zip(flux, shape)])
+    other = results.copy()
+    other["f46"] = band_excess(flux, model, *BANDS["f46"])
+    control = other.group == "diskless"
+    ref = other.loc[control, "f46"].to_numpy()
+    threshold = np.nanmedian(ref) + 3 * robust_sigma(ref)
+    if not np.isfinite(other.loc[control | other.group.eq("old"), "f46"]).all():
+        raise ValueError("Missing cross-cluster reference")
+    other["rim_detected"] = other.f46 > threshold
+    cohort = other[other.analysis_group == "old_25plus"]
+    pairs = paired_control(cohort[~cohort.severely_blended],
+                           other[control & ~other.severely_blended])
+    return dict(control_threshold=threshold, old_max=cohort.f46.max(),
+                old_median=cohort.f46.median(), detections=int(cohort.rim_detected.sum()),
+                brightest_ids=cohort.loc[cohort.f46 >= .5, "id"].tolist(),
+                n_above_half=int((cohort.f46 >= .5).sum()), pairs=pairs)
+
+
+def selection_review(results, data, flux):
+    """Retrospective selection, matched controls and WISE fit-quality stress tests."""
+    from scipy.stats import fisher_exact
+    old = results[results.analysis_group.isin(["old_10_25", "old_25plus"])].copy()
+    clean = old[~old.severely_blended]
+    controls = results[(results.group == "diskless") & ~results.severely_blended]
+
+    def split(d):
+        return d[d.age <= 25], d[d.age > 25]
+
+    def counts(d):
+        return dict(n=len(d), detections=int(d.rim_detected.sum()), median=d.f46.median())
+
+    def summary(d):
+        a, b = split(d)
+        table = [[g.rim_detected.sum(), (~g.rim_detected).sum()] for g in (a, b)]
+        return dict(bins=[counts(a), counts(b)], delta_f46=a.f46.median()-b.f46.median(),
+                    fisher_p=float(fisher_exact(table).pvalue))
+
+    def long_only(d):
+        return d[(d.exW3 | d.exW4) & ~d.CII]
+
+    # WISE profile quality is a separate catalogue check, independent of the
+    # SPHEREx fit. It still uses the WISE observations that selected the stars.
+    catalog = pd.read_csv(data / "allwise-quality.csv", dtype=dict(cc_flags=str, id=str))
+    if set(catalog.id) != set(old.id):
+        raise ValueError("Incomplete AllWISE crossmatch")
+    q = old.merge(catalog, on="id", suffixes=("", "_wise"), validate="one_to_many")
+    q["sep"] = 3600 * np.hypot((q.ra-q.ra_wise)*np.cos(np.deg2rad(q.dec)), q.dec-q.dec_wise)
+    q = q.sort_values(["sep", "designation"]).drop_duplicates("id")
+    if q.sep.max() >= 1 or q.designation.duplicated().any():
+        raise ValueError("Ambiguous or distant AllWISE counterpart")
+    good = {}
+    for k in (3, 4):
+        good[k] = (q.ph_qual.str[k-1].isin(["A", "B"]) & q.cc_flags_wise.str[k-1].eq("0")
+                   & q[f"w{k}rchi2"].between(0, 2, inclusive="left") & q.ext_flg.eq(0))
+    both = q[~q.severely_blended & good[3] & good[4]]
+    either = q[~q.severely_blended & ((good[3] & q.exW3) | (good[4] & q.exW4))]
+    single = results[(results.group == "confirmed") & ~results.id.isin(["c_J0446", "c_J0949"])]
+    return dict(
+        hold_cluster=transfer_templates(results, flux),
+        max_f46_over25=old[old.age > 25].f46.max(), confirmed_without_doubles=counts(single),
+        class_ii=[counts(d[d.CII]) for d in split(old)],
+        clean_young_cii=int((results.in_headline & (results.group=="young") & results.CII).sum()),
+        clean_control_by_age=[counts(d) for d in split(controls)],
+        ic348=counts(controls[controls.cluster=="IC_348"]),
+        pairs=[paired_control(d, controls) for d in split(clean)],
+        all_long_only=summary(long_only(old)), clean_long_only=summary(long_only(clean)),
+        cluster={name: {key: cluster_contrast(d, key) for key in ("f46", "f35")}
+                 for name, d in [("clean", clean), ("long_only", long_only(clean))]},
+        wise=dict(max_sep=q.sep.max(), clean_both=summary(both), clean_any_excess=summary(either),
+                  poor_profile=[[int((d[f"w{k}rchi2"] >= 2).sum()) for k in (3, 4)]
+                                for d in split(q[~q.severely_blended])]))
+
+
 def main(data_dir=None, n_perm=20000):
     """Run the full analysis and write the four output tables."""
     data = Path(data_dir) if data_dir is not None else HERE / "data"
@@ -1651,6 +1771,7 @@ def main(data_dir=None, n_perm=20000):
                           state["bin_sigma"], state["thresholds"]["f46"])
 
     evidence = dict(
+        retrospective=selection_review(results, data, state["flux"]),
         definitions=definitions(),
         inputs=dict(
             n_sample=len(sample), n_spherex_rows=len(spx),
