@@ -36,7 +36,7 @@ def inventory(n,mode):
   tic=f"{TIC[n]:016d}"
   if not re.fullmatch(fr"tess\d+-s{sec:04d}-{tic}-\d+-(?:s|a_fast)",obs):continue
   assert sec not in out
-  out[sec]=ROOT+f"tess/tid/s{sec:04d}/"+'/'.join(tic[j:j+4] for j in range(0,16,4))+'/'+obs+'_lc.fits'
+  out[sec]=ROOT+f"tess/tid/s{sec:04d}/"+'/'.join(tic[j:j+4] for j in range(0,16,4))+'/'+obs+('-lc.fits' if mode=='fast' else '_lc.fits')
  assert sorted(out)==list(SECTORS[n] if mode=='tess' else (74,75,81,82)),out
  return [out[k] for k in sorted(out)]
 def download(url):
