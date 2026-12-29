@@ -3,7 +3,7 @@
 Run from a clean clone. The offline path uses Python 3.12, NumPy, SciPy and Matplotlib. Use one BLAS thread for small matrices. No archive credentials, downloads or cache are required.
 
 ```sh
-cd leads/hd49798-lens
+cd negative-results/hd49798-lens
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
 python3 verify.py
 python3 verify.py --audit
@@ -13,7 +13,7 @@ git diff --check
 
 The numerical checks and figure use Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.11.2. Rendering can depend on the font and library versions.
 
-The short check hashes [photometry.npz](photometry.npz), enumerates every center and its counts, refits sectors, blocks and the diagnostic grid, checks both failed thresholds and repeats the physical and localization calculations. It also rebuilds both same-rotation comparisons and their half-sector, sector and season deletions directly from the original times and fluxes. The audit adds the full blind phase searches, 256 paired simulations, 150 real-background injections, orbital alternatives and contact controls. The figure recomputes the amplitudes and the two stacks. Inspect the before, inside and after counts in lines beginning with `crossing`.
+The short check propagates both X-ray limb interpretations, repeats the fitted contact jumps and tests smooth tidal leakage. It hashes [photometry.npz](photometry.npz), enumerates every center and its counts, refits sectors, blocks and the diagnostic grid, checks both failed thresholds and repeats the physical and localization calculations. It also rebuilds both same-rotation comparisons and their half-sector, sector and season deletions directly from the original times and fluxes. The audit adds the full blind phase searches, 256 paired simulations, 150 real-background injections, orbital alternatives and contact controls. The figure recomputes the amplitudes and the two stacks. Inspect the before, inside and after counts in lines beginning with `crossing`.
 
 ## What the extract contains
 

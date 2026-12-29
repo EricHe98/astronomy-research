@@ -91,11 +91,11 @@ def diagram(ax):
         fontsize=9.3,
         va="center",
     )
-    ax.text(1.46, -0.18, "X-rays predict a 72 min crossing", weight="bold")
+    ax.text(1.46, -0.18, "Two X-ray width interpretations", weight="bold")
     ax.text(
         1.46,
         -0.59,
-        "White dwarf     +108 ppm\nNeutron star    +128 ppm",
+        "72 min   ·   WD +108, NS +128 ppm\n81 min   ·   WD +71 ppm in same fit",
         va="center",
         color=sea,
         linespacing=1.5,
@@ -112,7 +112,7 @@ def diagram(ax):
 
 def draw():
     data = packet()
-    templates = [profile(), profile(12)]
+    templates = [profile(), profile(12), profile(duration=4836/86400)]
     fig = plt.figure(figsize=(12.2, 9.3), facecolor="white")
     fig.text(
         0.068,
@@ -124,7 +124,7 @@ def draw():
     fig.text(
         0.068,
         0.917,
-        "Suggestive    •    Both sets brighten at the X-ray prediction. Neither the reserved nor the combined strength test passed.",
+        "Inconclusive lensing    •    Both samples brighten. The reserved and combined signals miss their thresholds.",
         fontsize=11,
         color=muted,
     )
@@ -159,6 +159,7 @@ def draw():
         v.axhline(0, color=muted, lw=0.85)
         for sign in [-1, 1]:
             v.axvline(sign * W * 720, color=sea, ls=":", lw=1.15)
+        v.plot(x, f[:, 3], ":", color=gold, lw=2.0)
         v.plot(x, f[:, 2], "--", color=red, lw=1.65)
         v.plot(x, f[:, 1], color=sea, lw=1.9)
         v.errorbar(
@@ -184,7 +185,7 @@ def draw():
             v.set_ylabel("Filtered light (ppm)")
     a.append(analyze(curves))
     ax.axvline(0, color=muted, lw=0.9)
-    for tpl, sty, color in zip(templates, ["-", "--"], [sea, red], strict=True):
+    for tpl, sty, color in zip(templates, ["-", "--", ":"], [sea, red, gold], strict=True):
         pred = combine(
             [fit((t, predict(t, tpl, T0), dt)) for t, y, dt in curves.values()]
         )
@@ -262,13 +263,15 @@ def draw():
         [
             Line2D([], [], color=sea, lw=2),
             Line2D([], [], color=red, ls="--", lw=2),
+            Line2D([], [], color=gold, ls=":", lw=2),
             Line2D([], [], color=muted, lw=1),
             Line2D([], [], color=ink, marker="o", mfc="white", ls=""),
         ],
-        ["White dwarf", "Neutron star", "No pulse", "TESS, 9 min bins"],
+        ["WD 72 min", "NS 72 min", "WD 81 min", "No pulse", "TESS 9 min"],
         loc="lower left",
         bbox_to_anchor=(0.065, 0.037),
-        ncol=4,
+        ncol=5,
+        columnspacing=1.1,
         fontsize=9.6,
     )
     fig.text(

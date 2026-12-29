@@ -64,6 +64,16 @@ def fixed(data):
             assert r["amp"] / r["noise"] < 2
     assert 3.1 < r["amp"] / r["noise"] < 4
     assert sum(r["scores"][0, :, 1]) == 59
+    coverage = [sum(len(item[1]) for item in fit(c, full=True)[2]) for c in z.values()]
+    assert coverage == [1489, 1583, 1616, 1611] and sum(coverage) == 6299
+    close(edge(z)[:, 2:].mean(0), [200.37, 172.07], atol=0.01)
+    # Is a smooth tidal double wave enough to counterfeit the local jump?
+    tide = []
+    for t, _, dt in z.values():
+        a = 2*np.pi*(t-T0)/P
+        tide.append(fit((t, -563*np.cos(a) - 3661*np.cos(2*a), dt)))
+    print("local samples per sector and tidal leakage, ppm", coverage, combine(tide))
+    close(combine(tide), 0.055, atol=0.001)
     missed = []
     single = []
     for i, (sector, curve) in enumerate(z.items()):
@@ -135,6 +145,11 @@ def physical(z):
         d = seconds / 86400
         q = profile(duration=d)
         sim = [(t, predict(t, q, T0), dt) for t, y, dt in z.values()]
+        contacts = edge(dict(zip(z, sim, strict=True)))[:, 2:].mean(0)
+        print("signed ingress, egress jumps at fixed contacts", contacts)
+        if seconds == 4836:
+            close(contacts, [52.10, 51.66], atol=0.01)
+            close(combine([fit(s) for s in sim]), 70.53, atol=0.01)
         print(
             "true crossing (s), recovered with frozen and matched boxes",
             seconds,
@@ -181,7 +196,7 @@ def field(data):
         amp, fixed, free = locations(data, shrink)
         print("pixel templates", shrink, amp.round(1), fixed.round(2), free.round(2))
     close(fixed[[0, 1, 4]], [30.7, 0, 23.5], atol=0.1)
-    assert free[4] > free[0]
+    close(free[[4, 0]], [50.5, 43.1], atol=0.1)
 
 
 def controls(data, z):

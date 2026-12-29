@@ -184,13 +184,15 @@ def packet():
     from frames import images
 
     out.update(images(read(out, ["early", "reserve"])))
-    for path in sorted(C.glob("tess*.fits")):
-        if str(TIC) in path.name or any(
-            str(item) in path.name for item in [333657795, 382044802]
-        ):
-            out["file_" + path.name] = np.array(
-                hashlib.sha256(path.read_bytes()).hexdigest()
-            )
+    # Only products actually used in this extraction, even in a shared cache.
+    names = {tic: products(tic) for tic in {v[0] for v in SAMPLES.values()}}
+    paths = {file(tic, s, names[tic], fast=(key == "fast"))
+             for key, (tic, sectors) in SAMPLES.items() for s in sectors}
+    paths.update(file(TIC, s, names[TIC], suffix="_tp.fits")
+                 for key in ("early", "reserve") for s in SAMPLES[key][1])
+    assert len(paths) == 25
+    for path in sorted(paths):
+        out["file_" + path.name] = np.array(hashlib.sha256(path.read_bytes()).hexdigest())
     return out
 
 

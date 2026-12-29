@@ -27,6 +27,8 @@ Projected orbital radii sum to 17.936 light-seconds. At 84.5° the relative sepa
 
 TESS time series at the literature periods, scanned over the full phase at ≤0.1 duration resolution. The solver knew the sign and approximate width but did not receive either epoch. For the benchmarks we use the same local cubic, without a subdwarf rotation term. Exclude phases with fewer than 60% of the median event count, and centers within two durations of the best when computing the off-phase standard deviation.
 
+The two phase benchmarks use no rotation terms (`rot=0`). They test recovery of the sign and phase. The injected variable-star trials test simultaneous rotation subtraction.
+
 - TIC 382044802, 195,625 clean points. At 21.705295 d the first six sectors give +268 ppm from five pulses, the next seven +226 ppm from six. Times agree to 0.100 widths. All 13 give +235 ppm (6.76 off-phase scales) at BTJD mod P = 21.28068. This is an average over a rectangular window, compared to a published **peak** of 302 ± 18 ppm.
 - HD 20329, 28,778 points. At 0.926118 d the two sectors yield −169 and −131 ppm (21 and 22 transits). Both peak at BTJD mod P = 0.33487 d, within one minute of the Murgas et al. epoch at 0.33427. Combined −149 ppm (6.63 scales) in the 1.26 h window. The limb and contact shape affect comparison to the ~204 ppm discovery depth.
 - Numerically integrate image magnifications, occultation of the minor image, linear limb darkening u=0.2 and exposure integration. At impact parameter 0.690 a 3,580 km remnant gives a central +116 ppm and mean +111 ppm in 4,311 s, versus +139 and +133 ppm at 12 km.
@@ -67,7 +69,7 @@ The 63 centers exclude inter-sector gaps, including −450 and 27. The verifier 
 
 At elapsed cycle n the approximate timing scale in days is hypot(0.001, 0.000006 × (n + 0.25)), ignoring unknown covariance. About 4.3 min in S6, 1.5 min in S34, 12.5 min in January 2027. A contemporary X-ray epoch would help. Use several hours including baseline on both sides and extend the scheduled coverage by at least half an hour on each side of the predicted window. Orbital travel time is of order 18 s. Small eccentricity can shift conjunction relative to half an orbit by ~2 P e cos(ω)/π, or 1.4 min at e cos(ω) = 0.001. Perturbing the period by −6 or +6 microdays gives +174 or +156 ppm. Moving all centers by −10, −5, +5 and +10 min gives +67, +139, +137 and +75 ppm.
 
-The reported X-ray totality is shorter than first-to-last contact. [Mereghetti et al.](https://arxiv.org/abs/1304.1653) discuss an extended emitter and [Krtička et al.](https://arxiv.org/abs/1909.12631) discuss wind absorption. Holding mass, projected axis and stellar radius fixed, using 4,311, 4,836 and 5,361 s for a point crossing implies inclinations 84.49°, 85.33° and 86.50°. A simulated white dwarf gives +108, +109 and +110 ppm in its corresponding box but +108, +71 and +31 ppm in the frozen short box. The duration agreement is interesting, yet its mapping to the optical limb is uncertain.
+The reported X-ray totality is shorter than first-to-last contact. [Mereghetti et al.](https://arxiv.org/abs/1304.1653) discuss an extended emitter and [Krtička et al.](https://arxiv.org/abs/1909.12631) discuss wind absorption. Holding mass, projected axis and stellar radius fixed, using 4,311, 4,836 and 5,361 s for a point crossing implies inclinations 84.49°, 85.33° and 86.50°. A simulated white dwarf gives +108, +109 and +110 ppm in its corresponding box but +108, +71 and +31 ppm in the frozen short box. The predicted jumps at the frozen contacts are +102/−102, +52/−52 and +3/−3 ppm respectively for an ingress directed up and egress down. The 4,836 s case assumes a symmetric extended emitter. A wind can move absorption outside the optical limb. No unique optical crossing time follows.
 
 ### What the controls mean
 
@@ -76,6 +78,8 @@ Across the original 150 surviving phase offsets, no pooled amplitude exceeds +14
 For each control phase, add the finite-source white-dwarf waveform at that phase to the actual four sectors, repeat every half-sector deletion and keep the unmodified phase scatter as a minimum uncertainty. Median estimator response +107.54 ppm (range +107.34 to +107.79). Of 150 trials, 149 are positive, seven reach the observed amplitude and seven pass the four-scale cut. Zero pass that cut before injection. The expected physical signal is therefore difficult to establish here even if present.
 
 ### Could a variable surface or irradiation do this?
+
+The accepted local windows use 1,489, 1,583, 1,616 and 1,611 samples. Their 14 or 15 cubics and 11 sine/cosine pairs give 78 or 82 nuisance columns. Propagating a smooth −563 and −3,661 ppm cosine at one and two times the orbital frequency through exactly these windows returns +0.055 ppm. This rules out simple tidal leakage on the assumed waveform only.
 
 The tenth rotation harmonic and eleventh orbital harmonic have frequencies of 7.124 and 7.107 cycles/d. The beat takes 62 d, longer than either pair. Replacing the cubic with degree 2 or 4 gives +183 or +191 ppm, allowing 16 rotation terms +188, and extending each window to ±2 durations +173. Omitting rotation gives +176 overall but the sign flips in S34. Jointly fitting the whole sector with independent two-day quadratics, a linearly evolving 16-harmonic rotation series, a finite-source pulse and 4, 8, 15, 20 and 30 orbital harmonics gives 1.71, 1.35, 1.67, 1.80 and 1.68 times the white-dwarf prediction. Off-phase scatter spans 0.44–0.50 in those units. At order 8 S34 alone is negative. A flexible stellar model can absorb real pulses or leave unmodeled harmonics.
 
@@ -114,7 +118,7 @@ For the four 120 s target pixel products regress each pixel on quadratic pointin
 | 4.5″ | 146 | 30.7 | 41.7 |
 | 3.8″ | 140 | 26.6 | 41.9 |
 
-At 5% shrinkage even the common gains are 43.8 vs 42.9 for target and 23″ neighbor. Its Gaia DR3 RP magnitude is 15.07 vs 8.49. A 190 ppm total rise would take roughly an 8% intrinsic change if both stars contributed all their RP light. TESS has a different bandpass and aperture losses. These specific rival positions do not exhaust possible blends. The DR4 37″ variable and HD 49798 each have only one G transit inside the predicted foreground window. Gaia cannot verify this pulse.
+At 5% shrinkage even the common gains are 43.8 vs 42.9 for target and 23″ neighbor. Its Gaia DR3 RP magnitude is 15.07 vs 8.49. A 190 ppm total rise would take roughly an 8% intrinsic change if both stars contributed all their RP light. TESS has a different bandpass and aperture losses. These specific rival positions do not exhaust possible blends. The DR4 37″ variable and HD 49798 each have only one G transit inside the predicted foreground window. Gaia cannot verify this pulse. [Hipparcos 32602](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I/239/hip_main&HD=49798) has 121 observations at 0.010 mag scatter. Uniform sampling would put just four inside totality, far short of sensitivity to 190 ppm.
 
 ### Priority is unresolved
 
