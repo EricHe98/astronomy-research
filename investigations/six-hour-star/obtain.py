@@ -79,3 +79,44 @@ def cut(s):
 def fetch(sectors):
  with ThreadPoolExecutor(3) as pool:
   print(list(pool.map(cut,sectors)))
+
+def frame(s):
+ from astropy.coordinates import get_body_barycentric,SkyCoord
+ from astropy.time import Time
+ from astropy.wcs import WCS
+ from astropy.constants import c
+ import astropy.units as u
+ with fits.open(C/f's{s}.fits') as h:
+  d=h[1].data; x,y=WCS(h[2].header).world_to_pixel_values(RA,DEC)
+  j,i=np.indices((13,13)); r=np.hypot(i-x,j-y)
+  t=d["TIME"]-d["TIMECORR"]
+  X=d['FLUX'].astype(float)
+  m=np.isfinite(t)&(d['QUALITY']==0)&np.isfinite(X).all(axis=(1,2))
+  X=X[m];t=t[m]
+  mid=np.median(X,axis=0)
+  if mid[r<1].max()<50:
+   print('No illuminated central pixels',s,len(X),mid[r<1].max())
+   return
+  # Approximate the spacecraft by the geocentre after undoing the CCD-centre correction.
+  jd=Time(2457000.,t,format="jd",scale="tdb")
+  vec=SkyCoord(RA*u.deg,DEC*u.deg).cartesian.xyz.value
+  delay=(vec@get_body_barycentric("earth",jd).xyz.to_value(u.km))/c.to_value(u.km/u.s)
+  t=t+delay/86400
+  sky=(r>3)&(mid<np.percentile(mid,40))
+  b=np.median(X[:,sky],axis=1)
+  X-=b[:,None,None]
+  im=np.median(X,axis=0)
+  ii=X[:,r<1.05].sum(axis=1)
+  if len(ii)==0 or np.median(ii)<=0:raise ValueError(s)
+  g=(ii>np.median(ii)*.55)&(ii<np.median(ii)*1.45)
+  print(s,len(d),m.sum(),g.sum(),t[g][[0,-1]],round(float(x),2),round(float(y),2),np.round(np.percentile(ii[g],[1,50,99]),2),np.percentile((delay-d['TIMECORR'][m]*86400)[g],[0,100]))
+  return t[g],X[g],r,float(x),float(y)
+def extract(sectors):
+ out=[]
+ for s in sectors:
+  z=frame(s)
+  if z is None:continue
+  t,X,r,x,y=z
+  flux=np.array([X[:,r<ap].sum(axis=1) for ap in [1.05,1.8,2.5]]).T
+  out.append(np.c_[t,t*0+s,flux])
+ return np.vstack(out)
