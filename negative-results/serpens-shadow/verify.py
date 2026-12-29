@@ -11,6 +11,9 @@ from checks import (
     PAIRS,
     angle_result,
     color_checks,
+    detector_control,
+    detector_pairs,
+    detector_scores,
     periods,
     register,
     rotation,
@@ -85,6 +88,58 @@ def calibrate(m):
         )
         assert good == correct
         check(np.nanmedian(v), expected, 0.015)
+
+    # Same-wing rotations above do not measure recovery of a bend.
+    for pair, expect in [
+        (("h18", "color"), (9, 45)),
+        (("24f200w", "24f212n"), (7, 46)),
+    ]:
+        z = injections(m, opposing=True, pair=pair)
+        for size, want in zip((2, 4), expect, strict=True):
+            test = z[np.abs(z[:, 1]) == size]
+            east, west = test[:, 2:].T * np.sign(test[:, 1])
+            n = np.sum((east > 0) & (west < 0) & (east - west > 4.8))
+            print(
+                "Opposing shifts",
+                pair,
+                size,
+                "each, recovered at floor",
+                n,
+                "of",
+                len(test),
+                "median difference",
+                np.nanmedian(east - west),
+            )
+            assert n == want and len(test) == 48
+
+
+def camera(m):
+    with np.load("frames.npz") as data:
+        f, rays, date = data["filename"], data["rays"], data["mjd"]
+        assert len(np.unique(data["sha"])) == len(np.unique(f)) == 11
+    assert rays.shape == (11, 4, 6, 10, 25) and sum(date < 60600) == 4
+    value = detector_scores(rays, date)
+    may = detector_scores(rays, date, date > 60070)
+    print("Detector D and off-spike D, all and May only", value, may)
+    check(value, [0.24448, 0.24799])
+    check(may, [0.23475, 0.23483])
+    pair = detector_pairs(rays, date)
+    print("Single-frame pairs (insufficient coverage = nan)", pair)
+    assert len(pair) == 28
+    check(pair[np.isfinite(pair)], [0.22314, 0.23951, 0.23537, 0.25253])
+    for depth in [0.0, 0.30]:
+        truth, all_frames, one_pair = detector_control(m, rays, date, depth)
+        print(
+            "DQ mask test, input vs recovered",
+            truth,
+            all_frames,
+            np.nanmin(one_pair),
+            np.nanmax(one_pair),
+        )
+        check(truth, [0.2548 if depth else 0] * 2)
+        check(all_frames, truth)
+        assert np.array_equal(np.isfinite(one_pair), np.isfinite(pair))
+        assert np.nanmax(abs(one_pair - truth[0])) < 0.005
 
 
 def pattern(m):
@@ -179,6 +234,10 @@ def main(audit):
             "d589ceb759cd10a7a38b551ab13dff4ef66de4f1589b8784b99c15d4ab1dd2af",
         ),
         (
+            "frames.npz",
+            "f7eeae2ddacf9ab8d034f154fb993e272dd0668743b702fc1ba0bbfa16a47fbc",
+        ),
+        (
             "images.csv",
             "940c0020c15ffa037d17971b5786ad4b9bfcf221e1f9a613469c43eda2d52e64",
         ),
@@ -202,6 +261,7 @@ def main(audit):
     assert len(scales) == 18 and len(m) == 12
     original(m)
     pattern(m)
+    camera(m)
     u, d = surface(m, scales)
     print("F210M sector medians in MJy/sr", u)
     check(u, [[6.60948, 3.7791, 2.13607], [7.37072, 5.22665, 2.21579]])

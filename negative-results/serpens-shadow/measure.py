@@ -128,7 +128,7 @@ def angles(x):
     return np.array([e, w, e - w, (e + w) / 2])
 
 
-def injections(m):
+def injections(m, opposing=False, pair=("h18", "color")):
     # Same cloud, same time, two Hubble filters. The measured F125W/F164N
     # color variations perturb non-Gaussian injected shadows. Rotated patches
     # heavily overlap. These are sensitivity checks, not independent p-values.
@@ -136,7 +136,7 @@ def injections(m):
     out = []
     for j in range(24):
         ang = np.array([j * 7.5, j * 7.5 + 180])
-        p, q = [cuts(m[k], axes=ang)[:, 6:] for k in ("h18", "color")]
+        p, q = [cuts(m[k], axes=ang)[:, 6:] for k in pair]
         # Keep even the portions of the cloud with complications. Measure
         # recovery on their *actual* angular color distortion.
         with warnings.catch_warnings():
@@ -157,8 +157,11 @@ def injections(m):
             return flux * np.ones_like(p)
 
         ini = fits(stamp(0))
-        for step in (0, -4, 4):
-            end = fits(stamp(step + np.degrees(center_sky / R[None, 6:, None])) * ratio)
+        for step in (-2, 2, -4, 4) if opposing else (0, -4, 4):
+            delta = step * np.array([1, -1])[:, None, None] if opposing else step
+            end = fits(
+                stamp(delta + np.degrees(center_sky / R[None, 6:, None])) * ratio
+            )
             out.append([j, step, *changes(ini, end)])
     return np.array(out)
 

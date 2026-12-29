@@ -1,10 +1,13 @@
-# A strip along the Serpens Bat Shadow brightened again
+> **Why this stopped** — The two Webb bands disagree on how the wings moved. Only one of two reserved tests of a bright strip passed.<br>
+> Repeated images at different telescope orientations in the same continuum filter could show whether both edges swing together or only one strip changes.
+
+# The Serpens Bat Shadow brightened along one edge
 
 A young star lights up a cloud like a lamp behind a screen. A small disk close to the star blocks some rays, casting two immense dark wings. Hubble caught the shadow changing in 2017–18. Did the wings swing in opposite directions again?
 
-**Inconclusive for the moving wings. Established for a narrower measurement.** Between 2023 and 2025, Webb saw a strip on the southern edge of the western wing brighten by **about a quarter relative to its neighbors** in the same 2.10 µm filter. The strip spans roughly 685 times the Earth–Sun distance across the sky. A smooth turn of the broad shadow misses most of that change. This gives models of the inner disk a second target beyond tracking the darkest part of the shadow.
+**Inconclusive for the moving wings. Established for a narrower measurement.** Between 2023 and 2025, Webb saw a strip on the southern edge of the western wing brighten by **about a quarter relative to its neighbors** in the same 2.10 µm filter. At the middle of the measured region, that strip is about 685 Earth–Sun distances wide. A smooth turn of the broad shadow misses most of that change. This gives models of the inner disk a second target beyond tracking the darkest part of the shadow.
 
-**Probable repeat change in illumination.** Hubble shows a similar brightening in the same direction. We picked the strip after seeing both comparisons. Of two additional Webb tests fixed in advance, the shorter wavelengths passed and 3.60 µm missed by one rank. A filter change alone can also make a strip stand out. **Priority unresolved.** These data do not identify a companion, prove a warp or establish a repeating clock for the shadow.
+**Suggestive repeat change in illumination.** Hubble shows a similar brightening in the same direction. We picked the strip after seeing both comparisons. Of two additional Webb tests fixed in advance, the shorter wavelengths passed and 3.60 µm missed by one rank. A filter change alone can also make a strip stand out. **Priority unresolved.** These data do not identify a companion, prove a warp or establish a repeating clock for the shadow.
 
 ![A Webb image of the dark wings and two change maps with a strip outlined southwest of EC 82. It brightens in both. A 3° rotation can mimic that strip but misses the other edge. The longer wavelength check fails.](shadow.png)
 
@@ -30,7 +33,7 @@ A young star lights up a cloud like a lamp behind a screen. A small disk close t
 | Webb 2025 minus 2023, F210M | +0.33 ± 1.60° | +1.13 ± 1.60° | −0.80 ± 1.60° | 6/6 |
 | Webb 2025 minus 2023, F360M | +1.56 ± 1.60° | −1.64 ± 2.97° | +3.21 ± 3.60° | 6/5 |
 
-The two Webb differences have opposite signs. Neither clears its respective three- or two-error threshold. The working error is the largest of the frozen floor, the 2″ block jackknife and sensitivity to centering and background windows.
+The two Webb differences have opposite signs. Neither clears its respective three- or two-error threshold. We tested what the search could have missed by planting opposite shifts on real color backgrounds. For a 2° swing of each wing, only 7–9 of 48 examples cleared even the minimum first-band threshold. At 4° each, 45–46 did. Modest bending could easily escape this test. The working error is the largest of the frozen floor, the 2″ block jackknife and sensitivity to centering and background windows.
 
 **Edge light.** For each ray take the natural log of later divided by earlier brightness. Within each radial slice use the median over ±3° around PA 202°, then subtract the average of the corresponding medians at 190° and 214°. Call the median over outer slices *D*. A uniform gain cancels. The relative change is exp(*D*) − 1. At 2.10 µm the central sector itself rises from 3.78 to 5.23 MJy/sr (+38% by a finer sector extraction). The flanks rise from 6.61 to 7.37 and 2.14 to 2.22 MJy/sr. **Relative to those flanks**, the main estimator gives +26%, roughly +21% to +31% allowing for systematics.
 
@@ -44,6 +47,8 @@ The two Webb differences have opposite signs. Neither clears its respective thre
 | Webb 2024 F200W → F212N | +0.126 ± 0.052 | −0.006 | 7 | Color control, retrospective |
 
 The [fixed prediction](https://github.com/EricHe98/astronomy-research/commit/3a6927a5b22a3f9c70243aeef7a0b52c29a04f47) required *D* > 0.10, rank ≤18 and ≥4 positive outer slices. Both reserved pairs gave six positive slices. They add photons but share the telescope orientation within each visit. Adjacent directions overlap. Ranks describe the field and give no false-alarm probability. The sensitivity scale takes the largest of the 2″ block jackknife, the 68th percentile absolute deviation across directions and changes under the [extraction variants](REPRODUCE.md). It is not a Gaussian confidence interval.
+
+**Does the brighter strip survive on the camera itself?** Yes. Using only pixels with no quality flags on individual Webb detectors gives *D* = 0.244 (+28%). Moving the reference away from a diffraction spike gives 0.248. Only four of 28 possible detector-image pairs cover enough of the strip on their own. All four give 0.22–0.25. These are another reduction of the same exposures.
 
 ## What could overturn it?
 

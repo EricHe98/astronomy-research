@@ -62,6 +62,21 @@ The color control **also clears the numerical screen**. In one 2024 visit F212N 
 
 A +3° rotation was chosen for illustration after inspecting the change. Relative to zero rotation the F210M RMS in D drops from 0.147 to 0.044 over 194–210° but rises from 0.050 to 0.142 over 218–240° and from 0.093 to 0.099 over 180–255°. Merely shifting the fitted transmission function by the measured +1.13° or by +3° gives only ~0.02 or 0.04 at 202°. The trough has real substructure. Neither toy calculation models radiative transfer.
 
+## Retrospective checks on opposite motion and on the 2.10 µm strip
+
+The original injections translated both wings in the **same** sense. To check the proposed opposite motion directly, use each of the same 24 paired sightlines and both sign choices. For each wing we inject either 2° or 4° in opposite directions using the original nonlinear shadow profile. We separately apply the Hubble 2018 and Webb 2024 same-visit color ratios to perturb the artificial troughs. Count recovery only when both signs are right and the fitted difference exceeds 4.8°, three times the 1.6° floor.
+
+| Color background | 4° total bend, recovered / median | 8° total bend, recovered / median |
+|---|---:|---:|
+| Hubble F125W/F164N | 9/48 · 3.69° | 45/48 · 7.50° |
+| Webb F212N/F200W | 7/48 · 3.77° | 46/48 · 7.51° |
+
+These overlapping trials are an optimistic sensitivity check. They do not simulate time-dependent structure, the larger errors from some radial deletions or a second-band confirmation. In particular, missing the gate does not exclude a change the size of the Hubble east–west difference.
+
+For the narrower finding we revisited the individual F210M exposures in both years. Of 96 and 48 detector files, four and seven cover at least part of the outer sectors. Reject all nonzero quality words and combine surviving detector measurements at fixed sky coordinates before computing sector medians. The log contrast is 0.244, or 0.235 with only May 2023 as the earlier visit. Replacing 190° with 180° to avoid the spike, with linear interpolation to 202°, gives 0.248 and 0.235. Four of 28 possible cross-year frame pairs have four or more complete slices on their own. They give 0.223–0.253 and share just two exposures at each epoch. The other 24 lack coverage.
+
+Using the same 2023 sky at both dates with the actual detector masks generates no change in the stack and at most 0.0034 in those four individual comparisons. A planted raised cosine squared in log brightness, peak 0.30 at 203.5° and half-width to zero 6°, gives 0.255 without masks and 0.251–0.256 with individual masks. This checks the footprints and extraction. It cannot simulate a change in diffraction or an emission line. The primary failure stands.
+
 ## Does the central star supply a clock?
 
 At the catalog period we fit per-object constants plus a shared sinusoid separately in each band. Of 1,623 ZTF readings across four IDs, 1,147 have catflags zero. We use 375 g and 410 r object-days. The catalog r range reaches 13 mag, whereas these retained r medians span 16.06–17.17. Gaia has 91 valid G visits in 40 day bins. Phase of **minimum light** is relative to MJD 58000. Errors delete 365.25-day blocks starting from MJD 57023. Sign flips reflect all residuals from the object means together within each block, preserving sampling and short-term correlation.

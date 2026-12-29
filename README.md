@@ -36,7 +36,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 | [WD 0816−310](investigations/magnetic-scars/README.md) | Gaia DR4 extracted the 8.90-day frequency. Bagnulo et al. found a metal scar. | The **established** light cycle repeats in both halves and fits the published iron and magnetic measurements. | **Probable** spin. Two similar regions could hide a longer turn. Priority unresolved. |
 | [Southern fading white dwarfs](investigations/southern-debris/README.md) | Devine (2026) reported J2352−5459 as a southern episodic dipper. | SkyMapper, DECam, eROSITA, SPHEREx, and Gaia detectors characterize J2352−5459 as **Probable** debris, with J0954−4540 and J0646−7107 as provisionally novel southern leads. | No spectrum exists during a fade, and low-luminosity binaries or crowding could still explain the weaker two. |
-| [The Serpens Bat Shadow](investigations/serpens-shadow/README.md) | Hubble saw the wings change in 2017–18. | In Webb’s 2.10 µm images a strip brightened by about a quarter relative to its neighbors in 2023–25. A similar change in the same direction appears in Hubble. | Opposite wing motions remain inconclusive. One of two reserved wavelength tests passed. |
 
 ### Leads awaiting telescope follow-up
 
@@ -49,9 +48,10 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 A failed test can leave a narrower finding intact. Each archived report explains what stopped the study and what evidence could reopen it.
 
-| Timing result | What survived | Why it stopped |
+| Object | What survived | Why it stopped |
 |---|---|---|
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
+| [The Serpens Bat Shadow](negative-results/serpens-shadow/README.md) | One edge brightened by about a quarter at 2.10 µm relative to its neighbors, including in detector-level checks. | Webb’s two filters disagree on the wings’ motion. Only one reserved strip test passed, and a same-visit color change could also pass. |
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|

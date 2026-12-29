@@ -318,3 +318,57 @@ def smooth_shift(a, shift):
     return np.median(
         ratio - 0.5 * (np.roll(ratio, 12, axis=0) + np.roll(ratio, -12, axis=0)), axis=1
     )
+
+
+def detector_scores(rays, mjd, select=None):
+    """Compare the two F210M image sets on the detector, without drizzled fluxes."""
+    import warnings
+
+    if select is None:
+        select = np.ones(len(mjd), bool)
+    later = mjd > 60600
+    flux = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        for time in (~later, later):
+            combined = np.nanmedian(rays[time & select], axis=0)
+            angle = np.nanmedian(combined, axis=2)
+            angle[np.isfinite(combined).sum(2) < 5] = np.nan
+            by_radius = np.nanmedian(angle, axis=2)
+            by_radius[np.isfinite(angle).sum(2) < 13] = np.nan
+            flux.append(by_radius)
+        a, b, c, d = np.log(flux[1] / flux[0])
+        # 180° replaces 190° for the off-spike check, hence unequal interpolation.
+        scores = np.array([c - (b + d) / 2, c - (12 * a + 22 * d) / 34])
+        return np.where(
+            np.isfinite(scores).sum(1) >= 4, np.nanmedian(scores, axis=1), np.nan
+        )
+
+
+def detector_control(m, rays, mjd, depth):
+    """Pass a single sky with a specified localized gain through changing footprints."""
+    angles = np.array([180, 190, 202, 214])[:, None, None, None] + np.arange(
+        -3.0, 3.01, 0.25
+    )
+    radius = np.arange(12.05, 18.0, 0.1).reshape(1, 6, 10, 1)
+    sky = patch(m["23f210m"], center(m["23f210m"]), angles, radius)
+    # An independent raised cosine with a 6° half-width, offset 1.5° from the selected direction.
+    shape = (
+        np.maximum(0, np.cos(np.pi / 2 * np.minimum(1, abs(angles - 203.5) / 6))) ** 2
+    )
+    changed = sky * np.exp(depth * shape)
+    planted = np.where((mjd > 60600)[:, None, None, None, None], changed, sky)
+    source = np.where(np.isfinite(rays), planted, np.nan)
+    truth = detector_scores(planted, mjd)
+    return truth, detector_scores(source, mjd), detector_pairs(source, mjd)
+
+
+def detector_pairs(rays, mjd):
+    nums = np.arange(len(mjd))
+    return np.array(
+        [
+            detector_scores(rays, mjd, (nums == i) | (nums == j))[0]
+            for i in nums[mjd < 60600]
+            for j in nums[mjd > 60600]
+        ]
+    )

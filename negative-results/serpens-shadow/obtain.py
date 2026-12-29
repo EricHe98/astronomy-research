@@ -35,6 +35,8 @@ PHASES = {
 
 
 def uri(k):
+    if k.endswith("_crf.fits"):
+        return "mast:JWST/product/" + k
     if k in TILES:
         return "mast:JWST/product/" + TILES[k]
     if k in HST:
@@ -223,9 +225,124 @@ def export(phases, check=False):
             w.writerows(rows)
 
 
+def contributing(k):
+    """Read the F210M association, then test CRF footprints near the central star."""
+    _, h, loc = header(k)
+    for ext in ("ERR", "CON", "WHT", "VAR_POISSON", "VAR_RNOISE", "VAR_FLAT", "HDRTAB"):
+        n = (
+            abs(h["BITPIX"])
+            // 8
+            * int(np.prod([h[f"NAXIS{i + 1}"] for i in range(h["NAXIS"])]))
+        )
+        start = loc + ((n + 2879) // 2880) * 2880
+        f = io.BytesIO(get(k, start, 115200))
+        h = fits.Header.fromfile(f)
+        assert h["EXTNAME"] == ext
+        loc = start + f.tell()
+    size = h["NAXIS1"] * h["NAXIS2"]
+    table = (
+        fits.PrimaryHDU().header.tostring().encode()
+        + f.getvalue()[: f.tell()]
+        + get(k, loc, size)
+        + b" " * ((-size) % 2880)
+    )
+    with fits.open(io.BytesIO(table)) as z:
+        q = z[1].data
+        # NIRCam short-wave chip half-diagonal ~46 arcsec, sector reaches 18 arcsec.
+        near = 3600 * np.hypot(q["CRVAL1"] - CENTER[0], q["CRVAL2"] - CENTER[1]) < 70
+        assert len(q) == (96 if k == "23f210m" else 48)
+        return list(q["FILENAME"][near])
+
+
+def sector_frame(name):
+    """Strict bilinear F210M samples on individual detector frames."""
+    a, h, loc = header(name)
+    assert a["FILENAME"] == name and a["FILTER"] == "F210M" and h["BUNIT"] == "MJy/sr"
+    early = name.startswith("jw01611")
+    u, v = (0.118, -0.119) if early else (0.137, -0.138)
+    theta = np.deg2rad(
+        np.array([180, 190, 202, 214])[:, None, None] + np.arange(-3.0, 3.01, 0.25)
+    )
+    r = np.arange(12.05, 18.0, 0.1)[None, :, None]
+    x, y = WCS(h, fix=False).all_world2pix(
+        CENTER[0] + (u + r * np.sin(theta)) / 3599.15,
+        CENTER[1] + (v + r * np.cos(theta)) / 3600,
+        0,
+    )
+    nx, ny = h["NAXIS1"], h["NAXIS2"]
+    hit = (x >= 0) & (y >= 0) & (x < nx - 1) & (y < ny - 1)
+    if not hit.any():
+        return None
+    lo = max(0, int(y[hit].min()) - 2)
+    hi = min(ny, int(y[hit].max()) + 4)
+
+    def rows(off, kind):
+        raw = get(name, off + 4 * nx * lo, 4 * nx * (hi - lo))
+        return np.frombuffer(raw, kind).reshape(-1, nx)
+
+    im = rows(loc, ">f4")
+    for ext in ("ERR", "DQ"):
+        start = loc + 2880 * ((nx * ny * 4 + 2879) // 2880)
+        buf = io.BytesIO(get(name, start, 14400))
+        tab = fits.Header.fromfile(buf)
+        assert (tab["EXTNAME"], tab["NAXIS1"], tab["NAXIS2"], abs(tab["BITPIX"])) == (
+            ext,
+            nx,
+            ny,
+            32,
+        )
+        loc = start + buf.tell()
+    assert tab["BITPIX"] == 32 and tab["BZERO"] == 2**31 and tab["BSCALE"] == 1
+    dq = rows(loc, ">u4")
+    good = (dq == np.uint32(2**31)) & np.isfinite(im)
+    coords = [y - lo, x]
+    keep = map_coordinates(good.astype(float), coords, order=1) > 1 - 1e-9
+    phot = map_coordinates(np.where(good, im, 0.0), coords, order=1)
+    print(name, int(keep.sum()), flush=True)
+    digest = hashlib.sha256(im.tobytes() + dq.tobytes()).hexdigest()
+    return (
+        name,
+        a["EXPSTART"],
+        digest,
+        np.where(keep, phot, np.nan).reshape(4, 6, 10, 25),
+    )
+
+
+def detectors(check):
+    from concurrent.futures import ThreadPoolExecutor
+
+    files = [fn for k in ("23f210m", "25f210m") for fn in contributing(k)]
+    with ThreadPoolExecutor(2) as workers:
+        rows = [v for v in workers.map(sector_frame, files) if v is not None]
+    data = dict(
+        zip(
+            ("filename", "mjd", "sha", "rays"),
+            map(np.asarray, zip(*rows, strict=True)),
+            strict=True,
+        )
+    )
+    if check:
+        with np.load("frames.npz") as saved:
+            for key, v in data.items():
+                if key == "rays":
+                    np.testing.assert_allclose(
+                        saved[key], v, atol=1e-4, rtol=1e-5, equal_nan=True
+                    )
+                else:
+                    np.testing.assert_array_equal(saved[key], v)
+        print("F210M detector sectors agree")
+    else:
+        with open("frames.npz", "xb") as out:
+            np.savez_compressed(out, **data)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--through", choices=PHASES, default="other")
     p.add_argument("--check", action="store_true")
+    p.add_argument("--detectors", action="store_true")
     a = p.parse_args()
-    export(list(PHASES)[: list(PHASES).index(a.through) + 1], a.check)
+    if a.detectors:
+        detectors(a.check)
+    else:
+        export(list(PHASES)[: list(PHASES).index(a.through) + 1], a.check)

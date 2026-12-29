@@ -42,14 +42,14 @@ f = plt.figure(figsize=(13.8, 9.65), facecolor="white")
 f.text(
     0.049,
     0.951,
-    "A strip along the Bat Shadow brightened again",
+    "The Bat Shadow brightened along one edge",
     fontsize=24,
     weight="bold",
 )
 f.text(
     0.05,
     0.916,
-    "EC 82   /   Serpens     •     The same direction stands out in two eras. The motion of the two wings remains uncertain.",
+    "EC 82   /   Serpens     •     Webb confirms the brighter strip at 2.10 µm. The predicted opposite swing of the two wings remains inconclusive.",
     fontsize=13,
     color=muted,
 )
