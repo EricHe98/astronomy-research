@@ -1,0 +1,84 @@
+"""Block uncertainty, mission offsets and residual curvature tests."""
+from forecast import *
+def group(t,days,origin=48000.):
+ return np.unique(np.floor((t-origin)/days),return_inverse=True)[1]
+
+def jacobian(fun,p,steps):
+ return np.stack([(fun(p+q)-fun(p-q))/(2*h) for q,h in zip(np.diag(steps),steps)],axis=1)
+
+def cluster(res,J,g):
+ # Linearized cluster sandwich. Keep each local trend fit entirely inside its cluster.
+ U=np.array([np.bincount(g,w*res) for w in np.linalg.pinv(J)])
+ return np.sqrt((U**2).sum(axis=1)*U.shape[1]/(U.shape[1]-1)),U
+
+def covariance(v,p,days=166):
+ return cluster(v.resid(p), jacobian(v.resid,p,[.0005,.000005,.001]), group(v.base,days)[v.idx])
+
+def sign_test(v,D,days=166,frac=0.,n=16384):
+ # Score for changing a fixed D, orthogonal to both fitted nuisance derivatives.
+ p,c=v.fit(D=D)
+ z=jacobian(v.resid,p,[.0005,.000005,.001])
+ g=z[:,-1]-z[:,:2]@np.linalg.lstsq(z[:,:2],z[:,-1],rcond=None)[0]
+ y=v.resid(p)
+ j=group(v.base,days,48000+frac*days)[v.idx]
+ u=np.bincount(j,g*y)
+ sims=np.random.default_rng(928).choice([-1.,1.],(n,len(u)))@u
+ return len(u),u.sum()/np.linalg.norm(u),np.sum(abs(sims)>=abs(u.sum())-1.e-10)
+def mixed(v,D=None):
+ # Allow a different orbital phase zero in the BATSE portion of the data.
+ base=v.fit(D=D)[0]
+ def transform(x):
+  return base+np.array([x[0],.001*x[1],x[3] if D is None else 0.])
+ def fun(x):
+  o=transform(x)
+  d=speed(v.t-(v.src==0)*x[2],v.span,o)
+  return v.obs-v.project(v.freq*(v.v0-d)/(1+d))
+ z=np.zeros(3+(D is None))
+ h=np.ones(len(z))*.0005
+ ans=least_squares(fun,z,jac=lambda p:jacobian(fun,p,h))
+ assert ans.success
+ se,_=cluster(ans.fun,ans.jac,group(v.base,166)[v.idx])
+ return transform(ans.x), ans.x[2],2*ans.cost,se
+
+def delete(v,days=365.25):
+ # Nonlinear one-block deletions, never resampling individual frequencies.
+ p,_=v.fit()
+ g=group(v.base,days)
+ out=[]
+ for j in np.unique(g):
+  k=g[v.idx]!=j
+  scale=np.array([.1,.001,1.])
+  fn=lambda z:v.resid(p+scale*z)[k]
+  r=least_squares(fn,np.zeros(3),jac=lambda z:jacobian(fn,z,[.0005]*3),ftol=1.e-8)
+  assert r.success
+  out.append(p+scale*r.x)
+ a=np.array(out)
+ return a,np.std(a,axis=0)*np.sqrt(len(a)-1)
+
+def phasing(v,p,chunk=730.5):
+ # Profile a free shift in each chunk. Fit only data and local shifts, with no epoch priors.
+ from scipy.optimize import minimize_scalar
+ idx=group(v.base,chunk,48300)
+ out=[]
+ for k in np.unique(idx):
+  use=(idx==k)
+  if use.sum()<4:continue
+  keep=use[v.idx]
+  def fn(dt):
+   q=p.copy()
+   q[0]+=dt
+   y=v.resid(q)
+   return np.bincount(v.idx,y*y)[use]
+  fits=minimize_scalar(lambda dt:fn(dt).sum(),bounds=(-5.,5.),method="bounded")
+  dt=fits.x
+  u=(fn(dt+.01)-fn(dt-.01))/.02
+  den=(fn(dt+.01)+fn(dt-.01)-2*fn(dt)).sum()/.0001
+  out.append([v.base[use].mean(),use.sum(),dt,np.linalg.norm(u)/den])
+ return np.array(out)
+def scale(v,p):
+ tpl=v.template(p)
+ gain=(v.obs@tpl)/(tpl@tpl)
+ err,_=cluster(v.obs-tpl*gain,tpl[:,None],v.idx)
+ return np.array([gain,err[0]])
+def dates(q,n):
+ return q[0]+q[1]*(n+.5e-6*q[2]*n**2)

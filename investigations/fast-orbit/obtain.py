@@ -72,3 +72,11 @@ def sample(g,b,reserve=False):
  c=np.c_[a,d["P_FLUX"],d['FLUX_ERR'],0*t,d["END_TIME"]+40000,d["ST_TIME"]+40000][k]
  print('BATSE total, detected and used',len(d),np.sum(d['DETECTED']=='Y'),len(c))
  return np.vstack([c,f])
+
+def swift():
+ h=get(SW+"GX301-2.lc.fits")
+ assert h[1].header['OBJECT']=='GX 301-2'
+ d=h[1].data
+ q=(d["DATA_FLAG"]==0)&(d["ERROR"]>0)&np.isfinite(d["RATE"])
+ print('Swift daily total and selected',len(d), q.sum())
+ return np.c_[d['TIME'][q]+.5,d['RATE'][q],d['ERROR'][q]]
