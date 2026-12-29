@@ -89,7 +89,7 @@ def overlap(d, a, b):
     )
 
 
-def predict(k, end=62500, rtol=3e-11):
+def predict(k, end=62500, rtol=3e-11, sample=None, geometry=False):
     epoch, inner, outer, q, Q, radii, kep, tess, ar, pc = SYSTEMS[k]
     g = (2 * np.pi / inner[0]) ** 2
     a = (1 + Q) ** (1 / 3) * (outer[0] / inner[0]) ** (2 / 3)
@@ -121,9 +121,20 @@ def predict(k, end=62500, rtol=3e-11):
         rtol=rtol,
         atol=rtol / 100,
         events=minimum,
+        dense_output=sample is not None,
         method="DOP853",
     )
     assert sol.success
+    if sample is not None:
+        # sample supplied on the Kepler-corrected clock. Invert the outer
+        # light time before projecting the primary and the centre of light.
+        assert min(sample) >= epoch and max(sample) <= end
+        obs=sample
+        for _ in range(3):
+            row=sol.sol(obs)
+            obs=sample+row[5]*Q/(1+Q)*ar/a*695700/299792.458/86400
+        scale=ar/a*695700/86400
+        return np.c_[-mb*row[8]*scale,-Q/(1+Q)*row[11]*scale,row[:2].T,row[3:5].T]
     out = []
     for t, y in zip(sol.t_events[0], sol.y_events[0]):
         # Observer at negative z. Add outer-orbit light travel time.
@@ -134,7 +145,12 @@ def predict(k, end=62500, rtol=3e-11):
         flux = (kep if t < 56500 else tess)[j]
         depth = 1000 * area * flux / (np.pi * radii[j] ** 2)
         width = 48 * np.sqrt(max(0, sum(radii) ** 2 - d * d)) / np.hypot(*y[6:8])
-        out.append((t, j, d / sum(radii), depth, width))
+        if geometry:
+            # Radial distance, projected speed and inner tilt at conjunction.
+            ang=np.cross(y[:3],y[6:9])
+            out.append((t,j,d/sum(radii),depth,width,np.linalg.norm(y[:3]),np.linalg.norm(y[6:8]),ang[2]/np.linalg.norm(ang)))
+        else:
+            out.append((t, j, d / sum(radii), depth, width))
     return np.array(out)
 
 

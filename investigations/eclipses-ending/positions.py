@@ -70,10 +70,10 @@ def controls():
     return g.sort_values(["distance", "source_id"]).iloc[:120]
 
 
-def get(ids):
+def get(ids,kind="EPOCH_ASTROMETRY"):
     CACHE.mkdir(exist_ok=True, parents=True)
     fn = CACHE / (
-        "astro" + hashlib.sha256(",".join(ids).encode()).hexdigest()[:20] + ".bin"
+        ("astro" if kind=="EPOCH_ASTROMETRY" else kind) + hashlib.sha256(",".join(ids).encode()).hexdigest()[:20] + ".bin"
     )
     for i in range(5):
         try:
@@ -83,7 +83,7 @@ def get(ids):
                 r = requests.get(
                     ESA + "data-server/data",
                     params={
-                        "RETRIEVAL_TYPE": "EPOCH_ASTROMETRY",
+                        "RETRIEVAL_TYPE": kind,
                         "ID": ",".join(ids),
                         "RELEASE": "Gaia DR4",
                         "FORMAT": "csv",
