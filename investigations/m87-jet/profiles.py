@@ -67,12 +67,17 @@ def peak(im, k):
 
 
 class Compare:
-    def __init__(self, template, target, k, blocks=False):
+    def __init__(self, template, target, k, blocks=False, plane=False):
         mask = select(k)
         # Do not bring the neighboring cluster into the E template as it moves.
         if k in ["E", "EW", "EE"]:
             template = np.where(np.hypot(X - 5.95, Y + 0.45) < 0.145, 0, template)
         self.ij = np.array(np.where(mask))
+        self.plane = None
+        if plane:
+            # Remove the two local background slopes from both data and template.
+            basis = np.column_stack([X[mask], Y[mask]])
+            self.plane = np.linalg.qr(basis - basis.mean(axis=0))[0]
         self.set_target(target)
         self.blocks = blocks
         if blocks:
@@ -83,6 +88,8 @@ class Compare:
     def set_target(self, target):
         self.data = target[tuple(self.ij)]
         self.z = self.data - self.data.mean()
+        if self.plane is not None:
+            self.z -= self.plane @ (self.plane.T @ self.z)
         self.norm = np.linalg.norm(self.z)
 
     def error(self, shift):
@@ -91,6 +98,8 @@ class Compare:
             [map_coordinates(h, at, order=3, prefilter=False) for h in self.models]
         )
         t -= t.mean(axis=0)
+        if self.plane is not None:
+            t -= self.plane @ (self.plane.T @ t)
         if self.blocks:
             c = nnls(t, self.z)[0]
         else:

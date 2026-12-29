@@ -31,7 +31,7 @@ id,stage,band,camera,mjd,seconds,status,uri,sha256
 29,color,F606W,uvis,61099.88856796,1044.0,use,mast:HST/product/hst_18187_01_wfc3_uvis_f606w_ifrf01_drc.fits,32f56d9138e40527970da688a546b9052d4fc268c4a1c408d6f888758b500ec8
 30,color,F606W,uvis,61148.55338487,1044.0,recenter,mast:HST/product/hst_18187_02_wfc3_uvis_f606w_ifrf02_drc.fits,2d29b6b478b9fab039d105392ee6a8fae715f09e0cb8906f5abdb2f1671381e5
 31,color,F606W,acs,53753.49625875,500.0,use,mast:HST/product/hst_10543_15_acs_wfc_f606w_j9e015_drc.fits,c14e7adb4fac83818389e666ee560bf39e6282a73413e70ca50c24a831c548df
-32,ACS,F606W,acs,61064.64974728,2124.0,use,mast:HST/product/hst_17919_08_acs_wfc_f606w_jfk208_drz.fits,61decab6f10eee9c7cea1dcbac9b48d82e843a92732634c12043f3d618a15b7d
+32,ACS,F606W,acs,61064.64974728,1770.0,use,mast:HST/product/hst_17919_08_acs_wfc_f606w_jfk208_drz.fits,61decab6f10eee9c7cea1dcbac9b48d82e843a92732634c12043f3d618a15b7d
 33,endpoint,F606W,pc,54145.57032882,160.0,use,mast:HST/product/hst_10910_43_wfpc2_pc_f606w_u9qf43_drz.fits,937efad00445a36c1ecf134a8f19a178b5fb6eefad818db6bd0c863ebb79bac9
 34,endpoint,F606W,pc,54183.33769058,160.0,use,mast:HST/product/hst_10910_44_wfpc2_pc_f606w_u9qf44_drz.fits,27e235853e3dbc43f1c111afe8fd7a9e6ec65098588480cb33000ba3b8841851
 35,endpoint,F606W,pc,54222.50297047,160.0,use,mast:HST/product/hst_10910_45_wfpc2_pc_f606w_u9qf45_drz.fits,4ab6989b698ea8f0a81a26d71600495d3c06965408c0166e5c99a9c76ff7a3e1

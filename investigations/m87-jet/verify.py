@@ -327,6 +327,54 @@ def distinct_sites():
     assert np.max(np.abs(result - remote)) < 2.4 and np.min(remote) > 100
 
 
+def resolution_check():
+    native = []
+    for j in [57, 58, 59, 60]:
+        pair = [peak(image(j, width), "DW")[0] for width in [0.020, 0.065]]
+        print("Webb peak, no additional blur / working PSF", rows[j]["band"], pair)
+        native.append(pair)
+    np.testing.assert_allclose(
+        native,
+        [[4.214, 4.136], [4.102, 4.141], [4.218, 4.158], [4.227, 4.169]],
+        atol=0.0006,
+    )
+    plane = Compare(image(40), image(32), "DW", plane=True).fit()[0] * 1000
+    print("2008-26 DW with linear background, mas", plane)
+    np.testing.assert_allclose(plane, 163.96, atol=0.05)
+    for j, expected in [(57, [4.105, 4.214]), (60, [4.111, 4.227])]:
+        h = image(j, 0.020)
+        # Retrospective partition in the trough between the unsmoothed maxima.
+        twin = [peak(np.where(u, h, -np.inf), "DW")[0] for u in [X <= 4.15, X > 4.15]]
+        np.testing.assert_allclose(twin, expected, atol=0.0006)
+        print(rows[j]["band"], "both maxima", twin)
+
+
+def stability():
+    from calibrate import test
+
+    # New random streams, same camera pair. This tests numerical stability, not completeness.
+    runs = np.array(
+        [
+            test(image("16a"), image("16w"), seed=s, stationary=True)[:, 0, 0]
+            for s in range(1, 9)
+        ]
+    )
+    scale = np.sqrt(np.mean(runs**2, axis=1))
+    rms = np.sqrt(np.mean(runs**2))
+    np.testing.assert_allclose(
+        [scale.min(), scale.max(), rms, np.percentile(abs(runs), 95)],
+        [43.22, 63.20, 50.93, 98.77],
+        atol=0.2,
+    )
+    print(
+        "DW 8 x 48 stationary rms by seed, pooled, p95, over 3 rms",
+        scale,
+        rms,
+        np.percentile(abs(runs), 95),
+        np.sum(abs(runs) >= 3 * rms),
+    )
+
+
 def run():
     import argparse
 
@@ -338,6 +386,7 @@ def run():
     args = arg.parse_args()
     if args.export:
         export(args.export)
+    resolution_check()
     assert sum(v[1] for v in reg.values()) == 2869
     assert max(reg[j][4] for j in range(33) if j in reg) <= 8.4
     assert abs(compare("95", "06i", "EE")[0] - 101) < 0.2
@@ -369,6 +418,7 @@ def run():
         ("06v", 29, 198.3, 179.9),
         ("06v", 32, 191.4, 168.4),
         (40, 32, 173.7, 154.5),
+        (40, 29, 181.0, 166.0),
         ("06i", 57, 164, 136.7),
         ("06i", 59, 182, 158.7),
         ("06i", 60, 187.3, 169.8),
@@ -391,6 +441,7 @@ def run():
         assert np.nanmean(means[:, 2]) < 0.015
     distinct_sites()
     if args.audit:
+        stability()
         sim = test(image("16a"), image("16w"))
         stress = floors(sim)
         np.testing.assert_allclose(stress[[1, 5]], [82, 56.94], atol=0.15)

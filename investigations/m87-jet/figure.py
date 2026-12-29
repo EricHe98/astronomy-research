@@ -5,7 +5,7 @@ import numpy as np
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import MultipleLocator
 
-from profiles import SCALE, X, Y, select
+from profiles import SCALE, X, Y, select, peak
 from verify import bridge, color, image, position, reserve, year_scores
 
 ink = "#12283c"
@@ -111,7 +111,7 @@ a.plot([8.87, 9.87], [-0.48] * 2, color="white", lw=2.3)
 a.text(9.99, -0.48, "1″  ≈  81 pc", color="white", va="center", fontsize=9)
 a.text(2.49, -0.47, "PA 290°", fontsize=8.8, color="white", va="center")
 head(0.054, 0.677, "B    D West at common resolution")
-head(0.455, 0.677, "C    The brightest point moved outward")
+head(0.455, 0.677, "C    The smoothed maximum moved outward")
 note(0.054, 0.671, "Dashed line at the 2008 maximum")
 note(
     0.455,
@@ -149,7 +149,7 @@ note(
 )
 a = panel([0.49, 0.359, 0.454, 0.281])
 a.set_xlim(1993.5, 2028.5)
-a.set_ylim(3.87, 4.242)
+a.set_ylim(3.87, 4.255)
 a.set_ylabel("Peak distance along jet (arcsec)")
 a.xaxis.set_major_locator(MultipleLocator(5))
 a.yaxis.set_major_locator(MultipleLocator(0.05))
@@ -168,7 +168,7 @@ for rate, c, style, lab in [
     a.fill_between(u, v - s, v + s, fc=c, alpha=0.085, lw=0)
 for ids, col, symbol, lab in [
     (
-        ["95", "06i", 40, "16a", "16w", "17v", 9, 11, 12, 13, 32],
+        ["95", "06i", 40, "16a", "16w", "17v", 9, 11, 12, 13, 29, 32],
         ink,
         "o",
         "Hubble optical",
@@ -191,6 +191,15 @@ for ids, col, symbol, lab in [
         capsize=2,
         label=lab,
     )
+for i in (57, 59, 60):
+    a.plot(
+        position(i)[0],
+        peak(image(i, 0.020), "DW")[0],
+        marker="x",
+        ms=6,
+        mew=1.3,
+        color=red,
+    )
 a.legend(
     frameon=False,
     ncol=2,
@@ -202,7 +211,7 @@ a.legend(
 note(
     0.455,
     0.32,
-    "Bars show peak measurement scales. Shading carries the starting error only.\nChanging which patch shines most can also shift the peak.",
+    "Bars show peak measurement scales. Shading carries the starting error only.\nRed crosses show Webb maxima without extra smoothing.",
 )
 head(0.054, 0.245, "D    Could fixed patches trade brightness?")
 head(0.555, 0.245, "E    Knot E gives a different answer")

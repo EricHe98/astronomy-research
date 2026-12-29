@@ -22,10 +22,12 @@ RATES = {
 }
 
 
-def test(template, camera, n=48):
-    rng = np.random.default_rng(87632)
-    fits = {k: Compare(template, camera, k) for k in BOX}
-    arr = np.empty((n, 3, len(BOX)))
+def test(template, camera, n=48, seed=87632, stationary=False):
+    rng = np.random.default_rng(seed)
+    keys = ["DW"] if stationary else BOX
+    fits = {k: Compare(template, camera, k) for k in keys}
+    shifts = [0] if stationary else [0, 0.08, -0.08]
+    arr = np.empty((n, len(shifts), len(keys)))
     for i in range(n):
         # Independent realization of noise, PSF and contrast relative to ACS.
         z = rng.normal(size=camera.shape)
@@ -33,7 +35,7 @@ def test(template, camera, n=48):
         weight = np.exp(np.clip(0.32 * z / z.std(), -0.8, 0.8))
         dy, dx = rng.normal(0, 0.006, 2)
         image = gaussian_filter(camera * weight, rng.uniform(0.0, 0.026) / SCALE)
-        for j, x in enumerate([0, 0.08, -0.08]):
+        for j, x in enumerate(shifts):
             fake = shift(image, [dy / SCALE, (dx + x) / SCALE], order=3)
             for l, m in enumerate(fits.values()):
                 m.set_target(fake)
