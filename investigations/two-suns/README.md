@@ -62,9 +62,9 @@ The last row multiplies the published mass by the TESS scale. Changing mass by �
 | Revised χ², same comparison | 151.21 → 5.43 | 19.51 → 1.74 |
 | Smallest revised improvement leaving out a season | 96.89 | 8.36 |
 | Simulated passes without planet, revised | 0/16,384 | 16/16,384 |
-| Simulated passes with planet, revised | 16,384/16,384 | 13,966/16,384 |
+| Simulated passes with planet, revised | 16,384/16,384 | ~13,970/16,384 |
 
-The screen required improvement ≥9 overall, positive improvement in every deletion and a scale more than three empirical errors above zero. Both pass. These simulations recycle a limited set of backgrounds. Even doubling the larger simulated null fraction for two targets gives about 0.002, **a calibration diagnostic** with no claim to that precision on the sky. Real spots crossing an eclipse can skew it differently from a synthetic one.
+The screen required improvement ≥9 overall, positive improvement in every deletion and a scale more than three empirical errors above zero. Both pass. These simulations recycle a limited set of backgrounds. Even doubling the larger simulated null fraction for two targets gives about 0.002, **a calibration diagnostic** with no claim to that precision on the sky. A separate calibration using full timing profiles instead of local curvature gives gains of 137 and 18. Real spots crossing an eclipse can skew it differently from a synthetic one.
 
 **Independent check.** In a retrospective comparison, the Zwicky Transient Facility (ZTF) contributes 119 and 121 samples near eclipse across 2018–25. Holding the two Kepler forecasts fixed and refitting only eclipse depths, adding the planet lowers the robust cost by 23.4 and 9.7. Every year deletion favors the same model. The fitted scales are 0.92 ± 0.23 and 1.48 ± 0.46. Sparse sampling makes the second estimate particularly sensitive to eclipse shape.
 

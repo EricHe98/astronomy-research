@@ -76,6 +76,13 @@ def make(reuse=False):
                 else brief(times(n, x, mode, split=True))
             )
         d[f"fake{n}"] = np.array(list(diluted(n, t, times(n, t, "tess", split=True))))
+        d[f"width{n}"] = (
+            get("profile")
+            if reuse
+            else np.array(
+                list(diluted(n, t, times(n, t, "tess", split=True), profile_err=True))
+            )
+        )
         if reuse:
             d[f"motion{n}"] = np.array(
                 [get("prec" + k) for k in ("none", "bare", "full")]

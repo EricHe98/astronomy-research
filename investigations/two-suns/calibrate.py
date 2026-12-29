@@ -74,7 +74,7 @@ def inflation(cal, n, k):
     return max(1.0, recovery(cal, n, k)[5])
 
 
-def diluted(n, x, rows):
+def diluted(n, x, rows, profile_err=False):
     """Retrospective injection on the target itself outside actual eclipses.
 
     Translate windows together within a campaign. No repeated target photons
@@ -107,7 +107,7 @@ def diluted(n, x, rows):
                     * f((z[:, 0] - t - v / DAY) / stretch, 120.0 / DAY / stretch)
                 )
                 z[:, 0] -= d
-            y = measure(n, k, c, z, "tess")
+            y = measure(n, k, c, z, "tess", profile_err=profile_err)
             yield (
                 n,
                 CAMPAIGN[g],

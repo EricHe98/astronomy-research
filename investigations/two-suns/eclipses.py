@@ -99,7 +99,17 @@ def events(n, x, mode):
 
 
 def measure(
-    n, k, c, x, mode, shape=None, cor=False, quad=False, window=3.0, split=False
+    n,
+    k,
+    c,
+    x,
+    mode,
+    shape=None,
+    cor=False,
+    quad=False,
+    window=3.0,
+    split=False,
+    profile_err=False,
 ):
     # Profile from the published Kepler orbits, independent of the time shift.
     h, model = profile(n, k, shape or ("kep" if mode in ("sc", "lc") else "red"))
@@ -155,7 +165,8 @@ def measure(
         return (cost, cf, res) if final else cost
 
     fit = minimize_scalar(
-        score,
+        # Suppress platform-dependent roundoff in the bounded solver.
+        lambda s: round(float(score(s)), 9),
         method="bounded",
         bounds=(-0.4 * h * DAY, 0.4 * h * DAY),
         options={"xatol": 0.002},
@@ -165,6 +176,15 @@ def measure(
     d = fit.x
     chi, cf, res = score(d, True)
     err = np.sqrt(2 / max(1e-15, score(d + 1.0) + score(d - 1.0) - 2 * chi))
+    if profile_err:
+        from scipy.optimize import brentq
+
+        def extent(sign):
+            boundary = 0.4 * h * DAY - sign * d
+            fn = lambda v: score(d + sign * v) - chi - 1.0
+            return brentq(fn, 0.0, boundary) if fn(boundary) > 0 else np.inf
+
+        err = max(extent(1), extent(-1))
     scale = np.sqrt(chi / (len(y) - len(cf) - 1))
     return dict(
         out,
