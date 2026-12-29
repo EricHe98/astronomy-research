@@ -41,18 +41,3 @@ def match(d, x):
                 [i.sid, i.tid, i.mjd, i.mag, f, w.mjd.median(), w.flux.median(), len(w)]
             )
     return pd.DataFrame(z, columns="sid tid mjd mag band gtime flux n".split())
-
-
-def sphere():
-    from astropy.io import fits
-
-    for s in ["10.200", "09.802", "11.858"]:
-        fid = "ADP.2026-02-23T12:53:" + s
-        p = download(
-            C / (fid.replace(":", "_") + ".fits"),
-            "https://dataportal.eso.org/dataPortal/file/" + fid,
-            {},
-            b"SIMPLE",
-        )
-        with fits.open(p) as h:
-            yield fid, h

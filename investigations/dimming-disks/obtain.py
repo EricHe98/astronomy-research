@@ -145,3 +145,9 @@ def controls(field):
         ids.extend(h[~h.source_id.isin(ids)].nsmallest(4, "radius").source_id.tolist())
     assert len(set(ids)) >= 20
     return ids
+
+
+def near(f):
+    a, b = CENTERS[f]
+    q = f"select source_id,ra,dec,parallax,phot_g_mean_mag,bp_rp,pmra,pmdec,ruwe,ipd_frac_multi_peak from gaiadr4.gaia_source where 1=contains(point('ICRS',ra,dec),circle('ICRS',{a},{b},0.005))"
+    return tap(q, cache("near", q, ".csv"))

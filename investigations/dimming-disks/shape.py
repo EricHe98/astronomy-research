@@ -61,13 +61,18 @@ def learn(A, y, mask, loops=16):
     return y - r
 
 
-def calibrate(s, p, controls, loo=False):
+def calibrate(s, p, controls, loo=False, harmonic=2):
     sc = s[s.n >= 3].copy().sort_values(["sid", "mjd"]).reset_index(drop=True)
     sc["color"] = sc.color.fillna(sc.groupby("sid").color.transform("median"))
     z = p.merge(sc.rename_axis("scan").reset_index(), on="tid", validate="many_to_one")
     assert z.color.notna().all() and np.isfinite(z[P].to_numpy()).all()
     A = design(z)
-    y = mtf(z[P].to_numpy())
+    profiles = z[P].to_numpy()
+    y = (
+        mtf(profiles)
+        if harmonic == 2
+        else -np.log(np.maximum(1e-7, abs(np.fft.rfft(profiles)[:, harmonic])))
+    )
     use = z.sid.isin(controls).values
     model = learn(A, y, use)
     if loo:
