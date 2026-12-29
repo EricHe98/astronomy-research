@@ -15,7 +15,7 @@ The first pass checks the file digest, counts, Kepler benchmark, early eclipse f
 
 ## Data contract
 
-[visits.csv](visits.csv) lists all 12 space photometry products used for training, testing and benchmarking. Counts are original rows, accepted rows and released bins. Detector positions are zero-based. Each science digest concatenates a shape string and contiguous little-endian float64 bytes per input array with standardized NaNs. The image inputs are TIME, TIMECORR, QUALITY and FLUX. Kepler inputs are TIME, PDCSAP_FLUX and SAP_QUALITY. Generated TESSCut ZIP headers are immaterial.
+[visits.csv](visits.csv) lists all 12 space photometry products used for training, testing and benchmarking. Counts are original rows, accepted rows and released bins. Detector positions x,y for the target and nx,ny for the 61″ neighbor are zero-based in the original cutout. Subtract (3,4) for the maps. The Kepler rows carry zeros. The default verifier jointly fits both positions at three assumed widths, without retrieving the full cutouts. Each science digest concatenates a shape string and contiguous little-endian float64 bytes per input array with standardized NaNs. The image inputs are TIME, TIMECORR, QUALITY and FLUX. Kepler inputs are TIME, PDCSAP_FLUX and SAP_QUALITY. Generated TESSCut ZIP headers are immaterial.
 
 [light.npz](light.npz) is derived photometry. Open with NumPy and `allow_pickle=False`. Each time series has one column per observation.
 

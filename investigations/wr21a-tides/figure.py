@@ -204,7 +204,7 @@ def images(ax, m):
     ax.text(
         0,
         1.018,
-        "Same detector area per row  ·  circles mark the eclipse peak",
+        "Circle = eclipse peak   ·   × = bright neighbor 61″ away",
         color=grey,
         transform=ax.transAxes,
     )
@@ -231,6 +231,8 @@ def images(ax, m):
             sub.add_patch(
                 Circle((j, r), 1.03, edgecolor="#192e43", facecolor="none", lw=1.3)
             )
+            nx, ny = c.centers()[f"S{s}"][1]
+            sub.plot(nx, ny, "x", color="#15141a", ms=8, mew=2)
             sub.set_axis_off()
             if i == 0:
                 sub.set_title(

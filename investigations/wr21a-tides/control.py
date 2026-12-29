@@ -66,16 +66,16 @@ def independent(a, w, **options):
     return np.c_[res, fast[:, 3], count], annual
 
 
-def common_null(ind, w, block=7):
+def common_null(ind, w, block=7, bands=('g', 'G')):
     # Flip the same time blocks in g and G. The clocks and phases have been selected
     # in TESS. Repeating across all ten frequencies accounts for second looks.
     tot = {}
-    for band in ("g", "G"):
+    for band in bands:
         d = observations(ind[band])
         ids = d[3] if block is None else np.floor(d[0] / block)
         _, p = scores(d, w, block=block)
         for k, v in zip(np.unique(ids), p, strict=True):
-            tot[k] = tot.get(k, 0) + v / 2
+            tot[k] = tot.get(k, 0) + v / len(bands)
     a = np.stack(list(tot.values()))
     z = a / np.sqrt((a * a).sum(0))
     obs = z.sum(0)
@@ -178,6 +178,29 @@ def spatial(a, im, w):
     ]
     wave = (w / np.linalg.norm(w)) @ np.linalg.lstsq(x[ok], y[ok], rcond=None)[0][-2:]
     return np.stack((depth, wave)).reshape((2, *im.shape[1:]))
+
+
+def centers():
+    import csv
+    with open("visits.csv", newline="") as f:
+        return {row["visit"]: np.array([[row["x"], row["y"]], [row["nx"], row["ny"]]],
+                                       float) - [3, 4]
+                for row in csv.DictReader(f) if row["visit"].startswith("S")}
+
+
+def deblend(m):
+    """Retrospective localization on the signed maps without fitting a new phase."""
+    rows = []
+    for key, xy in centers().items():
+        eclipse, wave = m["D"+key[1:]]
+        y, x = np.indices(wave.shape)
+        for sigma in (.65, .9, 1.15):
+            psfs = [np.exp(-.5 * ((x-j)**2 + (y-i)**2) / sigma**2) for j, i in xy]
+            design = np.column_stack([p.ravel() for p in (x*0+1, x, y, *psfs)])
+            loss, amp = np.linalg.lstsq(design, np.c_[eclipse.ravel(), wave.ravel()],
+                                        rcond=None)[0][-2:].T
+            rows.append([int(key[1:]), sigma, *loss, *amp])
+    return np.array(rows)
 
 
 def imagecheck(maps):
@@ -407,7 +430,9 @@ def physical():
     R = np.array([23.37, 14.28]) * 695700
     v = 2 * np.pi * R / (86400 * P / 27)
     breakup = np.sqrt(1.3271244e11 * np.array([93.2, 52.9]) / R)
-    return np.array(ratios), v, breakup
+    # Approximate spherical electron-scattering limit, using published L, M.
+    gamma = 10.0**np.array([6.18, 6.02]) / (3.2e4 * np.array([93.2, 52.9]))
+    return np.array(ratios), v, breakup, breakup * np.sqrt(1 - gamma)
 
 
 def ground_feature(a, phase):

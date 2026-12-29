@@ -10,6 +10,7 @@ import numpy as np
 
 C = Path("../../data/cache/wr21a")
 RA, DEC = 156.485427, -57.812089
+NEIGHBOR = (156.50072171815745, -57.82691602243671)  # Gaia DR4 5351703184123939712
 EARLY = (9, 10, 36, 37)
 LATE = (63, 64, 90, 99)
 KQ = {8: "2011073133259", 9: "2011177032512", 10: "2011271113734", 11: "2012004120508"}
@@ -111,6 +112,8 @@ def kepler(q):
             x.shape[1],
             0.0,
             0.0,
+            0.0,
+            0.0,
         )
 
 
@@ -131,7 +134,7 @@ def pixels(s):
             )
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                x, y = WCS(h[2].header).all_world2pix([[RA, DEC]], 0)[0]
+                (x, y), (nx, ny) = WCS(h[2].header).all_world2pix([[RA, DEC], NEIGHBOR], 0)
             assert max(abs(x - 7), abs(y - 7)) < 1.1
             d = h[1].data
             t, tc, q, flux = (d[k] for k in ("TIME", "TIMECORR", "QUALITY", "FLUX"))
@@ -159,7 +162,7 @@ def pixels(s):
                 im,
                 x,
                 y,
-                (f"S{s}", name, sha, len(q), ok.sum(), len(cnt), x, y),
+                (f"S{s}", name, sha, len(q), ok.sum(), len(cnt), x, y, nx, ny),
             )
 
 
@@ -311,7 +314,7 @@ def field():
         circle('ICRS',{RA},{DEC},0.045)) AND phot_g_mean_mag <18
         ORDER BY phot_rp_mean_mag ASC"""
     p = get(
-        "../gaiaField71.txt",
+        "gaiaField71.txt",
         "https://gea.esac.esa.int/tap-server/tap/sync",
         {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query},
         b"source_id",
@@ -320,6 +323,8 @@ def field():
     d["sep"] = 3600 * np.hypot((d.ra - RA) * np.cos(np.deg2rad(DEC)), d.dec - DEC)
     d = d[(d.sep < 42) | (d.phot_rp_mean_mag < 13)].sort_values("sep")
     assert len(d) == 28 and d.source_id.iloc[0] == 5351703390282380800
+    point = d.loc[d.source_id == 5351703184123939712, ["ra", "dec"]]
+    np.testing.assert_allclose(point.to_numpy(), [NEIGHBOR], atol=1e-5, rtol=0)
     out = {}
     for sid in d.source_id.iloc[1:]:
         path = get(
@@ -366,7 +371,7 @@ def release(write=False):
     import csv
 
     d, rows = assemble()
-    hdr = ["visit", "product", "science_sha256", "raw", "used", "bins", "x", "y"]
+    hdr = ["visit", "product", "science_sha256", "raw", "used", "bins", "x", "y", "nx", "ny"]
     if write:
         np.savez_compressed("light.npz", **d)
         with open("visits.csv", "w", newline="") as f:

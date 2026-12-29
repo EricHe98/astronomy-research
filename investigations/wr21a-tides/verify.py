@@ -46,9 +46,14 @@ def primary(m, early, late):
     passed = np.where(mo.N == 7, f[:, 10] <= 0.01 * 32768, f[:, 11] <= 0.05 * 32768)
     passed &= (f[:, 6] > np.maximum(f[:, 7], 0)) & (f[:, 8] >= 3)
     assert mo.N[passed].tolist() == [27]
-    assert f[1, 10] == 4852
+    np.testing.assert_array_equal(f[:, 10:], [
+        [27526, 32768, 27703, 32768], [4852, 26218, 8453, 30232],
+        [23341, 32768, 23311, 32768], [5708, 28079, 6634, 29690],
+        [32302, 32768, 31320, 32768], [507, 4492, 996, 7275],
+        [171, 3806, 59, 3130], [120, 557, 169, 430],
+        [14246, 32665, 14575, 32682], [17398, 32742, 17286, 32743],
+    ])
     assert_near(f[7, 1:8], [1.608, -0.205, 1.279, -0.145, 0.738, 0.621, 0.016])
-    assert f[7, 10:].tolist() == [120, 557, 169, 430]
     assert_near(f[9, [1, 3, 6]], [1.573, 0.056, -1.307])
     w = mo.train(early)
     b = mo.stack(late)[1]
@@ -89,6 +94,9 @@ def independent(m, w):
             cmp, groups, draws = c.common_null(source, w, length)
             print("joint, block, groups, draws", length, groups, draws, cmp[7])
             assert cmp[7, -1] == count and np.argmax(cmp[:, 1]) == 7
+    with_v = c.common_null(dict(filtered, V=m["V"]), w, None, ("g", "G", "V"))
+    print("retrospective g, clean G and V, annual flips", with_v[0][7], with_v[2])
+    assert with_v[0][7, -1] == 340 and with_v[2] == 16384
     for key in ["g", "V"]:
         for phase in [0, 0.03, 0.33]:
             print(key, phase, c.ground_feature(m[key], phase))
@@ -168,9 +176,11 @@ def audit(m, early, late, w):
             if not ("hours" in opts or opts.get("mask") == 0.2)
             else "",
         )
-    print("Free-phase power. Frequency, TESS, G, g, V", c.alternatives(allsets, m))
+    _, _, cleaned = c.neighbors(m, w)
+    outside = dict(cleaned, V=m["V"])
+    print("Free-phase power. Frequency, TESS, cleaned G, g, V", c.alternatives(allsets, outside))
     assert_near(c.outlook(allsets), [[2461562.56993, .697], [2461562.61929, 1.436], [2461562.10776, .222]])
-    c.scan(allsets, m)
+    c.scan(allsets, outside)
 
 
 def main(full):
@@ -190,6 +200,22 @@ def main(full):
         assert_near(
             c.local_clock(a), [0.8522898, 0.00004318, 31.67937, 0.001605], 0.00001
         )
+        loc = c.deblend(m)
+        print("Sector, Gaussian width, eclipse and signed amplitudes (WR, neighbor)", loc)
+        assert np.all(loc[:, 4] > 0) and np.all(loc[12:, 5] < 0)
+        assert_near(loc[12::3, 4], [2.70, 2.48, 3.49, 4.02], .006)
+        f = np.linspace(1/6, 1/5.4, 3000)
+        g, b = c.profile(a, f, ap=3)
+        period = 1/f[mo.dot(b.mean(0), mo.solve(g.mean(0), b.mean(0))).argmax()]
+        print("Strongest nearby period in bright aperture", period)
+        assert_near(period, 5.70232, .0001)
+        # The fifth harmonic of the bright aperture lies near ASAS-SN g's
+        # strongest peak. Check it separately from the annual alias.
+        freq = [27/mo.P, 5/period, .87894]
+        gram, rhs = c.profile(a, freq)
+        gain = mo.dot(rhs.mean(0), mo.solve(gram.mean(0), rhs.mean(0)))
+        print("target power: 27/P, bright aperture fifth harmonic, g peak", gain)
+        assert_near(gain, [1.01324, .17282, .06781])
         maps = np.array([c.imagecheck(m[f"D{s}"]) for s in EARLY + LATE])
         print("local map correlation, ratio, coincident peak", maps)
         assert np.all(maps[:, 1] > 0) and maps[:, 2].sum() == 3
