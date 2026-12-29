@@ -14,7 +14,8 @@ import pandas as pd
 from astropy.timeseries import LombScargle
 
 from models import (AlongScan, alignment, axis_angle, bootstrap, folded,
-                    harmonics, kepler_xy, mass_bounds, prepare, profile_period,
+                    companion_mass, groups, harmonics, kepler_xy, mass_bounds,
+                    prepare, profile_period,
                     signed_axis_angle, summarise_draws, template_test, waveform)
 
 HERE = __import__("pathlib").Path(__file__).resolve().parent
@@ -438,14 +439,14 @@ def part_a(draws=200):
     aligned = alignment_test(orbit_rows)
     for r in orbit_rows:
         r.pop("_draws", None)
-        r["profile"] = {k: v for k, v in r["profile"].items()
-                        if k not in ("periods", "chi2", "inclinations")} | dict(
-            at_2024=(lambda pr: dict(
-                dchi2=float(np.interp(np.log(2024), np.log(pr["periods"]), pr["chi2"])
-                            - pr["chi2_min"]),
-                inclination=float(np.interp(np.log(2024), np.log(pr["periods"]),
-                                            pr["inclinations"]))))(r["profile"])
-            if r["name"] == "MPA J1508-6455" else None)
+        pr = r["profile"]
+        ref = None
+        if r["name"] == "MPA J1508-6455":
+            model = AlongScan(_rows(transits, r["source_id"]))
+            at = profile_period(model, r["blind"], [2024 / r["blind"]["period"]])
+            ref = dict(dchi2=at["chi2_min"] - pr["chi2_min"], inclination=at["inclinations"][0])
+        r["profile"] = {k: v for k, v in pr.items()
+                        if k not in ("periods", "chi2", "inclinations")} | dict(at_2024=ref)
     return _clean(dict(
         counts=cat["counts"], jones=cat["jones"],
         census=dict(dr4={k: len(v) for k, v in cat["dr4"].items()},
@@ -635,7 +636,7 @@ def double_period(visits, r):
     return dict(chi2_p=float(chi_p), chi2_2p=float(chi_2p), n=int(len(t)))
 
 
-def tess_test(frame, period, beta, column="flux"):
+def tess_test(frame, period, beta, column="flux", odd_only=False):
     """Fixed Gaia waveform in TESS, with sector trends projected out first.
 
     Errors come from two-day blocks inside each sector, with the usual
@@ -652,7 +653,14 @@ def tess_test(frame, period, beta, column="flux"):
         y = g[column].to_numpy(float)
         z = np.column_stack([np.ones(len(t)), (t - t.mean()) / 10,
                              g[["c1", "c2", "c3"]].to_numpy(float)])
-        a = np.column_stack([waveform(t, period, beta), y])
+        if odd_only:
+            u = np.pi * t / period
+            template = sum(beta[2*k-1] * np.cos(k*u) + beta[2*k] * np.sin(k*u)
+                           for k in (1, 3))
+            z = np.c_[z, np.cos(2*u), np.sin(2*u), np.cos(4*u), np.sin(4*u)]
+        else:
+            template = waveform(t, period, beta)
+        a = np.column_stack([template, y])
         a = a - z @ np.linalg.lstsq(z, a, rcond=None)[0]
         xs.append(a[:, 0]); ys.append(a[:, 1])
         blocks += [(sector, int(q)) for q in np.floor(t / 2)]
@@ -660,7 +668,7 @@ def tess_test(frame, period, beta, column="flux"):
     if not xs:
         return dict(n=0)
     x, y = np.concatenate(xs), np.concatenate(ys)
-    blocks = np.array([hash(b) % 10**9 for b in blocks])
+    _, blocks = np.unique(np.asarray(blocks), axis=0, return_inverse=True)
     sectors_seen = np.array(sectors_seen)
     if np.std(x) == 0:
         return dict(n=len(y), status="flat template after detrending")
@@ -683,8 +691,189 @@ def tess_test(frame, period, beta, column="flux"):
                 z=float(alpha / sigma) if sigma else 0.0, per_sector=per_sector)
 
 
+def rv_stress(r, velocities, rotation=None):
+    """Additive RV jitter, conditional on the original astrometric phase.
+
+    The extra variance is re-estimated after dropping each observing group.
+    A rotation term is a sensitivity check, not a refit of the orbit.
+    """
+    from scipy.optimize import minimize_scalar
+    d = velocities[velocities.source_id == r["source_id"]].sort_values("t")
+    t, y, e = d[["t", "rv", "rv_error"]].to_numpy(float).T
+    f = r["blind"]
+    x, v = kepler_xy(t, f["period"], f["eccentricity"], f["m0"], f["t0"])
+    w = np.radians(f["omega"])
+    shape = np.cos(np.arctan2(v, x) + w) + f["eccentricity"] * np.cos(w)
+    design = np.column_stack([np.ones(len(t)), shape])
+    block = groups(t)
+
+    def fit(mask, matrix):
+        X, Y, S = matrix[mask], y[mask], e[mask]
+        labels, index = np.unique(block[mask], return_inverse=True)
+        n = len(labels)
+        if n < 2:
+            raise ValueError("At least two RV groups needed")
+
+        def solve(jitter):
+            weight = 1 / (S**2 + jitter**2)
+            cov = np.linalg.inv((X.T * weight) @ X)
+            beta = cov @ (X.T @ (weight * Y))
+            resid = Y - X @ beta
+            return np.sum(resid**2 * weight - np.log(weight)), cov, beta, resid, weight
+
+        opt = minimize_scalar(lambda j: solve(j)[0], bounds=(0, 200), method="bounded")
+        if not opt.success or opt.x > 199.99:
+            raise RuntimeError("RV jitter fit did not converge inside the search range")
+        _, cov, beta, resid, weight = solve(opt.x)
+        influence = np.bincount(index, weights=(X @ cov[:, 1]) * resid * weight)
+        sigma = np.sqrt(max(cov[1, 1], n / (n-1) * (influence @ influence)))
+        return dict(k=beta[1], sigma=sigma, z=beta[1] / sigma, jitter=opt.x, groups=n)
+
+    keep = np.ones(len(t), bool)
+    check = fit(keep, design)
+    check["min_abs_z_delete_group"] = min(
+        abs(fit(block != k, design)["z"]) for k in np.unique(block))
+    if rotation:
+        angle = 2 * np.pi * t / rotation
+        check["rotation_days"] = rotation
+        check["with_rotation"] = fit(keep, np.c_[design, np.cos(angle), np.sin(angle)])
+    return check
+
+
+def mass_envelope(r, light, branch="q>l"):
+    """Envelope over both primary endpoints and the central 68% f range.
+
+    On the low branch the mass decreases as f increases. The corner values
+    only define a full envelope if both roots exist across the whole grid.
+    """
+    lower, _, upper = r["masses"]["f_m"]
+    masses = [companion_mass(f, m1, light, branch)
+              for m1 in r["m1_range"] for f in (lower, upper)]
+    if not np.all(np.isfinite(masses)):
+        raise ValueError("A mass branch ends inside the quoted range")
+    return [min(masses), max(masses)]
+
+
+def rv_consistency(r, light):
+    """At the point fit only, test whether one giant can explain both signals."""
+    f = r["blind"]
+    a = f["semi_major_mas"] / f["parallax"]
+    p = f["period"] / 365.25
+    k = abs(r["rv"]["k_signed"])
+    k_phot = predicted_k(f)
+    a1 = a * k / k_phot
+    out = []
+    for m1 in r["m1_range"]:
+        # On q>l, the luminous star and photocentre move in the same direction.
+        m2 = companion_mass(a1**3 / p**2, m1)
+        beta = m2 / (m1 + m2) - a / ((m1 + m2) * p**2)**(1/3)
+        assumed = companion_mass(a**3 / p**2, m1, light)
+        b = assumed / (m1 + assumed)
+        out.append(dict(m1=m1, m2_if_rv_literal=m2, implied_light=beta / (1-beta),
+                        trial_light=light, k_trial=k_phot * b / (b - light / (1 + light))))
+    return out
+
+
+# Sample coordinates for PTB 19 and Gaia 4148581620758372992 (5.58 arcsec).
+PTB_POS = dict(target=(269.608498622, -14.4232459971),
+               neighbor=(269.60845387, -14.4247965496))
+
+
+def ps1_test(ptb):
+    """Retrospective localization with the same PS1 photons Skydex tested."""
+    from astropy import units as u
+    from astropy.coordinates import EarthLocation, SkyCoord
+    from astropy.time import Time
+    from astropy.utils import iers
+
+    q = pd.read_csv(HERE / "ptb19-ps1.csv")
+    sky = SkyCoord(*PTB_POS["target"], unit="deg")
+    site = EarthLocation.from_geodetic(-156.257*u.deg, 20.707*u.deg, 3055*u.m)
+    with iers.conf.set_temp("auto_download", False):
+        t = Time(q.obsTime.to_numpy(), scale="tai", format="mjd", location=site)
+        q["t"] = (t.tdb + t.light_travel_time(sky)).tcb.jd - 2455197.5
+    q["x"] = waveform(q.t.to_numpy(), ptb["period"], ptb["beta"])
+    q["night"] = np.floor(q.obsTime)
+    for name, pos in PTB_POS.items():
+        m = q.star == name
+        r = SkyCoord(q.ra[m].to_numpy(), q.dec[m].to_numpy(), unit="deg")
+        q.loc[m, "sep"] = r.separation(SkyCoord(*pos, unit="deg")).arcsec
+
+    def score(d):
+        # Refit the band normalizations even in the leave-one-night trials.
+        x = d.x - d.groupby("filterID").x.transform("mean")
+        y = d.psfFlux / d.groupby("filterID").psfFlux.transform("mean") - 1
+        return float((x @ y) / (x @ x))
+
+    def block_fit(d):
+        nights = d.night.unique()
+        if len(nights) < 5:
+            return dict(n=len(d), nights=len(nights))
+        jk = [score(d[d.night != k]) for k in nights]
+        return dict(n=len(d), nights=len(nights), scale=score(d),
+                    sigma=np.sqrt(len(jk)-1) * np.std(jk))
+
+    broad = (q.psfFlux > 0) & (q.sep < 1)
+    clean = (broad & (q.psfQfPerfect > .9) & (q.psfFluxErr > 0)
+             & (q.sep < .5) & (q.psfMajorFWHM < 2.5))
+    strict = (clean & (q.psfQfPerfect > .95) & (q.psfChiSq.between(0, 3))
+              & (q.sep < .3) & (q.psfMajorFWHM < 2))
+    runs = {}
+    for key, keep in [("positive", broad), ("clean", clean), ("strict", strict)]:
+        target, neighbor = [q[keep & (q.star == star)] for star in PTB_POS]
+        both = target.merge(neighbor, on=["imageID", "filterID", "obsTime"],
+                            suffixes=("", "_neighbor"), validate="one_to_one")
+        both["psfFlux"] /= both.psfFlux_neighbor
+        runs[key] = dict(target=block_fit(target), neighbor=block_fit(neighbor),
+                         differential=block_fit(both))
+    return runs
+
+
+def review(orbits, velocities, visits, tess, noms):
+    """Retrospective sensitivities. Do not change registration or promotion."""
+    by = {r["name"]: r for r in orbits}
+    envelopes = {name: {str(l): mass_envelope(by[name], l) for l in (0.0, 0.1, 0.3)}
+                 for name in ("WeBo 1", "LoTr 1", "LoTr 5", "Pa 27", "NGC 3132",
+                              "Hen 2-187", "FP J1912-0331")}
+    envelopes["Pa 27"].update({"0.14": mass_envelope(by["Pa 27"], 0.14),
+                               "0.14_low": mass_envelope(by["Pa 27"], 0.14, "q<l")})
+    rotation = {"WeBo 1": 4.7, "Pa 27": 7.36, "LoTr 5": 5.95,
+                "NGC 3132": None, "PHRJ0755-3346": None}
+    velocities_check = {n: rv_stress(by[n], velocities, rot) for n, rot in rotation.items()}
+    consistency = {n: rv_consistency(by[n], 0.14) for n in ("WeBo 1", "Pa 27")}
+
+    # At 2P, even harmonics repeat every P. Predict only the alternation
+    # using Gaia and let TESS have an arbitrary P and P/2 waveform per sector.
+    ptb = next(r for r in noms if r["name"] == "PTB 19")
+    g = visits[visits.source_id == ptb["source_id"]]
+    t, y, e = prepare(g[["t", "flux", "flux_error", "mag"]].to_numpy(float))
+    beta, _, _ = harmonics(t, y, e, 2 * ptb["period"], n_harm=4)
+    frames = dict(tuple(tess.groupby("source_id")))
+    odd = tess_test(frames[ptb["source_id"]], ptb["period"], beta, odd_only=True)
+    scores = [tess_test(frames[r["source_id"]], other["period"], other["beta"])["z"]
+              for r in noms if r["source_id"] in frames
+              for other in noms if r["source_id"] != other["source_id"]]
+    return _clean(dict(mass_envelopes=envelopes, jitter=velocities_check,
+                       velocity_closure=consistency, ptb19_alternation=odd,
+                       ptb19_ps1=ps1_test(ptb),
+                       other_templates=dict(n=len(scores), max_z=max(scores),
+                                            count_ge4=sum(s >= 4 for s in scores))))
+
+
+def assemble():
+    a, b = part_a(), part_b()
+    return dict(part_a=a, part_b=b, injections=injections(), retrospective=review_from_files(a, b))
+
+
+def review_from_files(a, b):
+    def read(file):
+        return pd.read_csv(HERE / file, dtype={"source_id": str})
+    return review(a["orbits"], read("velocities.csv.gz"), read("visits.csv.gz"),
+                  read("tess.csv.gz"), b["nominations"])
+
+
 if __name__ == "__main__":
-    evidence = dict(part_a=part_a(), part_b=part_b(), injections=injections())
+    evidence = assemble()
     (HERE / "evidence.json").write_text(
         json.dumps(_clean(evidence), allow_nan=False, indent=1, sort_keys=True) + "\n")
     print("evidence.json written")
