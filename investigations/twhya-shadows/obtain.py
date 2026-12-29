@@ -116,7 +116,7 @@ def extract(root):
     return info, cut.astype("f4")
 
 
-def bundle(keys):
+def bundle(keys, check=False):
     import json
 
     import numpy as np
@@ -135,6 +135,14 @@ def bundle(keys):
                 )
                 ledger.append(info)
                 data[root] = cut
+    if check:
+        assert json.loads(Path("visits.json").read_text(encoding="utf8")) == ledger
+        with np.load("stamps.npz") as prior:
+            assert set(prior.files) == set(data)
+            for root, cut in data.items():
+                np.testing.assert_array_equal(prior[root], cut)
+        print("All STIS metadata, FITS hashes and unflagged cutouts agree.")
+        return
     np.savez_compressed("stamps.npz", **data)
     Path("visits.json").write_text(
         json.dumps(ledger, allow_nan=False, indent=1) + "\n",
@@ -144,8 +152,8 @@ def bundle(keys):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--bundle"]:
-        bundle(list(SETS))
+    if sys.argv[1:] in (["--bundle"], ["--check"]):
+        bundle(list(SETS), check=sys.argv[1] == "--check")
         sys.exit(0)
     C.mkdir(parents=True, exist_ok=True)
     roots = [r for k in sys.argv[1:] for group in SETS[k] for r in group]

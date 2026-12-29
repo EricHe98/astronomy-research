@@ -10,7 +10,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle
 from scipy.ndimage import map_coordinates
 
-from compare import EPOCHS, directions, scattering, stacks
+from compare import EPOCHS, directions, forecast, stacks, variants
 from measure import by_roll, combine, load, reduce
 from stis import DIST, PA, SCALE, N, X, Y, median, residual, smooth
 from webb import profile
@@ -94,7 +94,7 @@ def axes(ax):
     ax.tick_params(length=3, color="#a3b3b9")
 
 
-def curves(ax, rows):
+def curves(ax, rows, earlier):
     axes(ax)
     p = stacks(rows, 88)
     xx = np.r_[PA[-1] - 360, PA, PA[0] + 360]
@@ -116,13 +116,24 @@ def curves(ax, rows):
     ]:
         v, _ = profile(band, 88)
         ax.plot(xx, extend(v), color=col, lw=1.65, ls=style, label=label)
+    dt = np.mean([q["mjd"] for q in rows]) - np.mean([q["mjd"] for q in earlier])
+    src = variants(earlier, 88)
+    rival = [
+        extend(smooth(forecast(p, dt, rate=rate)))
+        for p in src
+        if np.isfinite(p).all()
+        for rate in (22.3, 22.7, 23.1)
+    ]
+    ax.fill_between(
+        xx, np.min(rival, axis=0), np.max(rival, axis=0), color=INK, alpha=0.12, lw=0
+    )
     ax.plot(
         xx,
-        extend(scattering()),
+        extend(smooth(forecast(src[0], dt))),
         lw=1.5,
         color=INK,
         ls="--",
-        label="Fixed scattering example",
+        label="Rotated 2021 light",
     )
     ax.set(
         xlim=(0, 360),
@@ -289,12 +300,12 @@ def main():
     fig.text(
         0.853, 0.507, "Radius² × light / ring median", ha="center", size=9, color=GRAY
     )
-    curves(fig.add_axes([0.074, 0.137, 0.416, 0.291]), jobs["mar24"])
+    curves(fig.add_axes([0.074, 0.137, 0.416, 0.291]), jobs["mar24"], jobs["jun"])
     history(fig.add_axes([0.582, 0.137, 0.369, 0.291]), jobs)
     fig.text(
         0.055,
         0.053,
-        "E    Hubble shading spans two orientations. Webb curves use Lin et al. (2026) maps. Each band has its own resolution and normalization.",
+        "E    Teal spans both Hubble rolls. Gray spans 2021 reductions and rotation rates, with scattering fixed. Webb profiles use Lin et al. (2026).",
         size=10,
         color=GRAY,
     )

@@ -12,18 +12,18 @@ python3 figure.py
 git diff --check
 ```
 
-The first command after setup checks the science arrays, recomputes star positions, reference fits, calibration, individual roll and mask results, sector scores, reference splits, shift comparisons, harmonic fits and Webb matches. It prints both radii, including failed tests. The second regenerates [disk.png](disk.png). Font and renderer versions can affect pixels. In the figure only, bilinear sky projection requires ≥70% valid weight, each image is scaled by its own 88 au median, and the display is clipped at 0.25 and 1.8. Science measurements use the original detector pixels.
+The first command after setup checks the science arrays, recomputes star positions, reference fits, calibration, individual roll and mask results, sector scores, reference splits, shift comparisons, harmonic fits and Webb matches. It also refits both target-only roll differences and reference-star injections. The transport check recomputes 1,440 fixed-scattering alternatives. Panel E shows the nominal 5.8° / 241° model (g = 0.6, height/radius 0.15) with a band over eight complete 2021 reductions and three rotation rates, smoothed by the same 12° kernel for display. It prints both radii, including failed tests. The second regenerates [disk.png](disk.png). Font and renderer versions can affect pixels. In the figure only, bilinear sky projection requires ≥70% valid weight, each image is scaled by its own 88 au median, and the display is clipped at 0.25 and 1.8. Science measurements use the original detector pixels.
 
 [visits.json](visits.json) gives the STIS association roots, target, start MJD, exposure, orientation, crop center in zero-based pixels, stop and SHA-256 of each MAST product. [stamps.npz](stamps.npz) contains 171 × 171 calibrated float32 cutouts in counts/s, keyed by those roots. Missing or flagged pixels are NaN. [webb.npz](webb.npz) contains only the polar angle and brightness samples in each annulus plus the input FITS hashes and angular scale. Offline verification hashes sorted array keys and their C-order bytes. The raw archives stay outside Git.
 
 ## Optional reconstruction from public products
 
-Also install Requests and Astropy. Run in the same directory in a disposable clone. These commands populate `../../data/cache/` and **rewrite** the compact evidence. Compare against Git before accepting a different archive calibration.
+Also install Requests and Astropy. Run in the same directory. These commands populate `../../data/cache/` and compare every rebuilt source hash, metadata row and cutout to the compact evidence without rewriting it. Use `obtain.py --bundle` or `webb.py` without the check switch only to replace those files after investigating any changes.
 
 ```sh
 python3 obtain.py jun dec barjun bardec mar23 barmar23 mar24 barmar24 may15 barmay15 mar16 barmar16
-python3 obtain.py --bundle
-python3 webb.py
+python3 obtain.py --check
+python3 webb.py --check
 python3 verify.py
 git diff --stat
 ```

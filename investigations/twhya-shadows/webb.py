@@ -53,12 +53,20 @@ def annuli(filt):
         }
 
 
-def run():
+def run(check=False):
     data = {}
     meta = {}
     for f in BANDS:
         out, meta[f] = annuli(f)
         data.update(out)
+    if check:
+        with np.load("webb.npz") as prior:
+            assert set(prior.files) == set(data) | {"meta"}
+            assert json.loads(prior["meta"].item()) == meta
+            for k, value in data.items():
+                np.testing.assert_allclose(prior[k], value, atol=1e-10, rtol=0)
+        print("Both NIRCam maps, input hashes and all annular samples agree.")
+        return
     np.savez_compressed("webb.npz", **data, meta=json.dumps(meta))
 
 
@@ -79,4 +87,8 @@ def profile(filt, rho):
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+
+    p = argparse.ArgumentParser()
+    p.add_argument("--check", action="store_true")
+    run(p.parse_args().check)

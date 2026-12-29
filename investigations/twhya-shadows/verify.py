@@ -10,10 +10,14 @@ from compare import (
     EPOCHS,
     agreement,
     directions,
+    forecast,
     harmonic,
     higher,
+    roll_control,
+    roll_wave,
     scattering,
     stacks,
+    transport,
     variants,
     vector_models,
 )
@@ -76,6 +80,50 @@ def reference_split(rows):
     return np.array(tests)
 
 
+def discrimination(jobs, days):
+    # Retrospective: target-only roll subtraction has no HD 85512 flux in the fit.
+    v = jobs["mar24"]
+    source = combine(stacks(jobs["mar16"], 88))
+    for a, b, pa in [(v[0], v[1], [248.51, 234.22]), (v[2], v[3], [246.01, 244.88])]:
+        waves = np.array(
+            [
+                roll_wave(l["raw"], r["raw"], l["pa"], r["pa"], a["bar"])
+                for l, r in ((a, b), (b, a))
+            ]
+        )
+        print(
+            a["stop"],
+            "Both roll orders, angle, amplitude, usable bins, RMS before/after",
+            waves,
+        )
+        close(waves[:, 0], pa, atol=0.05)
+        tests = roll_control(a, b, source)
+        print(
+            "Blank and 2016 insertions in both orientations, angles/amplitudes",
+            tests[:, :, :2],
+        )
+        assert tests[0, :, 1].max() < 0.23 * waves[:, 1].min()
+        assert abs(wrap(tests[1:, :, 0] - np.array([[245.0], [65.0]]))).max() < 33
+    src = variants(jobs["jun"], 88)
+    z = transport(src, days)
+    assert z.shape == (1440, 8)
+    out = metric(forecast(src[0], days))
+    print(
+        "2021 illumination rotated over fixed scattering, nominated gas geometry", out
+    )
+    close(out[2:4], [0.88327, -0.22495], atol=0.0001)
+    for q in np.reshape(z, (5, -1, 8)):
+        print(
+            "inclination, near side, SW and D ranges",
+            q[0, :2],
+            q[:, 6:].min(0),
+            q[:, 6:].max(0),
+        )
+    close(z[:, 6:].max(0), [1.02691, 0.05725], atol=0.0001)
+    obs = np.array([metric(v) for v in variants(jobs["mar24"], 88)])
+    assert np.min(obs[:, 2]) > 1.35 and np.min(obs[:, 3]) > 0.21
+
+
 def main():
     np.set_printoptions(precision=4, suppress=True, linewidth=124)
     jobs = sources()
@@ -107,6 +155,7 @@ def main():
                 assert split[:, 3].min() > 0.28 and abs(n[:, 3]).max() < 0.25
     stamps = np.array([np.mean([a["mjd"] for a in r]) for r in jobs.values()])
     print("STIS mean MJDs", stamps)
+    discrimination(jobs, stamps[-1] - stamps[2])
     h = np.array([directions(v) for v in jobs.values()])
     print("88 au first harmonic, relative amplitude, stress extrema", h)
     close(h[:, 0], [223.16, 244.71, 291.03, 225.16, 280.47, 245.15], atol=0.05)

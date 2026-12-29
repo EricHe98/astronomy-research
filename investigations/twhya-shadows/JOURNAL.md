@@ -73,6 +73,30 @@ Dropping the southwest peak in 2024 gives 0.64 (3) and 0.37 (19). Removing the f
 
 As a further diagnostic, fit the cosine and sine coefficients divided by the mean as a complex vector. Give each date equal weight. A constant vector, a vector rotating at 22.7°/yr and their sum give vector RMS 0.108, 0.214, 0.106 (0.110, 0.225, 0.104 excluding December). Through March 2023 the same models predict 2024 amplitudes 0.173, 0.101 and 0.126, compared with 0.344 observed. These are post hoc predictions. A rotating contribution is neither required nor excluded. Teague et al.'s oscillating phase allows a maximum change of 2 × 55° × |sin(π Δt / 15.8 yr)|, about 57° from June 2021 to March 2024. The observed 46° fits that bound. The June–December 2021 swing of 66° far exceeds the corresponding 12°, but there is one December roll and the harmonic can change when multiple shadows overlap. This comparison concerns the fitted broad wave, not a trackable parcel of dust.
 
+## Retrospective tests of a detector residual and a fixed near side
+
+**Can we drop the comparison star entirely?** For each 2024 stop, fit one target exposure to the other on the diffraction spikes, subtract on detector pixels with full bilinear support, and measure the difference at 88 au. At sky angle θ in the first exposure the second samples θ + Δ, with Δ given by the change in telescope orientation. Fit a constant and the two differences cos θ − cos(θ + Δ), sin θ − sin(θ + Δ). No external star supplies the fitted direction. The fit measures the first harmonic but cannot recover the absolute mean. The RMS column uses the first subtraction order. The same photons, spike fitting, masks and possible chromatic changes remain.
+
+| Stop | 30° turn | Reverse subtraction | Usable 5° bins in first subtraction | RMS before → after fitting the wave |
+|---|---:|---:|---:|---:|
+| WEDGEA1.0 | 248.5° | 234.2° | 38 | 53 → 35 |
+| BAR5 | 246.0° | 244.9° | 49 | 96 → 46 |
+
+RMS and wave amplitudes use counts/s × pixel². Residual structure and the reversal range argue against treating the direction as accurate to a degree. For a null, scale disjoint HD 85512 frames to the observed star counts and repeat the reduction. The largest fitted amplitudes are 34 and 14 versus 150 and 211 on TW Hya. To test throughput, add the measured 2016 profile to the reference images at their different simulated rolls, normalized to 420 counts/s × pixel² near the ring and tapered away from it. With no turn of that pattern the two wedge orders and six bar pairs return 213–262° and 247–255°. Turning the input through 180° instead gives 48–66° and 64–75°. These are linked controls, not eight independent probabilities. The input changes the spike fit as well as the ring.
+
+**What if only the illumination moves?** A sky-fixed scattering function S(θ) can coexist with moving shadows. For each complete June 2021 optical profile, divide by S, rotate the inferred transmission over 1,009.34 days, reapply S and normalize the predicted ring to unit mean. Use the same Henyey–Greenstein approximation as above with g = 0, 0.3, 0.6 or 0.9, height/radius 0.05, 0.15 or 0.25, and rotation rates 22.3, 22.7 or 23.1°/yr. Eight of twelve June variants cover the full circle. We leave the two individual rolls and two individual stops out of this test instead of filling their gaps.
+
+| Geometry, inclination and near side | Forecast southwest / ring mean | Forecast D |
+|---|---:|---:|
+| Gas disk 5.8°, 241° | 0.76–0.92 | −0.56 to −0.12 |
+| Gas disk 5.8°, 61° | 0.63–0.80 | −0.90 to −0.41 |
+| Webb ellipse 8.74°, 165.62° | 0.60–0.80 | −0.56 to −0.30 |
+| Webb ellipse 8.74°, 345.62° | 0.76–0.88 | −0.77 to −0.41 |
+| Favorable hybrid 9.77°, 241° | 0.76–1.03 | −0.56 to +0.06 |
+| **2024 optical reductions** | **1.36–1.44** | **+0.22 to +0.41** |
+
+[Teague et al. 2022](https://arxiv.org/abs/2204.06691) use 5.8° and a 151° major axis. [van Boekel et al. 2017](https://doi.org/10.3847/1538-4357/aa5d68) favor 241° over the opposite near side. [Lin et al. 2026](https://arxiv.org/abs/2607.23992) report an ellipse with major axis 75.62° and inclination 8.74° (+1.03°, −0.94°). The last model deliberately pairs the larger tilt with a favorable direction. At 5.8°, 241°, g = 0.6, height/radius = 0.15 and 22.7°/yr, the nominal southwest and D are 0.883 and −0.225. These are sensitivity ranges for a separable, fixed scattering function on a projected circular annulus, without deprojection, multiple scattering or shadow evolution. They cannot be interpreted as confidence intervals or as rejecting all scattering models.
+
 ## History and priority · 28 December 2026
 
 TW Hya / TW Hydrae / TWA 1 / HIP 53911, near 165.4663°, −34.70472°, Gaia DR3 5401795662560500352. VizieR I/355 and B/vsx within 20″ and [VSX 15989](https://vsx.aavso.org/index.php?view=detail.top&oid=15989) identify a rotating, accreting variable (V 10.5–11.4, 3.56 d). [Herczeg et al.](https://doi.org/10.3847/1538-4357/acf468) document short accretion bursts and longer variability. Normalization removes a uniform flux change but a changing hotspot can illuminate the disk unevenly. The 27-day separation matters.
