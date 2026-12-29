@@ -50,6 +50,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Timing result | What survived | Why it stopped |
 |---|---|---|
+| [J0526+5934](negative-results/j0526-inspiral/README.md) | Ground timing supports a probable apparent speedup if the waveform is stable. | The planned Pan-STARRS test could not separate orbital shrinkage from a 15-year wobble. |
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
 | Survey | What was tested | Why it stopped |
