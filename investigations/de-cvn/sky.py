@@ -202,6 +202,7 @@ def optimum(v, z):
             [node.ravel()[i], c.ravel()[i]],
             bounds=([-np.inf, -0.99999], [np.inf, 0.99999]),
             ftol=1.0e-10,
+            max_nfev=2500,
         )
         if a.success:
             tried.append([2 * a.cost - v @ v, a.x[0] % (2 * np.pi), a.x[1]])

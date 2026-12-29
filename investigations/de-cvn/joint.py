@@ -74,7 +74,7 @@ def poly(n, order):
 
 
 class Clock:
-    def __init__(self, d, order=1, factor=1):
+    def __init__(self, d, order=1, factor=1, shared=0.0):
         self.d = d
         self.n = d.cycle.to_numpy()
         self.t = times(self.n)
@@ -84,6 +84,9 @@ class Clock:
         c = (
             np.diag(d.err**2) + (j * jitter[:, None]) @ (j * jitter[:, None]).T
         ) * factor**2
+        if shared:
+            program = pd.get_dummies(d.src, dtype=float).to_numpy()
+            c += shared**2 * (program @ program.T)
         self.w = solve_triangular(np.linalg.cholesky(c), np.eye(len(d)), lower=True)
         self.a = self.w @ poly(self.n, order)
         self.v = self.w @ d.oc.to_numpy()
@@ -230,3 +233,230 @@ class Joint:
         c = self.c
         b = np.linalg.lstsq(c.a, c.v - c.w @ signal(c.n), rcond=None)[0]
         return signal(n) + poly(n, c.order) @ b
+
+
+def search_pair(
+    d, s, order, emax, period=(8, 40), factor=1.0, seeds=(348, 2096), pop=15, shared=0.0
+):
+    c = Clock(d, order, factor, shared)
+
+    def fits(plate):
+        j = Joint(c, plate)
+        rows = [j.search(period, emax, seed, pop) for seed in seeds]
+        a = min(rows, key=lambda r: r["cost"]).copy()
+        a["spread"] = max(z["cost"] for z in rows) - a["cost"]
+        return a
+
+    a = fits(None)
+    b = fits(s)
+    return a, b
+
+
+def sensitivity(all_data, s):
+    from sky import Plate
+
+    f = all_data
+    d = f.loc[f.src != "TESS"]
+    v = f.loc[f.src == "TESS"]
+    for tag, g in [
+        ("all", f),
+        ("ground", d),
+        ("weak", pd.concat([ground(True), v], ignore_index=True)),
+        ("errors x2", f),
+        ("AGIS", f),
+        (
+            "quadratic TESS",
+            f.assign(oc=np.where(f.src == "TESS", f["curvature"], f.oc)),
+        ),
+    ] + [
+        ("no " + k, f.loc[f.src != k])
+        for k in ("WHT", "Han", "Pulley", "TUG", "A2-2", "A2-3")
+    ]:
+        a = s
+        fac = 1.0
+        if tag == "errors x2":
+            a = Plate(s.d, floor=2 * max(0.1, s.scatter))
+            fac = 2.0
+        if tag == "AGIS":
+            m = s.d.loc[s.d.agis >= 3].copy()
+            m["al"] = m.agis_al
+            a = Plate(m)
+        for order, emax in [(2, 0), (2, 0.6), (1, 0.6)]:
+            x, y = search_pair(g, a, order, emax, factor=fac)
+            yield [
+                tag,
+                order,
+                emax,
+                x["cost"],
+                y["cost"],
+                y["cost"] - x["cost"],
+                y["period"],
+                y["e"],
+                y["sky"],
+                x["spread"],
+                y["spread"],
+            ]
+
+
+def guards(j, r):
+    # Independent reconstruction via rotations into north, east, line of sight.
+    from sky import xy
+
+    s = j.s
+    n = j.c.n
+    u = np.arctan2(r["ax"], r["ay"])
+    p, e, f = r["period"], r["e"], r["phase"]
+    node, ci = r["node"], r["ci"]
+    inc = np.arccos(ci)
+    rot = (
+        np.array(
+            [
+                [np.cos(node), -np.sin(node), 0],
+                [np.sin(node), np.cos(node), 0],
+                [0, 0, 1.0],
+            ]
+        )
+        @ np.array([[1, 0, 0], [0, ci, -np.sin(inc)], [0, np.sin(inc), ci]])
+        @ np.array([[np.cos(u), -np.sin(u), 0], [np.sin(u), np.cos(u), 0], [0, 0, 1.0]])
+    )
+
+    def body(t):
+        m = 2 * np.pi * ((t / p + f + 0.5) % 1 - 0.5)
+        from scipy.optimize import brentq
+
+        h = np.array([brentq(lambda a: a - e * np.sin(a) - b, -4, 4) for b in m])
+        return (
+            r["k"]
+            / np.sin(inc)
+            * np.c_[np.cos(h) - e, np.sqrt(1 - e * e) * np.sin(h), h * 0]
+            @ rot.T
+        )
+
+    a = body((s.d.time.to_numpy() - CUT) / YR)
+    al = s.plx * np.sum(xy(s.d) * a[:, :2], axis=1) / LIGHT
+    b, z = regress(s.x / s.sig[:, None], (s.d.al.to_numpy() - al) / s.sig)
+    assert abs(z @ z - s.cost - r["sky"]) < 1e-5
+    c = j.c
+    version = body(times(n))[:, 2]
+    b, z = regress(c.a, c.v - c.w @ version)
+    assert abs(z @ z - r["time"]) < 1e-5
+    assert np.allclose(
+        j.predict(r, n), poly(n, c.order) @ b + version, atol=1e-6, rtol=0
+    )
+    return b
+
+
+def physical(j, r, m1=0.92):
+    from scipy.optimize import brentq
+
+    b = guards(j, r)
+    a = r["k"] / LIGHT / np.sqrt(1 - r["ci"] ** 2)
+    period = r["period"]
+    mass = brentq(lambda m: m**3 / (m1 + m) ** 2 - a**3 / period**2, 0.0, 10.0)
+    return dict(
+        outer_mj=mass * 1047.35,
+        relative_au=((m1 + mass) * period**2) ** (1 / 3),
+        angular_mas=a * j.s.plx,
+        periastron=2017.5 - period * r["phase"],
+        inner_pdot=2 * b[2] * P / ((10 * YR) ** 2 * 86400) if len(b) == 3 else 0.0,
+        inc=np.degrees(np.arccos(r["ci"])),
+        rv_ms=2
+        * np.pi
+        * 299792458
+        * r["k"]
+        / (period * YR * 86400 * np.sqrt(1 - r["e"] ** 2)),
+    )
+
+
+def forecasts(d, f):
+    c = Clock(d.loc[d.cycle <= 13999], 2)
+    b = d.loc[d.cycle > 13999]
+    v = f[f.dt == 120]
+    n = v.cycle.to_numpy()
+    for m in [0, 1, 2]:
+        y, s, chi, p = c.simple(n, m)
+        later = c.simple(b.cycle.to_numpy(), m)[0]
+        yield dict(
+            model=m,
+            historical=chi,
+            poly=p.tolist(),
+            tess=y.tolist(),
+            conditional_error=s.tolist(),
+            rms_tess=float(np.mean((v.center - y) ** 2) ** 0.5),
+            rms_curvature=float(np.mean((v.curvature - y) ** 2) ** 0.5),
+            rms_later=float(np.mean((b.oc - later) ** 2) ** 0.5),
+        )
+
+
+def clock_envelope(d, f):
+    # Unknown covariance. Sample the extreme combinations AND interior, as a
+    # sensitivity exercise, giving every shape a new training-only polynomial.
+    c = Clock(d.loc[d.cycle <= 13999], 2)
+    v = f[f.dt == 120]
+    grid = np.mgrid[-1:1:17j, -1:1:17j, -1:1:17j].reshape(3, -1)
+    p, phi, k = (
+        grid * np.array([0.36, 12.5, 5.01])[:, None]
+        + np.array([YEARS, PHI, K])[:, None]
+    )
+
+    def delay(n):
+        return k * np.sin(2 * np.pi * n[:, None] * P / YR / p + np.deg2rad(phi))
+
+    co, z = regress(c.a, c.v[:, None] - c.w @ delay(c.n))
+    n = v.cycle.to_numpy()
+    y = poly(n, 2) @ co + delay(n)
+    err = np.mean((y - v.center.to_numpy()[:, None]) ** 2, axis=0) ** 0.5
+    return np.array([err.min(), np.median(err), err.max(), np.mean(err < 10)])
+
+
+def bav():
+    # S. Dufour timings in Paschke 2024. The Sun's barycentric
+    # displacement is evaluated at HJD (geocentric iteration <0.1 ms).
+    from astropy.time import Time
+    from astropy.coordinates import SkyCoord, get_body_barycentric
+    from astropy import units as u
+
+    a = Time([2460124.51040, 2460331.70061, 2460360.46747], format="jd", scale="utc")
+    pos = SkyCoord(201.7219636792, 45.546301596, unit="deg")
+    shift = get_body_barycentric("sun", a.tdb).dot(pos.cartesian).to_value(u.au) * LIGHT
+    dates = a.tdb.jd - 2450000 + shift / 86400
+    n = np.rint((dates - T0) / P)
+    return n, (dates - T0 - n * P) * 86400, shift
+
+
+def predictions(d, s):
+    # Source deletions are entire observing programs, not independent points.
+    # These ranges describe model fragility, not a forecast confidence level.
+    for tag in ("all", "WHT", "Han", "Pulley", "TUG", "TESS", "A2-2", "A2-3"):
+        z = d.loc[d.src != tag]
+        c = Clock(z, 2)
+        j = Joint(c, s)
+        for cap, last in [(0.6, 40), (0.8, 60)]:
+            r = min(
+                [j.search((8, last), cap, k) for k in (348, 2096)],
+                key=lambda x: x["cost"],
+            )
+            n = np.array(
+                [
+                    int(round(((y - 2000) * YR + 1545 - T0) / P))
+                    for y in [2025, 2026, 2027, 2028]
+                ]
+            )
+            yield [tag, cap, r["period"], r["e"], r["cost"], r["sky"], *j.predict(r, n)]
+
+
+def campaign_checks(d, f, g, s):
+    # Retrospective. One bad year? Or a systematic clock offset per program?
+    for h in sorted(set(d.loc[d.src == "Han", "group"])):
+        a = list(forecasts(d.loc[d.group != h], f))
+        x, y = search_pair(g.loc[g.group != h], s, 2, 0)
+        yield [
+            h,
+            a[0]["rms_tess"],
+            a[1]["rms_tess"],
+            y["cost"] - x["cost"],
+            y["spread"],
+        ]
+    for e in [0, 0.6]:
+        x, y = search_pair(g, s, 2, e, shared=10)
+        yield [f"10s/e{e}", x["cost"], y["cost"], y["cost"] - x["cost"], y["spread"]]

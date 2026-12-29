@@ -318,3 +318,66 @@ def tess():
             metadata.append(h)
     files["manifest"] = np.array(json.dumps(metadata, sort_keys=True))
     return files
+
+
+def photometry():
+    a = data([TARGET], "EPOCH_PHOTOMETRY_CCD")
+    rows = []
+    for r in a.itertuples():
+        b = vector(r.af_obs_time) + 5197.5
+        t = b - 1.550519768e-8 * (b + 2450000 - 2443144.5003725) - 6.55e-5 / 86400
+        flags = vector(r.phot_ccd_proc_flags)[1:10]
+        assert len(t) == len(flags) == 9
+        rows.extend(
+            zip(
+                [str(r.transit_id)] * 9,
+                t,
+                vector(r.af_flux),
+                vector(r.af_flux_error),
+                flags,
+                strict=True,
+            )
+        )
+    return pd.DataFrame(rows, columns=["transit", "time", "flux", "error", "flag"])
+
+
+def catalog():
+    q = f"SELECT source_id,parallax,parallax_error,pmra,pmdec,ruwe,radial_velocity,rv_nb_transits,phot_g_mean_mag,bp_rp FROM gaiadr4.gaia_source WHERE source_id={TARGET}"
+    return tap(q, cache("dr4", q, ".csv"))
+
+
+def audit():
+    """Regenerate the offline inputs from public archives without replacing them."""
+
+    def same(name, rebuilt):
+        stored = pd.read_csv(
+            ROOT / name, dtype={"transit": str, "source_id": str, "transit_id": str}
+        )
+        for col in ["transit", "transit_id", "source_id"]:
+            if col in stored:
+                assert stored[col].tolist() == rebuilt[col].tolist()
+        pd.testing.assert_frame_equal(
+            stored,
+            rebuilt.reset_index(drop=True),
+            check_dtype=False,
+            rtol=1e-12,
+            atol=1e-10,
+        )
+
+    all_sky = {**benchmarks(), **field()}
+    same("comparison.csv.gz", pd.concat(all_sky.values(), ignore_index=True))
+    same("transits.csv", comp([[TARGET]])[TARGET])
+    same("contacts.csv.gz", photometry())
+    z = tess()
+    with np.load(ROOT / "windows.npz") as q:
+        assert set(z) == set(q.files)
+        for k, v in z.items():
+            np.testing.assert_array_equal(v, q[k])
+    print(
+        "Matched target transits, 50 comparisons, Gaia photometry, TESS windows and FITS hashes."
+    )
+    print(catalog().to_string(index=False))
+
+
+if __name__ == "__main__":
+    audit()

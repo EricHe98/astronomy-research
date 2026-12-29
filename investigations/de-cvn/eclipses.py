@@ -186,3 +186,107 @@ def add_tess(d, f, curvature=False):
         ],
         ignore_index=True,
     )
+
+
+def artificial(t, dt, center, span=1800, ingress=64):
+    # A circular white-dwarf disc cut by a straight limb with linear
+    # limb darkening u = 0.45. Integrate strip brightness over the cadence.
+    x = (np.arange(160) + 0.5) / 80 - 1
+    chord = np.sqrt(1.0 - x * x)
+    k = 0.55 * 2 * chord + 0.45 * np.pi / 2 * (1.0 - x * x)
+    v = abs(t - center)[:, None] + ingress / 2 * x
+    return np.clip((span / 2 + dt / 2 - v) / dt, 0.0, 1.0) @ (k / k.sum())
+
+
+def calibrate(files):
+    # Use one quarter orbit later. At quadrature the local orbital curvature
+    # has the opposite sign, so retain and reflect these baselines.
+    rows = []
+    for sector in (16, 22, 23, 49, 76):
+        a = files[f"de{sector}_120_null"]
+        b = Curve(a, 120, 2)
+        x = b.fit()
+        depth = np.median(b.model(x)[1][:, -1] / b.model(x)[1][:, 0])
+        seed = [-270.0, 1800.0, 85.0]
+        for sign in (1, -1):
+            base = a.copy()
+            if sign < 0:
+                u = Curve(a, 120)
+                co = u.solve(u.z)
+                base[2] = 2 * (co[u.j, 0] + co[u.j, 1] * a[1] / 3600) - a[2]
+            for center in (-420.0, -339.0, -258.0, -177.0):
+                v = base.copy()
+                v[2] *= 1 - 0.024 * artificial(a[1], 120, center)
+                simple = Curve(v, 120).fit()
+                curved = Curve(v, 120, 2).fit(seed=seed)
+                rows.append(
+                    [
+                        sector,
+                        len(b.epochs),
+                        100 * depth,
+                        sign,
+                        center,
+                        simple[0] - center,
+                        curved[0] - center,
+                    ]
+                )
+    return np.array(rows)
+
+
+def egress(d):
+    # Check the steepest contact with a profile from 20 s TESS.
+    # Float a separate local baseline for every comparison transit.
+    a = d[np.isfinite(d.flux + d.error + d.time) & (d.error > 0)].copy()
+    a["cycle"] = np.rint((a.time - T0) / P).astype(int)
+    a["sec"] = (a.time - T0 - P * a.cycle) * DAY
+    rates = []
+    for k, h in a.groupby("transit"):
+        if len(h) < 6:
+            continue
+        rates.append(
+            [
+                k,
+                len(h),
+                h.cycle.iloc[0],
+                h.sec.mean(),
+                100 * np.polyfit(h.sec, h.flux / h.flux.mean(), 1)[0] * 38,
+            ]
+        )
+    j = a[a.cycle == 14536]
+    assert j.transit.nunique() == 1 and len(j) == 9
+    trials = []
+    for cut in [False, True]:
+        v = j[j.flag == 0] if cut else j
+        t = v.sec.to_numpy()
+        f = v.flux.to_numpy() / np.mean(v.flux)
+        s = np.hypot(v.error.to_numpy() / np.mean(v.flux), 0.0015)
+        for span in (1790, 1800, 1810):
+            for dur in (60, 75, 90):
+                for dep in (0.035, 0.05, 0.065):
+                    lags = np.arange(-360.0, 0, 0.25)
+                    v0 = 1 - dep * artificial(
+                        (t[None, :] - lags[:, None]).ravel(), 4.42, 0.0, span, dur
+                    ).reshape(len(lags), len(t))
+                    model = (
+                        v0
+                        * (
+                            np.sum(v0 * f / s**2, axis=1)
+                            / np.sum(v0 * v0 / s**2, axis=1)
+                        )[:, None]
+                    )
+                    chi = np.sum(((model - f) / s) ** 2, axis=1)
+                    x = lags[chi <= chi.min() + 4]
+                    trials.append(
+                        [
+                            int(cut),
+                            span,
+                            dur,
+                            dep,
+                            lags[chi.argmin()],
+                            chi.min(),
+                            x.min(),
+                            x.max(),
+                            chi[0],
+                        ]
+                    )
+    return np.array(trials), np.array(rates, dtype=float)

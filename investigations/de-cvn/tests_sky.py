@@ -14,6 +14,7 @@ from sky import (
     YEARS,
     LIGHT,
     CUT,
+    T0,
     YR,
     inject,
     project,
@@ -33,7 +34,8 @@ def scene(d, twice=False, **kw):
 def boxes(s, nsig=1, phase_free=False, fixed_k=False):
     # Optimize over the whole box, including period/phase combinations
     # that may have been ruled out by the unpublished timing covariance.
-    t = (s.d.time.to_numpy() - CUT) / YR
+    t = (s.d.time.to_numpy() - T0) * (2 * np.pi / YR)
+    theta = np.deg2rad(s.d.angle.to_numpy())
     n = nsig
     low_k = K if fixed_k else K - 5.01 * n
     high_k = K if fixed_k else K + 5.01 * n
@@ -47,7 +49,11 @@ def boxes(s, nsig=1, phase_free=False, fixed_k=False):
 
     def objective(p):
         years, phi, node, ci, k = p
-        v = s.remove(planet(s.d, years, phi)) @ orient(node, ci) * s.plx / LIGHT * k
+        a = t / years + np.deg2rad(phi)
+        z = (
+            np.cos(a) * np.cos(theta - node) + ci * np.sin(a) * np.sin(theta - node)
+        ) / np.sqrt(1 - ci**2)
+        v = project(s.q, z / s.sig) * s.plx / LIGHT * k
         return v @ v - 2 * v @ s.v
 
     a = differential_evolution(objective, limits, seed=11998, tol=1e-7, popsize=11)
@@ -134,3 +140,48 @@ def false_exclusion(s, n=4096):
             ]
         )
     return np.array(out)
+
+
+def joint_distance(s):
+    # Refit distance with the reflex/parallax ratio fixed instead of plugging in
+    # the no-planet parallax. The two differ slightly at the wrong solution.
+    from scipy.optimize import least_squares
+
+    def residual(x, full=False):
+        m = s.x.copy()
+        m[:, 4] += planet(s.d) @ orient(*x) * K / LIGHT
+        b, v = regress(m / s.sig[:, None], s.d.al.to_numpy() / s.sig)
+        return [v @ v - s.cost, b[4]] if full else v
+
+    a = s.constrained()
+    z = least_squares(residual, a[1:], bounds=([-np.inf, -0.999], [np.inf, 0.999]))
+    assert z.success
+    return residual(z.x, True)
+
+
+def amplitude_limit(s, delta=25):
+    # A crossing of a specified cost penalty, not a confidence level.
+    from scipy.optimize import brentq
+
+    return brentq(lambda k: s.constrained(k=k)[0] - delta, 0.0, K)
+
+
+def profile_sky(s):
+    a = s.constrained()
+    y = s.v * s.sig
+    x = s.remove(planet(s.d)) @ orient(*a[1:]) * s.plx * K / LIGHT * s.sig
+    return y, x
+
+
+def blocks(s):
+    from scipy.linalg import solve_triangular
+    from sky import clean, optimum
+
+    for name, g in [("day", s.g), ("semester", np.floor((s.d.time - CUT) * 2 / YR))]:
+        x = pd.get_dummies(g, dtype=float).to_numpy()
+        cov = np.diag(s.sig**2) + 0.1**2 * (x @ x.T)
+        w = solve_triangular(np.linalg.cholesky(cov), np.eye(len(s.d)), lower=True)
+        q = clean(w @ s.x)
+        v = project(q, w @ s.d.al.to_numpy())
+        z = project(q, w @ planet(s.d)) * s.plx * K / LIGHT
+        yield name, optimum(v, z)
