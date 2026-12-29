@@ -51,6 +51,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [WR 140](investigations/wr140-dust/README.md) | Webb showed clumps in expanding dust shells formed every 7.93 years. | Fine structure identified six of seven shells a year later. Different shells matched much less closely. | **Probable** differences on one flank of the arcs. The images cannot separate changes at birth from later evolution. |
 | [M87’s jet](investigations/m87-jet/README.md) | Hubble found that D West had nearly stopped moving outward by 2008. | **Established** shift of the light. Hubble puts the peak 0.15–0.17″ farther out than in 2008. Webb resolves two peaks that blend at Hubble’s resolution. | A new stationary patch lighting up farther out fits Webb as well as one moving pattern. |
 | [WR 21a](investigations/wr21a-tides/README.md) | Barbá et al. reported eclipses and eleven oscillation peaks. | A 28-hour wave predicted all four later TESS signs and has support from Gaia and ASAS-SN. The strongest published wave failed the test. | **Probable** 27 waves per orbit. A tidal origin is **suggestive**. |
+| [WD 1054−226](investigations/wd1054/README.md) | Dust repeatedly dims a white dwarf roughly every 23 minutes. | **Established** timing mismatch. The 2026 minimum came 7.8 ± 0.9 minutes early. A revised clock that predicted it missed two ground campaigns by 9–10 minutes. | The shadow pattern probably changes. The motion of the underlying material remains uncertain. |
 
 ### Leads awaiting telescope follow-up
 
