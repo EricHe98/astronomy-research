@@ -106,6 +106,48 @@ def stress(x, y, f, a, b):
     ok = np.ones_like(t, bool)
     ok[-1] &= abs(ANGLE - 224.7) > 2
     cut = [profiles(z, BANDS[0], t, s) for z, s in [(x, 0), (y, shift)]]
+    # Retrospective localization of the matches. Preserve all seven labels.
+    for low, high, expect in [
+        (205, 220, [0.919, 0.156, 7]),
+        (225, 235, [0.425, 0.014, 3]),
+        (211, 232, [0.644, 0.124, 6]),
+    ]:
+        ix = (ANGLE >= low) & (ANGLE <= high)
+        m = []
+        for l in u:
+            row = []
+            for r in v:
+                valid = ix & np.isfinite(l + r)
+                assert valid.sum() > 0.35 * ix.sum()
+                row.append(np.corrcoef(l[valid], r[valid])[0, 1])
+            m.append(row)
+        score = summary(np.array(m))
+        print("PA subset", low, high, score)
+        close(score[[0, 1, 3]], expect, 0.001)
+    clipped = np.isclose(abs(t - mid), 1.068, rtol=0, atol=1e-6)
+    close(clipped[:, USE].sum(1), [16, 13, 16, 28, 21, 26, 33])
+    orientation = data(y, BANDS[0])[1][1] + 90
+    for i, expected in [(0, [226.6, 10.3]), (1, [225.6, 9.4])]:
+        j = np.flatnonzero((ANGLE > orientation) & np.isfinite(v[i]))[0]
+        print(
+            "first retained above spike PA",
+            i + 4,
+            ANGLE[j],
+            100 * u[i, j],
+            100 * v[i, j],
+        )
+        close([ANGLE[j], 100 * v[i, j]], expected, 0.06)
+    g, c = motion(
+        data(x, BANDS[0])[0][0],
+        data(y, BANDS[0])[0][0],
+        t,
+        cut[0][1],
+        cut[1][1],
+        remove_profile=True,
+    )
+    print("radial means removed", np.median(c, axis=1)[[8, 15]], g[c.argmax(0)])
+    close(np.median(c, axis=1)[[8, 15]], [-0.04559, 0.97345], 0.0001)
+    close(g[c.argmax(0)], [0.35, 0.40, 0.35, 0.35, 0.35, 0.4, 0])
     mask = np.logical_and.reduce([item[1].all(0) for item in cut])
     p, q = [
         fine(bright, np.broadcast_to(mask, bright.shape), t + s, 0)
@@ -209,7 +251,9 @@ def detector_check(x, y):
     for j, k in [(0, 0), (1, 1), (0, 1), (1, 0)]:
         z = match(direct(q, 0, j), direct(q, 1, k))
         print("odd/even exposure subsets", j, k, summary(z).round(4))
-        assert np.isfinite(z).all() and summary(z)[3] == 7 and 0.57 < summary(z)[2] < 0.66
+        assert (
+            np.isfinite(z).all() and summary(z)[3] == 7 and 0.57 < summary(z)[2] < 0.66
+        )
 
 
 def simulations(x, y, observed):

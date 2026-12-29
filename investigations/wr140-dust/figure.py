@@ -44,7 +44,7 @@ def photo(ax, z, t, step, date):
     )
     x, y = np.meshgrid(np.linspace(-8.7, 8.7, 720), np.linspace(7.3, 27.7, 845))
     r = np.hypot(x, y)
-    theta = np.rad2deg(np.arctan2(x, y)) + 220
+    theta = np.rad2deg(np.arctan2(-x, y)) + 220
     pixels = map_coordinates(
         disp,
         [(r - 4.5) / 0.05, (theta - 200) / 0.2],
@@ -73,7 +73,7 @@ def photo(ax, z, t, step, date):
             alpha=0.75,
         )
     for j, rad in enumerate(t):
-        idx = 25
+        idx = 175
         ax.text(
             -(rad[idx] + step) * np.sin(np.deg2rad(15)) - 0.35,
             (rad[idx] + step) * np.cos(np.deg2rad(15)),
@@ -86,7 +86,7 @@ def photo(ax, z, t, step, date):
             bbox={"fc": "#111728", "ec": "none", "alpha": 0.65, "pad": 0.5},
         )
     ax.scatter(
-        [25.4 * np.sin(np.deg2rad(4.7))],
+        [-25.4 * np.sin(np.deg2rad(4.7))],
         [25.4 * np.cos(np.deg2rad(4.7))],
         facecolor="none",
         edgecolor="#6dffeb",
@@ -103,15 +103,24 @@ def photo(ax, z, t, step, date):
         weight="bold",
         va="top",
     )
-    ax.text(
-        -7.85,
-        8.42,
-        "PA increases →",
-        ha="left",
-        va="center",
-        fontsize=8.8,
-        color="white",
-    )
+    for pa, cardinal in [(0, "N"), (90, "E")]:
+        phi = np.deg2rad(pa - 220)
+        direction = np.array([-np.sin(phi), np.cos(phi)])
+        origin = np.array([-6.44, 10.16])
+        ax.annotate(
+            "",
+            xy=origin + 1.8 * direction,
+            xytext=origin,
+            arrowprops=dict(arrowstyle="->", lw=1.4, color="white"),
+        )
+        ax.text(
+            *(origin + 2.37 * direction),
+            cardinal,
+            fontsize=9,
+            color="white",
+            va="center",
+            ha="center",
+        )
     ax.plot([4.7, 7.7], [8.55, 8.55], lw=2, c="white")
     ax.text(6.2, 8.85, "3″", color="white", ha="center", fontsize=9)
     ax.set(xlim=(-8.7, 8.7), ylim=(7.3, 27.7))
@@ -210,7 +219,7 @@ def drift(ax, a, b, o):
         xlim=(-0.4, 0.9),
         ylim=(-1.0, 1.23),
         xlabel="Outward shift from 2022 to 2023 (arcsec)",
-        ylabel="Texture correlation",
+        ylabel="2D patch correlation",
     )
     ax.legend(
         loc="lower center",
@@ -245,7 +254,7 @@ def main():
     fig.text(
         0.045,
         0.921,
-        "Fine detail identified six of seven shells in a second Webb visit. That detail was a poor guide to shells made on other orbits.",
+        "The 205–220° flank carries most of the shell matches. A different age or changing illumination could hide a repeating pattern.",
         fontsize=11.3,
         color=quiet,
     )
@@ -290,14 +299,14 @@ def main():
         color=orange,
     )
     heading(0.045, 0.387, "C    A strong match and the one miss")
-    heading(0.635, 0.387, "D    Does the pattern move?")
+    heading(0.635, 0.387, "D    How far do the patches shift?")
     traces(fig.add_axes([0.091, 0.236, 0.49, 0.112]), a, 8, 7)
     traces(fig.add_axes([0.091, 0.084, 0.49, 0.112]), a, 5, 8)
     drift(fig.add_axes([0.674, 0.084, 0.286, 0.264]), a, b, o)
     fig.text(
         0.045,
         0.019,
-        "Gray strips mark missing angles for the same-shell comparison. Profiles are filtered image samples. Motion curves use separate radial and angular filtering.",
+        "Gray strips mark missing angles for the same-shell comparison. Profiles are filtered image samples. Panel D includes the common radial shape.",
         color=quiet,
         fontsize=9.7,
     )

@@ -13,7 +13,7 @@ python3 verify.py --audit
 python3 figure.py
 ```
 
-The short check hashes the four inputs, regenerates the saved 2022 prediction, checks registration and coverage, recomputes the three correlation matrices and motion profiles, enumerates label assignments, and runs the mask, rotation and opposing-sector checks. The second command also rebuilds the simulations (seed 531, 128 full seven-shell realizations per scenario). The third redraws [the figure](shells.png). Different font libraries can change text pixels. `python3 assess.py` prints the full matrices, rejected-shell diagnostics and sensitivity summaries. The early `--freeze` mode deliberately refuses to overwrite an existing prediction.
+The short check hashes the four inputs, regenerates the saved 2022 prediction, checks registration and coverage, recomputes the three correlation matrices and motion profiles, enumerates label assignments, and runs the mask, rotation and opposing-sector checks. The retrospective stress tests also split the arc by angle, measure mask-edge residuals and remove radial means from the motion score. The second command also rebuilds the simulations (seed 531, 128 full seven-shell realizations per scenario). The third redraws [the figure](shells.png). Different font libraries can change text pixels. `python3 assess.py` prints the full matrices, rejected-shell diagnostics and sensitivity summaries. The early `--freeze` mode deliberately refuses to overwrite an existing prediction.
 
 ## Data behind the figure
 

@@ -168,7 +168,7 @@ def patches(img, tr):
     return np.array([radial(h, tr, d) for d in np.linspace(-1.1, 1.5, 53)])
 
 
-def motion(a, b, tr, m1, m2):
+def motion(a, b, tr, m1, m2, remove_profile=False):
     """Competing displacement predictions. No fitted radial rescaling."""
     z1 = patches(a, tr)
     z2 = patches(b, tr)
@@ -183,6 +183,11 @@ def motion(a, b, tr, m1, m2):
 
         def flat(x, ok=ok):
             tmp = np.where(ok, x, 0)
+            if remove_profile:
+                avg = tmp.sum(axis=2, keepdims=True) / np.maximum(
+                    1, ok.sum(axis=2, keepdims=True)
+                )
+                return np.where(ok, x - avg, 0)
             return np.where(
                 ok,
                 x
