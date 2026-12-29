@@ -3,7 +3,9 @@
 
 # Dust around 52 white dwarfs · Inconclusive evidence for extra cool dust
 
-Debris disks around five dead stars got redder when they brightened in earlier infrared observations. Did collisions expose a larger surface of cooler dust? **The later spectra can hide even a large addition.** When we added simulated 700 K dust contributing half the original long-band flux at 4.6 µm, the two tests together detected a difference in only **12.9%** of trials. Even doubling that injection raised recovery to just **26.9%**.
+Debris disks around five dead stars got redder when they brightened in earlier infrared observations. Did collisions expose a larger surface of cooler dust? **The later spectra can hide even a large addition.** When we added simulated 700 K dust contributing half the original mean 4–5 µm flux density at 4.6 µm, the two tests together detected a difference in only **12.9%** of trials. Even doubling that injection raised recovery to just **26.9%**.
+
+**A known eruption shows why the timing matters.** [Wang et al.](https://arxiv.org/abs/1910.04314) inferred about 1,950 K and later 1,115 K for the added light in WD 0145+234. We checked the original WISE brightening and repeated our simulation at those temperatures. Adding the same amount of 4.6 µm light as in the half-strength test gave a detection in **36.7%** of assignments at 1,950 K and just **3.0%** at 1,115 K. The test can respond more strongly to *hot* dust. A positive result alone would not identify a cool component.
 
 Cooling a fixed area makes it dimmer. A disk can get brighter and redder if enough *additional* cooler material radiates. Over this short stretch of the spectrum, a single temperature and emitting area can adjust to mimic the mixture. The half-strength injection shifted the median 4–5 µm residual by only 3.7 percentage points. That is a limitation of the measurement, not evidence of dust absorbing light.
 

@@ -90,6 +90,12 @@ We replayed the contributing windows under their 2–3.5 µm one-temperature for
 | 50% | 3.70 | 1,120 | 3,314 | 3,393 (12.9%) | 26,334 |
 | 100% | 5.35 | 1,536 | 7,067 | 7,090 (26.9%) | 26,334 |
 
+### Retrospective check against WD 0145+234’s known eruption
+
+[Wang et al. §2.2](https://arxiv.org/abs/1910.04314) fitted the new light after subtracting a quiescent baseline, giving about 1,950 K initially and 1,115 K at their last visit. We repeated the colour check with the signed NEOWISE-R series alone. Subtract the median of eight usable visits before MJD 58200 separately in each band. At MJDs 58325, 58485 and 58692 the ratios of the added flux densities ΔW1/ΔW2 were 1.28, 1.14 and 0.91. Folding a 700 K blackbody through the two WISE responses gives 0.49, compared with 1.27 at 1,950 K and 0.87 at 1,115 K. Even pushing all fluxes by three reported errors against the comparison and taking the most adverse pre-event baseline independently per band leaves ratios of at least 0.78, 0.67 and 0.63. This stresses measurement errors, not unmodelled systematics. It disfavors a **700 K addition alone on an unchanged background** during these three visits. Mixtures, a changing old disk and non-grey dust remain possible. The ratios reuse the known eruption and do not establish a new event.
+
+Holding the original 4.6 µm normalization and recipient windows fixed, we replaced 700 K by those two published temperatures. At 50% and 100%, respectively, 1,115 K gave 795 and 911 detections of either statistic in 26,334 assignments (3.0%, 3.5%). The 1,950 K additions gave 9,652 and 13,399 (36.7%, 50.9%). For comparison the zero injection gave 4.0%. At 50% nearly all hot detections passed the two-component statistic (9,648). The extra hot light can leave the old disk as the cooler fitted component. These are conditional simulations on the observed control spectra, not a model of the five disks’ actual temperature histories. Only contemporaneous bright and faint spectra could identify which component changed.
+
 ## B · Historical brightness
 
 All 52 have synthetic measurements. J0006+2858, J0644−0352 and J1221+1245 lack six qualifying historical visits. Another 16 fail image separation or published WISE crowding. In 156 windows with both bands, the absolute difference of the response-weighted MJDs has median 7.7 days and maximum 31.7 days. The analogous offsets of the mean channel dates in D4 and D6 are 9.4 and 36.7 days across 168 windows. Pair scaling is an aggregate check within a window. It cannot reconstruct instantaneous colours.
