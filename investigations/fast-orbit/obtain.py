@@ -48,3 +48,27 @@ def vela():
  assert max(abs(residual))<1.e-5
  v=np.c_[d['PSRTIME'],d['FREQUENCY']*1e6,d['FREQUENCY_ERR']*1.e6,d['TSTOP']-d['TSTART']]
  return np.c_[sw["TIME"][k]+.5,sw["RATE"][k]],v
+
+def sample(g,b,reserve=False):
+ d=g[2].data
+ d=d[(d["TSTOP"]>59927)==reserve]
+ o=g[1].data[0]
+ np.testing.assert_allclose([o['BINARYEPOCH']-2400000.5,o['PBINARY'],1e6*o['PBDOT'],o['AXSINI'],o['ECCENTRICITY'],o['PERIAPSE']],[*GBM,368.3,.462,310.4],rtol=1e-10)
+ assert o['EPOCH_TYPE']=='P'
+ ge=d['PSRTIME']; offset=(d['BARYTIME']-ge)*86400-delay(ge,*GBM)
+ print('Fermi time reconstruction percentiles',np.percentile(offset,[0,25,50,75,100]))
+ a=window(ge,d['FREQUENCY']*1.e6,d['TSTOP']-d['TSTART'],d['FREQUENCY_ERR']*1.e6,GBM,1)
+ k=(d["DETECTED"]==1)&(a[:,1]>0)&(a[:,2]>0)&np.isfinite(a).all(axis=1)
+ f=np.c_[a,d['AMPLITUDE'],d['AMPSIG'],offset,d["TSTOP"],d["TSTART"]][k]
+ print('Fermi detections and used',len(d),len(f))
+ if reserve:return f
+ o=b[1].data[0]
+ np.testing.assert_allclose([o['EPOCH']-2400000.5,o['PORB'],1e6*o['PORB_DOT'],o['AXSINI'],o['E'],o['OMEGA']],[*BATSE,368.3,.462,310.4],rtol=1e-10)
+ assert o['EPOCH_TYPE']=='Periastron'
+ d=b[2].data
+ t=d['MEANTIME']+40000
+ a=window(t,d['FREQ']*1.e6,d['END_TIME']-d['ST_TIME'],d['FREQERR']*1.e6,BATSE,0)
+ k=(d['DETECTED']=="Y")&(a[:,1]>0)&(a[:,2]>0)&np.isfinite(a).all(axis=1)
+ c=np.c_[a,d["P_FLUX"],d['FLUX_ERR'],0*t,d["END_TIME"]+40000,d["ST_TIME"]+40000][k]
+ print('BATSE total, detected and used',len(d),np.sum(d['DETECTED']=='Y'),len(c))
+ return np.vstack([c,f])
