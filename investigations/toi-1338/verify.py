@@ -139,6 +139,17 @@ def decisions(ref, test):
     np.testing.assert_allclose(z, [1.956, 2.738, 1.100, 2.249], atol=0.001)
     p = 2 * ndtr(-z)
     assert np.array_equal(p[:3] * 3 < 0.05, [False, True, False]) and 0.024 < p[1] * 4 < 0.025
+    # Equal-distance contacts for the same accelerating chord used by
+    # transits.shape: dt + a*dt²/2 = ±h/48, with dt in days, h in hours.
+    from transits import ACC
+
+    offsets = []
+    for a, f in zip(ACC[-4:], fits):
+        edges = (np.sqrt(1 + 2*a*np.array([-1, 1])*f["sap"]["h"]/48) - 1)/a
+        offsets.append(edges.mean()*1440)
+    np.testing.assert_allclose(offsets, [-2.68, 2.83, -3.34, .97], atol=.01)
+    assert not fits[2]["sky"]["hit"] and fits[2]["sky"]["depth"] > 4.5
+    print("Contact mean minus minimum separation (min)", np.round(offsets, 2))
     assert len(ref["rv"]) == 184 and sum(not r[-1] for r in ref["rv"]) == 161
     assert sum(r[4] for b in ref["refits"] for r in b) == 156
     revised = {**ref, "refits": test["audit"]["retried"]}
@@ -161,8 +172,15 @@ def decisions(ref, test):
         t = np.array([z["centers"][i] for z in m[:6]])
         w = np.array([z["err"][i] for z in m[:6]]) / 720
         print(np.round([t.min(), t.max(), (t - w).min(), (t + w).max()], 5))
-    power(ref)
-    evaluate(ref, test)
+    print("Post-retry ensemble (192/192 converged)")
+    for v, target in enumerate(([7.44, 7.54, 15.37], [4.63, 4.12, 4.37])):
+        costs = [(y[:3] - mu) @ np.linalg.solve(c + C, y[:3] - mu)
+                 for mu, c in ensemble(revised, v)]
+        np.testing.assert_allclose(costs, target, atol=.01)
+    june = [mu[1] for mu, _ in ensemble(revised, 0)]
+    np.testing.assert_allclose(np.ptp(june), 92.4, atol=.1)
+    power(revised)
+    evaluate(revised, test)
 
 
 def ground_test(test):
@@ -174,7 +192,11 @@ def ground_test(test):
         for id in (3, 4):
             assert compare(test, [id], 2, mode)[0] > 0
         print("LCO", mode, "March and December gains", np.round([march[0], dec[0]], 2))
+        if mode == "supplied":
+            np.testing.assert_allclose(dec[[0, 2, 3]], [50.34, 2.151, 3.263], atol=.01)
         if mode == "linear":
+            assert dec[2] == 0
+            np.testing.assert_allclose(dec[3], 1.415, atol=.002)
             np.testing.assert_allclose([march[0], dec[0], dec[1]], [6.66, 9.43, 8.17], atol=0.02)
     assert 2.45 < compare(test, [3, 4], 2, red=1.0)[0] < 2.55
     assert compare(test, [0, 1], 0, "linear")[4] == 42
@@ -191,9 +213,33 @@ def orbits(ref, test):
         x = np.array(row["x"])
         np.testing.assert_allclose(pred(x, 0.11)[0], row["t"], atol=1e-6, rtol=0)
         np.testing.assert_allclose([z @ z for z in blocks(x)], row["chi"], atol=0.02)
+    from forecast import FAMILIES, SCALE
+
+    # The original count included two conjunctions far from the disk.
+    coverage = test["coverage"].values()
+    t = np.arange(min(v[0] for v in coverage), max(v[1] for v in coverage), .05)
+    state = fast(FAMILIES[1], .11)(t)
+    rel = state[:, 2] - state[:, 0]
+    q = (rel[:, :2] * rel[:, 3:5]).sum(1)
+    k = np.flatnonzero((q[1:] >= 0) & (q[:-1] < 0) & (rel[1:, 2] > 0))
+    near = np.linalg.norm(rel[k, :2], axis=1) < .012
+    assert len(k) == 6 and near.sum() == 4
+    np.testing.assert_allclose(t[k[near]], ALL_CENTERS[-4:], atol=.12, rtol=0)
+    print("Conjunctions and separations (BTJD, au)", np.c_[t[k], np.linalg.norm(rel[k, :2], axis=1)])
     for row in test["audit"]["updated"]:
         j = row["j"]
         a = np.array(row["params"])
+        # Stored post-season solutions contain physical elements, whereas
+        # problem() accepts normalized displacements from the family center.
+        outer = row["outer"]
+        _, blocks, _, _, params, _ = problem(j, 13, row["wide"], 4.0, outer)
+        live = 21 if outer else 14
+        x = (a[:live] - FAMILIES[j][:live]) / SCALE[j][:live]
+        np.testing.assert_allclose(params(x), a, atol=1e-12, rtol=0)
+        costs = [v @ v for v in blocks(x)]
+        np.testing.assert_allclose(costs, row["cost"], atol=.02, rtol=0)
+        print("Updated j/outer, transit, width, eclipse, RV, regularizer",
+              j, outer, np.round(costs, 2))
         centers = refine(fast(a, 0.11), a, FUTURE, RADII[j])[:, 0]
         np.testing.assert_allclose(centers, row["centers"], atol=1e-6, rtol=0)
     q = december(ref, test)

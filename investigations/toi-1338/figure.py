@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-from ground import kernel, point, system
+from ground import compare, kernel, point, system
 from score import PUB_DURATION, PUB_ERR, PUBLISHED, load, ph_errors
 from transits import ALL_CENTERS, ALL_SECTORS, fit, shape, uneclipsed
 
@@ -97,7 +97,9 @@ def ground(ax, test):
         xx, yy, ee = binned(u, y, err, 0.166667, 0.5)
         a = ax[j]
         a.errorbar(xx, yy, ee, fmt="o", color=INK, ecolor="#98a8b6", ms=4, lw=1)
-        for c, h, col, ls in [(4025.5927, 6.31, RED, "--"), (4025.6313016, 6.4904, BLUE, "-")]:
+        measured = test["98"]["fits"]["sap"]
+        for c, h, col, ls in [(4025.5927, 6.31, RED, "--"),
+                              (measured["mid"], measured["h"], BLUE, "-")]:
             depth = point(systems, c, h, 13)[1]
             loss = depth * kernel(t, c, h, 13)
             model = X @ np.linalg.lstsq(W @ X, W @ (y + loss), rcond=None)[0] - loss
@@ -150,7 +152,7 @@ def main():
     fig.text(
         0.545,
         0.395,
-        "Independent LCO data, 10 min bins, site-specific baselines",
+        f"LCO · 10 min bins · supplied regressors, Δχ² = {compare(test, [3, 4], 2, 'supplied')[0]:.2f}",
         color=GRAY,
         fontsize=10,
     )
@@ -205,12 +207,14 @@ def main():
     a.grid(axis="y", color=PALE, zorder=-2)
     a.legend(
         handles=[
-            Patch(color="#f5dfd4", label="Published ±1σ"),
-            Line2D([], [], marker="x", color=INK, lw=0, label="Stellar clock residual"),
+            Line2D([], [], marker="o", color=BLUE, lw=0, label="TESS ±1σ"),
+            Patch(color="#f5dfd4", label="Forecast ±1σ"),
+            Line2D([], [], marker="x", color=INK, lw=0, label="Stellar eclipses"),
         ],
         loc="lower left",
         bbox_to_anchor=(-0.14, 1.0),
-        ncol=2,
+        ncol=3,
+        columnspacing=1,
         frameon=False,
         fontsize=9.5,
     )

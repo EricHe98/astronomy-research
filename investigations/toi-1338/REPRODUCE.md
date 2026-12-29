@@ -12,7 +12,7 @@ python3 figure.py
 git diff --check
 ```
 
-The optional `--orbits` requires g++ and compiles into a temporary directory. It checks the actual integrator, times and residual costs at the stored solutions, future centers and the December conditional predictions. Default replay refits all 14 TESS windows and alternatives, checks the held-out statistics, control counts and every LCO comparison, and checks the decision under deletions and nonlinear retries. It does not reacquire pixels, repeat a complete orbit optimization, or re-download comparison stars. Fonts and floating-point implementations may change rendered PNG bytes.
+The optional `--orbits` requires g++ and compiles into a temporary directory. It checks all six projected minima, integrated times, each residual block for the early and all nine updated solutions (including the three zero-outer-mass comparisons), future centers and the December conditional predictions. Default replay refits all 14 TESS windows and alternatives, checks the held-out statistics, control counts and every LCO comparison, and checks the decision under deletions and nonlinear retries. It does not reacquire pixels, repeat a complete orbit optimization, or re-download comparison stars. Fonts and floating-point implementations may change rendered PNG bytes.
 
 ## Inputs to the figure and verifier
 
@@ -32,15 +32,16 @@ python3 calibrate.py
 python3 -c 'import json,obtain as o; (o.C/"rv.json").write_text(json.dumps(o.velocities()))'
 python3 forecast.py
 python3 -c 'from forecast import stress; stress()'
-python3 -c 'from forecast import retry, future; from score import load; retry(load()); future()'
+python3 -c 'from forecast import retry; from score import load; retry(load())'
 python3 measure.py
+python3 -c 'from forecast import future; future()'
 python3 audit.py
 python3 ground.py
 python3 verify.py --orbits
 python3 figure.py
 ```
 
-Compare regenerated calibration and RV rows to the frozen inputs before interpreting differences. The dynamical replay deliberately reads those frozen rows. The fits and stress commands place numerical comparisons in the ignored cache. The update uses the committed four-transit record. Re-running `measure.py` rewrites the test record, so follow with both audit and ground. Do not re-freeze after unsealing. The original forecast commit contains the pre-unsealing acquisition and decision code. The [amendment](https://github.com/EricHe98/astronomy-research/commit/7c3bc62a2d64c339bb1e9255310bfaf8410b4504) corrects long-sector coverage and adds a fourth shape. Reconstructing the earlier human decision to reserve observations requires the Git record.
+Compare regenerated calibration and RV rows to the frozen inputs before interpreting differences. The dynamical replay deliberately reads those frozen rows. The fits and stress commands place numerical comparisons in the ignored cache. Run the future update after measurement because it reads the four new timings from test.json.gz. The initial scores printed during measurement use the frozen perturbations. The audit and verifier print the 192 converged fits. Re-running `measure.py` rewrites the test record, so follow with both audit and ground. Do not re-freeze after unsealing. The original forecast commit contains the pre-unsealing acquisition and decision code. The [amendment](https://github.com/EricHe98/astronomy-research/commit/7c3bc62a2d64c339bb1e9255310bfaf8410b4504) corrects long-sector coverage and adds a fourth shape. Reconstructing the earlier human decision to reserve observations requires the Git record.
 
 ## Provenance and conventions
 
