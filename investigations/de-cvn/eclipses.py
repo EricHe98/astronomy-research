@@ -121,3 +121,31 @@ def benchmark(a, dt):
     b = curve.model(x)[1]
     x[0] -= 123.5 if dt > 60 else -112.5
     return [len(b), *x, np.median(b[:, -1] / b[:, 0])]
+
+
+def assess_pair(a, dt, b=None):
+    primary = Curve(a, dt)
+    x = primary.fit()
+    beta = primary.model(x)[1]
+    groups = (a[0] - a[0].min()) // 5
+    trials = np.array(
+        [Curve(a[:, groups != g], dt).fit(seed=x) for g in np.unique(groups)]
+    )
+    n = len(trials)
+    block = np.sqrt((n - 1) * np.mean((trials[:, 0] - trials[:, 0].mean()) ** 2))
+    curv = Curve(a, dt, 2).fit(seed=x)[0]
+    pdc = Curve(b, dt).fit(seed=x)[0] if b is not None else x[0]
+    err = max(3.0, block, abs(curv - x[0]), abs(pdc - x[0]))
+    return dict(
+        n=len(beta),
+        cycle=np.mean(primary.epochs),
+        center=x[0],
+        width=x[1],
+        ingress=x[2],
+        depth=np.median(beta[:, -1] / beta[:, 0]),
+        groups=n,
+        jackknife=block,
+        curvature=curv,
+        pdc=pdc,
+        error=err,
+    )
