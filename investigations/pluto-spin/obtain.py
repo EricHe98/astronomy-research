@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parent
 C=ROOT.parents[1]/'data/cache/pluto'
 def list_of(ids):
- with (ROOT/'frames.csv').open() as f:
+ with (ROOT/('independent.csv' if set(ids)<={10786,1658} else 'frames.csv')).open() as f:
   return [z for z in csv.DictReader(f) if int(z['proposal']) in ids]
 def image(r,kind='flc'):
  root=r['root']

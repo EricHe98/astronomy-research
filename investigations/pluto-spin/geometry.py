@@ -1,4 +1,4 @@
-"""Relative ephemeris from geocentric light-time vectors. UTC reception, TDB emission."""
+"""Relative ephemeris from spacecraft (Webb) or geocentric (Hubble) light-time vectors. UTC reception, TDB emission."""
 from obtain import *
 from astropy.utils import iers
 iers.conf.auto_download=False
@@ -13,7 +13,7 @@ def basis(v):
 def query(code,tt,label):
  f=C/f'geo-{label}-{code}.txt'
  if not f.exists():
-  q=dict(format="text",COMMAND=str(code),OBJ_DATA="YES",MAKE_EPHEM="YES",EPHEM_TYPE="VECTORS",VEC_TABLE=2,REF_PLANE="FRAME",REF_SYSTEM="ICRF",VEC_CORR="LT",CENTER="@399",OUT_UNITS="KM-S",CSV_FORMAT="YES",TLIST="\n".join(f"'{v:.9f}'" for v in tt))
+  q=dict(format="text",COMMAND=str(code),OBJ_DATA="YES",MAKE_EPHEM="YES",EPHEM_TYPE="VECTORS",VEC_TABLE=2,REF_PLANE="FRAME",REF_SYSTEM="ICRF",VEC_CORR="LT",CENTER="@-170" if label==1658 else "@399",OUT_UNITS="KM-S",CSV_FORMAT="YES",TLIST="\n".join(f"'{v:.9f}'" for v in tt))
   for i in range(4):
    try:
     r=requests.get('https://ssd.jpl.nasa.gov/api/horizons.api',params=q,timeout=60)
@@ -33,7 +33,7 @@ def geometry(proposal):
  rows=list_of([proposal])
  utc=np.array([float(r['start_mjd'])+.5*float(r['seconds'])/86400 for r in rows])
  jd=Time(utc,format='mjd',scale='utc').tdb.jd
- grp=np.cumsum(np.diff(jd,prepend=jd[0])>.024)
+ grp=np.arange(len(jd)) if proposal==1658 else np.cumsum(np.diff(jd,prepend=jd[0])>.024)
  t=np.array([np.mean(jd[grp==g]) for g in np.unique(grp)])
  dt=(jd-t[grp])*86400
  assert np.max(abs(dt))<2600
