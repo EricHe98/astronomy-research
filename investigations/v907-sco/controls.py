@@ -26,8 +26,8 @@ def hold(v, arr, group):
     return np.sqrt((out**2).sum(0) / sum(v[:, -1] ** -2))
 
 
-def simulations(raw, v, lt, dy, legacy=False):
-    print("Historical reversed radii" if legacy else "Corrected eclipse geometry")
+def simulations(raw, v, lt, dy, rv_order=True):
+    print("RV ordering" if rv_order else "Paper prose ordering")
     # A small empirical template library, not 8192 independent sets of photons.
     blocks = membership(v)
     r = detrend(v, v[:, 3] - lt)
@@ -55,7 +55,7 @@ def simulations(raw, v, lt, dy, legacy=False):
         library = []
         for s in sectors:
             a = raw[f"v{s}"]
-            j = injected(a, s, legacy=legacy)
+            j = injected(a, s, rv_order=rv_order)
             err = j[j[:, 5] == 1]
             mid = (a[0, 0] + a[0, -1]) / 2
             library.extend([err[err[:, 2] <= mid, 4], err[err[:, 2] > mid, 4]])
@@ -159,7 +159,7 @@ def timing(v, raw, x):
 
 def physics(raw, e, v, x):
     lt, dy, _ = signal(v, x)
-    print("S13 stack", early(raw["v13"]))
+    print("S13 stack, RV then prose", early(raw["v13"]), early(raw["v13"], rv_order=False))
     X = np.c_[np.ones(len(v)), v[:,1]-v[:,1].mean(), v[:,1]%2] / v[:,19,None]
     for data in (v[:,3],lt+dy):
         print("weighted 2025 secondary offset", np.linalg.lstsq(X,data/v[:,19],rcond=None)[0][-1])
@@ -194,6 +194,7 @@ def physics(raw, e, v, x):
         {"u": 0.20},
         {"u": 0.50},
         {"es": 0},
+        {"rv_order": False},
     ]:
         b = np.array([incl(raw[f"v{int(row[0])}"], row, **kw) for row in v])
         shifts.append(b[:, 1])
@@ -369,3 +370,45 @@ def phase_check(v, x):
             z[1] += r.x
             l, b, _ = signal(v, z)
             assert abs(comparison(v, v[:, 3], l, b)[3] - r.fun) < 0.03
+
+
+def tilt(raw, v, models, details=False):
+    """Retrospective depth and width comparison within sectors and eclipse types."""
+    from geometry import shape_data, shape_model
+
+    def score(observed, forecasts, subset=True):
+        use = np.isfinite(observed) & subset
+        sector, half, t = v[use, :3].T
+        labels = 2 * (sector - 91) + half % 2
+        groups = np.unique(labels)[:, None] == labels
+        # Remove a free log normalization for every sector and eclipse type.
+        y = np.log(np.array([observed, *forecasts])[:, use])
+        data, *pred, trend = np.array([
+            z - groups.T @ ((groups @ z) / groups.sum(1)) for z in [*y, t]
+        ])
+        line = trend * (trend @ data) / (trend @ trend)
+        scale = (data @ pred[0]) / (pred[0] @ pred[0])
+        return np.array([len(data), scale, *[100*rms(data-p) for p in [0, line, *pred]]])
+
+    joint = models["Joint"]
+    pred = [shape_model(v, x) for x in models.values()]
+    pred.append(shape_model(v, joint, reverse_node=True))
+    depths, widths = zip(*pred)
+    data, half = shape_data(raw, v)
+    print("Shape tests N, scale, log RMS × 100 (constant, line, joint, Gaia, Zasche, reverse)")
+    print("depth", score(data, depths).round(4))
+    print("half-width", score(half, widths).round(4))
+    print("Sector 91 endpoints, depth %")
+    for k in [749, 750, 760, 761]:
+        j = np.flatnonzero(v[:,1] == k).item()
+        print(k, np.round(100*np.array([data[j], *(p[j] for p in depths)]), 4))
+    if details:
+        for group in [v[:, 0], v[:, 1] % 2]:
+            for g in np.unique(group):
+                print("depth group", g, score(data, depths, group == g).round(4))
+        print("depth without 91", score(data, depths, v[:, 0] != 91).round(4))
+        for col in [2, 3, 9]:
+            print("depth aperture", col, score(shape_data(raw, v, col)[0], depths).round(4))
+        for kw in [dict(i1=83.3), dict(omega1=153), dict(rv_order=False), dict(m3=1.113)]:
+            print("depth model", kw, score(data, [shape_model(v, joint, **kw)[0]]).round(4))
+    return score(data, depths)

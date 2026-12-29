@@ -109,7 +109,7 @@ def trials(e, models):
     return v
 
 
-def injected(a, s, legacy=False):
+def injected(a, s, rv_order=True):
     # Inject a different physical profile into real off-eclipse intervals.
     # Use quarter-cycle offsets with the same cadence, flags and spacecraft
     # systematics. Alternate the sign of a six-minute artificial timing shift.
@@ -125,7 +125,7 @@ def injected(a, s, legacy=False):
         signal = a[1, ok]
         bias = (-1) ** (j // 2) * 6.0
         inc = {39: 76.6, 66: 80}.get(s, 82.0)
-        yy = signal * (1 - 0.94 * loss(dt - bias / DAY, j, inc, cad, 0.43, legacy=legacy))
+        yy = signal * (1 - 0.94 * loss(dt - bias / DAY, j, inc, cad, 0.43, rv_order=rv_order))
         r = profile_fit(dt, yy, cad)
         out.append(
             [

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from assess import benchmark, comparison, detrend, measure, signal, trials
-from controls import phase_check, physics, simulations, timing, velocities
+from controls import phase_check, physics, simulations, tilt, timing, velocities
 from eclipses import DAY
 from orbits import centers, clocks, fit, forecast, reflex
 
@@ -73,12 +73,34 @@ def write_table(path, z):
             w.writerow(["" if np.isnan(x) else f"{x:.8f}".rstrip("0").rstrip(".") for x in row])
 
 
+def component_signs(d, x):
+    # Positive RV means receding. A negative slope at conjunction
+    # means this star is pulled toward us by the one in front.
+    from eclipses import T, P
+
+    t, i, _, _, use = centers(d)
+    phase = (t - T) * (2*np.pi/P)
+    design = np.column_stack([np.ones(len(t)), np.sin(phase), np.cos(phase)])
+    inner = d[:, [2, 4]] - reflex(t, x)[0][:, None]
+    for inst, expected in [(0, [-119.79, 111.78]), (1, [-114.45, 107.21])]:
+        keep = use & (i == inst)
+        beta = np.linalg.lstsq(design[keep], inner[keep], rcond=None)[0]
+        print("CHIRON" if inst == 0 else "Gaia", "sine and cosine, km/s", beta[1:].round(3))
+        np.testing.assert_allclose(beta[1], expected, atol=0.01)
+        # The faster component is the lighter star, even on deleting a night.
+        for night in np.unique(np.floor(t[keep])):
+            sel = keep & (np.floor(t) != night)
+            a, b = np.linalg.lstsq(design[sel], inner[sel], rcond=None)[0][1]
+            assert -a > b > 0
+
+
 def test_spectra(spec):
     d = spec["rv"]
     t, i, rv, var, ok = centers(d)
     assert sum(ok & (i == 1)) == 26 and sum(ok & (i == 0)) == 64 and len(d) == 93
     assert np.all(var[ok] > 0)
     x, cost = fit(d)
+    component_signs(d, x)
     np.testing.assert_allclose(
         [*x[:5], cost],
         [143.89312, 59792.10765, 0.45893, 198.81169, 13.50392, 38.6649],
@@ -172,8 +194,13 @@ def main():
         u = comparison(v[mask], v[mask, 3], lt[mask], dy[mask])
         assert 0.99 < u[0] < 1.06 and u[4] > 2.5 and u[5] < 0.30
     np.testing.assert_array_equal(simulations(raw, v, lt, dy), [1, 0, 0])
+    np.testing.assert_allclose(
+        tilt(raw, v, models, a.details),
+        [29, 1.0417, 1.0364, 0.8314, 0.2266, 0.7010, 0.9968, 1.7211],
+        rtol=0, atol=0.001,
+    )
     if a.details:
-        np.testing.assert_array_equal(simulations(raw, v, lt, dy, legacy=True), [1, 0, 0])
+        np.testing.assert_array_equal(simulations(raw, v, lt, dy, rv_order=False), [1, 0, 0])
         trials(e, models)
         missed = timing(v, raw, x)
         np.testing.assert_allclose(missed, [-1.215, 0.038, 0.281], atol=0.004)

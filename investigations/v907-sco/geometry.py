@@ -27,9 +27,13 @@ def overlap(k):
     )
 
 
-def loss(t, j, inc, cad, u=0.35, scale=1.0, es=0.00674, legacy=False):
-    # r1 and f describe the eclipsed star. At primary, the smaller disk is in front.
-    r1, r2, f = (2.68, 2.53, 0.493) if (j % 2 == 0) != legacy else (2.53, 2.68, 0.448)
+def disks(lighter_behind):
+    return (2.53, 2.68, 0.448) if lighter_behind else (2.68, 2.53, 0.493)
+
+
+def loss(t, j, inc, cad, u=0.35, scale=1.0, es=0.00674, rv_order=True):
+    # The measured RV slope and published prose disagree on the occulted disk.
+    r1, r2, f = disks((j % 2 == 0) == rv_order)
     sign = (-1) ** int(j)
     ro = 17.79 * (1 - 0.008**2) / (1 + sign * es)
     phase = (
@@ -48,7 +52,7 @@ def loss(t, j, inc, cad, u=0.35, scale=1.0, es=0.00674, legacy=False):
     return f * np.interp(z, grid, ((1 - u) * A + u * B) / (1 - u / 3), right=0.0).mean(1)
 
 
-def incl(a, e, u=0.35, scale=1.0, dilute=0.94, col=1, es=0.00674):
+def incl(a, e, u=0.35, scale=1.0, dilute=0.94, col=1, es=0.00674, rv_order=True):
     s, j, tref, oc = e[:4]
     m = (a[7] == 0) & (np.abs(a[0] - tref) < 0.4) & np.isfinite(a[col])
     t = a[0, m] - tref - oc / DAY
@@ -60,7 +64,7 @@ def incl(a, e, u=0.35, scale=1.0, dilute=0.94, col=1, es=0.00674):
     def fun(p):
         i, c, z, b, d = p
         return (
-            y - (z + b * t + d * t**2) * (1 - dilute * loss(t - c, j, i, cad, u, scale, es))
+            y - (z + b * t + d * t**2) * (1 - dilute * loss(t - c, j, i, cad, u, scale, es, rv_order))
         ) * 1000
 
     r = least_squares(
@@ -76,7 +80,7 @@ def incl(a, e, u=0.35, scale=1.0, dilute=0.94, col=1, es=0.00674):
     return np.array([r.x[0], r.x[1] * DAY, mad(r.fun)])
 
 
-def early(a):
+def early(a, rv_order=True):
     # A stacked onset diagnostic for S13, including unmatched secondary windows.
     cad = 30 / DAY
     samples = []
@@ -97,8 +101,59 @@ def early(a):
         grid = np.arange(72.7, 74.3, 0.005)
 
         def fit(i):
-            return np.sum((flux - 1 + 0.94 * loss(times, kind, i, cad)) ** 2)
+            return np.sum((flux - 1 + 0.94 * loss(times, kind, i, cad, rv_order=rv_order)) ** 2)
 
         best = grid[np.argmin([fit(i) for i in grid])]
         out.append([kind, len(times), best, np.mean(1 - flux[abs(times) < 0.018])])
     return np.array(out)
+
+
+def shape_data(raw, v, col=1):
+    """Measure central flux loss and half-width without a fitted eclipse shape."""
+    rows = []
+    for s, cycle, t, oc in v[:, :4]:
+        a = raw[f"v{int(s)}"]
+        time = a[0] - (t + oc / DAY)
+        use = (a[7] == 0) & (abs(time) < 0.40) & np.isfinite(a[col])
+        t, y = time[use], a[col, use]
+        outer = abs(t) > 0.21
+        if min(sum(t < -0.21), sum(t > 0.21)) < 10 or sum(abs(t) < 10 / DAY) < 4:
+            rows.append([np.nan, np.nan])
+            continue
+        d = 1 - y / np.polyval(np.polyfit(t[outer], y[outer], 2), t)
+        rows.append(width(t * DAY, d, max_gap=6))
+    return np.array(rows).T
+
+
+def width(t, d, max_gap):
+    depth = d[abs(t) < 10].mean()
+    half = []
+    for sign in [-1, 1]:
+        side = np.flatnonzero((t * sign > 0) & (d >= depth / 2))
+        if not len(side):
+            return depth, np.nan
+        j = side[np.argmax(abs(t[side]))]
+        i = j + sign
+        if not 0 <= i < len(t) or abs(t[i] - t[j]) > max_gap:
+            return depth, np.nan
+        half.append(sign * (t[j] + (t[i] - t[j]) * (d[j] - depth / 2) / (d[j] - d[i])))
+    return depth, np.mean(half)
+
+
+def shape_model(v, orbit, rv_order=True, **kw):
+    """Trace the two stellar disks on the sky. No fit to observed depths or times."""
+    from orbits import numerical
+
+    k, t, xyz = numerical(orbit, trace=True, **kw)
+    even = k % 2 == 0
+    np.testing.assert_array_equal(xyz[2, :, len(t) // 2] > 0, even)
+    out = []
+    for j in v[:, 1].astype(int) - k[0]:
+        r, other, light = disks(even[j] == rv_order)
+        grid, area, mu = overlap(other / r)
+        z = np.hypot(*xyz[:2, j]) / r
+        d = light * np.interp(z, grid, (0.65 * area + 0.35 * mu) / (1 - 0.35 / 3), right=0)
+        # Convolve at the 200 s cadence before measuring central depth and half-width.
+        d = np.mean([np.interp(t + shift * 200 / 540, t, d) for shift in range(-4, 5)], 0)
+        out.append(width(t, d, max_gap=1))
+    return np.array(out).T

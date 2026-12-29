@@ -154,13 +154,15 @@ def elements(total, period, e, omega, i, node, nu):
 
 
 def numerical(x, m3=1.062, mut=26.2, i1=82.0, e1=0.008, omega1=122.6, tol=2.0e-11,
-              inner=(2.56, 2.74)):
+              inner=(2.56, 2.74), trace=False, reverse_node=False):
     # Direct three-body integration in the barycentric frame, local to the
     # validation season. The RV elements are treated as osculating here.
     per, tp, e, w, K = x[:5]
     mass = np.array([*inner, m3])
     pair = sum(inner)
     i2, node, _ = geometry(i1, mut)
+    if reverse_node:
+        node = -node  # same mutual tilt, opposite sense of the inclination change
     first = round((60772 - T) / P)
     start = T + first * P
     wi = np.deg2rad(omega1)
@@ -189,6 +191,7 @@ def numerical(x, m3=1.062, mut=26.2, i1=82.0, e1=0.008, omega1=122.6, tol=2.0e-1
         (-0.18, 88),
         back.y[:, -1],
         events=minimum,
+        dense_output=trace,
         method="DOP853",
         rtol=tol,
         atol=tol * 0.005,
@@ -198,6 +201,13 @@ def numerical(x, m3=1.062, mut=26.2, i1=82.0, e1=0.008, omega1=122.6, tol=2.0e-1
     times = sol.t_events[0] + start
     k = np.rint((times - T) * 2 / P).astype(int)
     assert np.all(np.diff(k) == 1) and k[0] == first * 2
+    if trace:
+        # Retrospective shape prediction at each minimum. z points away from us.
+        dt = np.arange(-160, 160.01, 0.25)  # minutes
+        sample = sol.t_events[0][:, None] + dt / DAY
+        assert sample.min() > sol.t[0] and sample.max() < sol.t[-1]
+        xyz = sol.sol(sample.ravel())[:9].reshape(9, *sample.shape)
+        return k, dt, (xyz[:3] - xyz[6:]) * (149597870.7 / 695700)
     return k, (times - (T + k * P / 2)) * DAY
 
 
