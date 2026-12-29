@@ -14,7 +14,7 @@ Every **381.86 seconds**, a faint southern star loses about **40% of its light**
 
 **Established.** The dips repeat, and their spacing shortened across 2010–2019. **Leading hypothesis.** Two white dwarfs may circle each other every 12.73 minutes, each passing in front once per orbit. If so, their shrinking orbit could tell us how gravitational waves and tides affect stars near merger. A 6.36-minute orbit with a more distant companion can still fit the timing.
 
-[Read the evidence](investigations/gaia-j0952/README.md) · [Observing guide](investigations/gaia-j0952/README.md#a-test-with-a-fast-camera) · [Reproduce the analysis](investigations/gaia-j0952/REPRODUCE.md) · [Zenodo software release · DOI 10.5281/zenodo.25560838](https://doi.org/10.5281/zenodo.25560838)
+[Read the evidence](investigations/gaia-j0952/README.md) · [Observing guide](investigations/gaia-j0952/README.md#appendix-e-observing-windows-and-competing-timing-predictions) · [Reproduce the analysis](investigations/gaia-j0952/REPRODUCE.md) · [Zenodo software release · DOI 10.5281/zenodo.25560838](https://doi.org/10.5281/zenodo.25560838)
 
 **Southern observing windows · Cerro Tololo, UTC.** Each time is one predicted dip center from the 2010 + Gaia fit. The interval covers timing uncertainty under that model. The last column compares the specific 22-year triple model with these updated centers.
 
@@ -36,6 +36,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 | [WD 0816−310](investigations/magnetic-scars/README.md) | Gaia DR4 extracted the 8.90-day frequency. Bagnulo et al. found a metal scar. | The **established** light cycle repeats in both halves and fits the published iron and magnetic measurements. | **Probable** spin. Two similar regions could hide a longer turn. Priority unresolved. |
 | [Southern fading white dwarfs](investigations/southern-debris/README.md) | Devine (2026) reported J2352−5459 as a southern episodic dipper. | SkyMapper, DECam, eROSITA, SPHEREx, and Gaia detectors characterize J2352−5459 as **Probable** debris, with J0954−4540 and J0646−7107 as provisionally novel southern leads. | No spectrum exists during a fade, and low-luminosity binaries or crowding could still explain the weaker two. |
+| [KOI-54](investigations/koi54-tides/README.md) | Welsh et al. found two strong oscillations. Mutuo Research reported their changing phase. | **Established in the light curves.** When the waves oppose each other, 12–13% of peak amplitude remains in Kepler and 37–38% in later TESS fits. | Color response and an unresolved third wave complicate any claim of fading. Priority unresolved. |
 | [SN 1987A](investigations/sn1987a-ring/README.md) | Larsson mapped fast debris. Kavanagh and colleagues measured early changes and predicted further brightening. | **Established** brightening through 2025 in fast gas projected against the southwest ring. A second iron line reproduces the extra light’s velocity profile. | Aperture placement affects the factors. Heating versus newly emitting material is unresolved. |
 
 ### Leads awaiting telescope follow-up
