@@ -124,6 +124,47 @@ def sensitivity_tables(stars, groups=PRIMARY):
     }
 
 
+def physical_reach(stars):
+    """Contrast the survey's nominal height with the *same* physical draws."""
+    from statistics import median
+
+    hits = []
+    for group in PRIMARY:
+        draws = [
+            (sid, e)
+            for sid, r in stars.items()
+            if r["group"] == group and "simulation" in r
+            for e in r["simulation"]["injected"]
+        ]
+        signals = [e["signal"] for _, e in draws if e["signal"] is not None]
+        hits.extend(sid for sid, e in draws if e["results"][-1][2])
+        print(group, len(draws), "physical draws,", len(signals), "finite, median",
+              round(median(signals), 4), "ppt,", sum(v >= 1 for v in signals), "at least 1 ppt")
+        assert (len(signals), round(median(signals), 4), sum(v >= 1 for v in signals)) == {
+            "dwarf": (1535, 0.0994, 29), "other": (753, 0.006, 0)
+        }[group]
+    assert len(hits) == 9 and len(set(hits)) == 7
+    assert all(stars[s]["group"] == "dwarf" and "audit" not in stars[s] for s in hits)
+    # Same clock and period uncertainties as the trial generator, propagated
+    # to the last planned conjunction. A 1-sigma error larger than the search
+    # cap is a warning about lost support, not a veto on individual recoveries.
+    long = {s: r for s, r in stars.items() if r["orbit"]["period"] >= 100}
+    errors = []
+    for r in long.values():
+        o = r["orbit"]
+        k = max(k for _, k, _ in o["events"])
+        (a, b), (c, d) = o["cov"]
+        errors.append(24 * math.sqrt(a + (b + c) * k + d * k**2))
+    assert (len(long), round(median(errors), 1), sum(t > 48 for t in errors)) == (927, 97.7, 742)
+    reach = rates(long)
+    assert sum(x["stars"] for x in reach["strata"].values()) == 112
+    assert sum(x["recoveries"][3] for x in reach["strata"].values()) == 7
+    assert sum(x["recoveries"][5] for x in reach["strata"].values()) == 1
+    geo = reach["sensitivity"]["geometry"]["eff"]
+    close(geo, 0.0145522916)
+    print("100-400 d: 1 physical recovery / 336 trials, geometry-weighted yield", round(geo, 4))
+
+
 def checkfit(o, r, part):
     events = {(s, k) for s, k, w in o["events"] if w == part}
     sectors = {s for s, k in events}
@@ -502,6 +543,7 @@ def verify():
     assert set(stars) == set(split)
     assert sum("simulation" in r for r in stars.values()) == 768
     controls(z)
+    physical_reach(stars)
     for sid, r in stars.items():
         checkstar(r, split[sid])
     for name, m in sensitivity_tables(stars).items():
