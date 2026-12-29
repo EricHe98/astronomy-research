@@ -3,7 +3,7 @@
 import numpy as np
 from numpy.testing import assert_allclose as close
 
-from aliases import KEYS, RIVALS, refined, residual_null
+from aliases import KEYS, RIVALS, drift_test, refined, residual_null
 from clock import (
     GROUND,
     TAU,
@@ -11,6 +11,7 @@ from clock import (
     calibration,
     clean,
     errors,
+    harmonic_check,
     phase,
     unit,
     wrap,
@@ -230,6 +231,19 @@ def ground_checks(rows):
     duo = beating(allrows)
     print("two sinusoids", duo)
     close(duo[1], 260.33, atol=0.02)
+    phases = np.array([harmonic_check(data(k)) for k in KEYS])
+    delta = wrap(phases[:, 1] - phases[:, 0])
+    print("65th wave alone / with 1–130, changes in cycles", phases, delta)
+    close(delta, [.00044, .01134, -.00090, -.01190, .00326], atol=.00001)
+
+    best, opposite, prior, miss = drift_test(allrows)
+    print("Linear frequency drift, opposite sign, excluding S100, S100 miss", best, opposite, prior, miss)
+    close([best[0], opposite[0], prior[0], miss], [281.826, 280.715, 201.342, .49856], atol=.001)
+    for mode, expected in [(best, -.01745), (opposite, .03729)]:
+        f = F + mode[1] / 1300
+        rate = -86400 * 365.25 * 2 * mode[2] / (1300**2 * f**2)
+        print("At BJD 2459800, period (s), rate (s/yr)", 86400 / f, rate)
+        close(rate, expected, atol=.00002)
 
 
 if __name__ == "__main__":

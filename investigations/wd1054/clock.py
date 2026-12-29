@@ -102,6 +102,29 @@ def measure(a, f=F, dt=120 / 86400):
     return dates, c, w, s
 
 
+def harmonic_check(a, n=130):
+    """Fit the 65th wave alone and alongside the other long-period harmonics."""
+    t, y, e = clean(a)
+    keep = np.concatenate(project(t, e)[0])
+    t, y, e = t[keep], y[keep], e[keep]
+    freq = np.arange(1, n+1) / LONG
+    arg = TAU * np.outer(t, freq)
+    h = np.column_stack([np.cos(arg), np.sin(arg)])
+    h *= np.tile(np.sinc(freq * 120 / 86400), 2)
+    mat = np.column_stack([h, y]) / e[:, None]
+    quarter = np.floor(4 * t / LONG)
+    for j in np.unique(quarter):
+        use = quarter == j
+        b = np.column_stack([np.ones(use.sum()), t[use] - t[use].mean()]) / e[use, None]
+        mat[use] -= b @ np.linalg.lstsq(b, mat[use], rcond=None)[0]
+    target = [64, n+64]
+    h, y = mat[:, :-1], mat[:, -1]
+    alone = np.linalg.lstsq(h[:, target], y, rcond=None)[0]
+    full, _, rank, _ = np.linalg.lstsq(h, y, rcond=None)
+    assert rank == 2 * n
+    return phase(alone), phase(full[target])
+
+
 def blind(a):
     t, y, s = a.T
     d = np.array([6.0, 9.0, 12.0]) / 1440

@@ -240,3 +240,55 @@ def beating(rows):
     freq = result.x / 1e4
     score, coeff = solve(freq)
     return freq + F, score, coeff, solve(np.array([0, GROUND - F]))[0]
+
+
+def curved(rows, steps=16):
+    """Retrospective linear drift in frequency. Time in 1300-day units about BJD 2459800."""
+    x = np.concatenate([(r["t"] - 800) / 1300 for r in rows])
+    z = np.concatenate([(r["c"][:, 0] + 1j * r["c"][:, 1]) * r["w"] / r["err"] for r in rows])
+    edges = np.cumsum([0] + [len(r["t"]) for r in rows])[:-1]
+    freq = np.linspace(-65, 65, 130 * steps + 1)
+    carrier = np.exp(1j * TAU * np.outer(freq, x)) * z
+    angles = np.exp(-1j * TAU * np.arange(32) / 32)
+    peaks = []
+    for v in np.linspace(-8, 8, 16 * steps + 1):
+        q = np.add.reduceat(carrier * np.exp(1j * TAU * v * x**2), edges, axis=1)
+        # Dropping positivity gives an analytic upper bound at every frequency.
+        upper = ((abs(q)**2).sum(1) + abs((q*q).sum(1))) / 2
+        ix = np.flatnonzero(upper >= (peaks[-1][0] if len(peaks) == 64 else 0))
+        if not len(ix):
+            continue
+        grid = np.maximum(0, (q[ix, :, None] * angles).real)**2
+        score = grid.sum(axis=1)
+        for j in np.argsort(score.max(1))[-64:]:
+            peaks.append([score[j].max(), freq[ix[j]], v, score[j].argmax() / 32])
+        peaks = sorted(peaks, reverse=True)[:64]
+
+    def loss(p):
+        u, v, theta = p
+        proj = z * np.exp(1j * TAU * (x * (u + v*x) - theta))
+        return -np.sum(np.maximum(np.add.reduceat(proj.real, edges), 0)**2)
+
+    modes = []
+    for _, *p in peaks:
+        fit = minimize(
+            loss, p, method="Nelder-Mead",
+            bounds=[(-65, 65), (-8, 8), (None, None)],
+            options={"initial_simplex": np.array(p) + np.vstack([np.zeros(3), np.eye(3)*.01])},
+        )
+        assert fit.success
+        modes.append([-fit.fun, *fit.x])
+    return np.array(sorted(modes, reverse=True))
+
+
+def drift_test(rows):
+    """Fit all data and backtest by excluding the last TESS season."""
+    modes = curved(rows)
+    opposite = modes[modes[:, 2] * modes[0, 2] < 0][0]
+    early = curved([r for r in rows if r["k"] != 100])[0]
+    final = next(r for r in rows if r["k"] == 100)
+    x = (final["t"] - 800) / 1300
+    _, u, v, theta = early
+    c = final["c"][:, 0] + 1j * final["c"][:, 1]
+    residual = final["w"] @ (c * np.exp(1j * TAU * (x * (u + v*x) - theta)))
+    return modes[0], opposite, early, np.angle(residual) / TAU

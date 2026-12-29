@@ -9,7 +9,7 @@ python3 figure.py
 git diff --check
 ```
 
-The verifier repeats the period-blind WD 1856 test, noise injections, through-time forecasts, control-star reductions, alias searches and intact-clock simulations. The figure uses the same reductions and models. For an individual stage use `python3 predict.py early`, `later` or `final`. The timestamps, not the order of lines in the figure, determine each fit.
+The verifier repeats the period-blind WD 1856 test, noise injections, through-time forecasts, control-star reductions, alias searches and intact-clock simulations. The verifier also prints the retrospective 130-harmonic comparison (`clock.harmonic_check`) and opposite-sign drift solutions with the last-season prediction (`aliases.drift_test`). The figure shows the original fixed-clock comparison. For an individual stage use `python3 predict.py early`, `later` or `final`. The timestamps, not the order of lines in the figure, determine each fit.
 
 ## Evidence and split
 
