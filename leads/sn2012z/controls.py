@@ -18,6 +18,11 @@ def donors(f):
     r = np.linalg.norm(p, axis=2)
     use = ok & (r >= 4) & (r < 6)
     result = []
+    # ACS ISR 2020-08 Table 3. Normalize the 3-pixel donor to the same
+    # 10-pixel reference as each band's library point-spread function.
+    ee = {"F435W": 0.793 / 0.907, "F555W": 0.796 / 0.914, "F814W": 0.770 / 0.914}[
+        f.v["band"].split("-")[-1]
+    ]
     for i in range(len(xy)):
         if use[i].sum() < 20 or not ok[i, r[i] < 1.7].all():
             continue
@@ -30,8 +35,7 @@ def donors(f):
             continue
         if np.linalg.norm(a[core] @ p[i, core] / s) > 0.32:
             continue
-        # ACS ISR 2020-08 Table 3, 0.796/0.914 at 3 vs 10 pixels.
-        z = np.where(core, a / s * (0.796 / 0.914), 0).reshape(13, 13)
+        z = np.where(core, a / s * ee, 0).reshape(13, 13)
         result.append((xy[i] % 1, z))
     return result
 
@@ -51,6 +55,16 @@ def inject(star, point, templates):
         + 6
     )
     return z[ij[:, 1].clip(0, 12), ij[:, 0].clip(0, 12)]
+
+
+def at_site(f, data):
+    """Keep the exact empirical injection on the registered zero-DQ pixels."""
+    from scene import ANCHOR
+
+    if not f.v["band"].startswith(("2005-", "2006-", "2019-", "2025-")):
+        return np.zeros(len(data))
+    center = f.here(ANCHOR[None, :])[0]
+    return inject(center, center + data[:, :2], donors(f)) * scale(f)
 
 
 def measure(g, cen):

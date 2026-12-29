@@ -60,6 +60,21 @@ Before retrieving these ten frames, expect strong recovery in Jan 2013 within 0.
 * July 2018 red and December 2018 green return 37 ± 9 and 68 ± 10 nJy from two frames each. Keep separate from February 2019. The dates in the report follow the FITS exposure starts. Phases use MJD 55967.4 for blue maximum and divide the elapsed days by 1.007125 for the rest frame.
 * GO 16024, PI Alex Filippenko, has only 710 s in green and 780 s in red. Green gives 18 ± 16 and 36 ± 19 separately, 26 ± 13 nJy together including a 10% camera allowance. The apparent drop from 2019 is 34 nJy. The same 82 controls average −15 nJy with rms 22 nJy about zero. Even bright objects have a median 2020/2019 ratio of 0.75. Red gives 63 nJy with a 43 nJy comparison floor. No convincing excursion. These extra frames change neither reference nor either threshold.
 
+### Could a fading explosion hide an equally bright new source? · retrospective
+
+Use the three measured changes and the same empirical covariance in the star fit. For an assumed hot-star contribution H, profile a single remaining fraction f from 0 to 1 by least squares. Predict ΔF = H + (f − 1)(F₂₀₁₉ − B). B is either zero if the original source disappeared, or all of the measured pre-explosion spectrum if it persists unchanged. [McCully et al.](https://arxiv.org/abs/2106.04602) and [Schwab et al.](https://arxiv.org/abs/2504.01063) discuss these different baselines. The latter favoured persistent old light. We condition on the measured reference spectra and reuse the fixed contrast covariance. These costs compare possible explanations. They do not establish a decay law or give coverage for a luminosity limit.
+
+| Green contribution at 20,000 K | B = 0, f and χ² | Old source persists, f and χ² |
+|---|---:|---:|
+| 0 nJy | 0.74, 0.33 | 0.61, 1.45 |
+| 8 nJy | 0.59, 1.19 | 0.41, 4.43 |
+| 25 nJy | 0.27, 4.86 | 0.00, 16.19 |
+| 25 nJy with measured recovery | 0.39, 1.89 | 0.10, 8.43 |
+
+The last row uses measured stellar cores added at the registered site itself, with the local data-quality mask, crowding, rejection and background estimation retained. We reran both reductions on the added 28.80 / 25.00 / 16.80 nJy. The 2025 fit recovers 0.643 / 0.774 / 0.764 and the aperture 0.414 / 0.434 / 0.411 before correction. The green pairs in 2005 and 2019 are 0.868 / 0.448 and 0.721 / 0.417. These are incremental responses to noisy real stellar cores, with no justification for applying the same factor to the blended baseline. With f fixed at unity the 25 nJy costs fall to 22.27 and 30.39 respectively. The distinction between a surviving star and a net rise matters more than that adjustment.
+
+To test the specific green surplus of Schwab et al., fit a signed 8,000 K continuum amplitude by generalized least squares to the blue and red differences. Propagate the resulting linear green residual through all entries of the three-band covariance. Relative to the old reference we get 17.0 ± 8.0 nJy (fit) or 11.6 ± 10.0 (aperture). Relative to 2019 the residuals are −0.3 ± 8.3 and +1.0 ± 8.8. The 2005 blue subtraction changes sign between reductions. The three filters alone do not identify emission lines.
+
 ### Priority, 28 December 2026
 
 Checked SN 2012Z, SN2012Z, NGC 1309, S1, GO 17907, coordinates 50.522485°, −15.387483° and variants. VizieR B/sn/sncat returns LOSS at this position. [McCully 2014](https://arxiv.org/abs/1408.1089) Extended Data Tables 1–2 provide the scene and possible pre-explosion variability. [McCully 2022](https://arxiv.org/abs/2106.04602) discusses the accretion-light alternative. [Schwab 2026](https://doi.org/10.3847/1538-4357/ae38db) is the latest matched photometry located. We checked the full preprints and tables. The 2025 program belongs to Schwab's team.

@@ -232,7 +232,75 @@ def contrasts(results, field, mode, ids, start):
     return d, cov + 0.01 * np.outer(d, d), ctrl
 
 
-def investigate(results):
+def fading(results, d, cov, hot, keep_old=False):
+    """Fit one remaining fraction of the 2019 light at its measured colours.
+
+    This is a counterexample, not a confidence region. Hold the published
+    contrast covariance fixed and condition on the measured reference spectra.
+    """
+    old = np.array([results[("pre-" if b == V else "2005-") + b]["f"][0] for b in FILT])
+    baseline = np.array([results["2019-" + b]["f"][0] for b in FILT])
+    fade = baseline - old if keep_old else baseline
+    inv = np.linalg.inv(cov)
+    fraction = np.clip(1 + (fade @ inv @ (d - hot)) / (fade @ inv @ fade), 0, 1)
+    pred = hot + (fraction - 1) * fade
+    return fraction, (d - pred) @ inv @ (d - pred), pred
+
+
+def check_donors(results, images):
+    """Run the empirical PSF through both complete target reductions."""
+    from physics import bb
+
+    frames, k, z = load()
+    with np.load("scene.npz") as f:
+        donor = f["donor"]
+    amp = 25 * bb() / bb()[1]
+    responses = []
+    for start in ("2005", "2019", "2025"):
+        gains = []
+        for band, scale in zip(FILT, amp, strict=True):
+            name = start + "-" + band
+            g = frames[frames.band == name]
+            assert all(
+                np.any(donor[r.offset : r.offset + r.count])
+                for r in g.itertuples()
+                if r.edge > 3
+            )
+            inj = z.copy()
+            inj[:, 2] += donor * scale
+            newfit = solve(design(g, k, inj))[0][0]
+            newap = ap(extract(g, None, inj)[0][0])
+            gains.append(
+                [
+                    (newfit - results[name]["f"][0]) / scale,
+                    (newap - ap(images[name])) / scale,
+                ]
+            )
+        responses.append(gains)
+    responses = np.array(responses)
+    print(
+        "Empirical throughputs by year and band, fit and aperture", responses.round(4)
+    )
+    np.testing.assert_allclose(
+        responses[:, 1],
+        [[0.8681, 0.4477], [0.7210, 0.4169], [0.7745, 0.4335]],
+        atol=0.0001,
+    )
+    return responses[-1]
+
+
+def continuum(d, cov):
+    """Remaining green flux after fitting an 8000 K amplitude to blue and red."""
+    from physics import bb
+
+    shape = bb(8000)[::2] / bb(8000)[1]
+    w = np.linalg.solve(cov[::2, ::2], shape)
+    w /= w @ shape
+    contrast = np.array([-w[0], 1, -w[1]])
+    return contrast @ d, np.sqrt(contrast @ cov @ contrast)
+
+
+def investigate(results, images):
     from physics import bb
 
     field = pd.read_csv("field.csv.gz")
@@ -264,6 +332,7 @@ def investigate(results):
                 np.nanmedian((fluxes[other] / fluxes[ref])[bright]),
             )
             assert abs(d[0]) < 3 * scatter
+    response = check_donors(results, images)
     model = bb()
     color = model / model[1]
     print("20,000 K +25", color * 25, 25 / model[1])
@@ -315,7 +384,53 @@ def investigate(results):
                 np.sum(np.abs(ctrl.sum(axis=1)) >= abs(d.sum())),
                 np.sum(ctrl.sum(axis=1) <= d.sum()),
             )
+            if start != "2016":
+                excess, error = continuum(d, cov)
+                print("Green vs 8000 K on blue/red", start, mode, excess, error)
+                expected = {
+                    ("2005", "flux"): [17.0, 8.0],
+                    ("2005", "ap"): [11.6, 10.0],
+                    ("2019", "flux"): [-0.3, 8.3],
+                    ("2019", "ap"): [1.0, 8.8],
+                }
+                np.testing.assert_allclose(
+                    [excess, error], expected[start, mode], atol=0.051
+                )
             if start == "2019":
+                gain = response[:, 0] if mode == "flux" else response[:, 1] / 0.52
+                pred = 25 * color * gain
+                transferred = (d - pred) @ den @ (d - pred)
+                print("Transferred 25 nJy cost", transferred)
+                np.testing.assert_allclose(
+                    transferred, 22.27 if mode == "flux" else 30.39, atol=0.01
+                )
+                if mode == "flux":
+                    for keep in (False, True):
+                        fraction, cost, _ = fading(results, d, cov, pred, keep)
+                        print("Transferred after fading", keep, fraction, cost)
+                        np.testing.assert_allclose(
+                            [fraction, cost],
+                            [0.096, 8.43] if keep else [0.391, 1.89],
+                            atol=0.01,
+                        )
+                        for h in (0, 8, 25):
+                            frac, cost, model_change = fading(
+                                results, d, cov, h * color, keep
+                            )
+                            print(
+                                "Residual fraction and cost",
+                                keep,
+                                h,
+                                frac,
+                                cost,
+                                model_change,
+                            )
+                            expected = (
+                                [1.45, 4.43, 16.19] if keep else [0.33, 1.19, 4.86]
+                            )
+                            np.testing.assert_allclose(
+                                cost, expected[(0, 8, 25).index(h)], atol=0.01
+                            )
                 up = max(0, amp) + 1.645 * sig
                 np.testing.assert_allclose(
                     [amp, sig, score(0), score(25)],
@@ -524,7 +639,7 @@ def tests_on_report(r, t):
 if __name__ == "__main__":
     res, images, tests = replay()
     tests_on_report(res, tests)
-    investigate(res)
+    investigate(res, images)
     calibration(*load())
     stress(*load())
     print(

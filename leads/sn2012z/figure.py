@@ -10,7 +10,7 @@ from matplotlib.colors import AsinhNorm
 from matplotlib.patches import Circle
 
 from physics import bb
-from verify import V, contrasts, replay
+from verify import V, contrasts, fading, replay
 
 ink = "#142c40"
 faint = "#486274"
@@ -168,7 +168,7 @@ ax.set_xlim(-0.38, 3.4)
 ax.set_ylim(9, 89)
 ax.text(0.24, 34.1, "35 nJy from published ratio", color=violet, size=9.4)
 ax.plot([-0.18, 0.18], [35.2, 35.2], color=violet, lw=2.0)
-ax = axes([0.571, 0.118, 0.398, 0.305], "F    A large new rise would look different")
+ax = axes([0.571, 0.118, 0.398, 0.305], "F    Fading light can hide a hot star")
 ax.axhline(0, color=faint, lw=1.3, ls="--")
 x = np.arange(3)
 for mode, off, col, mk, lab in [
@@ -179,29 +179,44 @@ for mode, off, col, mk, lab in [
     ax.errorbar(
         x + off, d, np.sqrt(np.diag(c)), fmt=mk, color=col, ms=6, capsize=4, label=lab
     )
-ax.scatter(
-    x,
-    25 * bb() / bb()[1],
-    s=73,
-    marker="D",
-    facecolor="white",
-    edgecolor=amber,
-    lw=1.8,
-    zorder=3,
-)
+hot = 25 * bb() / bb()[1]
+change, cov, _ = contrasts(R, field, "flux", ids, "2019")
+frac, cost, rival = fading(R, change, cov, hot)
+for y, dx, marker, c, label in [
+    (hot, 0, "D", amber, "2019 unchanged"),
+    (rival, 0.19, "^", violet, f"2019 at {100 * frac:.0f}%"),
+]:
+    ax.scatter(
+        x + dx,
+        y,
+        s=63,
+        marker=marker,
+        facecolor="white",
+        edgecolor=c,
+        lw=1.7,
+        zorder=3,
+        label=label,
+    )
 ax.text(
-    -0.22,
+    -0.29,
     37,
-    "Unchanged 2019 source + 20,000 K star",
-    color=amber,
+    "Both models add the same 20,000 K star",
+    color=ink,
     weight="bold",
     size=10,
 )
 ax.set_xticks(x, ["Blue  ·  F435W", "Green  ·  F555W", "Red  ·  F814W"])
 ax.set_ylabel("2025 − 2019 (nJy)")
 ax.set_xlim(-0.41, 2.4)
-ax.set_ylim(-44, 46)
-ax.legend(loc="lower center", frameon=False, ncol=2, fontsize=9.5, handlelength=1.3)
+ax.set_ylim(-52, 46)
+ax.legend(
+    loc="lower center",
+    frameon=False,
+    ncol=2,
+    fontsize=9.1,
+    handlelength=1.3,
+    columnspacing=1.4,
+)
 fig.text(
     0.055,
     0.033,

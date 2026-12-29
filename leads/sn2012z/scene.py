@@ -54,10 +54,12 @@ def box(f, center=ANCHOR, hw=12):
 
 
 def export(late):
+    from controls import at_site
     from register import GROUPS, C, aligned
 
     rows = []
     stamps = []
+    donor = []
     psfs = []
     for band, roots in GROUPS.items():
         if band.startswith("2025") and not late:
@@ -87,6 +89,7 @@ def export(late):
                     rmsy=reg["rms"][1],
                 )
             )
+            donor.extend(at_site(f, z))
             stamps.extend(z)
             psfs.append(f.kernel)
     psf = np.array(psfs)
@@ -95,6 +98,7 @@ def export(late):
         "scene.npz",
         k=np.rint(psf * 1e5).astype("i2"),
         data=np.asarray(stamps, dtype="f4"),
+        donor=np.asarray(donor, dtype="f4"),
     )
     pd.DataFrame(rows).to_csv("exposures.csv", index=False, float_format="%.11g")
 

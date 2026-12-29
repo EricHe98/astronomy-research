@@ -4,11 +4,11 @@ A white dwarf exploded in the spiral galaxy NGC 1309. Years later Hubble could s
 
 **Hubble still sees the source in October 2025.** Its green brightness falls between the pre-explosion level and the last deep measurement in 2019. The site is visible in all five new green visits. Neither change clears our advance threshold. The extra light above the old level is **Suggestive**. Whether any part of the white dwarf survived is **Inconclusive**.
 
-**The useful constraint is on a large rise.** A hot star adding roughly another pre-explosion source on top of unchanged 2019 light would have made the site conspicuously brighter in blue and green. Both filters went the other way. A smaller contribution could easily hide as the explosion fades. This is an observing lead.
+**The useful constraint is on a large rise.** A hot star adding roughly another pre-explosion source on top of unchanged 2019 light would have made the site conspicuously brighter in blue and green. Both filters went the other way. Even that bright a star could hide if most of the 2019 light faded. A dimmer hot star is easier to hide still. This is an observing lead.
 
 ![Hubble green images at the same scale before the explosion and in 2019 and 2025, their late difference, the green measurements and the predicted three-colour change for a bright new hot source.](light.png)
 
-*The circles mark the explosion at a position measured on an earlier, much brighter image. S5 is a separate star only 0.20″ away. The blue patch in D means less green light in 2025. Other patches show why a difference image alone can mislead. E compares epochs in sequence, without uniform time spacing. F shows the same photons reduced two ways. The diamonds represent an extra 25 nJy in green.*
+*The circles mark the explosion at a position measured on an earlier, much brighter image. S5 is a separate star only 0.20″ away. The blue patch in D means less green light in 2025. Other patches show why a difference image alone can mislead. E compares epochs in sequence, without uniform time spacing. F shows the same photons reduced two ways. Diamonds and triangles both add 25 nJy of green light from a hot star. Triangles allow the 2019 source to fade to 27% of its earlier brightness.*
 
 ## Who measured what
 
@@ -41,6 +41,10 @@ Neither meets the **3.20** rule in both reductions after allowing for two primar
 | F814W · red | 32.3 ± 4.5 | 20.6 ± 5.6 | −11.8 ± 14.5 | +16.8 |
 
 All entries are nJy. Colour diagnostics are secondary. A flat 2019 source gives a three-band discrepancy χ² = 4.0 versus 34.2 for that source plus a 20,000 K blackbody of the specified brightness. The aperture check gives 5.0 versus 40.1. These are fixed comparisons with an empirical covariance, without fitted amplitudes. **Probable** absence of a net rise this large. A prior component fading as another brightens would violate the additive model.
+
+**How much could the fading explosion hide?** Allowing the 2019 light to fade at unchanged colour reduces the hot-star model’s discrepancy from 34.2 to 4.9. A simple fade without any new star fits even better (0.33). When we also use the fraction of artificial starlight actually recovered at the explosion site, the hot-star discrepancy falls to 1.9. The test constrains a net rise. It cannot exclude a hot survivor.
+
+**Does the extra green light persist?** [Schwab et al., Fig. 2](https://arxiv.org/abs/2504.01063) found more green than an 8,000 K continuum suggested in 2019 after subtracting the old light. In 2025 we find a green surplus of 17 ± 8 nJy by fitting stars or 12 ± 10 by aperture, relative to that continuum fitted in blue and red. The result depends on subtraction. The change in this surplus since 2019 is consistent with zero in both reductions.
 
 ## Methods
 
