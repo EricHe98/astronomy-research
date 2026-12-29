@@ -78,7 +78,7 @@ Masses are in solar units. Separation is the relative semimajor axis. Primary ma
 
 ### How to tell a dead star from a dim star
 
-At the measured masses an ordinary red dwarf contributes little green light. Its infrared absorption lines should be easier to pick out as the two stars move in opposite directions. The estimates below use the [Mamajek dwarf sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt) and the total light measured by Gaia and [2MASS](https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=II/246/out).
+At the measured masses an ordinary red dwarf contributes little visible light. Its infrared absorption lines should be easier to pick out as the two stars move in opposite directions. The estimates below use the [Mamajek dwarf sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt) and the total light measured by Gaia and [2MASS](https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=II/246/out).
 
 | WOCS | Predicted share of G | Predicted share of infrared Kₛ | Relative velocity semiamplitude |
 |---|---:|---:|---:|
