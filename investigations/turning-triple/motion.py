@@ -89,7 +89,7 @@ def inner_period(d):
     k=find_peaks(r[l])[0]+250
     return k[np.argsort(r[k])[::-1][:6]]*.002
 
-def fit(rv,sky,rate=None,k2=True,v0=3,ast=.08,old=True,fixed=False,P=33.86,cov=False,data15=A15):
+def fit(rv,sky,rate=None,k2=True,v0=3,ast=.08,old=True,fixed=False,P=33.86,cov=False,data15=A15,late=None):
     # parameter order P_sid, w, e, angular rate, lower conjunction, K, gamma, gamma_2015.
     p=np.array([P,127.63,.2652,8.58,T0,58.52,-6.97,-6.97])
     if rate is not None:p[3]=rate
@@ -107,6 +107,15 @@ def fit(rv,sky,rate=None,k2=True,v0=3,ast=.08,old=True,fixed=False,P=33.86,cov=F
                 rows.append((velocity(data15[:,0],p)+p[7]-p[6]-data15[:,1])/np.hypot(data15[:,2],1.8))
         if sky is not None:rows.append(scans(sky,p,ast)[0])
         if k2 and not fixed:rows.append((p[[1,2,4]]-[127.63,.2652,T0])/[.6,.002,.008])
+        if late is not None:
+            # A measured conjunction and local speed. Unwrap the same conjunction.
+            tm,vm,st,sv=late
+            dt=tm
+            for _ in range(5):
+                up=state(dt,p)[0]
+                vp=(state(dt+1e-4,p)[0]-state(dt-1e-4,p)[0])/2e-4
+                dt-=up/vp
+            rows.append(np.array([(dt-tm)/st,(vp-vm)/sv]))
         return np.hstack(rows)
     sol=least_squares(fun,p[mask],x_scale='jac',ftol=1e-11,xtol=1e-12)
     assert sol.success

@@ -35,3 +35,18 @@ Absolute sky-plane speed in relative outer semimajor axes/day. Brackets are cent
 Use the 5963–5966.7 search region, locate the deepest sustained depression (roughly 3 h smoothing), and derive the inner phase independently from ordinary TESS eclipses excluding the outer windows. Allow a local linear ephemeris. For the secondary fit moving, mutually eclipsing disks with a fifth-order background over ±0.72 d, six-minute bins, free light fraction, impact 0.012 ± 0.004 and inner timing adjustment 0 ± 0.004 d. Try both assignments and both speed starts. Compare the best solution and plausible alternatives across baseline changes. Treat a clipped or multiply ambiguous event as inconclusive on speed. The three K2 secondaries give 0.153–0.161 vs 0.152 predicted and <0.02 d timing deviations. In 22 real K2 backgrounds with ordinary eclipse subtraction, implants at 0.152/0.228 give RMS errors 0.006/0.010 and <0.010 d. These use similar geometry, varied phase, radii, limb darkening and mass ratio. They test extraction only.
 
 Use speed alone for the reserved gain, difference of squared residuals divided by variance with a 0.017/day measurement floor plus each forecast's own propagated 16–84% half-width in quadrature. Enlarge for larger extraction scatter. Require timing within the propagated 95% range plus 0.04 d. Compare the predicted timing variations of ordinary eclipses separately, after removing a line and allowing for spot shifts (K2 scatter 1.93 min over 84 usable). Do not add these scores to the speed test.
+
+## Post-TESS amendment • independent CHEOPS confrontation
+
+TESS opened after 226edab in our recorded commit sequence. No data across the foreground passage. The 3 h smoothed minimum near 5964.940 leads to two distinct secondary dips, one per small star. Centre 5965.101, speed 0.2273/day. Treat 0.04 d, 0.017/day as floors. Timing alone is closer to the fixed forecast. The TESS outer-clock fit gives 10.62 ± 0.97°/yr locally with the K2 and Gaia data. Before adding the next archive, the combined predictions are as follows.
+
+Found Hans Deeg's [CHEOPS programme PR230004](https://doi.org/10.57780/esa-qwlth7r) during the follow-up search. It explicitly targets this problem. No claim to first reobservation or independent choice of timing windows. Only metadata inspected so far, with four distinct scheduled windows. Select the latest public reduction of each (V0300), DEFAULT aperture, usable data only, test another aperture if available. Test the opposite velocity change when the pair passes in front, using both K2 primary eclipses to benchmark profiles with two disks against the bright star. No retuning the 2025 prediction or counting duplicate reductions.
+
+| CHEOPS target | Turning time (speed) | Refitted fixed time (speed) | Coverage based on schedule |
+|---|---|---|---|
+| 02 | 5219.263 (0.224) | 5219.867 (0.152) | Likely missed in both |
+| 03 | 5240.671 (0.160) | 5240.380 (0.233) | Check partial ingress |
+| 05 | 5274.510 (0.160) | 5274.255 (0.233) | Both near start |
+| 04 | 5287.060 (0.225) | 5287.616 (0.152) | Check partial egress |
+
+Primary timing predictions are sensitive to rate. A 10°/yr fit instead gives 5241.004 and 5274.851. Fit a constant speed over each complex event with a free inner phase, baseline and orientation stress. Preserve nondetections, inspect competing phase modes, avoid precision claims from truncated events. A changed cross-section or dilution can imitate a duration change in one band, but a common static ellipse should also match the opposite passage.
