@@ -9,8 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from orbit import AlongScan
-from phot import prepare, waveform
+from models import AlongScan, prepare, waveform
 
 HERE = Path(__file__).resolve().parent
 
@@ -47,9 +46,9 @@ def main():
     fig, axes = plt.subplots(2, 2, figsize=(10, 7.2), constrained_layout=True)
 
     orbit_panel(axes[0, 0], transits, by["WeBo 1"],
-                "WeBo 1: 1,415 d orbit, ring and orbit share a plane")
+                "WeBo 1: 1,406 d orbit inside a thin ring")
     orbit_panel(axes[0, 1], transits, by["NGC 3132"],
-                "NGC 3132: 996 d orbit around the wide A star")
+                "NGC 3132: 992 d orbit around the wide A star")
     for ax in axes[0]:
         ax.set_xlabel("year", fontsize=9)
         ax.legend(fontsize=8, frameon=False)
@@ -61,9 +60,12 @@ def main():
         lo, hi = p["theta"]
         ax.plot([lo, hi], [p["folded_i"]] * 2, "-", color=color, lw=3, alpha=0.35)
         ax.plot((lo + hi) / 2, p["folded_i"], "o", color=color, ms=7)
-        angle = p["axis_angle"][1]
+        got = p.get("resolved") or p.get("favored")
+        angles = " or ".join(f"{b['angle']:.0f}°" for b in p["branches"])
+        if got:
+            angles += f" \u2192 {got['angle']:.0f}°"
         label = p["name"].replace("MPA J1508-6455", "MPA J1508")
-        ax.annotate(f"{label}\n3D {angle:.0f}°", ((lo + hi) / 2, p["folded_i"]),
+        ax.annotate(f"{label}\n3D {angles}", ((lo + hi) / 2, p["folded_i"]),
                     textcoords="offset points",
                     xytext=(-58, 6) if "MPA" in label else (8, 6),
                     fontsize=8, color=color)
@@ -71,7 +73,7 @@ def main():
     ax.set_xlim(0, 98); ax.set_ylim(0, 98)
     ax.set_xlabel("nebula axis to line of sight (deg)", fontsize=9)
     ax.set_ylabel("folded orbital inclination (deg)", fontsize=9)
-    ax.set_title("Inclination flatters; the 3D axis angle decides", fontsize=10, loc="left")
+    ax.set_title("Two 3D branches; signed velocities choose where they can", fontsize=10, loc="left")
     ax.grid(alpha=0.2); ax.tick_params(labelsize=8); ax.legend(fontsize=8, frameon=False)
 
     ax = axes[1, 1]

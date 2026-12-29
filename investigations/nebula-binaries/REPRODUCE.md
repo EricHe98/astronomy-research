@@ -1,7 +1,7 @@
 # Reproducing the nebula binaries
 
 Use Python 3.12 or later with NumPy, SciPy, pandas, Astropy, Matplotlib,
-requests and lxml. The repository's `requirements.lock` covers all of those.
+requests, beautifulsoup4 and html5lib. The repository's `requirements.lock` covers all of those.
 From `investigations/nebula-binaries` in a clean clone:
 
 ```sh
@@ -9,12 +9,11 @@ python3 verify.py
 python3 test_nebula.py
 ```
 
-`verify.py` needs no network and no archive cache. It recomputes the census
-counts, all 13 blind orbit refits from the committed transits, the alignment
-angles and every Part B template test, then checks them against
-`evidence.json` and redraws the figure. Bootstrap intervals and injections
-aren't in that check because they take minutes; `python3 analyse.py`
-regenerates `evidence.json` in full, offline, in about two minutes.
+`verify.py` needs no network and no archive cache. It reads `evidence.json`,
+refits all 13 orbits blind from the committed transits, reruns the Part B
+tests, checks the quoted numbers and data size, and redraws the figure. It
+doesn't recompute the census or alignment from scratch. `python3 analyse.py`
+regenerates `evidence.json` in full, offline, in about five minutes.
 
 ## What's committed
 
@@ -26,8 +25,8 @@ regenerates `evidence.json` in full, offline, in about two minutes.
 | `velocities.csv.gz` | Gaia epoch radial velocities where they exist |
 | `visits.csv.gz` | G-band epoch photometry for all 2,306 mapped sources |
 | `screen.csv.gz` | Part B period, power and sign-flip result for 1,891 searched stars |
-| `external.csv.gz` | ASAS-SN and ZTF series for the 25 nominations, controls included |
-| `tess.csv.gz` | TESSCut forced photometry, control apertures and trend components |
+| `external_tests.csv`, `crowding.csv` | Fixed-waveform ASAS-SN, ZTF and Gaia-neighbour tests, plus crowding cones |
+| `tess.csv.gz`, `tess_centroids.csv` | TESSCut forced photometry, controls, trends and difference-image centroids |
 | `evidence.json` | Every number the report quotes |
 
 Identifiers stay text throughout. Times are TCB days since JD 2455197.5 in the

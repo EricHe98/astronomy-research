@@ -31,7 +31,7 @@ Use one row per sweep, including searches with no survivors. Record withdrawn le
 | 2026-12-28 | [Binary orbits in planetary nebulae](investigations/nebula-binaries/README.md) | Gaia DR4/DR3, TESS, ASAS-SN; 2,389 catalogue entries, 2,306 mapped to DR4, 1,891 light curves screened | 21 DR4 orbit rows and seven accelerations, with 13 astrometric orbits refit blind from raw transits. One sweep, counted once; the rows below belong to it. [Evidence](investigations/nebula-binaries/evidence.json) |
 | 2026-12-28 | MPA J1508-6455 benchmark | Same sweep, SALT spectroscopy against DR4 astrometry | Calibration miss. DR4 gives 2,882 ± 899 d and the refit 2,573 d, against a published 2,024 ± 22 d. Long DR4 periods stay provisional. |
 | 2026-12-28 | SuWt 2 and K 1-6 | Same sweep, literature identity audit | Rejected as nebula results. SuWt 2's bright star is a field binary, and K 1-6 is ionized interstellar gas rather than a nebula. |
-| 2026-12-28 | Short-period central stars | Same sweep, 1,706 uncatalogued stars, 25 tested independently | TESS confirmed four in phase. PTB 19 is the only new confirmation, since Skydex listed 18 of the 25 periods first and Gaia's classifier held most frequencies. ASAS-SN confirmed none. |
+| 2026-12-28 | Short-period central stars | Same sweep, 1,706 uncatalogued stars, 25 tested independently | TESS confirmed four in phase. PTB 19 is the only new joint confirmation; Skydex PR #1641 overlaps 14 nominations and its follow-up adds four and Gaia's classifier held most frequencies. ASAS-SN confirmed none. |
 
 ## Catalogue and pipeline notes
 

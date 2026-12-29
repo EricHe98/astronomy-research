@@ -312,3 +312,29 @@ pairs are close-pair bookkeeping rather than companions.
 The screen paused overnight at 601 of 1,891 stars and resumed from its
 per-source cache without losing anything. That pause is why the cache writes are
 atomic now.
+
+### Amendment 4 · 29 December 2026, after independent peer review
+
+Review found a real math bug and several protocol gaps, so I'm recording the
+fixes rather than quietly absorbing them. The alignment code folded the node
+modulo 180 degrees, which throws away a genuine mirror ambiguity: astrometry
+alone gives two distinct three-dimensional angles, and signed velocities plus
+receding-lobe kinematics are what choose between them. That correction moves
+LoTr 5 from 62 to about 32 degrees and makes NGC 3132 look aligned, so the
+headline changed.
+
+Three earlier choices also weren't disclosed well enough. Commit `cd6e712`
+lowered the blind astrometric scan floor from 50 to 10 days after a catalogue
+hit fell below it, which makes FP J1912-0331 exploratory rather than
+pre-registered. The ASAS-SN-or-TESS promotion rule grew a TESS branch when
+ASAS-SN proved too diluted, and ASAS-SN matching at eight arcseconds labelled
+three neighbours as targets before I tightened it to two. With 32 sign flips
+the smallest attainable p-value is about 0.03, so roughly 52 of the 105
+nominations are expected null false positives before any independent test.
+
+The fits now use the transits and CCDs Gaia's non-single-star pipeline flagged,
+period errors come from a profile of chi-squared, velocities get a signed
+Keplerian template, and TESS errors come from two-day blocks with pixel-level
+centroiding. Skydex PR #1641 overlaps 14 nominations by source id, and its
+follow-up #1647 adds four more, including a TESS test of PTB 19 that failed a
+stricter per-sector rule.

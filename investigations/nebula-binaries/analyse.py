@@ -13,13 +13,175 @@ import numpy as np
 import pandas as pd
 from astropy.timeseries import LombScargle
 
-from literature import ACCELERATION_NOTES, BENCHMARKS, IDENTITY, NEBULAE
-from orbit import AlongScan, bootstrap, summarise_draws
-from phot import harmonics, prepare, template_test
-from physical import alignment, axis_angle, folded, mass_bounds
+from models import (AlongScan, alignment, axis_angle, bootstrap, folded,
+                    harmonics, kepler_xy, mass_bounds, prepare, profile_period,
+                    signed_axis_angle, summarise_draws, template_test, waveform)
 
 HERE = __import__("pathlib").Path(__file__).resolve().parent
 WD_3132 = "5420219732237743104"
+
+# Spectroscopic benchmark periods. LoTr 1 has no measured one: Tyndall et
+# al. (2013) expected 1-3 years, Martinez et al. (2022) measured an
+# 11.28+-0.95 yr magnetic cycle, and Bhattacharjee et al. (2025) speculated
+# that the same modulation might be the orbital period.
+BENCHMARKS = {
+    "LoTr 5": dict(period=2689.0, error=52.0, eccentricity=0.249, k=4.630,
+                   ref="Aller et al. 2018, arXiv:1801.06032; Jones et al. 2017, arXiv:1703.05096"),
+    "MPA J1508-6455": dict(period=2024.0, error=22.0, eccentricity=0.38, k=17.5,
+                           k_cool=8.1,
+                           ref="Mousley et al. 2026, arXiv:2611.23019"),
+    "LoTr 1": dict(period=None,
+                   ref="Tyndall et al. 2013; Martinez et al. 2022 11.28+-0.95 yr cycle; "
+                        "Bhattacharjee et al. 2025 suggest it might be orbital"),
+}
+
+# Nebula symmetry axis: theta is the acute angle to the line of sight in
+# every paper below, so alignment predicts folded orbital i = theta with no
+# complement. pa_axis is the projected polar axis, modulo 180 degrees.
+NEBULAE = {
+    "WeBo 1": dict(theta=(69.0, 78.0), pa_axis=83.0, in_test=True,
+                   note="Smith et al. 2007: axis inclined by 75+-3 deg to the line of "
+                        "sight; Bond et al. 2003 deprojection gives 69 deg. Slits in "
+                        "Tyndall et al. 2013 put the polar axis near 83 deg, but their "
+                        "slit caption and overlay disagree, so the approaching side "
+                        "isn't reliably known."),
+    "LoTr 5": dict(theta=(17.0, 17.0), pa_axis=55.0, pa_receding=55.0, in_test=True,
+                   note="Graham et al. 2004 XSHAPE: polar axis at PA 55 deg, inclined "
+                        "17 deg to the line of sight, no uncertainty, not unique. The "
+                        "southwest lobe points toward us, so the receding axis is at "
+                        "55 deg. Jones et al. 2017 showed 17 deg forces a "
+                        "super-Chandrasekhar companion."),
+    "MPA J1508-6455": dict(theta=(85.0, 90.0), pa_axis=33.0, in_test=True,
+                           note="Mousley et al. 2026 SHAPE cylinder at 85-90 deg, where "
+                                "90 deg is edge-on by their own mass argument. UVES slits "
+                                "at 123 and 33 deg followed major and minor axes."),
+    "NGC 3132": dict(theta=(15.0, 45.0), pa_axis=60.0, pa_receding=60.0, in_test=False,
+                     note="Kastner et al. 2024 SMA: symmetry axis 15-45 deg to the line "
+                          "of sight for the main ring, minor axis at 60 deg. De Marco "
+                          "et al. 2022 give about 30 deg. The DR4 orbit circles the "
+                          "wide A star, not the ionizing star, so it stays out of the "
+                          "alignment test and serves as a bystander comparison."),
+    "LoTr 1": dict(theta=None, pa_axis=None, in_test=False,
+                   note="Tyndall et al. 2013 decline to quote an inclination; the outer "
+                        "shell is almost circular, so near pole-on is qualitative only."),
+}
+
+# Identity of the moving Gaia source, primary mass range for the mass
+# arithmetic, and prior status. m1 is the star that owns most of the G light
+# where that is known, because the photocentre formula needs a reference.
+IDENTITY = {
+    "WeBo 1": dict(kind="unresolved blend, cool giant owns the optical light",
+                   m1=(1.0, 1.5), prior="known binary, new period",
+                   note="K0 III:p Ba5 giant plus a hot star seen only in the ultraviolet "
+                        "(Bond et al. 2003; Siegel et al. 2012). The 4.7 d signal is "
+                        "spot rotation. No ground-based velocity study exists; Gaia RVS does."),
+    "LoTr 1": dict(kind="unresolved blend, cool giant owns the optical light",
+                   m1=(1.0, 1.5), prior="known binary, new period",
+                   note="K1 III giant plus a DAO white dwarf above 100 kK (Tyndall et "
+                        "al. 2013). No barium enhancement. The 6.4 d signal is rotation."),
+    "LoTr 5": dict(kind="unresolved blend, cool giant owns the optical light",
+                   m1=(0.9, 1.3), prior="known binary, known period",
+                   note="Rapidly rotating G giant plus a hot ionizing star. Spectroscopy "
+                        "covered two cycles (Aller et al. 2018)."),
+    "Pa 27": dict(kind="unresolved blend, cool giant owns the optical light",
+                  m1=(1.0, 1.5), prior="known binary, new period",
+                  note="K0 III giant with a roughly 50 kK companion from a GALEX excess "
+                       "(Bond & Zeimann 2024). DR3 already showed a 47.5 km/s velocity "
+                       "range, so motion was known and the period wasn't. "
+                       "Integrating Bond & Zeimann's two SED components over G gives "
+                       "a hot-to-cool flux ratio near 0.14+-0.04."),
+    "MPA J1508-6455": dict(kind="unresolved blend, both stars contribute",
+                           m1=(0.48, 0.64), prior="known binary, known period",
+                           note="sdO at 46,600 K plus a K giant supplying about half the "
+                                "RVS-window flux (Mousley et al. 2026). m1 is the sdO's "
+                                "Kiel mass. Mousley state a 1.2 solar-mass dynamical "
+                                "value, although their own elements give about 0.88, "
+                                "so the Kiel tension is nearer 2.4 sigma than three."),
+    "NGC 3132": dict(kind="resolved companion, the bright A star HD 87892",
+                     m1=(2.25, 2.55), prior="known wide binary, new inner period",
+                     note="The catalogue entry is HD 87892, an A2V star of 2.40+-0.15 "
+                          "solar masses 1.7 arcsec from the ionizing white dwarf. "
+                          "De Marco et al. 2022 already inferred at least a quartet "
+                          "around the white dwarf, and Sahai et al. 2023 gave the A "
+                          "star a possible Kozai role, so a 992 d companion to the "
+                          "bystander makes the hierarchy deeper rather than adding a "
+                          "simple third body. DR4's orbital parallax also moves the "
+                          "distance anchor from 754 pc to about 850 pc."),
+    "Hen 2-187": dict(kind="probable ionizing star",
+                      m1=(0.53, 0.66), prior="no prior binary evidence found",
+                      note="O(H)7-9 ((f)) spectrum, no companion search, no velocities "
+                           "(Weidmann et al. 2020). The Zanstra temperature contradicts "
+                           "the spectral type and isn't used."),
+    "M 3-4": dict(kind="unresolved blend or reddened ionizing star",
+                  m1=(0.53, 0.66), prior="variable, no period claimed",
+                  note="Continuous spectrum in Weidmann et al., highly excited bipolar "
+                       "double shell (Sabin et al. 2016). The red Gaia colour may be "
+                       "nebular light in RP rather than a cool star."),
+    "PHRJ0755-3346": dict(kind="unresolved blend, association doubtful",
+                          m1=(1.0, 1.5), prior="earlier candidate note, new period",
+                          note="A 20.1 d irradiated-binary announcement never reached a "
+                               "refereed paper, and Zijlstra's review omitted it because "
+                               "the star may not belong to the nebula."),
+    "Fr 2-2": dict(kind="resolved bright A star, nebula status unsettled",
+                   m1=(1.8, 2.2), prior="no prior binary evidence found",
+                   note="HD 16686, an A0 star that can't ionize a planetary nebula "
+                        "alone. Frew et al. 2006 listed the nebula type as unknown."),
+    "Fr 2-15": dict(kind="probable ionizing star, nebula status unsettled",
+                    m1=(0.53, 0.66), prior="binary in unrefereed AS-026",
+                    note="Frew et al. 2006 listed it as HII?, and the central-star "
+                         "choice is disputed in unrefereed imaging. An unrefereed "
+                         "DR4 anomaly list AS-026 (doi:10.5281/zenodo.24930975, "
+                         "7 Dec 2026, corrected 9 Dec) already classified it as a "
+                         "binary at the catalogue period."),
+    "FP J1912-0331": dict(kind="probable ionizing star, very nearby",
+                          m1=(0.53, 0.66), prior="no prior binary evidence found",
+                          note="Intensely blue central star of a possible nebula. The "
+                               "8 mas parallax puts it near 125 pc, where a 17 d "
+                               "astrometric orbit is a white-dwarf binary claim that "
+                               "needs velocities, not another resampling."),
+    "SuWt 2": dict(kind="field binary, not the central star",
+                   m1=(5.4, 5.4), prior="known binary, known period",
+                   note="NSV 19992 is two A1 V stars in a 4.9 d eclipsing orbit. Jones "
+                        "& Boffin 2017 showed its systemic velocity doesn't match the "
+                        "nebula, so the real central star is still unidentified. The "
+                        "poorly constrained outer solution describes a field system."),
+    "Me 1-1": dict(kind="unresolved blend, cool giant owns the optical light",
+                   m1=(1.0, 1.5), prior="known composite, new period",
+                   note="K bright giant sitting off the nebula centre, probably a yellow "
+                        "symbiotic system (Pereira et al. 2008)."),
+    "Hen 3-1312": dict(kind="unresolved blend, F supergiant spectrum",
+                       m1=(1.0, 1.5), prior="known composite, new period",
+                       note="F(6-7) I spectrum with emission lines that need a hot source "
+                            "(Pereira 2004). DR3 already carried a roughly 15 d SB1, "
+                            "so DR4's long solution replaces a short one."),
+}
+
+ACCELERATION_NOTES = {
+    "Lo 8": "O(H)3 Vz central star with no binary claim. The acceleration is the "
+            "strongest in the sample and the source is uncrowded.",
+    "Sh 2-216": "DAO white dwarf at 95 kK in the nearest large nebula. TESS found no "
+                "significant variability, and our raw fit is weak.",
+    "We 1-6": "O(H)-type central star, no binary claim, weak raw fit.",
+    "K 1-6": "No longer a planetary nebula: Merc et al. 2026 show interstellar gas "
+             "ionized by a hot white dwarf in a hierarchical triple. The 21.3 d "
+             "signal is spots on the K dwarf.",
+    "Pa 161": "Composite energy distribution and contested status.",
+    "BRAN 229": "Cool-companion evidence was reported but never published; the "
+                "association itself is unclear.",
+    "StDr Objet 2": "Possible nebula with no central-star literature at all.",
+}
+
+# Skydex PR #1641 (15 Dec 2026) overlaps 14 of our 25 nominations by Gaia
+# DR4 source id: five claimed and nine in unclaimed tables. Its follow-up
+# PR #1647, with amendment4_tess_test.csv, adds M 1-23, Mul 13, Th 4-10 and
+# NGC 6439, for 18 across both. M 1-23 is not PM 1-23. PTB 19 was tested
+# there in TESS sectors 80/91/92 and in Pan-STARRS (p=0.0045); it failed a
+# stricter per-sector rule despite small phase offsets.
+SKYDEX_CLAIMED = {"PHR J1007-5304", "Hen 2-112", "PTB 31", "Pa 50", "SaSt 3-166"}
+SKYDEX_UNCLAIMED = {"Wray 17-59", "MPA J1240-5347", "PTB 19", "MPA J0913-5445",
+                    "Hen 2-262", "SuWt 3", "M 2-42", "Terz N 7", "M 1-22"}
+SKYDEX_FOLLOWUP = {"M 1-23", "Mul 13", "Th 4-10", "NGC 6439"}
+
 
 
 def load():
@@ -49,7 +211,15 @@ def _clean(obj):
     return obj
 
 
-def rv_test(velocities, sid, period):
+def rv_test(velocities, sid, period, fit=None):
+    """Blind velocity peak, plus the signed Keplerian test when an orbit exists.
+
+    The template fixes period, eccentricity and phase from astrometry, so
+    only a signed amplitude and a mean are free. Its sign chooses the
+    ascending node, on the q>l branch where the photocentre moves with the
+    primary. Errors are rescaled by the fit chi-squared, because Gaia's
+    formal velocity errors don't include giant-star jitter.
+    """
     g = velocities[velocities.source_id == sid].sort_values("t")
     if len(g) < 8 or not period:
         return dict(n=len(g))
@@ -57,12 +227,34 @@ def rv_test(velocities, sid, period):
     ls = LombScargle(t, y, e)
     f, p = ls.autopower(minimum_frequency=1 / 4000, maximum_frequency=0.5,
                         samples_per_peak=10)
-    beta, chi2, resid = harmonics(t, y, e, period, n_harm=1)
-    chi0 = float(np.sum(((y - np.average(y, weights=1 / e**2)) / e) ** 2))
-    return dict(n=len(g), span=float(np.ptp(t)), blind_period=float(1 / f[np.argmax(p)]),
-                blind_power=float(np.max(p)), k_sinusoid=float(np.hypot(beta[1], beta[2])),
-                gamma=float(beta[0]), chi0=chi0, chi2=chi2,
-                resid_mad=float(1.4826 * np.median(np.abs(resid - np.median(resid)))))
+    out = dict(n=len(g), span=float(np.ptp(t)), blind_period=float(1 / f[np.argmax(p)]),
+               blind_power=float(np.max(p)))
+    if fit is None:
+        beta, chi2, resid = harmonics(t, y, e, period, n_harm=1)
+        out.update(k_sinusoid=float(np.hypot(beta[1], beta[2])), gamma=float(beta[0]),
+                   chi2=chi2)
+        return out
+    x, yy = kepler_xy(t, fit["period"], fit["eccentricity"], fit["m0"], fit["t0"])
+    nu = np.arctan2(yy, x)
+    w = np.radians(fit["omega"])
+    shape = np.cos(nu + w) + fit["eccentricity"] * np.cos(w)
+    design = np.column_stack([np.ones(len(t)), shape])
+    weights = 1 / e**2
+    cov = np.linalg.inv((design.T * weights) @ design)
+    beta = cov @ ((design.T * weights) @ y)
+    resid = y - design @ beta
+    chi2 = float(np.sum((resid / e) ** 2))
+    chi0 = float(np.sum(((y - np.average(y, weights=weights)) / e) ** 2))
+    sigma = float(np.sqrt(cov[1, 1] * max(chi2 / max(len(t) - 2, 1), 1.0)))
+    flip = beta[1] < 0
+    out.update(
+        k_signed=float(beta[1]), k_sigma=sigma, z=float(beta[1] / sigma),
+        gamma=float(beta[0]), chi0=chi0, chi2=chi2,
+        resid_mad=float(1.4826 * np.median(np.abs(resid - np.median(resid)))),
+        ascending_node=float((fit["node"] + (180 if flip else 0)) % 360),
+        omega_primary=float((fit["omega"] + (180 if flip else 0)) % 360),
+        branch_resolved=bool(abs(beta[1] / sigma) >= 3))
+    return out
 
 
 def predicted_k(fit):
@@ -105,7 +297,8 @@ def orbits(sample, cat, transits, velocities, draws=200):
                                flux_ratios=(0.0, 0.05, 0.1, 0.3, 1.0)),
             m1_range=list(ident.get("m1", (0.53, 0.66))),
             identity={k: ident.get(k) for k in ("kind", "prior", "note")},
-            rv=rv_test(velocities, sid, blind["period"]),
+            rv=rv_test(velocities, sid, blind["period"], blind),
+            profile=profile_period(m, blind), _draws=same,
             k_photocentre=predicted_k(blind),
             source={k: info.loc[sid, k] for k in
                     ("phot_g_mean_mag", "bp_rp", "ruwe_single", "ipd_harm_single",
@@ -154,6 +347,7 @@ def spectroscopic(sample, cat, velocities):
 def alignment_test(orbit_rows):
     by_name = {r["name"]: r for r in orbit_rows}
     pairs, detail = [], []
+    rng = np.random.default_rng(3132)
     for name, neb in NEBULAE.items():
         r = by_name.get(name)
         if r is None or neb["theta"] is None:
@@ -161,14 +355,42 @@ def alignment_test(orbit_rows):
             continue
         fit, draws = r["blind"], r["draws"]
         theta_lo, theta_hi = neb["theta"]
+        theta = (theta_lo + theta_hi) / 2
+        # Bootstrap draws carry the orbit; the nebula range is sampled as a
+        # range and its position angle gets a 5-degree sensitivity error,
+        # since the papers quote no PA uncertainty.
+        sampled = [[], []]
+        for d in r.get("_draws", []):
+            th = rng.uniform(theta_lo, theta_hi) if theta_hi > theta_lo else theta
+            pa = neb["pa_axis"] + rng.normal(0, 5)
+            got = axis_angle(d["inclination"], d["node"], th, pa)
+            sampled[0].append(got[0]); sampled[1].append(got[1])
+        branches = []
+        for k, value in enumerate(axis_angle(fit["inclination"], fit["node"],
+                                             theta, neb["pa_axis"])):
+            v = np.array(sampled[k])
+            branches.append(dict(angle=float(value),
+                                 lo=float(np.percentile(v, 16)) if len(v) else None,
+                                 hi=float(np.percentile(v, 84)) if len(v) else None))
+        resolved = None
+        if neb.get("pa_receding") is not None and r["rv"].get("branch_resolved"):
+            resolved = dict(
+                angle=signed_axis_angle(fit["inclination"], r["rv"]["ascending_node"],
+                                        theta, neb["pa_receding"]),
+                ascending_node=r["rv"]["ascending_node"], rv_z=r["rv"]["z"])
         detail.append(dict(
             name=name, usable=neb["in_test"], note=neb["note"],
             orbital_i=fit["inclination"], folded_i=float(folded(fit["inclination"])),
-            node=fit["node"] % 180, theta=[theta_lo, theta_hi], pa_axis=neb["pa_axis"],
-            axis_angle=[axis_angle(fit["inclination"], fit["node"], t, neb["pa_axis"])
-                        for t in (theta_lo, (theta_lo + theta_hi) / 2, theta_hi)],
-            inclination_diff=float(abs(folded(fit["inclination"])
-                                       - (theta_lo + theta_hi) / 2))))
+            node=fit["node"], theta=[theta_lo, theta_hi], pa_axis=neb["pa_axis"],
+            branches=branches, resolved=resolved,
+            favored=(dict(angle=signed_axis_angle(
+                        fit["inclination"], r["rv"]["ascending_node"], theta,
+                        neb["pa_receding"]),
+                        ascending_node=r["rv"]["ascending_node"], rv_z=r["rv"]["z"])
+                     if neb.get("pa_receding") is not None
+                     and abs(r["rv"].get("z", 0)) >= 2 else None),
+            lower_bound=float(abs(float(folded(fit["inclination"])) - theta)),
+            inclination_diff=float(abs(folded(fit["inclination"]) - theta))))
         if neb["in_test"]:
             pairs.append((fit["inclination"], draws.get("inclination_lo", fit["inclination"] - 5),
                           draws.get("inclination_hi", fit["inclination"] + 5),
@@ -176,12 +398,23 @@ def alignment_test(orbit_rows):
     return dict(pairs=detail, statistic=alignment(pairs) if pairs else None)
 
 
-def ngc3132(cat, transits):
+def ngc3132(cat, transits, orbit_rows=()):
+    row = next((r for r in orbit_rows if r["name"] == "NGC 3132"), None)
+    wide = None
+    if row:
+        distance = 1000 / row["blind"]["parallax"]
+        separation = 1.696 * distance  # arcsec at pc gives AU
+        # A sky-plane separation isn't a semimajor axis, so this is a scale
+        # for a total mass near 3.4 solar masses, not a fitted period.
+        wide = dict(distance_pc=float(distance), separation_au=float(separation),
+                    period_years_scale=float(np.sqrt(separation**3 / 3.4)),
+                    dr3_distance_pc=754.0)
     rows = _rows(transits, WD_3132)
     m = AlongScan(rows)
     return dict(source=cat["ngc3132_wd_source"], tables={k: len(v) for k, v in cat["ngc3132_wd"].items()},
                 five=m.five(), n=len(rows), span=float(np.ptp(m.t)),
-                median_sigma=float(np.median(rows[:, 4])))
+                median_sigma=float(np.median(rows[:, 4])), wide=wide,
+                classifier=cat["ngc3132_wd"].get("vari_classifier_feature"))
 
 
 def part_a(draws=200):
@@ -202,6 +435,17 @@ def part_a(draws=200):
                 blind_ratio=r["blind"]["period"] / ref["period"],
                 recovered=bool(abs(r["catalogue"]["period"] / ref["period"] - 1) < 0.10
                                or abs(r["blind"]["period"] / ref["period"] - 1) < 0.10))
+    aligned = alignment_test(orbit_rows)
+    for r in orbit_rows:
+        r.pop("_draws", None)
+        r["profile"] = {k: v for k, v in r["profile"].items()
+                        if k not in ("periods", "chi2", "inclinations")} | dict(
+            at_2024=(lambda pr: dict(
+                dchi2=float(np.interp(np.log(2024), np.log(pr["periods"]), pr["chi2"])
+                            - pr["chi2_min"]),
+                inclination=float(np.interp(np.log(2024), np.log(pr["periods"]),
+                                            pr["inclinations"]))))(r["profile"])
+            if r["name"] == "MPA J1508-6455" else None)
     return _clean(dict(
         counts=cat["counts"], jones=cat["jones"],
         census=dict(dr4={k: len(v) for k, v in cat["dr4"].items()},
@@ -210,16 +454,18 @@ def part_a(draws=200):
         benchmarks=bench, orbits=orbit_rows,
         accelerations=accelerations(sample, cat, transits),
         spectroscopic=spectroscopic(sample, cat, velocities),
-        eclipsing=cat["dr4"]["vari_eclipsing_binary"],
-        resolved_pairs=cat["dr4"]["nss_resolved_pair"],
-        masses_catalogue=cat["dr4"]["nss_masses"],
-        ngc3132_wd=ngc3132(cat, transits),
-        alignment=alignment_test(orbit_rows),
+        rvs_orbits=cat["dr4"].get("rvs_two_body_orbit", []),
+        masses_catalogue=[r for r in cat["dr4"]["nss_masses"]
+                          if r["source_id"] in {x["source_id"] for x in orbit_rows}],
+        multiplicity=[r for r in cat["dr4"].get("nss_multiplicity", [])
+                      if r["source_id"] in {x["source_id"] for x in orbit_rows}],
+        ngc3132_wd=ngc3132(cat, transits, orbit_rows),
+        alignment=aligned,
     ))
 
 
 def injections():
-    from calibrate import astrometric, photometric
+    from models import astrometric, photometric
     sample, cat, transits, _ = load()
     cadences = [_rows(transits, sid) for sid in sorted(transits.source_id.unique())]
     astro, null = astrometric(cadences)
@@ -231,8 +477,213 @@ def injections():
                 photometric=photometric(series))
 
 
+
+# --- part B ---
+
+
+def tables():
+    sample = pd.read_csv(HERE / "sample.csv.gz", dtype={"source_id": str, "edr3": str})
+    screen = pd.read_csv(HERE / "screen.csv.gz", dtype={"source_id": str})
+    cat = json.loads(gzip.decompress((HERE / "catalogue.json.gz").read_bytes()))
+    d = screen.merge(sample.dropna(subset=["source_id"]), on="source_id",
+                     how="left", validate="m:1", suffixes=("", "_s"))
+    eb4 = {r["source_id"] for r in cat["dr4"]["vari_eclipsing_binary"]}
+    eb3 = {r["source_id"] for r in cat["dr3"]["vari_eclipsing_binary"]}
+    d["in_eb4"] = d.source_id.isin(eb4)
+    d["in_eb3"] = d.edr3.isin(eb3)
+    d["discovery"] = ~d.in_eb4 & ~d.in_eb3 & ~d.in_jones.fillna(False).astype(bool)
+    feat = {r["source_id"]: r for r in cat["dr4"]["vari_classifier_feature"]}
+
+    def gaia_period(sid):
+        r = feat.get(sid)
+        if not r:
+            return None
+        out = {}
+        for k in ("ls_frequency", "hybrid_frequency", "model_frequency"):
+            if r.get(k):
+                out[k] = 1 / r[k]
+        return out
+
+    d["gaia_classifier"] = d.source_id.map(gaia_period)
+
+    def classifier_match(r):
+        if not r.gaia_classifier:
+            return False
+        return any(abs(r.period / (p * q) - 1) < 0.01
+                   for p in r.gaia_classifier.values() for q in (0.5, 1, 2))
+
+    d["classifier_match"] = d.apply(classifier_match, axis=1)
+    return d, cat
+
+
+def nominations(d=None):
+    if d is None:
+        d, _ = tables()
+    n = d[d.discovery & (d.power >= 0.20) & (d.flip_ge == 0)].copy()
+    n = n.sort_values(["power", "source_id"], ascending=[False, True]).head(25)
+    return n.reset_index(drop=True)
+
+
+def benchmark_recovery(d, cat):
+    """Did the same search recover catalogued eclipsing periods?"""
+    rows = []
+    eb = {r["source_id"]: 1 / r["frequency"]
+          for r in cat["dr4"]["vari_eclipsing_binary"]}
+    for sid, period in eb.items():
+        hit = d[d.source_id == sid]
+        if not len(hit):
+            rows.append(dict(source_id=sid, catalogue_period=period, searched=False))
+            continue
+        r = hit.iloc[0]
+        rows.append(dict(source_id=sid, name=r["name"], catalogue_period=period,
+                         searched=True, period=float(r.period), power=float(r.power),
+                         ratio=float(r.period / period),
+                         recovered=bool(any(abs(r.period / (period * q) - 1) < 0.01
+                                            for q in (0.5, 1, 2))),
+                         exact=bool(abs(r.period / period - 1) < 0.01)))
+    return rows
+
+
+def _beta(r):
+    return [r[f"beta{i}"] for i in range(5)]
+
+
+def part_b():
+    d, cat = tables()
+    n = nominations(d)
+    bench = benchmark_recovery(d, cat)
+    external = []
+    path = HERE / "external_tests.csv"
+    series = pd.read_csv(path, dtype={"source_id": str, "object": str}) if path.exists() else pd.DataFrame()
+    centroids = pd.read_csv(HERE / "tess_centroids.csv", dtype={"source_id": str}) if (HERE / "tess_centroids.csv").exists() else pd.DataFrame()
+    crowding = pd.read_csv(HERE / "crowding.csv", dtype={"source_id": str, "target_id": str}) if (HERE / "crowding.csv").exists() else pd.DataFrame()
+    visits = pd.read_csv(HERE / "visits.csv.gz", dtype={"source_id": str})
+    meta = json.loads((HERE / "external.json").read_text()) if (HERE / "external.json").exists() else {}
+    tess = pd.read_csv(HERE / "tess.csv.gz", dtype={"source_id": str}) if (HERE / "tess.csv.gz").exists() else pd.DataFrame()
+    for _, r in n.iterrows():
+        tests = []
+        if len(series):
+            tests = series[series.source_id == r.source_id].drop(
+                columns=["source_id"]).to_dict("records")
+            tests = [{k: (None if isinstance(v, float) and not np.isfinite(v) else v)
+                      for k, v in x.items()} for x in tests]
+        tess_result = None
+        if len(tess):
+            frame = tess[tess.source_id == r.source_id]
+            if len(frame):
+                tess_result = dict(target=tess_test(frame, r.period, _beta(r)),
+                                   controls=[tess_test(frame, r.period, _beta(r), c)
+                                             for c in ("control1", "control2")])
+        target = [t for t in tests if t.get('target') and t.get('z') is not None]
+        controls = [t for t in tests if not t.get('target') and t.get('z') is not None]
+        best = max(target, key=lambda t: t["z"], default=None)
+        external.append(dict(
+            source_id=r.source_id, name=r["name"], png=r.png, period=float(r.period),
+            power=float(r.power), flip_max=float(r.flip_max), n_visits=int(r.n),
+            amp1=float(r.amp1), amp2=float(r.amp2), resid_mad=float(r.resid_mad),
+            g=float(r.phot_g_mean_mag) if np.isfinite(r.phot_g_mean_mag) else None,
+            bp_rp=float(r.bp_rp) if np.isfinite(r.bp_rp) else None,
+            pn_stat=r.pn_stat if isinstance(r.pn_stat, str) else None,
+            classifier_match=bool(r.classifier_match),
+            gaia_classifier=r.gaia_classifier,
+            beta=_beta(r), tests=tests,
+            best_target=best,
+            max_control_z=float(max((t["z"] for t in controls), default=np.nan))
+            if controls else None,
+            tess=tess_result,
+            centroids=(centroids[centroids.source_id == r.source_id]
+                       .drop(columns=["source_id"]).to_dict("records")
+                       if len(centroids) else []),
+            crowding=(lambda v: dict(
+                n_brighter_63=int(((v.sep_arcsec > 1) & (v.phot_rp_mean_mag < 17.5)).sum()),
+                nearest=(v[v.sep_arcsec > 1].nsmallest(1, "sep_arcsec")
+                         .to_dict("records") or [None])[0]) if len(v) else None)(
+                crowding[crowding.target_id == r.source_id] if len(crowding) else crowding),
+            double_period=double_period(visits, r),
+            skydex=("claimed" if r["name"] in SKYDEX_CLAIMED else
+                    "unclaimed table" if r["name"] in SKYDEX_UNCLAIMED else
+                    "follow-up #1647" if r["name"] in SKYDEX_FOLLOWUP else "not listed"),
+            promoted=bool(
+                (best and best["z"] >= 4 and best["alpha"] > 0
+                 and (not controls or best["z"] > max(t["z"] for t in controls)))
+                or (tess_result and tess_result["target"].get("z", 0) >= 4
+                    and tess_result["target"].get("alpha", 0) > 0
+                    and all(tess_result["target"]["z"] > c.get("z", -99)
+                            for c in tess_result["controls"]))),
+        ))
+    return dict(
+        screened=int(len(d)), discovery=int(d.discovery.sum()),
+        excluded=dict(eb4=int(d.in_eb4.sum()), eb3=int(d.in_eb3.sum()),
+                      jones=int(d.in_jones.fillna(False).sum())),
+        nominated_total=int((d.discovery & (d.power >= 0.20) & (d.flip_ge == 0)).sum()),
+        power_over=int((d.discovery & (d.power >= 0.20)).sum()),
+        benchmarks=bench,
+        benchmark_summary=dict(
+            searched=sum(b["searched"] for b in bench),
+            recovered=sum(b.get("recovered", False) for b in bench),
+            exact=sum(b.get("exact", False) for b in bench)),
+        nominations=external, external_meta=meta,
+    )
+
+
+def double_period(visits, r):
+    """Irradiation at P against ellipsoidal motion at 2P, in Gaia G."""
+    g = visits[visits.source_id == r.source_id]
+    t, y, e = prepare(g[["t", "flux", "flux_error", "mag"]].to_numpy(float))
+    _, chi_p, _ = harmonics(t, y, e, r.period, n_harm=2)
+    _, chi_2p, _ = harmonics(t, y, e, 2 * r.period, n_harm=4)
+    return dict(chi2_p=float(chi_p), chi2_2p=float(chi_2p), n=int(len(t)))
+
+
+def tess_test(frame, period, beta, column="flux"):
+    """Fixed Gaia waveform in TESS, with sector trends projected out first.
+
+    Errors come from two-day blocks inside each sector, with the usual
+    sqrt(N/(N-1)) correction. Three sectors alone can't calibrate an error
+    bar, and pretending cadences are independent invents significance.
+    """
+    xs, ys, blocks, sectors_seen = [], [], [], []
+    per_sector = []
+    for sector, g in frame.groupby("sector"):
+        g = g.sort_values("t_tcb")
+        if len(g) < 40:
+            continue
+        t = g.t_tcb.to_numpy(float)
+        y = g[column].to_numpy(float)
+        z = np.column_stack([np.ones(len(t)), (t - t.mean()) / 10,
+                             g[["c1", "c2", "c3"]].to_numpy(float)])
+        a = np.column_stack([waveform(t, period, beta), y])
+        a = a - z @ np.linalg.lstsq(z, a, rcond=None)[0]
+        xs.append(a[:, 0]); ys.append(a[:, 1])
+        blocks += [(sector, int(q)) for q in np.floor(t / 2)]
+        sectors_seen += [sector] * len(t)
+    if not xs:
+        return dict(n=0)
+    x, y = np.concatenate(xs), np.concatenate(ys)
+    blocks = np.array([hash(b) % 10**9 for b in blocks])
+    sectors_seen = np.array(sectors_seen)
+    if np.std(x) == 0:
+        return dict(n=len(y), status="flat template after detrending")
+    def fit(xx, yy, bb):
+        alpha = float(xx @ yy / (xx @ xx))
+        resid = yy - alpha * xx
+        scores = np.array([xx[bb == s] @ resid[bb == s] for s in np.unique(bb)])
+        n = len(scores)
+        grouped = float(np.sqrt(np.sum(scores**2) * n / max(n - 1, 1)) / (xx @ xx))
+        formal = float(np.sqrt(np.sum(resid**2) / max(len(yy) - 1, 1) / (xx @ xx)))
+        return alpha, max(formal, grouped), n
+    alpha, sigma, n_blocks = fit(x, y, blocks)
+    for sector in np.unique(sectors_seen):
+        k = sectors_seen == sector
+        a_s, s_s, _ = fit(x[k], y[k], blocks[k])
+        per_sector.append(dict(sector=int(sector), alpha=a_s, sigma=s_s,
+                               z=float(a_s / s_s) if s_s else 0.0, n=int(k.sum())))
+    return dict(n=int(len(y)), sectors=int(len(np.unique(sectors_seen))),
+                blocks=int(n_blocks), alpha=alpha, sigma=sigma,
+                z=float(alpha / sigma) if sigma else 0.0, per_sector=per_sector)
+
+
 if __name__ == "__main__":
-    from partb import part_b
     evidence = dict(part_a=part_a(), part_b=part_b(), injections=injections())
     (HERE / "evidence.json").write_text(
         json.dumps(_clean(evidence), allow_nan=False, indent=1, sort_keys=True) + "\n")

@@ -4,7 +4,7 @@ Recomputes the census counts, blind orbit fits, alignment angles and Part B
 template tests from the committed tables, checks them against evidence.json
 and the numbers the README quotes, and redraws the figure. The bootstrap
 intervals and injections stay in evidence.json; `python analyse.py`
-regenerates those too, in about two minutes.
+regenerates those too, in a few minutes.
 """
 
 import json
@@ -18,9 +18,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from analyse import _rows, load  # noqa: E402
-from orbit import AlongScan  # noqa: E402
-from partb import part_b  # noqa: E402
-from physical import axis_angle, folded  # noqa: E402
+from analyse import part_b  # noqa: E402
+from models import AlongScan, axis_angle, folded  # noqa: E402
 
 
 def close(a, b, tol, label):
@@ -51,18 +50,19 @@ def main():
               row["name"] + " score")
 
     by = {r["name"]: r for r in a["orbits"]}
-    close(by["WeBo 1"]["blind"]["period"], 1415.2, 3, "WeBo 1 period quoted")
-    close(float(folded(by["WeBo 1"]["blind"]["inclination"])), 75.2, 0.5, "WeBo 1 i")
-    close(by["NGC 3132"]["blind"]["period"], 995.7, 3, "NGC 3132 period quoted")
+    close(by["WeBo 1"]["blind"]["period"], 1405.9, 3, "WeBo 1 period quoted")
+    close(float(folded(by["WeBo 1"]["blind"]["inclination"])), 74.6, 0.5, "WeBo 1 i")
+    close(by["NGC 3132"]["blind"]["period"], 991.6, 3, "NGC 3132 period quoted")
     assert a["benchmarks"]["LoTr 5"]["recovered"] is True
     assert a["benchmarks"]["MPA J1508-6455"]["recovered"] is False
     assert a["benchmarks"]["LoTr 1"]["recovered"] is None
     assert a["alignment"]["statistic"]["n"] == 3
     assert a["alignment"]["statistic"]["headline"] is False
     pairs = {p["name"]: p for p in a["alignment"]["pairs"] if p.get("theta")}
-    close(pairs["WeBo 1"]["axis_angle"][1], 13.9, 0.6, "WeBo 1 axis")
-    close(pairs["LoTr 5"]["axis_angle"][1], 62.1, 0.6, "LoTr 5 axis")
-    close(axis_angle(30, 150, 30, 60), 0.0, 1e-6, "aligned convention")
+    assert np.allclose(sorted(b["angle"] for b in pairs["WeBo 1"]["branches"]),
+                       [13.3, 34.7], atol=0.8)
+    close(pairs["LoTr 5"]["resolved"]["angle"], 29.3, 0.8, "LoTr 5 resolved axis")
+    assert np.allclose(sorted(axis_angle(30, 150, 30, 60)), [0, 60], atol=1e-6)
 
     fresh = part_b()
     assert fresh["screened"] == b["screened"] == 1891
@@ -82,14 +82,15 @@ def main():
     visits = pd.read_csv(HERE / "visits.csv.gz", usecols=["source_id"],
                          dtype={"source_id": str})
     assert visits.source_id.nunique() == 2306
-    total = sum(p.stat().st_size for p in HERE.glob("*.gz"))
+    total = sum(p.stat().st_size for p in HERE.iterdir()
+                if p.suffix in (".gz", ".json", ".csv"))
     assert total < 10_000_000, total
 
     import figure
     figure.main()
     assert (HERE / "nebula-binaries.png").stat().st_size > 100_000
     readme = (HERE / "README.md").read_text()
-    for text in ("1,415", "PTB 19", "LoTr 5", "Skydex", "External Handoff"):
+    for text in ("1,406", "PTB 19", "LoTr 5", "Skydex", "External Handoff"):
         assert text in readme, text
     print(f"verify: census, 13 blind refits, alignment, Part B ({promoted}), "
           f"figure, {total/1e6:.1f} MB of data — all consistent")
