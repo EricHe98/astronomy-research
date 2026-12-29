@@ -149,3 +149,40 @@ def assess_pair(a, dt, b=None):
         pdc=pdc,
         error=err,
     )
+
+
+def tess_points(files):
+    import json, pandas as pd
+
+    out = []
+    for h in json.loads(str(files["manifest"])):
+        k = h["label"]
+        if k.startswith("wd"):
+            continue
+        a = files[k]
+        dt = round(h["cadence"])
+        r = assess_pair(a, dt, files[k + "_pdc"])
+        r.update(sector=h["sector"], dt=dt)
+        out.append(r)
+    return pd.DataFrame(out)
+
+
+def add_tess(d, f, curvature=False):
+    import pandas as pd
+
+    a = f.loc[f.dt == 120]
+    return pd.concat(
+        [
+            d,
+            pd.DataFrame(
+                dict(
+                    cycle=a.cycle,
+                    oc=a.curvature if curvature else a.center,
+                    err=a.error,
+                    src="TESS",
+                    group="TESS" + a.sector.astype(str),
+                )
+            ),
+        ],
+        ignore_index=True,
+    )

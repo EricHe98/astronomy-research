@@ -294,3 +294,27 @@ def light(name):
         )
         assert np.isclose(info["cadence"], 20 if "fast" in name else 120, atol=0.01)
     return info, v
+
+
+def tess():
+    import json
+    from eclipses import windows
+
+    metadata = []
+    files = {}
+    with ThreadPoolExecutor(3) as ex:
+        for h, v in ex.map(light, WD + DE):
+            fast = int(round(h["cadence"]))
+            wd = h["tic"] == 267574918
+            label = ("wd" if wd else "de") + str(h["sector"]) + "_" + str(fast)
+            h["label"] = label
+            a = windows(v, fast, wd)
+            files[label] = a
+            if not wd:
+                b = windows(v, fast, pdc=True)
+                files[label + "_pdc"] = b
+                if fast == 120:
+                    files[label + "_null"] = windows(v, fast, off=0.25)
+            metadata.append(h)
+    files["manifest"] = np.array(json.dumps(metadata, sort_keys=True))
+    return files
