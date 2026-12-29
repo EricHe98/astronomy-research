@@ -131,6 +131,38 @@ def annual(a, j=0):
     )
 
 
+def bend_motion(a):
+    """Tilt-insensitive cross-check. Use the largest positive bend over the full search."""
+    images = [
+        a["wedge"][2],
+        a["bar2018"],
+        a["wedge"][3],
+        a["bar2020"],
+        a["wedge"][4],
+        a["wedge"][5],
+        a["bar2022"],
+    ]
+    bends = []
+    for im in images:
+        q = local(spine(im))
+        bends.append(q[q[:, 1].argmax()])
+    pos, h = np.array(bends).T
+    t, x = annual(a)
+    annual_bend = np.r_[pos[:3], np.mean(pos[3:5]), pos[5:]]
+    speed = linear(t, annual_bend)[0][1] * KMS
+    print("Strongest optical bends, arcsec and mas", pos, h, "km/s", speed)
+    radius, projection, _ = circular(t, x, 0.6)[1]
+    nw = max(np.max(local(h[::-1])[:, 1], initial=0) for h in a["roll2022"])
+    np.testing.assert_allclose(
+        [h[0], h[-1], speed, nw, radius, projection],
+        [44.924, 44.563, 4.533, 10.053, 27.019, 1],
+        atol=0.005,
+    )
+    np.testing.assert_allclose(
+        pos, [1.350, 1.450, 1.525, 1.625, 1.650, 1.750, 1.825], atol=0.001
+    )
+
+
 def travel(t, x, mass):
     """Most generous projected motion consistent with negative orbital energy.
 
@@ -452,6 +484,7 @@ def stress(a):
 
 
 def verify(a):
+    bend_motion(a)
     stress(a)
     w, b = tracks(a)
     np.testing.assert_allclose(

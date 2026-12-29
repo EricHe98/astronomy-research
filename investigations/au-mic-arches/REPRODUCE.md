@@ -10,7 +10,7 @@ python3 verify.py --audit
 python3 figure.py
 ```
 
-The first command verifies the stored input hashes, extracts peaks again, compares the complete [peak list](peaks.csv), reruns 240 planted warps, checks the calibration misses and tests the forecasts, speeds, circular alternatives, travel-time inequality and Kₛ stopping rule. It also loops over 90 warped counterimages with the 2022 footprint, and compares translating and stationary shapes across three radial ranges. The audit prints the component measurements, controls and sensitivities. The last command redraws [arches.png](arches.png). Do not use Python’s `-O` option, which disables assertions. The optional `verify.py --write` replaces only the derived peak list.
+The first command verifies the stored input hashes, extracts peaks again, compares the complete [peak list](peaks.csv), reruns 240 planted warps, checks the calibration misses and tests the forecasts, absolute and local-bend speeds, circular alternatives, travel-time inequality and Kₛ stopping rule. It also loops over 90 warped counterimages with the 2022 footprint, and compares translating and stationary shapes across three radial ranges. The audit prints the component measurements, controls and sensitivities. The last command redraws [arches.png](arches.png). Do not use Python’s `-O` option, which disables assertions. The optional `verify.py --write` replaces only the derived peak list.
 
 ## What is stored
 

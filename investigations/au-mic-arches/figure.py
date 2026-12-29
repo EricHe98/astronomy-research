@@ -60,8 +60,8 @@ def main():
     header(
         0.055,
         0.873,
-        "A    Hubble sees two moving crests",
-        "Visible light, southeast side. Triangles mark peaks of the fitted ridge.",
+        "A    Hubble traces the inner arch",
+        "Southeast. Triangles mark peaks. Last row uses the BAR5 mask.",
     )
     header(
         0.545,
@@ -70,8 +70,12 @@ def main():
         "Bars show a 0.07″ floor. The second optical peak has an uncertain identity.",
     )
     left = 0.084
-    for j, (year, img) in enumerate(zip([2017, 2019, 2020, 2021], a["wedge"][2:])):
-        ax = fig.add_axes([left, 0.751 - j * 0.078, 0.396, 0.075])
+    for j, (year, img, positions) in enumerate(
+        zip(
+            [2017, 2019, 2020, 2021, 2022], [*a["wedge"][2:], a["bar2022"]], [*w, b[-1]]
+        )
+    ):
+        ax = fig.add_axes([left, 0.766 - j * 0.0625, 0.396, 0.060])
         ax.set_facecolor("#101126")
         ax.imshow(
             img * r**2,
@@ -86,7 +90,7 @@ def main():
         keep = (r > 0.95) & (r < 3.55)
         ax.plot(r[keep], hh[keep], color="white", lw=0.8, alpha=0.7)
         ax.axvline(1.36, color="white", lw=1, dashes=[2, 3], alpha=0.64)
-        for p, c in zip(w[j], ["#67f8f4", "#ffc092"]):
+        for p, c in zip(positions, ["#67f8f4", "#ffc092"]):
             ax.plot(p, 0.29, "v", ms=7, color=c, mec="#212642", mew=0.5)
         ax.set(
             xlim=(0.85, 3.56),
@@ -103,8 +107,8 @@ def main():
             va="center",
             weight="bold",
         )
-        ax.tick_params(axis="x", length=0, labelbottom=j == 3)
-        if j == 3:
+        ax.tick_params(axis="x", length=0, labelbottom=j == 4)
+        if j == 4:
             ax.set_xlabel("Projected separation (arcsec)   •   star to the left")
         for edge in ax.spines.values():
             edge.set_visible(False)
