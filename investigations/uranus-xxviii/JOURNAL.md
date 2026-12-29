@@ -62,3 +62,59 @@ Reception MJD 61321.11000 TDB. Use forecast.py for each integration, including t
 The calibration read blocks and ancillary exposures are being retrieved. We inspected registration, noise and coverage only. Add a secondary check motivated by the exposure-to-exposure trend of radius and longitude in February. Fit an equatorial circular orbit, then a first-order epicycle with apsidal precession, then also the vertical oscillation with nodal regression. For prediction allow 110 km per coordinate per exposure and 90 km common per visit (near 0.25 and 0.20 detector pixel respectively, to be checked against actual residuals). The full fit gives nearly equal costs at 614 and 615 turns (10.09 and 9.53 for 26 residual degrees of freedom), so keep every solution. Relative to the circular predictions at MJD 61321.11, offsets in ascending turn-count order are +0.27°, +0.18°, +0.66°, +0.31°, +1.13°, +0.43° and +1.64°. Test these forecasts as well as the primary table. A disagreement with the circular forecast must remain visible. This is a model sensitivity, not another independent experiment.
 
 The priority search turned up [Jiménez Alba (22 Dec 2026)](https://doi.org/10.5281/zenodo.25512386). His report and scripts credit Perelman on URA184 and already recover the moon in October 2025. His 14 possible counts include ours. His astrometry of other moons uses the same calibration program. The test here is the **specific** track of Uranus XXVIII in those data and in earlier images. Horizons calls the moon 75052, not 728.
+
+## 2026-12-29 UTC · Unsealing and sensitivity
+
+**What the log establishes.** In our recorded commit sequence, design f6e8563 preceded image work, 261efbc held the control peaks, 0763898 recorded failed references and injections, bcce978 fixed the seven forecasts and 6bacedb added the dynamical forecast. This records our sequence, without an independent timestamp audit of access. The earlier estimate for brightness was high. CBET gives 0.070 ± 0.010 µJy. The relevant [French et al. tables](https://arxiv.org/abs/2401.04634) are **19–20**. The reference change for Ophelia is retrospective. No claim that the original calibration gate passed.
+
+The compact search replay standardizes each radius separately. At the best rate outside ±5° from the winner, the strongest other peaks are 4.88 and 3.70. Searching all 11 rates there gives 6.10 and 3.77. In the final per-radius replay, reversed motion has maxima 3.92 and **3.45**, superseding the preliminary October 4.2 above. A nearby 920°/day trial still reaches 10.98 and 14.47. A short arc can detect motion much better than it measures a period. Fitted in-visit rates for February and October 2025 and October 2026 are 893.66, 894.98 and 894.82°/day. The 2026 centroids already use motion compensation.
+
+### Every later test, including older light
+
+| UTC date / observations | Filter(s) | Used / detector products | 614 score | First / second | Seven-track rotations ≥ best / 3,600 |
+|---|---|---:|---:|---:|---:|
+| 6 Feb 2023, 2739/3 | F140M | 4/16 | 0.65 | 1.11 / 0.02 | 1,644 |
+| 4–5 Sep 2023, 2739/11 | F140M, F210M | 20/80 | 1.50 | 1.25 / 1.27 | 2,438 |
+| 6 Feb 2024, 2768/1 | F182M, F210M | 5/40 | 1.33 | 1.41 / insufficient coverage | 1,938 |
+| 7 Feb 2024, 2768/2 | F182M, F210M | 5/40 | 1.60 | 0.98 / 1.45 | 750 |
+| 7 Feb 2024, 2768/3 | F182M, F210M | 6/40 | 1.65 | 0.19 / 1.68 | 1,289 |
+| 2 Feb 2025, 6379/2 | F070W, F115W, F150W | 6/6 | 6.56 | 6.31 / 3.08 | 10 |
+| 6 Oct 2025, 8975/1–4 | F162M | 10/40 | 4.40 | 3.48 / 3.22 | 8 |
+| **8 Oct 2026, 8975/5–8** | **F140M** | **10/40** | **11.59** | **9.16 / 7.31** | **3** |
+
+The last column ranks the best **central** prediction even when 614 loses. A product is one detector and exposure. Halves are chronological by product, except the last row uses modules. Multiple 2025 tracks overlap in the short auxiliary arcs. They support the signal but do not uniquely count turns. None of the 2023–24 results warrants a precovery or disappearance claim. The 2024 registration cut (absolute first-harmonic residual components below 150 km in both inner bands) is post hoc. Restoring the eight excluded entries gives insufficient coverage for 614 on the first two subsets and 1.91 on the third.
+
+Of [318 products](products.csv), 182 miss the region by the pointing test. A further 40 leave less than 100 pixels along an axis in the cutout and six fail ring centering. There are 16 discovery/follow-up, ten reserve and 56 retained auxiliary products. This is the specified short-wave sample. No completeness claim for other targets, bands or serendipitous fields.
+
+### Can the result be an artifact?
+
+- At the predicted coordinate, 7, 10, 0, 0, 10, 1, 10, 10, 0 and 10 slices contribute. The one-slice edge exposure contributes only to the score. Each panel B strip uses three independent exposures. A second reduction differences the first and last fifths of each read block, then uses a 2.2-pixel aperture with local background. Scores 5.52, 5.76 and 2.70 (all, A and B). These are shared photons. Whole-integration RATEINTS with spatial filtering and trail averaging yields −0.39, −0.69 and −0.09. Temporal background subtraction as well as smear changes, so the comparison cannot isolate which improvement matters most.
+- For each trial rate, allowing any longitude at the same radius gives peak scores 3.46, 2.88, 2.80, 2.99, 11.85, 3.56, 3.72 at 0, −896, 810, 860, 894.244, 930 and 1,000°/day. This diagnostic uses a different angular grid origin. The observed endpoints after including planetary motion are 8.56″ apart on the sky. A fixed field star cannot produce the complete track. A ring-fixed knot also fails. A compact concentration orbiting with the moon could follow it.
+- We used the frozen ±3°/±500 km neighborhood for a positional check. The subsequent per-exposure centroid estimator is more local (bounded within about ±1.4° and ±1,200 km in radius in 2026). It cannot find an alternative on the far side of the planet. The whole-circle score must therefore come first. The additional counts 606–611 and 619 give central scores +0.30, +1.13, +0.03, +0.29, −0.68, +0.33 and −0.40. Added after learning of the wider grid, they do not enter the original seven-track rank.
+- CBET lists ten positions from the same February images. Reading the RA column as sky-plane east gives 139 mas median discrepancy, multiplying it by cos δ gives 50 mas, or 20 mas after fitting a constant translation. These are convention checks, with no change made to the fitted positions. Independent absolute pointing is still desirable.
+
+### Motion and model limits
+
+The geometry uses km, TDB days, ICRF east and north, and angular momentum toward RA 77.311°, Dec +15.175°. Longitude starts at the ascending node on the ICRF equator. For each exposure fit a Gaussian plus plane in a patch moving at the search rate. The 2025 alternative smoothing changes the six-parameter period from 34,782.4576 to 34,782.4590 s. A common ±10.74 s read-timing shift in 2026, as large as a full-frame read, moves it by ±0.0069 s. We did not correct individual row readout phase.
+
+Use GM = 5,793,950.61 km³/s², equatorial radius 25,559 km, J₂ = 0.003341 and J₄ = −0.0000304 in the joint fit. The prespecified circular grid used J₂ = 0.00334 alone. The six free parameters are reference longitude, accumulated phase correction, and two components each of eccentricity and tilt. Linearized epicycles give radial and vertical motion. The period is the inverse **mean longitude** rate, not the radial oscillation period. Trial fits for competing counts allow ±5° in phase, ±8° in differential phase, ±0.02 per eccentricity component and ±0.035 radians per tilt component. Even without bounds on the nearest same-side rivals, 612 and 616 cost 180.91 and 171.80 under 500 km errors. That extrapolation tests flexibility, not the validity of the linearization at large eccentricity.
+
+Treating the 22 exposures as independent except for a common shift on each date gives nominal period error 0.0047 s. Doubling the two terms gives 0.0095 s, using 500 km for each gives 0.0216 s. The adopted ~0.03 s scale covers the shifts from dropping any **whole date** under the three orbit models. With only three campaigns we cannot calibrate long-term coverage. No change of period or interaction with a particular moon is measured.
+
+### A falsifiable prediction
+
+Use λ = 57.36753° + 894.24388394° × (t − 60708.06806214727), reduced modulo 360°, for mean longitude. Here t is **emission MJD TDB at Uranus**. Digits preserve the numerical fit over thousands of turns. Convert from observation time using observer-specific light time before using this relation. Project through the viewing geometry and include the periodic terms in [orbits.py](orbits.py) for comparison with a detector.
+
+| Emission MJD TDB | Low-e, tilted mean longitude | Doubled-error scale | Circular fit |
+|---:|---:|---:|---:|
+| 61500 | 117.659° | 0.146° | 117.722° |
+| 61600 | 262.048° | 0.169° | 262.123° |
+| 61700 | 46.436° | 0.192° | 46.524° |
+
+These scales propagate fitted phase and rate covariance only. Search several degrees either side to allow for periodic terms, absolute orientation and mutual perturbations. Repeated displacement on a new well-centered arc would falsify this extrapolation. A specialist should test a full interacting fit against the discovery team's positions before adopting an operational ephemeris.
+
+### Priority and scope · 29 December 2026
+
+We checked S/2025 U 1, S/2025 U1, Uranus XXVIII, 75052, associated programs and inner moons. The arXiv search included Uranus and Uranian submissions from 29 November through 29 December, and [Xavier et al. v2](https://arxiv.org/html/2608.16078v2) including Table 4 and §5. [CBET 5593](https://www.cbat.eps.harvard.edu/iau/cbet/005500/CBET005593.txt), the numbering circular and 9482 establish prior discovery and follow-up. The December Zenodo search identified the [earlier ephemeris critique](https://doi.org/10.5281/zenodo.24730281) and [Jiménez Alba's archive](https://doi.org/10.5281/zenodo.25512386). We checked the latter's bundled REPORT.md and turn-count table. Its 2026 astrometry of other satellites uses 8975. We do not claim first use of that program.
+
+OpenAlex API calls hit a shared quota, supplementary web searches did not resolve priority. Direct Strasbourg name endpoints were unavailable. The SIMBAD mirror returned no object in a 10″ cone near 50.55534°, +18.26437°. We also checked VizieR via Harvard and VSX by name and field. A fixed sky cone can flag a contaminant but cannot establish priority for a moving satellite. In particular, the [JPL meeting contribution](https://baas.aas.org/pub/2026n7i105p01) could preempt this result. **Priority unresolved.** A short orbital-measurement note would require an independent ramp reduction, comparison with that solution and perturbation modeling. No submission or outreach.
