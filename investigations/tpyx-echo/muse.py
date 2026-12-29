@@ -15,7 +15,7 @@ import requests
 C = Path(__file__).resolve().parents[2] / "data" / "cache"
 ID = ["ADP.2022-01-13T02:25:10.581", "ADP.2022-02-07T16:22:25.581",
       "ADP.2021-12-09T19:57:33.807"]
-LINES = (4861.333, 5006.843)
+LINES = (4861.333, 5006.843, 4958.911)
 
 
 def read(name, start, count):
@@ -62,7 +62,7 @@ def fetch(k):
     v = 299792.458*(np.array(waves)/np.array(LINES)[:,None]-1)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        star = np.nanmedian(cube[abs(v)>1650], axis=0)
+        star = np.nanmedian(cube[:2][abs(v[:2])>1650], axis=0)
     yy, xx = np.indices(star.shape)
     # Locate the continuum of the central star independently in each observation.
     sm = gaussian_filter(np.nan_to_num(star), .06/sc[0] if k==2 else 1)
