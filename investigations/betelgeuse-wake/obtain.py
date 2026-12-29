@@ -126,7 +126,7 @@ def load(n):
 def fetch(n):
     try:
         return n, hashlib.sha256(load(n).read_bytes()).hexdigest()
-    except Exception as e:
+    except (requests.RequestException, OSError, AssertionError, EOFError) as e:
         print("Failed", n, str(e)[:190], flush=True)
         return n, ""
 
