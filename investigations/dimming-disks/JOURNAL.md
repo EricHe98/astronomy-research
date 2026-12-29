@@ -48,3 +48,14 @@ Assigning mock fades to one constant star leaves that star's detector mode uncha
 With each comparison left out in turn, 4,250 field passages on 59 stars give median within-star scatter 0.00481 (0.03004 raw), up to 0.01029. Across the three window classes the pooled standard deviations are 0.00545, 0.00540 and 0.00525. DF Tau's corrected image axis is 179.92° versus the approximate 178.18° from Keck. The position benchmark passes as above. In 236 challenges per level (four angles/radii per star), 1, 70, 160, 193 and 207 pass for zero, 0.3%, 1%, 2% and 5% added components. At 1% the counts at 75, 125, 175 and 250 mas are 22, 44, 49 and 45 of 59. Ten deficient designs repeated at all five levels stay in the denominator. The separate real-mode changes on 291 matched pairs pass once in 459 T Cha sequences and once in 414 RY Lup sequences. Mean standardized slopes +0.17 and +0.30 suggest a small positive bias. One T Cha control reaches 4.95 jackknife errors, so compare actual coefficients with this floor as well as their formal scores.
 
 The target files were queued into the local cache while the comparison downloads were running. First parse and score only the training section after this record. The reserved epochs necessarily enter the deterministic quality cuts and group assignment. Fixed field coefficients are trained without target residuals.
+
+### Training results and predictions for the final third
+
+| Target | Visits / groups | Reference G | Fixed broadening slope ± group error | Free change axis | Mean image axis |
+|---|---:|---:|---:|---:|---:|
+| T Cha | 49 / 33 | 10.08805 | 0.000912 ± 0.000582 | 125.6° | 117.3° |
+| RY Lup | 48 / 20 | 10.21625 | 0.003806 ± 0.007449 | 128.0° | 105.2° |
+
+Keep the original sign and pooled requirements. RY Lup's slope already changes sign under a group deletion. The fitted position response on RY Lup, 0.756 ± 0.199 mas toward 226.86° ± 15.75°, accounts for 56% of the weighted position variance after nuisance terms. T Cha gives 0.039 ± 0.046 mas with uncertain angle. Corrected a transposition in the position sign flips during training. The primary shape test did not use this code.
+
+Two **secondary predictions prompted by training**. First, a fixed long-axis interaction with a variable mean width should beat both constant normalized shape and a constant-luminosity halo (shape excess proportional to inverse light in the weak-halo approximation). Compare absolute predictions with no new fitted coefficients, RMS giving each reserve run equal weight. Include a free change axis as a sensitivity. Second, use the RY Lup vector as a fixed-direction predictor of later motions. Allow only position, proper motion, parallax and a color nuisance in those later dates. Require positive scale, reduced cost at 0.756 mas versus zero and one-sided p < 0.025 by day flips. Neither exercise changes a failure into a success on the primary test.

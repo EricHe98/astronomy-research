@@ -89,7 +89,7 @@ def skyfit(x, ref, acc=True, chrom=True, field=False, trial=0):
     if trial:
         z0 = Z - A @ (np.linalg.pinv(A) @ Z)
         Q = np.linalg.qr(z0, mode="reduced")[0]
-        per = np.array([np.bincount(g, q * null) for q in Q])
+        per = np.array([np.bincount(g, q * null) for q in Q.T])
         sim = per @ (
             2
             * np.random.default_rng(405).integers(2, size=(nkeep, trial), dtype=np.int8)
