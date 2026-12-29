@@ -35,3 +35,31 @@ def recovery(cal,n,k):
  return np.array([len(a),len(y),np.mean(y),np.std(y),np.median(e),np.sqrt(np.mean((y/e)**2)),sum(abs(y)<2*e),np.max(abs(y))])
 def inflation(cal,n,k):
  return max(1.,recovery(cal,n,k)[5])
+
+def diluted(n,x,rows):
+ """Retrospective injection on the target itself outside actual eclipses.
+
+ Translate windows together within a campaign. No repeated target photons
+ constitute independent confirmation. Exclude positions near a real eclipse.
+ """
+ from compare import CAMPAIGN
+ rng=np.random.default_rng(44500+n)
+ for j,d in enumerate(np.r_[-np.arange(1.3,8.21,.37),np.arange(1.3,8.21,.37)]):
+  for i,r in enumerate(rows):
+   if r['status']!='ok':continue
+   k,c,g=r['k'],r['cycle'],r['group']
+   base=r['base']
+   t=base+d
+   h,f=profile(n,k,'mock')
+   lo,hi=np.searchsorted(x[:,0],[t-3*h,t+3*h])
+   z=x[lo:hi].copy()
+   # Stay on the original detector and aperture.
+   z=z[z[:,6]==g]
+   v=rng.uniform(-660.,660.)
+   stretch=rng.uniform(.985,1.015)
+   if len(z):
+    scale=np.nanmedian(z[:,1]) if np.isfinite(z[:,1]).any() else 0.
+    z[:,1]-=scale*r['depth']*f((z[:,0]-t-v/DAY)/stretch,120./DAY/stretch)
+    z[:,0]-=d
+   y=measure(n,k,c,z,'tess')
+   yield (n,CAMPAIGN[g],k,c,j,v,y.get('sec',np.nan)-v,y.get('err',np.nan),r['depth'])

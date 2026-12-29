@@ -73,7 +73,7 @@ def events(n,x,mode):
     h=geometry(n,k)[1]
     idx=np.searchsorted(x[:,0],base+np.array([-1,1])*3*h)
     yield k,c,x[slice(*idx)]
-def measure(n,k,c,x,mode,shape=None,cor=False,quad=False,window=3.):
+def measure(n,k,c,x,mode,shape=None,cor=False,quad=False,window=3.,split=False):
  # Profile from the published Kepler orbits, independent of the time shift.
  h,model=profile(n,k,shape or ('kep' if mode in ('sc','lc') else 'red'))
  base=ref(n,k,c)
@@ -92,7 +92,8 @@ def measure(n,k,c,x,mode,shape=None,cor=False,quad=False,window=3.):
  if norm<=0:return dict(out,status='flux')
  y=r[:,j]/norm
  e=r[:,j+1]/norm
- A=np.column_stack([np.ones(len(y)),t/h]+([(t/h)**2] if quad else [])+[np.zeros(len(y))])
+ offsets=[(r[:,6]==g).astype(float) for g in np.unique(r[:,6])[1:]] if split else []
+ A=np.column_stack([np.ones(len(y)),t/h]+offsets+([(t/h)**2] if quad else [])+[np.zeros(len(y))])
  def score(s,final=False):
   A[:,-1]=-model(t-s/DAY,w)
   a=A/e[:,None];b=y/e
