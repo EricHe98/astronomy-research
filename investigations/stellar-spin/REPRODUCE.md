@@ -11,7 +11,7 @@ python3 figure.py
 git diff --check
 ```
 
-The first command refits the three observing windows, checks the [timing table](timings.csv), forecasts, rival alignments, alternative extractions, block errors, source localization, Gaia cycle count and dark-companion bounds. The audit also repeats the period-blind benchmark searches, injection trials and 16,384 phase scrambles per comparison. The figure command writes [spin.png](spin.png). Fonts or rendering libraries can affect pixels. Only `verify.py --write` replaces the reference timing table.
+The first command refits the three observing windows, checks the [timing table](timings.csv), forecasts, rival alignments, alternative extractions, block errors, source localization, Gaia cycle count and dark-companion bounds. The audit prints all runs of incompatible dark-companion periods on a 1–30 yr grid at three calibration floors, allowing parallax and projected displacement to vary together. It also repeats the period-blind benchmark searches, injection trials and 16,384 phase scrambles per comparison. The figure command writes [spin.png](spin.png). Fonts or rendering libraries can affect pixels. Only `verify.py --write` replaces the reference timing table.
 
 ## What travels with the report
 

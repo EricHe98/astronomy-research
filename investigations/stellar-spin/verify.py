@@ -161,7 +161,7 @@ if __name__ == "__main__":
     with np.load("series.npz", allow_pickle=False) as evidence:
         pixels(evidence)
         gaia(evidence, result)
-        rows = companion(evidence["sky"], result[1], result[2], result[4][0])
+        rows = companion(evidence["sky"], result[1], result[2], result[4][0], result[7], args.audit)
         np.testing.assert_allclose(
             rows[:3, [1, 4, 5]],
             [

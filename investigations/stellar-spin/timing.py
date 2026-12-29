@@ -169,7 +169,22 @@ def audit(data, out):
     print("early PDC", shifts(*[fit(data[k], col=3).z for k in IDS[:2]]))
     # Check the inferred number of turns using only disjoint stretches of 98.
     tiles = np.split(data["H98"], 1 + np.flatnonzero(np.diff(data["H98"][:, 0]) > 0.3))
-    early, late = [fit(x) for x in (tiles[0], tiles[-1])]
+    parts = [fit(x) for x in tiles]
+    early, late = parts[0], parts[-1]
+    # Fit the four short-arc phases without connecting to another season.
+    dates = np.array([a.time.mean() for a in parts])
+    u = dates - dates.mean()
+    factor = -60 * P * u / (u @ u)  # min/day to excess seconds per rotation
+    short = factor @ [align(early.z, a.z) for a in parts]
+    scale = FLOOR[0] * np.linalg.norm(factor)
+    steady = lag[1, 0] / (t[1] - t[0]) * u
+    spin = steady + MIN * (correction(dates) -
+                           np.diff(correction(t[:2]))[0] / (t[1] - t[0]) * u)
+    print("S98 local excess s, working scale, steady, continued", short, scale,
+          factor @ steady, factor @ spin)
+    np.testing.assert_allclose(
+        [short, scale, factor @ steady, factor @ spin], [2.094, 1.733, 1.940, .082], atol=.002
+    )
     baseline = late.time.mean() - early.time.mean()
     print("short arc in 98", baseline, "observed", align(early.z, late.z))
     for turn in (-1, 0, 1):
@@ -210,7 +225,26 @@ def audit(data, out):
     return out
 
 
-def companion(scans, t, w, observed):
+def projected_limit(b, inv, g):
+    """Conservative AU limit, keeping Gaia displacement and parallax correlated."""
+    p, j = b[4], inv[4]
+    if p <= 5 * np.linalg.norm(j):
+        return np.inf
+    # At fixed sky direction u maximize (mu + s.dx)/(p + j.dx) over
+    # ||dx|| <= 5. The maximum R solves R*p - mu = 5 ||s - R*j||.
+    angle = 2 * np.pi * np.arange(128) / 128
+    u = np.c_[np.cos(angle), np.sin(angle)]
+    mu = u @ (g @ b[5:].reshape(2, 2))
+    s = g[0] * inv[5:7] + g[1] * inv[7:9]
+    A = p**2 - 25 * (j @ j)
+    B = mu * p - 25 * (u @ (s @ j))
+    C = mu**2 - 25 * np.sum((u @ (s @ s.T)) * u, axis=1)
+    directional = (B + np.sqrt(np.maximum(0, B**2 - A * C))) / A
+    # Any vector is at most half an angular step from a tested direction.
+    return directional.max() / np.cos(np.pi / 128)
+
+
+def companion(scans, t, w, observed, stress, sweep=False):
     """Retrospective necessary sky motion for a dark circular light-time rival."""
     from astropy.time import Time
     from scipy.optimize import brentq
@@ -229,14 +263,16 @@ def companion(scans, t, w, observed):
         r = values - a @ b
         return b, np.sum((r / sig) ** 2), inv, np.std(r)
 
-    def bound(use, om, g):
+    def bound(use, om, g, floor=.25, coupled=False):
         # For any four sky coefficients with cost <= best + 25, the
         # whitened prediction differs from the optimum by at most 5.
         # Apply the pseudoinverse to bound the sky position at quadrature
         # and parallax separately. The two worst shifts need not coincide.
         v = np.c_[d, sky * np.cos(om * yr)[:, None], sky * np.sin(om * yr)[:, None]]
-        sig = np.hypot(err, 0.25)
+        sig = np.hypot(err, floor)
         b, _, inv, _ = solve(v[use], sig[use], y[use])
+        if coupled:
+            return projected_limit(b, inv, g)
         s = g[0] * inv[5:7] + g[1] * inv[7:9]
         at90 = np.linalg.norm(g @ b[5:].reshape(2, 2))
         upper = at90 + 5 * np.linalg.norm(s, ord=2)
@@ -276,4 +312,30 @@ def companion(scans, t, w, observed):
         ]
         print(np.round(result, 4))
         rows.append(result)
+    if sweep:
+        periods = np.arange(50, 1501) / 50
+        gap = curvature(t) - observed
+        for floor in (.25, .35, .50):
+            limits = []
+            for per in periods:
+                om = 2 * np.pi / per
+                h = w @ np.exp(1j * om * (t - t[0]) / 365.25)
+                g = np.array([-h.imag, h.real]) / abs(h)
+                allowed = max(
+                    bound(halves != j, om, g, floor, True)
+                    for j in [-1, *np.unique(halves)]
+                )
+                limits.append(allowed * abs(h) * 499.004784 / 60)
+            limits = np.asarray(limits)
+            print("Gaia floor mas", floor, "5 yr allowed minutes", limits[200])
+            reduced = gap - 2 * np.hypot(stress, .32)
+            for target in (gap, reduced):
+                k = np.flatnonzero(limits < target)
+                spans = np.split(k, np.where(np.diff(k) > 1)[0] + 1)
+                print("Delay min", target, "incompatible grid runs in years",
+                      [(float(periods[a[0]]), float(periods[a[-1]])) for a in spans if len(a)])
+            if floor == .25:
+                assert (limits[(periods >= 1.04) & (periods <= 9.72)] < gap).all()
+                assert (limits[(periods >= 2.44) & (periods <= 6.64)] < reduced).all()
+            assert abs(limits[200] - {.25: 3.901, .35: 5.289, .50: 7.772}[floor]) < .005
     return np.array(rows)
