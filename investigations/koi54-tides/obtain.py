@@ -120,6 +120,10 @@ def series(key):
             if k
             else (main["TICID"] == TIC and main["SECTOR"] == s)
         )
+        if k:
+            # Same seasonal attitude every four quarters, including Q0/Q1.
+            expected = (59, 67, 27, 19)[s % 4] if s else 67
+            assert main["CHANNEL"] == expected
         assert (
             hdr["TIMESYS"] == "TDB"
             and hdr["TIMEREF"] == "SOLARSYSTEM"

@@ -7,26 +7,63 @@ from scipy.optimize import minimize_scalar
 from measure import EXTRA, F, P, fit, subtract, wave, wrap
 
 
-def pulses(data, raw=False):
+def oscillator_residual(d, raw, clean=True):
+    t = d[:, 0]
+    est, *_, coef, _, _, _ = fit(d, raw=raw, details=True)
+    y = d[:, 2 if raw else 1]
+    if clean:
+        y = y - wave(t, d[:, 3], np.r_[F, EXTRA]) @ coef
+    return t, y, est[:2]
+
+
+def heartbeat(data, raw, clean=True):
     d = np.vstack([data["K" + str(j)] for j in range(18)])
-
-    def residual(d):
-        t = d[:, 0]
-        *_, coef, _, _, _ = fit(d, raw=raw, details=True)
-        r = d[:, 2 if raw else 1] - wave(t, d[:, 3], np.r_[F, EXTRA]) @ coef
-        return t, r
-
-    t, r = residual(d)
+    t, r, _ = oscillator_residual(d, raw, clean)
     x = wrap(t / P) * P
     centers = np.arange(-2.6, 2.61, 0.02)
     template = np.array([np.median(r[abs(x - c) < 0.024]) for c in centers])
     template = gaussian_filter1d(template, 1.6)
     assert np.isfinite(template).all()
+    return centers, template
+
+
+def seasonal_reference(data, raw=False, clean=True):
+    """Compare oscillations to the same star's orbital flash on the same channel."""
+    centers, template = heartbeat(data, raw, clean)
+    rolls = {}
+    for i in range(18):
+        d = data[f"K{i}"]
+        if np.ptp(d[:, 0]) < P:
+            continue
+        t, y, amplitudes = oscillator_residual(d, raw, clean)
+        z = wrap(t / P) * P
+        cycle = np.rint(t / P)
+        scales = []
+        for j in np.unique(cycle):
+            q = (cycle == j) & (abs(z) < 1.55)
+            x = z[q]
+            if min(np.sum((x > 0) & (x < .4)), np.sum((x < 0) & (x > -.4))) < 5:
+                continue
+            m = np.c_[np.ones(len(x)), x, np.interp(x, centers, template)]
+            scales.append(np.linalg.lstsq(m, y[q], rcond=None)[0][2])
+        if scales:
+            rolls.setdefault(i % 4, []).append((i, np.median(scales), *amplitudes))
+    changes = []
+    for roll in sorted(rolls):
+        early, *_, late = rolls[roll]
+        ratios = np.array(late[1:]) / early[1:]
+        normalized = ratios[1:] / ratios[0]
+        changes.append([early[0], late[0], 100*(ratios[0]-1), *(100*(normalized-1))])
+    return np.array(changes)
+
+
+def pulses(data, raw=False):
+    centers, template = heartbeat(data, raw)
     out = []
     for label, z in data.items():
         if not label.startswith("T"):
             continue
-        t, y = residual(z)
+        t, y, _ = oscillator_residual(z, raw)
         local = wrap(t / P) * P
         keep = abs(local) < 1.55
         x = local[keep]

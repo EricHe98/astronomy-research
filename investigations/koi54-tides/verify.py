@@ -8,7 +8,7 @@ import numpy as np
 
 from measure import P, blind, fit, se, wrap
 from obtain import QSETS, load
-from physical import color, compare, competing, opposition, predict, pulses
+from physical import color, compare, competing, opposition, predict, pulses, seasonal_reference
 from tests import batches, summary
 
 
@@ -183,6 +183,17 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     data = load()
+    # Four roll orientations, with diagnostics on aperture and corrected light.
+    for raw in (False, True):
+        for clean in (True, False):
+            table = seasonal_reference(data, raw, clean)
+            np.testing.assert_array_equal(table[:, :2], [[4,12], [5,13], [2,14], [3,15]])
+            assert np.all(table[:, 3:] < 0)
+            if clean:
+                expected = [-3.629, -2.433] if raw else [-3.600, -2.064]
+                np.testing.assert_allclose(np.median(table[:, 3:], axis=0), expected, atol=.002)
+            print("Same channel Q, Q, heartbeat %, normalized 90 %, 91 %", raw, clean,
+                  table.round(3), sep="\n")
     r = ledger(data, args.write)
     d = stats(r)
     if args.audit:
