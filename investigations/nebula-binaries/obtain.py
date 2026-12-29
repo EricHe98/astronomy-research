@@ -5,7 +5,7 @@ offline analysis needs, with identifiers as text and deterministic sorts
 ending in source_id. Re-running this from a warm cache rewrites the same
 bytes; re-running it cold takes a while, mostly in DataLink.
 
-Usage: python obtain.py [census|screen|followup|all]
+Usage: python obtain.py [census|screen|followup|ps1|all]
 """
 
 import gzip
@@ -552,6 +552,27 @@ def tess_stage():
     (HERE / "tess.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
 
 
+def ps1_stage(fetch=None):
+    """The complete two sightlines, before any retrospective quality cut."""
+    cols = ("imageID detectID filterID obsTime ra dec psfFlux psfFluxErr "
+            "psfMajorFWHM psfQfPerfect psfChiSq").split()
+    from analyse import PTB_POS
+    frames = []
+    for name, (ra, dec) in PTB_POS.items():
+        if fetch is None:
+            url = "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/detection.csv"
+            r = requests.get(url, params=dict(ra=ra, dec=dec, radius=1.25/3600),
+                             timeout=(10, 60))
+            r.raise_for_status()
+            source = io.BytesIO(r.content)
+        else:
+            source = fetch(name)
+        frame = pd.read_csv(source, usecols=cols)[cols]
+        assert len(frame) and frame.detectID.is_unique
+        frames.append(frame.assign(star=name))
+    write_csv(pd.concat(frames), "ptb19-ps1.csv", ["star", "imageID", "detectID"])
+
+
 if __name__ == "__main__":
     stage = sys.argv[1] if len(sys.argv) > 1 else "all"
     if stage in ("census", "all"):
@@ -563,3 +584,5 @@ if __name__ == "__main__":
     if stage in ("followup", "all"):
         followup_stage()
         tess_stage()
+    if stage in ("ps1", "all"):
+        ps1_stage()

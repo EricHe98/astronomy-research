@@ -1,22 +1,24 @@
-# Hidden binary orbits inside planetary nebulae
+# The bright star beside the Southern Ring’s white dwarf probably has a companion
 
-Some dying stars don't fade alone. A companion can pull the glowing shell a star throws off into a ring, and Gaia DR4 can now watch that companion move in three dimensions. Astrometry alone can't tell which node ascends, though, so every orbit-versus-nebula comparison has two branches. Signed velocities and nebular kinematics choose between them where both exist: LoTr 5 sits about 29 degrees from its nebula axis, NGC 3132's wide A star favours about 17 degrees, and WeBo 1 remains 13 or 35 degrees.
+The star that lit up the Southern Ring Nebula has a bright neighbour. **It is that neighbour, HD 87892, that wobbles every 992 days.** Gaia DR4 published the orbit. We recovered it without giving our solver the period, checked which star was moving and asked whether its motion along our line of sight tells the same story.
 
-Gaia's pipeline extracted the catalogue orbits, so we won't present them as our discoveries. Our work starts after that. We refit every orbit blind from the transits Gaia's non-single-star pipeline flagged, worked out which star is actually moving, turned the photocentre wobble into companion masses without assuming the companion is dark, and searched the raw light curves for short periods.
+**Probable inner binary.** The sky motion is convincing. The velocity check is weak, so either of two orbit orientations remains possible. The revised distance makes this star about 28% more luminous at the same observed brightness. That matters because astronomers used this star to estimate the system’s age. Whether its companion helped shape the shell is still open.
 
-Independent peer review found the alignment bug behind an earlier version of this page, which folded the node modulo 180 degrees and thereby invented a 62-degree LoTr 5 misalignment. The journal records that correction and the rest.
+We examined 2,389 catalogue entries for stars associated with planetary nebulae. Gaia chose the orbit candidates and observations used in the fit. The blind solver had no published parameters. The analyst knew the targets, and we reuse Gaia’s measurements. The sampling recovered only one of two benchmark orbital periods to within 10%. Priority beyond Gaia’s catalogue remains unresolved.
 
 ![Gaia transits for WeBo 1 and NGC 3132, nebula alignment, and PTB 19 in Gaia and TESS](nebula-binaries.png)
 
-## What we'd claim, and how strongly
+The top panels compare each Gaia measurement with two predictions at its own scan angle. Crosses show motion without an orbit. Red marks add the orbit. The angles change from visit to visit, so the points do not trace a single path on the sky. Lower left, the arrow marks the angle favoured by velocities and nebular kinematics. Lower right, TESS is scaled to the Gaia waveform. Bars on its means omit one two-day block at a time and refit the trends at fixed display scale.
 
-**Established as Gaia orbits, with new periods for known binaries.** WeBo 1 (1,406 d) and Pa 27 (1,529 d) were known composite systems without orbital periods, and Gaia's spectrograph detects both at the astrometric phase, at -4.1 and -4.1 sigma in our signed template fit. Their scores beat the strongest null injection by 122 and 8 times respectively. LoTr 1, near 2,463 days with a profile running to 3,139, is probable rather than established because its period runs well past the baseline.
+## What the evidence supports
 
-**Probable inner companion in NGC 3132, and a moved distance anchor.** The catalogue entry isn't the ionizing white dwarf. It's HD 87892, the bright A star 1.7 arcsec away, and that star has a 992-day companion. De Marco et al. (2022) already inferred at least a quartet around the white dwarf, while Sahai et al. (2023) gave the A star a possible Kozai role, so this companion deepens an already hierarchical system rather than adding a simple third body. DR4's orbital parallax also moves HD 87892 from the DR3 single-star distance of 754 pc to about 855 pc. That's 13% farther and 27% brighter, and it directly affects the isochrone age and progenitor-mass anchor built on that star.
+**Established catalogue signals, probable binaries.** WeBo 1 (1,406 d) and Pa 27 (1,529 d) were known composite systems. At the astrometric phase, Gaia velocities give signed amplitudes about four standard errors from zero. Allowing extra velocity scatter and fitting the known stellar rotation leaves 3.4 and 3.3 standard errors. The amplitudes disagree with simple companion models. LoTr 1 has a probable long orbit with a much less certain period of order 2,500 days.
+
+**Southern Ring distance.** HD 87892 lies 1.7 arcsec from the ionizing white dwarf. Gaia’s 992.46 ± 4.35 d orbit gives a parallax of 1.177 ± 0.010 mas, or about 850 pc. Our refit gives 855 pc (about 2,800 light-years). Relative to 754 pc from the DR3 single-star solution, these imply 27–29% more luminosity by the inverse-square law. The two orbital estimates use the same Gaia transits. The revised age and progenitor mass need a fresh stellar-evolution fit including any companion light. De Marco et al. (2022) already inferred at least four stars, and Sahai et al. (2023) discussed the A star’s dynamical role.
 
 **Probable binaries with weaker identity or prior notes.** Hen 2-187 (1,208 d) is the cleanest, since the moving source is probably the hot ionizing star itself. PHR J0755-3346 has strong velocity support, although it had an earlier candidate note and its link to the nebula was already doubtful. M 3-4 was known to vary, Fr 2-15 was already called a binary in the unrefereed AS-026 list, and FP J1912-0331's exploratory 17.3-day orbit stays suggestive.
 
-**PTB 19, confirmed jointly rather than discovered here.** Its 1.68805-day Gaia waveform appears in phase across TESS sectors 80, 91 and 92 at 9.9 block-calibrated standard errors, and the in-phase centroid sits within 0.15 pixels of PTB 19 despite a star 30 times brighter in the same pixel. Skydex had already tested those sectors and Pan-STARRS; PTB 19 failed their stricter per-sector rule. Our contribution is the combined-sector, centroided confirmation.
+**PTB 19 has a repeatable 1.68805-day light cycle.** TESS recovers Gaia’s waveform across three sectors at 9.9 two-day-block standard errors. A neighbour 30 times brighter shares the pixel. Same-image Pan-STARRS photometry favours PTB 19, with weaker evidence under tighter quality cuts. An orbital period of twice the light cycle remains possible. Gaia published the frequency, and Skydex already tested these TESS and Pan-STARRS observations.
 
 ## The census
 
@@ -36,27 +38,27 @@ close-pair bookkeeping rather than physical companions, and we don't claim them.
 
 | Nebula | DR4 type | Catalogue P (d) | Blind refit P (d) | e | i | Node | Photocentre (AU) | Prior status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| Fr 2-15 | Orbital | 431 | 432 (429–433) | 0.05 | 85 | 73 | 1.04 | binary in unrefereed AS-026 |
+| Fr 2-15 | Orbital | 431 | 432 (426–436) | 0.05 | 85 | 73 | 1.04 | binary in unrefereed AS-026 |
 | Pa 27 | Orbital | 1540 | 1529 (1486–1597) | 0.39 | 122 | 3 | 0.28 | known binary, new period |
-| Fr 2-2 | Orbital | 1317 | 1316 (1316–1316) | 0.21 | 53 | 9 | 0.67 | no prior binary evidence found |
-| LoTr 1 | Orbital | 2555 | 2463 (2174–3139) | 0.16 | 24 | 145 | 1.78 | known binary, new period |
-| LoTr 5 | Orbital | 2763 | 2739 (2481–3164) | 0.29 | 137 | 353 | 1.47 | known binary, known period |
-| FP J1912-0331 | Orbital | 17 | 17 (17–17) | 0.31 | 82 | 51 | 0.04 | no prior binary evidence found |
-| WeBo 1 | Orbital | 1411 | 1406 (1400–1415) | 0.00 | 105 | 7 | 1.27 | known binary, new period |
-| NGC 3132 | Orbital | 992 | 992 (991–992) | 0.07 | 155 | 295 | 0.41 | known wide binary, new inner period |
-| PHRJ0755-3346 | Orbital | 778 | 778 (776–779) | 0.22 | 91 | 43 | 0.51 | earlier candidate note, new period |
-| M 3-4 | Orbital | 1314 | 1309 (1287–1339) | 0.24 | 155 | 352 | 1.73 | variable, no period claimed |
-| SuWt 2 | OrbitalPoorlyConstrained | 3253 | 2799 (2152–6527) | 0.58 | 101 | 347 | 1.89 | known binary, known period |
+| Fr 2-2 | Orbital | 1317 | 1316 (1312–1319) | 0.21 | 53 | 9 | 0.67 | no prior binary evidence found |
+| LoTr 1 | Orbital | 2555 | 2463 (2171–3139) | 0.16 | 24 | 145 | 1.78 | known binary, new period |
+| LoTr 5 | Orbital | 2763 | 2739 (2478–3164) | 0.29 | 137 | 353 | 1.47 | known binary, known period |
+| FP J1912-0331 | Orbital | 17 | 17.285 (17.270–17.298) | 0.31 | 82 | 51 | 0.04 | no prior binary evidence found |
+| WeBo 1 | Orbital | 1411 | 1406 (1389–1424) | 0.00 | 105 | 7 | 1.27 | known binary, new period |
+| NGC 3132 | Orbital | 992 | 992 (987–997) | 0.07 | 155 | 295 | 0.41 | known wide binary, new inner period |
+| PHRJ0755-3346 | Orbital | 778 | 778 (772–784) | 0.22 | 91 | 43 | 0.51 | earlier candidate note, new period |
+| M 3-4 | Orbital | 1314 | 1309 (1280–1343) | 0.24 | 155 | 352 | 1.73 | variable, no period claimed |
+| SuWt 2 | OrbitalPoorlyConstrained | 3253 | 2799 (2151–6527) | 0.58 | 101 | 347 | 1.89 | known binary, known period |
 | MPA J1508-6455 | Orbital | 2882 | 2503 (2044–3733) | 0.65 | 82 | 315 | 2.45 | known binary, known period |
-| Hen 2-187 | Orbital | 1201 | 1208 (1195–1225) | 0.19 | 90 | 212 | 1.14 | no prior binary evidence found |
+| Hen 2-187 | Orbital | 1201 | 1208 (1187–1232) | 0.19 | 90 | 212 | 1.14 | no prior binary evidence found |
 
-Intervals are profile-chi-squared, because transit resampling understated long periods badly. Nodes are the blind astrometric branch, before velocities choose an ascending node. SuWt 2's bright star is a
+Parentheses give local profile intervals in days. At each edge we refit eccentricity, phase and the linear terms until χ² rises by the larger of one and the minimum reduced χ². These conditional errors exclude alias uncertainty and unmodelled systematics. “New period” refers to DR4 relative to the cited earlier literature. Nodes are the blind astrometric branch, before velocities choose an ascending node. SuWt 2's bright star is a
 proven field binary rather than the central star, so its poorly constrained
 outer solution says nothing about the nebula.
 
 ## Calibration came first, and it wasn't flattering
 
-Only two of the three named benchmarks can test a period. LoTr 5 passes: DR4 gives 2,763 days against 2,689 ± 52 from two spectroscopic cycles, and our blind refit gives 2,739. MPA J1508-6455 fails the frozen 10% test, because DR4 gives 2,882 ± 899 days and our refit 2,503, while SALT spectroscopy measured 2,024 ± 22 days. The spectroscopic period costs only Δχ² = 1.9 on our profile and gives an inclination of 83 degrees, so the surface is flat rather than contradictory. LoTr 1 has no measured orbital period; Martínez et al. (2022) found an 11.28 ± 0.95 year magnetic cycle, and Bhattacharjee et al. (2025) speculated that it might be orbital.
+Only two of the three named benchmarks can test a period. LoTr 5 passes: DR4 gives 2,763 days against 2,689 ± 52 from two spectroscopic cycles, and our blind refit gives 2,739. MPA J1508-6455 fails the frozen 10% test, because DR4 gives 2,882 ± 899 days and our refit 2,503, while SALT spectroscopy measured 2,024 ± 22 days. The spectroscopic period costs only Δχ² = 1.84 on direct refitting and gives an inclination of 83.0 degrees, so the surface is flat rather than contradictory. LoTr 1 has no measured orbital period; Martínez et al. (2022) found an 11.28 ± 0.95 year magnetic cycle, and Bhattacharjee et al. (2025) speculated that it might be orbital.
 
 Injections on the real cadences explain the pattern. Periods of 300–800 days usually come back, 1,800 days is marginal, and 3,000 days rarely returns within 10% because DR4 astrometry spans only about 1,900 days. We therefore treat long periods as scales rather than measurements. Inclinations hold up better than periods, which matters for the alignment test.
 
@@ -64,19 +66,21 @@ Injections on the real cadences explain the pattern. Periods of 300–800 days u
 
 This question decided several results. In the barium and composite systems the cool giant owns most of the optical light, so Gaia watches the giant wobble around a hot companion. NGC 3132 is the opposite trap: the ionizing white dwarf changed identifier in DR4, has RUWE near 14 and only 21 flagged transits, and Gaia's classifier gives it a 0.84-day period we haven't tested. `nss_multiplicity` links the A star to a nearby source and the white dwarf. We claim no white-dwarf orbit.
 
-The photocentre isn't either star, so companion masses depend on how much G-band light the companion contributes, and the equation has two branches because the wobble vanishes when the mass and flux ratios match. Pa 27 shows this best. Integrating Bond & Zeimann's two SED components over G gives a hot-to-cool flux ratio near 0.14, where the main branch needs roughly half a solar mass and the low branch about 0.15–0.25. The signed velocities are also far larger than the dark-companion photocentre predicts, which independently points to strong flux dilution.
+Gaia measures the centre of light. Two bright stars can orbit widely while their combined image hardly moves. Each column assumes a companion-to-primary G-band flux ratio and gives the mass range in solar masses on the branch where the companion’s mass ratio exceeds its light ratio. Each range spans both assumed primary masses and the 16th–84th percentiles of the bootstrapped astrometric mass function. The endpoints are model envelopes, without a probability assigned to either primary mass or flux ratio.
 
-| System | Distance | Dark, 16–84% | Flux ratio 0.1 | Flux ratio 0.3 |
-|---|---:|---:|---:|---:|
-| WeBo 1 | 6,000 ly | 0.72–0.97 | 0.97–1.04 | 1.50–1.61 |
-| LoTr 1 | 6,300 ly | 0.66–1.02 | 0.89–1.09 | 1.40–1.69 |
-| LoTr 5 | 1,500 ly | 0.47–0.63 | 0.65–0.70 | 1.03–1.11 |
-| Pa 27 | 5,200 ly | 0.10–0.17 | 0.22–0.25 | 0.46–0.50 |
-| NGC 3132 A star | 2,800 ly | 0.40–0.45 | 0.69–0.72 | 1.30–1.34 |
-| Hen 2-187 | 9,800 ly | 0.49–0.65 | 0.64–0.76 | 0.98–1.17 |
-| FP J1912-0331 | 410 ly | 0.18–0.36 | 0.27–0.44 | 0.45–0.69 |
+| System | Distance | Primary | Dark | Flux ratio 0.1 | Flux ratio 0.3 |
+|---|---:|---:|---:|---:|---:|
+| WeBo 1 | 6,000 ly | 1–1.5 | 0.72–0.97 | 0.97–1.31 | 1.50–2.06 |
+| LoTr 1 | 6,300 ly | 1–1.5 | 0.66–1.02 | 0.89–1.38 | 1.40–2.15 |
+| LoTr 5 | 1,500 ly | 0.9–1.3 | 0.47–0.63 | 0.65–0.88 | 1.03–1.42 |
+| Pa 27 | 5,200 ly | 1–1.5 | 0.10–0.17 | 0.22–0.35 | 0.46–0.71 |
+| NGC 3132 A star | 2,800 ly | 2.25–2.55 | 0.40–0.45 | 0.69–0.79 | 1.30–1.48 |
+| Hen 2-187 | 9,800 ly | 0.53–0.66 | 0.49–0.65 | 0.64–0.86 | 0.98–1.31 |
+| FP J1912-0331 | 410 ly | 0.53–0.66 | 0.18–0.36 | 0.27–0.50 | 0.45–0.80 |
 
-Mass spreads combine bootstrap uncertainty with the stated primary-mass range. Gaia's own `nss_masses` row for HD 87892 gives 0.375 [0.241, 0.529] solar masses at a flux ratio near zero, close to our dark branch; its low branch sits near 0.17–0.23. M 3-4's 16th percentile is 0.80 solar masses, so it doesn't require more than a solar mass. Mousley et al. state a dynamical-versus-Kiel tension for MPA J1508-6455, although their own elements give about 0.88 rather than 1.2 solar masses, so the tension is nearer 2.4 sigma.
+**Pa 27 exposes the ambiguity.** At a trial flux ratio of 0.14 motivated by the [two-component spectrum](https://arxiv.org/abs/2404.07152), the same wobble permits either 0.271–0.418 or 0.005–0.060 solar masses. In the latter case the centre of light moves opposite the primary. These mathematical roots do not establish that either object could emit that much light. Pa 27’s Gaia orbit has a poor goodness-of-fit statistic of 9.66.
+
+Gaia’s own mass estimate for HD 87892’s companion is 0.375 [0.241, 0.529] solar masses at nearly zero companion light. The mass rises substantially if the companion contributes light. The quoted dark mass alone cannot identify a white dwarf.
 
 At 855 pc the NGC 3132 wide separation becomes about 1,450 AU, with a period scale near 30,000 years for plausible total mass. That's a scale from a sky-plane separation, not a fitted orbit, and the inner companion could in principle have affected Kozai dynamics. We won't claim it shaped the shell, but we also won't claim it couldn't have mattered.
 
@@ -86,10 +90,10 @@ Only three systems have a surviving orbit and a published nebula axis we can tes
 
 | System | Astrometric branches | Velocities and kinematics | Result |
 |---|---|---|---|
-| WeBo 1 | 35° or 13° | RVS z = -4.1 fixes the node, but Tyndall's slit caption and overlay disagree | open |
+| WeBo 1 | 35° or 13° | RVS z = −4.1 on the mass-dominant branch, but Tyndall’s slit caption and overlay disagree | open |
 | LoTr 5 | 59° or 29° | RVS z = +6.2; southwest lobe approaches | about 29° |
 | MPA J1508-6455 | 13° or 15° | no Gaia velocities | aligned either way |
-| NGC 3132, bystander | 52° or 17° | RVS z = +2.0 and Ring 1 kinematics favour one branch | about 17°, favoured |
+| NGC 3132, bystander | 52° or 17° | RVS z = +2.0 and Ring 1 kinematics favour one branch | 17° mildly favoured, 52° open |
 
 Branch spreads propagate bootstrap orbits, the published nebula range and a five-degree position-angle sensitivity error. LoTr 5 therefore isn't a dramatic misalignment. Its folded inclination still sits at least 26 degrees from Graham et al.'s non-unique 17-degree model, which removes the super-Chandrasekhar problem while leaving a real tilt or model error. NGC 3132 stays out of the formal test because the A star didn't throw off the shell, and Kastner's second ring is nearly orthogonal in projection and edge-on near 78 degrees inclination.
 
@@ -97,15 +101,37 @@ Branch spreads propagate bootstrap orbits, the published nebula range and a five
 
 Lo 8 deserves follow-up. It's a hot O(H)3 central star with no binary claim, an uncrowded field and the strongest acceleration in the sample, although no closed orbit fits the baseline. Sh 2-216 and We 1-6 are weak in the flagged transits. K 1-6 isn't a planetary nebula any more, since Merc et al. (2026) showed it's interstellar gas ionized by a white dwarf in a triple system.
 
-The signed Keplerian template fixes period, eccentricity and phase from astrometry, so only amplitude and mean are free. It detects WeBo 1 at -4.1 sigma, Pa 27 at -4.1, LoTr 5 at +6.2 and PHR J0755-3346 at +8.7, with the sign choosing the ascending node. WeBo 1 and Pa 27 both move much faster than a dark photocentre predicts, which supports flux dilution and giant-star jitter rather than a clean mass. LoTr 5's phase sits about half a cycle from Aller et al.'s periastron epoch under a naive reading, largely because their published ω belongs to the unseen companion in the usual convention.
+The velocity test fixes the orbit from astrometry and fits a signed amplitude and a mean. Its sign can distinguish mirror images **if we know which star supplies the lines and which way the centre of light moves**. The original fits give WeBo 1 −4.1, Pa 27 −4.1, LoTr 5 +6.2 and PHR J0755-3346 +8.7 standard errors. The free velocity searches for WeBo 1 and Pa 27 instead peak at 3.44 and 2.30 days. The signed fits test a prediction about phase, without recovering the long periods independently.
+
+| Retrospective check | Signed speed (km/s) | Extra scatter (km/s) | Weakest absolute score after dropping one group |
+|---|---:|---:|---:|
+| LoTr 5 | +6.78 ± 1.14 | 3.47 | 4.44 |
+| NGC 3132 | +2.40 ± 1.19 | 0.00 | 1.34 |
+| PHRJ0755-3346 | +7.86 ± 0.96 | 3.47 | 7.65 |
+| Pa 27 | -12.15 ± 3.27 | 11.79 | 3.21 |
+| WeBo 1 | -17.16 ± 4.63 | 22.68 | 2.75 |
+
+We fit extra scatter by maximum likelihood and use the larger of formal and group-based errors. Groups split at gaps over a day. HD 87892 has only 18 velocities. Gaia’s flags 49, 54 and 55 indicate a joint astrometric and spectroscopic fit was tried and failed the goodness-of-fit test. An independent velocity orbit is still needed to resolve the node.
+
+**Amplitude is a warning.** For Pa 27 at flux ratio 0.14 the astrometric point fit predicts only 4.02–4.33 km/s on the higher-mass branch. Taking the original 10.82 ± 2.66 km/s at face value would require 1.00–1.24 solar masses and flux ratio 0.61–0.73 across the same primary range. For WeBo 1 the analogous inversion gives 2.13–2.51 solar masses and 0.43–0.49, hard to reconcile with a [small hot companion](https://doi.org/10.1088/0004-6256/144/2/65). Those are conditional point-fit diagnostics. Giant-star variability, line blending and astrometric error can all bias the inference.
 
 Gaia also publishes three `rvs_two_body_orbit` rows here: HD 87892 at 995.24 ± 5.41 days, PHR J0755-3346 at 781.94 ± 4.00 and SuWt 2 at 2,098 ± 229. Those solutions inherit preliminary astrometric elements, so they corroborate velocities without independently discovering periods. Hen 3-1312's DR4 long SB1 replaces a DR3 solution near 15 days. Me 1-1 appears in Gaia's DR4 symbiotic paper, and its 3.2-day SB1 still rests on 13 velocities whose blind peak sits near 39 days.
 
 ## Short periods in the raw light curves
 
-The search screened 1,891 light curves with at least 40 visits, of which 1,706 weren't in DR4 or DR3 eclipsing tables or David Jones's catalogue. It masked Gaia's six-hour spin harmonics, calibrated every star with 32 observing-group sign flips, and recovered all 19 catalogued eclipsing periods, usually at half the orbital period. Thirty-two flips can't resolve a p-value below about 0.03, so roughly 52 of the 105 nominations are expected null false positives before independent testing. K 1-6 sits in that discovery denominator because the frozen catalogues still list it, even though newer work demoted it.
+The search screened 1,891 light curves with at least 40 visits, of which 1,706 weren't in DR4 or DR3 eclipsing tables or David Jones's catalogue. It masked Gaia's six-hour spin harmonics, used 32 observing-group sign flips for each search, and recovered all 19 catalogued eclipsing periods, usually at half the orbital period. Only two of those 19 were exact matches. These benchmarks use the same Gaia photons and count harmonics. With 32 flips the smallest attainable p-value is 1/33. Under an all-null model with valid flips, 1,706/33 ≈ 52 is a rough count before further cuts. It does **not** estimate how many of the 105 nominations or the 25 TESS tests are false. Retrospectively, transplanting the other 24 templates into each TESS field gave two scores ≥4 in 600 comparisons, with a maximum of 4.23. The comparisons share stars and templates, so they cannot calibrate an extreme tail.
 
-PTB 19 is crowded enough to deserve suspicion. A G=14.59 star sits 5.58 arcseconds away, well inside a TESS pixel and about 30 times brighter there, with 42 stars brighter than RP 17.5 within the cone. Pixel-level difference imaging nevertheless puts the in-phase centroid within 0.15 pixels of PTB 19 in all three sectors, the bright neighbour is flat in Gaia, and two-day block errors give sector values of 6.2, 7.5 and 4.2 sigma. Gaia alone prefers twice the period for the harmonic content (χ² 269.5 at P against 133.2 at 2P), so 1.688 days may be irradiation or half an ellipsoidal orbit; we don't settle that here.
+**Could the brighter neighbour be varying?** PTB 19 ranks sixth by Gaia power. Its neighbour is only 5.58 arcsec away, about 0.28 TESS pixels. The sector scores are 6.2, 7.5 and 4.2. The centroid falls within 0.15 pixels of PTB 19, but keeping positive pixels in a target-centred aperture can pull the result toward the target. A second test uses Pan-STARRS images that resolve both stars. We compare each star with its own mean in each filter, then measure the Gaia-shaped variation in their same-exposure flux ratio. A scale of one means Gaia’s fractional amplitude and zero means no matching variation.
+
+| Retrospective Pan-STARRS cuts | Pairs / nights | PTB 19 alone | Neighbour alone | Paired ratio |
+|---|---:|---:|---:|---:|
+| Positive flux within 1″ | 51 / 28 | +0.70 ± 0.18 | −0.02 ± 0.06 | +0.71 ± 0.18 |
+| Better positions and image quality | 19 / 12 | +0.52 ± 0.27 | −0.003 ± 0.051 | +0.47 ± 0.21 |
+| Strictest | 10 / 7 | +0.64 ± 0.86 | +0.002 ± 0.074 | +0.49 ± 1.25 |
+
+Individual fits use all qualifying detections of that star. The paired ratio uses only common images and cancels a shared multiplicative zero point. We recompute it leaving out each night, including both stars and all filters, to estimate its uncertainty. A detection catalogue can omit faint phases. Crowding and unequal colours can leave residual errors. These are sensitivity checks on observations already used by Skydex.
+
+**Could the orbit last 3.376 days?** Gaia favours twice the period (χ² 269.5 at P against 133.2 at 2P). We projected out the repeating part of the wave in TESS and tested the alternating part alone. Its fitted scale is −3.34 ± 15.80 in the TESS flux units, consistent with zero and with the repeating component’s scale of about 11. The data cannot distinguish heating once per orbit from two similar maxima per orbit.
 
 | Nebula | Period (d) | Gaia power | Gaia classifier match | Skydex | TESS z | Confirmed here |
 |---|---:|---:|---|---|---:|---|
@@ -142,7 +168,7 @@ Skydex PR #1641 overlaps 14 nominations by source id, and its follow-up #1647 ad
 The registration in [JOURNAL.md](JOURNAL.md) was committed before any outcome
 table or epoch was downloaded, with dated amendments, including the peer-review corrections. The analyst wasn't
 blind, because the commission named several objects, but no published period or
-inclination reaches a solver.
+inclination reaches the blind solver. A separate seeded comparison uses the catalogue solution.
 
 Astrometry uses transit medians of the CCDs Gaia's non-single-star pipeline
 flagged, falling back to AGIS only where no solution exists. A 0.05 mas floor
@@ -165,7 +191,7 @@ some negatives rest on mirrors and full texts rather than authoritative
 bibliographies. Sainty et al. (arXiv:2612.34184) had already published a DR4
 orbit for a newly found nebula, and an unrefereed AS-026 list named Fr 2-15.
 OpenOrbit's generic DR4 catalogue may contain some of these sources unidentified;
-we didn't check membership, so novelty wording stays narrow.
+we didn't check membership, so priority is unresolved.
 
 ## Reproduce it
 
@@ -175,8 +201,8 @@ committed tables from the archives and takes a while doing it.
 
 ## External Handoff
 
-David Jones at the IAC should get the full census first, especially PTB 19.
-Orsola De Marco's group can judge what HD 87892's companion and new distance change.
-Henri Boffin and collaborators work on wide binaries like WeBo 1 and LoTr 5.
+David Jones at the IAC could check the census and arrange resolved photometry over successive PTB 19 cycles.
+Orsola De Marco’s group could refit the Southern Ring age including the companion’s light.
+Henri Boffin’s group could test HD 87892’s 992-day orbit with independent spectroscopy.
 The Mousley team should see the MPA J1508-6455 astrometric profile.
 We haven't contacted anyone, and nothing goes to a registry without you.

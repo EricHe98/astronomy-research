@@ -289,6 +289,8 @@ came back blind from the raw transits on the same peak. FP J1912-0331 was the
 only weak one, with a score of 74 against a null maximum of 41, so it stays
 suggestive.
 
+**Superseded alignment and priority notes, retained for chronology.** See amendments 4–5.
+
 Alignment produced the result I'd most want a specialist to check. Three systems
 had usable geometry, so there's no headline p-value. WeBo 1 and MPA J1508-6455
 both sit 14 degrees from aligned in three dimensions, while LoTr 5 sits 62
@@ -320,8 +322,7 @@ fixes rather than quietly absorbing them. The alignment code folded the node
 modulo 180 degrees, which throws away a genuine mirror ambiguity: astrometry
 alone gives two distinct three-dimensional angles, and signed velocities plus
 receding-lobe kinematics are what choose between them. That correction moves
-LoTr 5 from 62 to about 32 degrees and makes NGC 3132 look aligned, so the
-headline changed.
+LoTr 5 from 62 to about 29 degrees. Both 17° and 52° remain viable for the A star in NGC 3132.
 
 Three earlier choices also weren't disclosed well enough. Commit `cd6e712`
 lowered the blind astrometric scan floor from 50 to 10 days after a catalogue
@@ -329,8 +330,7 @@ hit fell below it, which makes FP J1912-0331 exploratory rather than
 pre-registered. The ASAS-SN-or-TESS promotion rule grew a TESS branch when
 ASAS-SN proved too diluted, and ASAS-SN matching at eight arcseconds labelled
 three neighbours as targets before I tightened it to two. With 32 sign flips
-the smallest attainable p-value is about 0.03, so roughly 52 of the 105
-nominations are expected null false positives before any independent test.
+the smallest attainable p-value is 1/33. Across 1,706 valid all-null tests that would allow about 52 hits before cuts. The number of false positives among 105 nominations is unknown.
 
 The fits now use the transits and CCDs Gaia's non-single-star pipeline flagged,
 period errors come from a profile of chi-squared, velocities get a signed
@@ -338,3 +338,15 @@ Keplerian template, and TESS errors come from two-day blocks with pixel-level
 centroiding. Skydex PR #1641 overlaps 14 nominations by source id, and its
 follow-up #1647 adds four more, including a TESS test of PTB 19 that failed a
 stricter per-sector rule.
+
+### Amendment 5 · 29 December 2026, retrospective review
+
+**Period errors.** Interpolating χ² on the original 113-step logarithmic grid made narrow valleys look far too precise. At the old Fr 2-2 endpoints, the cost had risen by only ~0.009. We now bracket each edge on that grid, solve the threshold equation with full nuisance refits and verify the resulting heights. The 1,316 d orbit spans 1,312.5–1,319.3 d locally. HD 87892 spans 986.7–996.6 d. The 2,024 d SALT comparison for MPA J1508-6455 is a direct refit too. None of this changes the failed benchmark.
+
+**Paired observables.** For the same period, eccentricity and inclination, the line-of-sight velocity amplitude is proportional to the primary’s orbital radius. Multiplying the photocentre radius by the ratio of measured to predicted velocity amplitudes gives the required primary radius, conditional on a common Keplerian orbit. Combining that radius with Kepler’s law then yields the mass ratio and the light fraction needed to shift the photocentre. The README reports the disagreement for Pa 27 and WeBo 1. This calculation holds the orbit and original measured velocity amplitude fixed at their point estimates. The tabulated mass envelopes separately carry both endpoints of each primary range, which the previous luminous columns missed.
+
+**Independent observable, shared spacecraft.** We added a Gaussian velocity jitter term, profiling the amplitude and zero point at each jitter. Day-group sandwich errors compete with formal errors, and dropping each whole group also refits the jitter. A separate nuisance sine and cosine at the published [WeBo 1 rotation period](https://arxiv.org/abs/astro-ph/0209418) or [Pa 27 rotation period](https://arxiv.org/abs/2404.07152) gives −3.39 or −3.30 standard errors respectively. Geometry and rotation periods are fixed throughout. An independent high-resolution velocity orbit could overturn the assigned mirror branch. HD 87892’s joint Gaia solution failed, and its 18 velocities do not select a secure branch.
+
+**PTB 19.** To test the twice-long cycle, fit four harmonics of 3.3761 d to Gaia. In each TESS sector remove the even harmonics, sector intercept, slope and three background components from both flux and odd template. Only a difference between successive cycles survives this projection. The 2-day-block error exceeds the expected amplitude. In a second stress test we permuted the identity of the template, leaving each other Gaia period and shape intact. The comparisons are correlated. A displaced-aperture control also exceeded six standard errors. Neither test calibrates the full search false-positive rate.
+
+**Resolving the neighbour.** The Pan-STARRS detections used by Skydex contain separate point-source fits. This retrospective reduction keeps positive fluxes within 1″. The intermediate cut requires separation below 0.5″, positive flux error, PSF quality fraction above 0.90 and major-axis FWHM below 2.5″. Strict cuts use 0.3″, 0.95, 2″ and PSF χ² from 0 to 3. For paired fluxes, require both detections in the same image. Divide target flux by neighbour flux before normalizing separately in each band. Fit one common scale to the within-band Gaia template, unweighted, with no phase search. The jackknife standard error is the population SD of the leave-one-night estimates times √(N−1), with N nights. The checks share photons with earlier work and selection on positive catalogue detections may bias the result. Independent resolved monitoring through consecutive cycles is the deciding test.

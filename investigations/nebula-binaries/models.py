@@ -207,19 +207,15 @@ def profile_period(m, fit, factors=None):
     """Profile chi-squared over period, refitting eccentricity and phase.
 
     Transit resampling understates long periods badly, because it can't
-    see how flat the surface is past the baseline. Errors are rescaled so
-    the minimum chi-squared equals the degrees of freedom, and the interval
-    is where the rescaled profile rises by one.
+    see how flat the surface is past the baseline. Inflate errors only for
+    reduced chi-squared above unity. The interval is the local crossing
+    on each side of the minimum, not a global alias exclusion.
     """
     from scipy.optimize import least_squares
     if factors is None:
         factors = np.unique(np.concatenate([
             np.logspace(-0.7, 0.7, 113), [1.0]]))
-    rows = []
-    for factor in factors:
-        period = fit["period"] * factor
-        if period < 5 or period > 30000:
-            continue
+    def profile_at(period):
         best = None
         for m0 in (fit["m0"], fit["m0"] + np.pi):
             def resid(p, period=period):
@@ -228,7 +224,9 @@ def profile_period(m, fit, factors=None):
             try:
                 got = least_squares(resid, [min(fit["eccentricity"], 0.8), m0],
                                     bounds=([0, -4 * np.pi], [0.85, 4 * np.pi]))
-            except Exception:
+            except (ValueError, np.linalg.LinAlgError):
+                continue
+            if not got.success or not np.isfinite(got.fun).all():
                 continue
             chi2 = float(np.sum(got.fun**2))
             if best is None or chi2 < best[1]:
@@ -236,8 +234,15 @@ def profile_period(m, fit, factors=None):
                 el = thiele_innes_to_elements(*beta[5:9])
                 best = (period, chi2, float(got.x[0]), el["inclination"], el["node"],
                         float(beta[4]))
-        if best:
-            rows.append(best)
+        return best
+
+    rows = []
+    for factor in factors:
+        period = fit["period"] * factor
+        if 5 <= period <= 30000:
+            best = profile_at(period)
+            if best is not None:
+                rows.append(best)
     rows = sorted(rows)
     periods = np.array([r[0] for r in rows]); chi2 = np.array([r[1] for r in rows])
     dof = max(fit["dof"], 1)
@@ -250,11 +255,18 @@ def profile_period(m, fit, factors=None):
             k += step
         if not 0 <= k + step < len(periods):
             return float(periods[k]), True
-        x0, x1 = np.log(periods[k]), np.log(periods[k + step])
-        y0, y1 = chi2[k], chi2[k + step]
-        if y1 == y0:
-            return float(periods[k]), False
-        return float(np.exp(x0 + (threshold - y0) * (x1 - x0) / (y1 - y0))), False
+        # The coarse grid brackets the crossing only. Interpolating the
+        # cost linearly underestimates both errors for narrow quadratic wells.
+        def excess(p):
+            row = profile_at(p)
+            if row is None:
+                raise RuntimeError(f"Refit failed in period profile at {p} d")
+            return row[1] - threshold
+        a, b = sorted((periods[k], periods[k + step]))
+        edge = brentq(excess, a, b, xtol=1e-7)
+        if abs(excess(edge)) > 1e-4 * scale:
+            raise ValueError("Unresolved mode crossing in the period profile")
+        return float(edge), False
     lo, unbounded_low = crossing(-1)
     hi, unbounded_high = crossing(1)
     return dict(periods=[float(x) for x in periods], chi2=[float(x) for x in chi2],

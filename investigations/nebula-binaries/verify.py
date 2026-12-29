@@ -1,7 +1,7 @@
 """Clean-clone verification: no network, no archive cache.
 
-Recomputes the census counts, blind orbit fits, alignment angles and Part B
-template tests from the committed tables, checks them against evidence.json
+Recomputes blind orbit fits, profile edges, review sensitivities and Part B
+template tests from the committed tables, checks stored census and angles
 and the numbers the README quotes, and redraws the figure. The bootstrap
 intervals and injections stay in evidence.json; `python analyse.py`
 regenerates those too, in a few minutes.
@@ -18,8 +18,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from analyse import _rows, load  # noqa: E402
-from analyse import part_b  # noqa: E402
-from models import AlongScan, axis_angle, folded  # noqa: E402
+from analyse import part_b, review_from_files  # noqa: E402
+from models import AlongScan, axis_angle, folded, profile_period  # noqa: E402
 
 
 def close(a, b, tol, label):
@@ -48,6 +48,19 @@ def main():
               row["name"] + " inclination")
         close(fit["score"], row["blind"]["score"], 0.02 * fit["score"] + 1,
               row["name"] + " score")
+
+        pr = row["profile"]
+        if pr["at_2024"]:
+            at = profile_period(m, row["blind"], [2024 / row["blind"]["period"]])
+            close(at["chi2_min"] - pr["chi2_min"], pr["at_2024"]["dchi2"], .002,
+                  "MPA J1508 spectroscopic period")
+        for edge, side in (("lo", "low"), ("hi", "high")):
+            if pr["unbounded_" + side]:
+                continue
+            # Evaluate each quoted endpoint, independent of grid interpolation.
+            check = profile_period(m, row["blind"], [pr[edge] / row["blind"]["period"]])
+            close((check["chi2_min"] - pr["chi2_min"]) / pr["scale"], 1, .005,
+                  row["name"] + " profile " + edge)
 
     by = {r["name"]: r for r in a["orbits"]}
     close(by["WeBo 1"]["blind"]["period"], 1405.9, 3, "WeBo 1 period quoted")
@@ -79,6 +92,34 @@ def main():
             close(new["tess"]["target"]["z"], old["tess"]["target"]["z"], 0.05,
                   new["name"] + " TESS z")
 
+    def compare(new, old, key):
+        if isinstance(old, dict):
+            assert set(new) == set(old), key
+            for k in old:
+                compare(new[k], old[k], f"{key}.{k}")
+        elif isinstance(old, list):
+            assert len(new) == len(old), key
+            for i, (x, y) in enumerate(zip(new, old)):
+                compare(x, y, f"{key}[{i}]")
+        elif isinstance(old, float):
+            np.testing.assert_allclose(new, old, rtol=5e-4, atol=5e-5, err_msg=key)
+        else:
+            assert new == old, key
+
+    extra = review_from_files(a, fresh)
+    compare(extra, e["retrospective"], "retrospective")
+    assert fresh["benchmark_summary"]["exact"] == 2
+    pair = extra["ptb19_ps1"]["positive"]["differential"]
+    assert (pair["n"], pair["nights"]) == (51, 28)
+    close(pair["scale"], .71, .005, "differential Pan-STARRS amplitude")
+    close(pair["sigma"], .184, .005, "differential night error")
+    assert extra["other_templates"]["n"] == 600
+    assert extra["other_templates"]["count_ge4"] == 2
+    close(extra["ptb19_alternation"]["alpha"], -3.34, .02, "alternating signal")
+    close(extra["jitter"]["NGC 3132"]["min_abs_z_delete_group"], 1.34, .02,
+          "HD 87892 RV support")
+    np.testing.assert_allclose(extra["mass_envelopes"]["Pa 27"]["0.14"],
+                               [.271, .418], atol=.001)
     visits = pd.read_csv(HERE / "visits.csv.gz", usecols=["source_id"],
                          dtype={"source_id": str})
     assert visits.source_id.nunique() == 2306
