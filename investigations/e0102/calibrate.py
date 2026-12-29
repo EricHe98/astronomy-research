@@ -179,6 +179,11 @@ def export_maps(a, b, z, c):
         q = np.rint(scale * np.arcsinh(data / 0.03))
         assert np.nanmax(np.abs(q)) < 32768
         trimmed[tag] = np.where(np.isfinite(data), q, -32768).astype("<i2")
+    for tag in ["13", "25"]:
+        # Accepted training stars beyond the entire patch-selection annulus.
+        stars = np.load(C / f"reg{tag}.npy")
+        keep = (stars[:, 8] > 0) & (np.hypot(*stars[:, 1:3].T) > 440)
+        trimmed["outer" + tag] = stars[keep][:, [1, 2, 5, 6]].astype("<f4")
     np.savez_compressed("fields.npz", **trimmed)
 
 

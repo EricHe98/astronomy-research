@@ -62,7 +62,7 @@ def main():
     fig.text(
         0.064,
         0.917,
-        "The slower expansion measured in 2003–13 predicts where the bright oxygen patterns appear in 2025.",
+        "The 2003–13 rate predicts the 124 returned patches in 2025. The automatic search missed the earlier fast-knot benchmark.",
         size=13,
         color=MUTED,
     )
@@ -174,7 +174,7 @@ def main():
     )
     ax = fig.add_axes([0.075, 0.131, 0.39, 0.259])
     axis(ax)
-    title(ax, "C    The 2013–25 test at 124 locations")
+    title(ax, "C    124 matched patches and 5 rejections")
     rad = np.linspace(6, 19.2)
     ax.plot(rad, rad * 1000 / 1738, color=RUST, ls=":", lw=2.4, label="1,738 yr scale")
     ax.plot(rad, rad * 1000 / 1948, color=BLUE, ls="-.", lw=1.6, label="1,948 yr scale")

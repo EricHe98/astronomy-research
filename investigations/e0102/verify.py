@@ -345,7 +345,72 @@ def adversary(cat, p, images, old, late, total, use, fast, models):
     print("retained", use.sum(), "prefix old", quality(old).sum(), "narrow")
 
 
+def check_continuum(cache):
+    """Compare archived and reprocessed F550M without updating the reference."""
+    meta = pd.read_csv(cache / "infocont.csv").iloc[0]
+    ledger = pd.read_csv("archive.csv").set_index("tag")
+    accepted = {
+        ledger.loc["cont", "sha"],
+        "50eea290a6de4fb13ed4c780c375bd6c6fb6e66fbb7fed60af4a8317c64b92f0",
+    }
+    if meta.sha not in accepted:
+        raise ValueError(f"Unreviewed F550M revision {meta.sha}")
+    initial, cont = maps(selection=True)
+    new = np.load(cache / "gridcont.npy")
+    raw = np.load(cache / "grid03.npy")
+    np.testing.assert_array_equal(pick(raw, new), pick(initial, cont))
+    print("F550M", meta.sha, "same 129 peaks")
+
+
+def geometry_sensitivity(p, old, late, total, use):
+    """Refit the residual affine terms beyond 22 arcsec, keeping the same matches."""
+    from scipy.ndimage import gaussian_filter
+
+    design = lambda xy: np.column_stack([np.ones(len(xy)), xy / R])
+    delta = []
+    with np.load("fields.npz") as data:
+        for k, n in [("outer13", 125), ("outer25", 231)]:
+            stars = data[k].astype(float)
+            assert len(stars) == n and np.all(np.hypot(*stars[:, :2].T) > 440)
+            fit_resid = np.linalg.lstsq(design(stars[:, :2]), stars[:, 2:], rcond=None)[
+                0
+            ]
+            delta.append(design(p) @ fit_resid)
+    rates = []
+    for d, dt, offset in [
+        (old, T1, delta[0]),
+        (late, T2, delta[1] - delta[0]),
+        (total, T1 + T2, delta[1]),
+    ]:
+        corrected = d.copy()
+        corrected[["u", "v"]] -= 50 * offset / dt
+        rates.append(fit(corrected[use])[0])
+    print("Outer stars only, rates", rates)
+    np.testing.assert_allclose(rates, [0.33855, 0.32618, 0.33014], atol=0.0001)
+    y, x = p[:, ::-1].T + R
+    line, reference = [
+        gaussian_filter(np.nan_to_num(f), 1.1)[y, x] for f in maps(selection=True)
+    ]
+    for ceiling, count, rate in [(0.05, 121, 0.33187), (0.03, 119, 0.33273)]:
+        keep = use & (reference / line < ceiling)
+        estimate = fit(total[keep])[0]
+        print("Smoothed continuum/line", ceiling, keep.sum(), estimate)
+        assert keep.sum() == count and abs(estimate - rate) < 0.0001
+
+
 def audit(cat, p, images, old, late, total, use, fast, models):
+    geometry_sensitivity(p, old, late, total, use)
+    # Fixed illustrations around reported ages, not draws from a common age likelihood.
+    for age, error, reference in [
+        (1738, 175, [8.462, 6.524, 4.979, 3.753]),
+        (1948, 395, [8.587, 4.710, 2.433, 1.397]),
+    ]:
+        clocks = age + error * np.arange(-1, 3)
+        losses = compare(
+            late[use], {t: np.array([1000 / t, 0.0, 0.0, 0.0]) for t in clocks}
+        ).mean()
+        print("Age sensitivity", losses.to_dict())
+        np.testing.assert_allclose(losses, reference, atol=0.001)
     assert tuple(cat.groupby("sample").size()) == (39, 182, 129)
     assert len(p) == 129 and use.sum() == 124 and use[fast].sum() == 63
     assert old.index[~quality(old)].tolist() == [12, 126]
@@ -385,6 +450,10 @@ def audit(cat, p, images, old, late, total, use, fast, models):
         val, se = jk(late[subset], improvement)
         print("gain", subset.sum(), val, se)
         assert (val > 3 * se).all()
+        if subset.sum() == 63:
+            close([*val, *se], [3.275, 5.322, 0.384, 0.438])
+        if subset.sum() == 101:
+            close(val[1], 5.347)
     for tag, d, k in other():
         if tag == "narrow":
             assert k.sum() == 75
@@ -470,6 +539,11 @@ def ledger(bundle):
 if __name__ == "__main__":
     import sys
 
+    if "--continuum" in sys.argv:
+        from obtain import C
+
+        check_continuum(C)
+        raise SystemExit
     bundle = data(True)
     if "--export" in sys.argv:
         ledger(bundle).to_csv("positions.csv", index=False, float_format="%.9g")
