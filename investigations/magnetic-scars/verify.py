@@ -101,6 +101,10 @@ def run():
     print(d.sort_values("white_fap").head(9).round(6).to_string(index=False))
     z = group(raw, WD)
     r = audit(z)
+    import ground
+
+    survey = ground.check(z, r["P"])
+    ground.spectral_check(r["P"])
     field = np.array([at(*group(raw, tag, "field"),r["P"])[:2] for tag in FIELD])
     print("Neighbor maximum ppt, significance",field[:,0].max(),max(field[:,0]/field[:,1]))
     assert field[:,0].max() < .60 and max(field[:,0]/field[:,1]) < 1.8
@@ -149,7 +153,7 @@ def run():
     if "--figure" in sys.argv:
         from chart import draw
 
-        draw(z, r)
+        draw(z, r, survey)
 
 
 if __name__ == "__main__":
