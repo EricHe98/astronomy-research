@@ -35,7 +35,7 @@ def mean(f, e):
     return E - e * np.sin(E)
 
 
-def state(t, p):
+def state(t, p, speed=False):
     P, w0, e, rate, t0 = p[:5]
     dt = t - t0
     w = w0 * DEG + dt * rate * DEG / Y
@@ -45,6 +45,16 @@ def state(t, p):
     y = np.sqrt(1 - e * e) * np.sin(E)
     u = x * np.cos(w) - y * np.sin(w)
     z = x * np.sin(w) + y * np.cos(w)
+    if speed:
+        # An analytic transverse speed avoids taking differences twice when
+        # fitting a speed and its parameter derivatives at the same time.
+        g = rate * DEG / Y
+        sin_longitude = z / (1 - e * np.cos(E))
+        du = (
+            -(2 * np.pi / P - g) * (sin_longitude + e * np.sin(w)) / np.sqrt(1 - e**2)
+            - g * z
+        )
+        return u, z, du
     return u, z, u / (1 - e * np.cos(E)) + e * np.cos(w)
 
 
@@ -123,8 +133,7 @@ def inner_period(d):
 def event_pred(p, tm):
     dt = np.array(tm, float)
     for _ in range(5):
-        u = state(dt, p)[0]
-        v = (state(dt + 1e-4, p)[0] - state(dt - 1e-4, p)[0]) / 2e-4
+        u, _, v = state(dt, p, speed=True)
         dt -= u / v
     return dt, v
 
@@ -179,11 +188,7 @@ def fit(
         if late is not None:
             # A measured conjunction and local speed. Unwrap the same conjunction.
             tm, vm, st, sv = late
-            dt = tm
-            for _ in range(5):
-                up = state(dt, p)[0]
-                vp = (state(dt + 1e-4, p)[0] - state(dt - 1e-4, p)[0]) / 2e-4
-                dt -= up / vp
+            dt, vp = event_pred(p, tm)
             rows.append(np.array([(dt - tm) / st, (vp - vm) / sv]))
         if events is not None:
             tm, vm, st, sv = events.T
@@ -210,10 +215,4 @@ def centers(p, lo=5950, hi=5979):
     roots = [
         brentq(lambda t: state(t, p)[0], a, a + 0.1) for a in t[:-1][u[1:] * u[:-1] < 0]
     ]
-    return np.array(
-        [
-            [t, state(t, p)[1], (state(t + 1e-4, p)[0] - state(t - 1e-4, p)[0]) / 2e-4]
-            for t in roots
-            if lo < t < hi
-        ]
-    )
+    return np.array([[t, *state(t, p, speed=True)[1:]] for t in roots if lo < t < hi])

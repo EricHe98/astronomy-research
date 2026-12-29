@@ -3,7 +3,7 @@
 from motion import velocity, fit, centers, T0, DEG, Y, mean, np, least_squares
 from eclipses import REF, H, timings, residuals, etv
 from occult import arrival, occultation
-from reserve import test
+from reserve import test, CHEOPS_SPEED
 from front import primary
 
 
@@ -223,16 +223,13 @@ def stress(d, p, p0):
                 free=False,
             )
             print("speed fixed", round(model[3], 3), half, round(b[1] * 1000, 3))
-    rv, sky = d["rv"], d["sky"]
-    for rate in (None, 0):
-        updated = fit(rv, sky, rate, late=(5965.10, 0.2273, 0.04, 0.017))[1]
-        for case, ct in [("C3", 5241), ("C5", 5275)]:
-            v = abs(centers(updated, ct - 2, ct + 2)[0, 2])
+    for tag, frozen in zip(("turning", "fixed"), CHEOPS_SPEED):
+        for case, v in zip(("C3", "C5"), frozen):
             m, _ = primary(d["ch" + case[1] + "DEFAULT"], case, speed=v)
             print(
                 "Updated CHEOPS shape RMS (ppt)",
                 case,
-                round(updated[3], 2),
+                tag,
                 v,
                 m[1] * 1000,
             )

@@ -5,6 +5,16 @@ from eclipses import H, REF, timings, etv, residuals
 from occult import occultation, arrival
 from motion import centers
 
+# Use the actual pre-CHEOPS speeds to score the follow-up, not those from
+# the later analytic velocity Jacobian. Rows = turning, fixed. Columns =
+# visits 03, 05 and 04 (chronological order), in relative outer axes/day.
+CHEOPS_SPEED = np.array(
+    [
+        [0.160280222649134, 0.15961108917161848, 0.225364323],
+        [0.23254933693123148, 0.2325493363827813, 0.152169404],
+    ]
+)
+
 
 def locate(tess):
     t, y = tess.T

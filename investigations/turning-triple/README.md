@@ -64,8 +64,8 @@ Times refer to alignment of the large star and the pair’s center along the pro
 | System | Upper Scorpius, about 458 light-years from Gaia’s 7.128 mas orbital parallax, G = 8.53. Age 8–11 million years, large star about 6,140 K from the literature summarized by Alonso et al. |
 | Large star / small pair | 1.44 / 0.984 / 0.944 solar masses and 2.41 / 1.319 / 1.330 solar radii (Alonso et al.). |
 | Inner / outer relative semimajor axes | 0.03371 / 0.3075 au. The outer length scale carries a shared 0.42% error. |
-| Outer fit | Eccentricity 0.254 ± 0.008, initial angle 129.6 ± 1.6°, mean sidereal period 33.8692 ± 0.0007 d and implied anomalistic period 33.953 d. Local fit errors only. |
-| Orientation change | 102° in 10.61 years. Local slope 9.62 ± 0.44°/yr, with roughly 1°/yr sensitivity to model and coverage. A full turn would take about 37 years at this rate. |
+| Outer fit | Eccentricity 0.254 ± 0.008, initial angle 129.6 ± 1.6°, mean sidereal period 33.8692 ± 0.0006 d and implied anomalistic period 33.953 d. Local fit errors only. |
+| Orientation change | 102° in 10.61 years. Local slope 9.62 ± 0.43°/yr, with roughly 1°/yr sensitivity to model and coverage. A full turn would take about 37 years at this rate. |
 
 ## Methods and strongest objections
 
@@ -73,7 +73,7 @@ Times refer to alignment of the large star and the pair’s center along the pro
 
 **Could a changing chord or starspots fake this?** We use the moving silhouettes of both small stars and their mutual eclipses, with a local baseline, free sky impact and light scale. Fits use six-minute means, constant speed over each event and the published dimensions. We tried both small-star assignments. Speed errors on 44 implants in 22 real K2 backgrounds were 3–5 km/s RMS. They share the extraction model. A different CHEOPS aperture and plausible geometry changes leave both front speeds between 89 and 94 km/s. A partial event can still admit a missed phase solution. Complete front and back events in one new season would be decisive.
 
-**Could another clock explain it?** For a nearly edge-on ellipse the two speeds scale approximately as 1 ± e sin ω. At fixed orientation, changing eccentricity alone cannot exchange their order. Fitting the nine passages alone gives weighted squared residuals of 0.80 for turning, 237.62 for fixed and 210.93 for fixed with period drift. These small-sample scores use generous, correlated errors. The very low best score precludes interpreting the gain as a formal probability. Whole-campaign deletions in the joint fit give 9.70–10.49°/yr. The triple could also have time-dependent inclination, spots or another perturber. The [journal](JOURNAL.md) records the failures and alternatives.
+**Could another clock explain it?** For a nearly edge-on ellipse the two speeds scale approximately as 1 ± e sin ω. At fixed orientation, changing eccentricity alone cannot exchange their order. Fitting the nine passages alone gives weighted squared residuals of 0.80 for turning, 237.62 for fixed and 210.93 for fixed with period drift. These small-sample scores use generous, correlated errors. The very low best score precludes interpreting the gain as a formal probability. Whole-campaign deletions in the joint fit give 9.75–10.49°/yr. The triple could also have time-dependent inclination, spots or another perturber. The [journal](JOURNAL.md) records the failures and alternatives.
 
 **Why stop at a mean turn?** A coplanar point-mass integration using the published masses gives 9.87–10.09°/yr. It checks the scale, without predicting exact eclipse times. Recovering a stellar interior signal would require fitting the changing three-body geometry, brightness maps and line blending together. A robust discrepancy in that fit would change this interpretation.
 

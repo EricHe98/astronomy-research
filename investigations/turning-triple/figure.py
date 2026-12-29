@@ -5,7 +5,7 @@ from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from verify import DIR, KMS, data
 from motion import fit, centers, velocity, T0, DEG, Y, event_pred
-from reserve import inner
+from reserve import inner, CHEOPS_SPEED
 from compare import events
 from front import primary
 from occult import occultation, H
@@ -103,7 +103,7 @@ def orbit(ax, theta, obs):
     ax.set(xlim=(-1.63, 1.68), ylim=(-1.5, 1.64))
 
 
-def speeds(ax, ev, p, p0, late):
+def speeds(ax, ev, p, p0):
     title(ax, "B", "The two crossings swapped speeds")
     idx = [0, 2, 4, 7, 8, 1, 3, 5, 6]
     y = np.array([9.4, 8.4, 7.4, 6.4, 5.4, 3.6, 2.6, 1.6, 0.6])
@@ -120,8 +120,7 @@ def speeds(ax, ev, p, p0, late):
     ]
     for q, c, mark in [(p0, brick, "|"), (p, teal, "D")]:
         v = abs(event_pred(q, ev[:, 0])[1]) * KMS
-        after = late[int(mark == "|")]
-        v[5:8] = abs(event_pred(after, ev[5:8, 0])[1]) * KMS
+        v[5:8] = CHEOPS_SPEED[int(mark == "|")] * KMS
         ax.plot(
             v[idx],
             y + 0.18,
@@ -229,12 +228,11 @@ def draw():
         color=soft,
     )
     orbit(axs[0], q, ev[-1, 0])
-    late = [fit(rv, sky, r, late=(5965.10, 0.2273, 0.04, 0.017))[1] for r in (None, 0)]
-    speeds(axs[1], ev, p, p0, late)
+    speeds(axs[1], ev, p, p0)
     tc = ev[-1, 0]
     tmodels = []
     cmodels = []
-    for model, updated in zip([p, p0], late):
+    for row, model in enumerate([p, p0]):
         ref = inner(tess, model)[0]
         speed = centers(model)[-1, 2]
         tmodels.append(
@@ -248,7 +246,7 @@ def draw():
                 key=lambda u: u[1],
             )
         )
-        v = abs(centers(updated, 5239, 5244)[0, 2])
+        v = CHEOPS_SPEED[row, 0]
         cmodels.append(primary(d["ch3DEFAULT"], "C3", speed=v)[0])
     trace(axs[2], "TESS 2025  /  Pair behind", tmodels, tc, "C")
     trace(axs[3], "CHEOPS 2023  /  Pair in front", cmodels, ev[5, 0], "D")

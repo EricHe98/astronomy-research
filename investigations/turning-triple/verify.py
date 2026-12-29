@@ -16,7 +16,7 @@ from compare import (
     stress,
     blocks,
 )
-from reserve import inner, gain, test, locate
+from reserve import inner, gain, test, locate, CHEOPS_SPEED
 from calibrate import forecast, sims, implants, clock
 from gravity import three
 
@@ -105,7 +105,24 @@ def main(full):
     assert 5963.66 - 0.04 < u[0] < 5965.59 + 0.04
     for rate in [None, 0]:
         late = fit(rv, sky, rate, late=(5965.10, 0.2273, 0.04, 0.017))
-        print("CHEOPS forecast", late[1][3], centers(late[1], 5210, 5292))
+        regenerated = centers(late[1], 5210, 5292)
+        print("Analytic refit for CHEOPS", late[1][3], regenerated)
+        print(
+            "Original CHEOPS speed forecasts (03,05,04)", CHEOPS_SPEED[int(rate == 0)]
+        )
+        assert abs(late[1][3] - (10.586 if rate is None else 0)) < 0.005
+        np.testing.assert_allclose(
+            abs(regenerated[[1, 3, 4], 2]),
+            CHEOPS_SPEED[int(rate == 0)],
+            atol=0.00025,
+            rtol=0,
+        )
+        # Independent finite-difference check of the analytic transverse speed.
+        from motion import state
+
+        t = regenerated[:, 0]
+        v = (state(t + 0.0001, late[1])[0] - state(t - 0.0001, late[1])[0]) / 0.0002
+        np.testing.assert_allclose(v, regenerated[:, 2], atol=2e-8, rtol=0)
     ev, _ = events(d, p)
     print("C2 ordinary eclipses", timings(d["ch2DEFAULT"])[:, 1:4])
     print("Inferred events and speeds", np.c_[ev, abs(ev[:, 1]) * KMS].round(5))
@@ -137,7 +154,7 @@ def main(full):
     for rate in [None, 0.0]:
         c, q, er = fit(rv, sky, rate, k2=False, events=ev)
         print("joint", round(c, 3), q.round(6), er.round(6))
-        assert abs(c - (33.33 if rate is None else 294.07)) < 1.5
+        assert abs(c - (33.33 if rate is None else 294.05)) < 1.5
         if rate is None:
             par = scans(sky, q, 0.08)[1]
             print("Parallax and axis", par[4], np.linalg.norm(par[5:]))
