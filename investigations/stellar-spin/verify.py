@@ -10,7 +10,7 @@ from astropy.time import Time
 from archive import load
 from calibrate import FLOOR, calibration, curvature, random_patterns
 from clockfit import BROAD, MIN, SHARP, M, P, align, basis, correction
-from timing import IDS, audit, companion, evaluate, interval_period
+from timing import IDS, audit, companion, evaluate, histories, interval_period
 
 
 def measurements(out, write):
@@ -71,7 +71,10 @@ def measurements(out, write):
     assert max(abs(comparisons[:, 0])) < 0.31
     np.testing.assert_allclose(comparisons[2, :2], [0.1804, -1.0968], atol=0.00015)
     assert max(regions[12]) < 2.1 and min(regions[12]) > -3.1
-    assert (curvature(t) - test[0]) / np.hypot(stress, 0.32) > 5
+    laws, fourth = histories(t)
+    np.testing.assert_allclose(laws, [15.53, 6.59, 7.86], atol=.005)
+    assert abs(fourth - 5.33) < .005
+    assert abs((correction(t)[1] - correction(t)[0])*MIN - lag[1,0] - 61.49) < .005
     assert abs(test[0] - test[1]) < 2 * np.hypot(stress, err[1])
     assert abs(interval_period(t, lag[-1, 0]) - 1.53875837) < 2.0e-8
 
@@ -161,7 +164,7 @@ if __name__ == "__main__":
     with np.load("series.npz", allow_pickle=False) as evidence:
         pixels(evidence)
         gaia(evidence, result)
-        rows = companion(evidence["sky"], result[1], result[2], result[4][0], result[7], args.audit)
+        rows = companion(evidence["sky"], result[1], result[2], result[4][0])
         np.testing.assert_allclose(
             rows[:3, [1, 4, 5]],
             [
@@ -177,6 +180,7 @@ if __name__ == "__main__":
         law = curvature([t[0], t[1], 4360])
         r = (4360 - t[0]) / (t[1] - t[0])
         e = np.linalg.norm([r - 1, r, 1]) * FLOOR[0]
+        # Reproduce the historical injection gate, not a forecast uncertainty.
         passing = (trials[:, :, 1:] > 3 * e) & (
             abs(trials[:, :, 1:] - law) < 2 * np.hypot(e, 0.32)
         )

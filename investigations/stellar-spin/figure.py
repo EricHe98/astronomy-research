@@ -8,7 +8,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 from archive import load
 from clockfit import MIN, basis
-from timing import curvature, evaluate
+from timing import curvature, evaluate, histories
 
 INK = "#173044"
 TEAL = "#097e77"
@@ -194,46 +194,25 @@ def detail(ax, f, linear, center, law):
 
 def clocks(ax, out):
     _, t, _, _, d, _, err, stress, _, _ = out
-    title(ax, "D    How early did the pattern arrive?")
-    law = curvature(t)
-    ax.set_xlim(-6, 11)
-    ax.set_ylim(-0.72, 2.53)
-    ax.axvline(0, color=TEAL, lw=1.8)
-    ax.axvspan(law - 0.32, law + 0.32, color=GOLD, alpha=0.17, lw=0)
-    ax.axvline(law, c=GOLD, ls="--", lw=1.8)
-    for i, y in enumerate([1.33, 0.18]):
-        e = [stress, err[1]][i]
-        ax.errorbar(d[i], y, xerr=e, c=INK, fmt="o", capsize=5, ms=6, lw=1.9, zorder=3)
-        ax.text(
-            -5.5,
-            y + 0.28,
-            ["Small dips    ", "Broad wave   "][i]
-            + f"{d[i]:+.2f} ± {e:.2f}".replace("-", "−"),
-            va="bottom",
-            fontsize=9.7,
-            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1},
-        )
-    ax.text(
-        0,
-        2.23,
-        "Steady",
-        ha="center",
-        color=TEAL,
-        weight="bold",
-        bbox={"facecolor": "white", "edgecolor": "none", "pad": 2},
-    )
-    ax.text(
-        law,
-        2.23,
-        f"{law:+.2f} min",
-        ha="center",
-        color=GOLD,
-        weight="bold",
-        bbox={"facecolor": "white", "edgecolor": "none", "pad": 2},
-    )
-    ax.set_xlabel("Minutes early relative to the steady clock")
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
+    title(ax, "D    Arrival times against a steady clock")
+    laws, sensitivity = histories(t)
+    # Positive O−C means late, the opposite of the advances in timings.csv.
+    # Do not draw a continuous extrapolation across unobserved seasons.
+    ax.axhline(0, color=TEAL, lw=1.3, ls="--")
+    ax.plot([0, 1], [0, 0], 'o', ms=6, color=INK)
+    ax.text(.50, 2.1, "Clock anchors", ha='center', color=GREY, fontsize=9)
+    ax.errorbar([2], [-d[0]], yerr=stress, color=INK, fmt='o', ms=5, capsize=4)
+    ax.text(2, 2.15, "−0.22 ± 1.27", ha='center', color=INK, fontsize=9)
+    for model, val, se, color, x in zip(
+        ('2011', '2016', '2022'), laws, (None, sensitivity, None),
+        (BLUE, '#89579e', GOLD), (2., 1.91, 2.09), strict=True
+    ):
+        ax.errorbar(x, -val, yerr=se, fmt='D', ms=5, color=color, capsize=4)
+        ax.text(1.73 if model != '2022' else 2.21, -val, model, color=color,
+                ha='left' if model == '2022' else 'right', va='center', fontsize=9)
+    ax.set(xticks=[0,1,2], xticklabels=['2018','2025','2026'],
+           ylabel='Observed − calculated (min)', xlim=(-.32,2.78), ylim=(-18,5))
+    ax.text(-.17, -15.6, "Earlier arrivals ↓", color=GREY, fontsize=9)
 
 
 if __name__ == "__main__":
@@ -247,7 +226,7 @@ if __name__ == "__main__":
     fig.text(
         0.07,
         0.945,
-        "HD 37776    /    No sign of the predicted eight-minute advance",
+        "HD 37776    /    The same sequence of dips after 1,871 turns",
         fontsize=17.5,
         weight="bold",
     )
@@ -271,7 +250,7 @@ if __name__ == "__main__":
     fig.text(
         0.071,
         0.036,
-        "Both forecasts use TESS sectors 6 and 98. Sector 110 tests them. D includes profile differences. The orange band covers coefficient uncertainty only.",
+        "D shows three historical models anchored to the first two visits. The purple bar varies only the uncertain fourth term. Dates are unevenly spaced.",
         fontsize=9.4,
         color=GREY,
     )

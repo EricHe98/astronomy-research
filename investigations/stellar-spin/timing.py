@@ -45,6 +45,18 @@ def historic(t, quartic=False):
     )
 
 
+def histories(t):
+    """Phase advances in minutes after removing the secant through 6 and 98.
+
+    The 2011 Eq. 3 uses the printed JD, not the inconsistent year in §4.2.
+    Only the 2016 quartic has an illustrated sensitivity, to P's third derivative.
+    """
+    early = curvature(t, p=1.538756, m=-7032.031, d=11.3e-9, e=-4.4e-12)
+    # The contrast annihilates constant and linear terms in each ephemeris.
+    c, q = [weights(t) @ (historic(t, h) - (t-M)/P) * MIN for h in (False, True)]
+    return np.array([early, q, curvature(t)]), 3*abs(q-c)
+
+
 def variation(z):
     return np.stack([np.zeros(4), shifts(z[0], z[1]), shifts(z[0], z[2])])
 
@@ -131,10 +143,7 @@ def audit(data, out):
         "effective seconds/year, sharp, registered error, stress, forecast",
         effective(t, np.array([test[0], -err[0], -stress, law])),
     )
-    print(
-        "forecast departure, nominal/stress",
-        (law - test[0]) / np.hypot([err[0], stress], 0.32),
-    )
+    print("2011, 2016, 2022 advances and quartic sensitivity", histories(t))
     for h in [False, True]:
         pred = (historic(t, h) - (t - M) / P) * MIN
         print(
@@ -244,7 +253,7 @@ def projected_limit(b, inv, g):
     return directional.max() / np.cos(np.pi / 128)
 
 
-def companion(scans, t, w, observed, stress, sweep=False):
+def companion(scans, t, w, observed):
     """Retrospective necessary sky motion for a dark circular light-time rival."""
     from astropy.time import Time
     from scipy.optimize import brentq
@@ -287,7 +296,7 @@ def companion(scans, t, w, observed, stress, sweep=False):
         "circular period yr, required AU, minimum mass, K km/s, allowed AU, largest omitting a half-year"
     )
     rows = []
-    for per in (5, 10, 15, 20, 30, 50):
+    for per in (5, 10, 15):
         om = 2 * np.pi / per
         h = w @ np.exp(1j * om * (t - t[0]) / 365.25)
         required = need / abs(h)
@@ -312,30 +321,11 @@ def companion(scans, t, w, observed, stress, sweep=False):
         ]
         print(np.round(result, 4))
         rows.append(result)
-    if sweep:
-        periods = np.arange(50, 1501) / 50
-        gap = curvature(t) - observed
-        for floor in (.25, .35, .50):
-            limits = []
-            for per in periods:
-                om = 2 * np.pi / per
-                h = w @ np.exp(1j * om * (t - t[0]) / 365.25)
-                g = np.array([-h.imag, h.real]) / abs(h)
-                allowed = max(
-                    bound(halves != j, om, g, floor, True)
-                    for j in [-1, *np.unique(halves)]
-                )
-                limits.append(allowed * abs(h) * 499.004784 / 60)
-            limits = np.asarray(limits)
-            print("Gaia floor mas", floor, "5 yr allowed minutes", limits[200])
-            reduced = gap - 2 * np.hypot(stress, .32)
-            for target in (gap, reduced):
-                k = np.flatnonzero(limits < target)
-                spans = np.split(k, np.where(np.diff(k) > 1)[0] + 1)
-                print("Delay min", target, "incompatible grid runs in years",
-                      [(float(periods[a[0]]), float(periods[a[-1]])) for a in spans if len(a)])
-            if floor == .25:
-                assert (limits[(periods >= 1.04) & (periods <= 9.72)] < gap).all()
-                assert (limits[(periods >= 2.44) & (periods <= 6.64)] < reduced).all()
-            assert abs(limits[200] - {.25: 3.901, .35: 5.289, .50: 7.772}[floor]) < .005
+        if per == 5:
+            for floor, expected in [(.25, 3.901), (.35, 5.289), (.50, 7.772)]:
+                allowed = max(bound(halves != j, om, g, floor, True)
+                              for j in [-1, *np.unique(halves)])
+                delay = allowed * abs(h) * 499.004784 / 60
+                print("Five-year example, noise floor and allowed minutes", floor, delay)
+                assert abs(delay - expected) < .005
     return np.array(rows)
