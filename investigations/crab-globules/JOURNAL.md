@@ -1,5 +1,7 @@
 # The Crab Nebula’s moving dust · design before imaging
 
+In our recorded commit sequence d9c1749 specifies the question and 64f83b0 fixes the first comparisons. The 1994–2003 prediction at 30e3989 follows the 2024 result. Git dates these decisions relative to each other and cannot certify when public images were first seen.
+
 ## Three physical questions · 28 December 2026
 
 * **Did a dead star speed up the cold knots in its explosion debris?** [Grenman, Gahm & Elfgren](https://arxiv.org/abs/1610.08449) measured 92 dark globules with ~45 mas/yr errors and found outward motion. [Martin et al.](https://arxiv.org/abs/2502.19632) trace the glowing gas to a later apparent date than the observed supernova in 1054. At 100″ the two rates differ by ~0.12″ in 21 years, versus a plausible 0.03–0.08″ registration and shape error on bright-background, well-defined knots. MAST lists ACS F550M in 2003 and eight 2013–15 visits, plus [Blair et al.](https://arxiv.org/abs/2512.11103) WFC3 F547M/F763M in 2024. Check the pulsar, CrN 1 and 12 and Gaia stars. WFPC2 gives independent early images.
