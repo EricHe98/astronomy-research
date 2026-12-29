@@ -45,7 +45,8 @@
   ],
   "sha256": "4e0f19582e06352673e73eb30fe6136320ab92c1a39e0d98bb415bc66b0b9799",
   "group": "jun",
-  "role": "disk"
+  "role": "disk",
+  "status": "rejected guide acquisition, saturated trail"
  },
  {
   "id": "oec203040",
@@ -1166,5 +1167,317 @@
   "sha256": "e0bcba644f2e0ea2270f3b9aab3da3c4e05e54e9037207a5d53194ab8d5aec36",
   "group": "barmar16",
   "role": "star"
+ },
+ {
+  "id": "oen103040",
+  "year": 2023,
+  "corner": "LL",
+  "kind": "ref",
+  "proposal": 16785,
+  "target": "PSF-REF-HD85512",
+  "seconds": 56.0,
+  "mjd": 60013.5525339,
+  "pa": -15.943,
+  "origin": [
+   600,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "000cff3f8c62dd719641fca63a58e77516aa0cc113720e6d3b27411362742eb4",
+  "group": "corner",
+  "role": "star",
+  "status": "retrospective"
+ },
+ {
+  "id": "oen102020",
+  "year": 2023,
+  "corner": "LL",
+  "kind": "roll1",
+  "proposal": 16785,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60013.48763797,
+  "pa": -37.1227,
+  "origin": [
+   600,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "c495d3dcda1dfe6a86393c41a90074a1a27f0d3f1c7ba3e52862d82acbe50394",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "oen104020",
+  "year": 2023,
+  "corner": "LL",
+  "kind": "roll2",
+  "proposal": 16785,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60013.61975612,
+  "pa": -22.1227,
+  "origin": [
+   600,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "9fe36fd518a5dda0c0ef1ffe90eb25d3f0a747a66cd2dc227ec94009af0b1cb2",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "oen103030",
+  "year": 2023,
+  "corner": "LR",
+  "kind": "ref",
+  "proposal": 16785,
+  "target": "PSF-REF-HD85512",
+  "seconds": 56.0,
+  "mjd": 60013.55028871,
+  "pa": -15.9436,
+  "origin": [
+   650,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "faac447bf4ed21cd2a2b33df5431e008820c7d3000772954725899d316ea5913",
+  "group": "corner",
+  "role": "star",
+  "status": "retrospective"
+ },
+ {
+  "id": "oen102030",
+  "year": 2023,
+  "corner": "LR",
+  "kind": "roll1",
+  "proposal": 16785,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60013.49100612,
+  "pa": -37.1231,
+  "origin": [
+   650,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "78fcb58ffd9324e913f2ef1c7c0187c5072292b1c8219ab71111348a19c6b5a7",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "oen104030",
+  "year": 2023,
+  "corner": "LR",
+  "kind": "roll2",
+  "proposal": 16785,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60013.62312427,
+  "pa": -22.1232,
+  "origin": [
+   650,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "fab990afa456e043d5035da3816123182a5cc27bc5498d9f8d02ac96c13f6e56",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "of1103040",
+  "year": 2024,
+  "corner": "LL",
+  "kind": "ref",
+  "proposal": 16991,
+  "target": "PSF-REF-HD85512",
+  "seconds": 56.0,
+  "mjd": 60381.65995288,
+  "pa": -12.3155,
+  "origin": [
+   600,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "af2d3ae887b7abc79100992761de32570da4545b2883ce21adb3295b85ae9512",
+  "group": "corner",
+  "role": "star",
+  "status": "retrospective"
+ },
+ {
+  "id": "of1101020",
+  "year": 2024,
+  "corner": "LL",
+  "kind": "roll1",
+  "proposal": 16991,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60381.52855251,
+  "pa": -47.4435,
+  "origin": [
+   600,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "490854d23590db565140a3967e77700957ee8b52b9d80ad47db388ae996b014c",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "of1104020",
+  "year": 2024,
+  "corner": "LL",
+  "kind": "roll2",
+  "proposal": 16991,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60381.72620288,
+  "pa": -17.4434,
+  "origin": [
+   600,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "c3d4caad0031d4ed58234288965cfb6020021fe79921afae7888bd945a839311",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "of1103030",
+  "year": 2024,
+  "corner": "LR",
+  "kind": "ref",
+  "proposal": 16991,
+  "target": "PSF-REF-HD85512",
+  "seconds": 56.0,
+  "mjd": 60381.65770769,
+  "pa": -12.3161,
+  "origin": [
+   650,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "738169051d561fffa90aff026213cac744641f61a2a41da47f131daa3a352751",
+  "group": "corner",
+  "role": "star",
+  "status": "retrospective"
+ },
+ {
+  "id": "of1101030",
+  "year": 2024,
+  "corner": "LR",
+  "kind": "roll1",
+  "proposal": 16991,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60381.53192065,
+  "pa": -47.4438,
+  "origin": [
+   650,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "242e0af0f7f4aae132e69d72685a32efccc4672b6e20554c79c37f5b84c35e47",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "of1104030",
+  "year": 2024,
+  "corner": "LR",
+  "kind": "roll2",
+  "proposal": 16991,
+  "target": "V-TW-HYA",
+  "seconds": 220.0,
+  "mjd": 60381.72957102,
+  "pa": -17.4439,
+  "origin": [
+   650,
+   50
+  ],
+  "stop": "BAR10",
+  "sha256": "0e6e090029fc9077d86a2a13ac4308a40f37be0dc8ea216b17d1f91deb925594",
+  "group": "corner",
+  "role": "disk",
+  "status": "retrospective"
+ },
+ {
+  "id": "oec204010",
+  "mjd": 59372.4448216088,
+  "seconds": 550.0,
+  "group": "metadata",
+  "role": "disk",
+  "status": "same failed acquisition as oec204020"
+ },
+ {
+  "id": "oen101010",
+  "mjd": 60013.4085872338,
+  "seconds": 1.536449,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "oen101020",
+  "mjd": 60013.421573148145,
+  "seconds": 1.536449,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "oen101030",
+  "mjd": 60013.42494128472,
+  "seconds": 1.50445,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "oen101040",
+  "mjd": 60013.42844834491,
+  "seconds": 3.072899,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "of1102010",
+  "mjd": 60381.581434375,
+  "seconds": 1.53645,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "of1102020",
+  "mjd": 60381.594420636575,
+  "seconds": 1.536449,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "of1102030",
+  "mjd": 60381.59778842593,
+  "seconds": 1.536449,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
+ },
+ {
+  "id": "of1102040",
+  "mjd": 60381.601295486114,
+  "seconds": 3.072899,
+  "group": "metadata",
+  "role": "disk",
+  "status": "excluded short integration"
  }
 ]

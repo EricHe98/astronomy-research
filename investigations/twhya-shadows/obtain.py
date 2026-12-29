@@ -116,6 +116,83 @@ def extract(root):
     return info, cut.astype("f4")
 
 
+def corner_rows():
+    for year, base, visits in [(2023, "oen1", "24"), (2024, "of11", "14")]:
+        for corner, m, n in [("LL", "020", "040"), ("LR", "030", "030")]:
+            yield base + "03" + n, year, corner, "ref"
+            for j, v in enumerate(visits):
+                yield base + "0" + v + m, year, corner, "roll" + str(j + 1)
+
+
+# Metadata-only exclusions in ESA Hubble TAP. Do not count these as downloaded stamps.
+REJECTED = [
+    ("oec204010", 59372.4448216088, 550.0),
+    ("oen101010", 60013.4085872338, 1.536449),
+    ("oen101020", 60013.421573148145, 1.536449),
+    ("oen101030", 60013.42494128472, 1.50445),
+    ("oen101040", 60013.42844834491, 3.072899),
+    ("of1102010", 60381.581434375, 1.53645),
+    ("of1102020", 60381.594420636575, 1.536449),
+    ("of1102030", 60381.59778842593, 1.536449),
+    ("of1102040", 60381.601295486114, 3.072899),
+]
+
+
+def extra(ledger, data):
+    import numpy as np
+
+    for root, year, corner, kind in corner_rows():
+        p = C / (root + "_crj.fits")
+        with fits.open(p) as f:
+            h, s = f[0].header, f[1].header
+            assert (
+                h["ROOTNAME"].lower() == root
+                and s["BUNIT"] == "COUNTS"
+                and h["PROPAPER"] == "BAR10"
+            )
+            assert h["PROPOSID"] == (16785 if year == 2023 else 16991)
+            x = 600 if corner == "LL" else 650
+            assert np.sign(h["POSTARG1"]) == (-1 if corner == "LL" else 1)
+            assert f[1].data.shape == (100, 1024)
+            a = np.where(f[3].data == 0, f[1].data.astype(float) / s["EXPTIME"], np.nan)
+            data[root] = a[:, x - 75 : x + 76].astype("f4")
+            ledger.append(
+                dict(
+                    id=root,
+                    year=year,
+                    corner=corner,
+                    kind=kind,
+                    proposal=h["PROPOSID"],
+                    target=h["TARGNAME"],
+                    seconds=s["EXPTIME"],
+                    mjd=s["EXPSTART"],
+                    pa=s["ORIENTAT"],
+                    origin=[x, 50],
+                    stop=h["PROPAPER"],
+                    sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+                    group="corner",
+                    role="star" if kind == "ref" else "disk",
+                    status="retrospective",
+                )
+            )
+    for item in ledger:
+        if item["id"] == "oec204020":
+            item["status"] = "rejected guide acquisition, saturated trail"
+    for root, mjd, seconds in REJECTED:
+        ledger.append(
+            dict(
+                id=root,
+                mjd=mjd,
+                seconds=seconds,
+                group="metadata",
+                role="disk",
+                status="same failed acquisition as oec204020"
+                if root == "oec204010"
+                else "excluded short integration",
+            )
+        )
+
+
 def bundle(keys, check=False):
     import json
 
@@ -135,6 +212,7 @@ def bundle(keys, check=False):
                 )
                 ledger.append(info)
                 data[root] = cut
+    extra(ledger, data)
     if check:
         assert json.loads(Path("visits.json").read_text(encoding="utf8")) == ledger
         with np.load("stamps.npz") as prior:
@@ -156,7 +234,11 @@ if __name__ == "__main__":
         bundle(list(SETS), check=sys.argv[1] == "--check")
         sys.exit(0)
     C.mkdir(parents=True, exist_ok=True)
-    roots = [r for k in sys.argv[1:] for group in SETS[k] for r in group]
+    roots = [
+        r for k in sys.argv[1:] if k != "corners" for group in SETS[k] for r in group
+    ]
+    if "corners" in sys.argv[1:]:
+        roots.extend(root for root, *_ in corner_rows())
     assert roots
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(fetch, roots))

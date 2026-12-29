@@ -22,6 +22,8 @@ def load():
     rows = json.loads(Path("visits.json").read_text(encoding="utf8"))
     with np.load("stamps.npz") as f:
         images = {name: f[name].astype(float) for name in f}
+    assert len(rows) == 94 and len({row["id"] for row in rows}) == len(rows)
+    rows = [row for row in rows if row["group"] != "metadata"]
     assert {x["id"] for x in rows} == set(images)
     return rows, images
 

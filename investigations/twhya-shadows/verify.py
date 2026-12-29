@@ -31,11 +31,11 @@ def sources():
     for name, expected in [
         (
             "stamps.npz",
-            "d6bb1050a3ef810055c83f244666de78efc263b7834ef9debd50666aa402cbe4",
+            "0debdc7db273dd770dd52d8f033713174eb58ba9856ac123c747def1c6248eda",
         ),
         (
             "webb.npz",
-            "3e7e8dd829a8fd12e06d4577451cf2d283614ad17db80e888abebc61d2838e36",
+            "2b947302f7b8674a6ccb0f861b5203f5d7946e90255011414712e3ad0aa7cbaa",
         ),
     ]:
         h = hashlib.sha256()
@@ -45,7 +45,7 @@ def sources():
                 h.update(z[k].tobytes())
         assert h.hexdigest() == expected, name
     data = load()
-    assert len(data[0]) == len(data[1]) == 73
+    assert len(data[0]) == len(data[1]) == 85
     assert all(
         a["target"]
         == (
@@ -124,9 +124,47 @@ def discrimination(jobs, days):
     assert np.min(obs[:, 2]) > 1.35 and np.min(obs[:, 3]) > 0.21
 
 
+def radial(rows):
+    from stis import profile as ring, residual, SCALE
+
+    for rho, angle in [
+        (68, 107.5),
+        (80, 97.5),
+        (85, 22.5),
+        (88, 22.5),
+        (95, 57.5),
+        (110, 57.5),
+        (141, 27.5),
+    ]:
+        data = metric(combine(stacks(rows, rho)))
+        print("Optical N/E/SW, D, extrema", rho, data)
+        close(data[4], angle)
+    wide = combine(
+        np.array(
+            [
+                ring(
+                    residual(m["raw"], m["ref"], m["fit"], bar=m["bar"]),
+                    m["fit"],
+                    m["pa"],
+                    88,
+                    0.205 / SCALE,
+                )
+                for m in rows
+            ]
+        )
+    )
+    close(metric(wide)[[2, 4]], [1.412, 52.5], atol=0.002)
+
+
 def main():
     np.set_printoptions(precision=4, suppress=True, linewidth=124)
     jobs = sources()
+    from corners import check
+    from webb import middle
+
+    middle()
+    check(combine(stacks(jobs["mar16"], 88)))
+    radial(jobs["mar24"])
     for k in ["jun", "mar23", "mar24"]:
         rows = jobs[k]
         n, inj = calibration(rows, 88)
@@ -250,7 +288,9 @@ def main():
                     atol=0.001,
                 )
                 print("Removing first harmonic", agreement(higher(v), higher(w)))
-    print("PASS | TW Hya • 73 Hubble products, six epochs, two Webb bands, both radii")
+    print(
+        "PASS | TW Hya • 85 Hubble products, six epochs, three Webb bands, both radii"
+    )
 
 
 if __name__ == "__main__":

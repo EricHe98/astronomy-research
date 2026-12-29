@@ -133,7 +133,7 @@ def curves(ax, rows, earlier):
         lw=1.5,
         color=INK,
         ls="--",
-        label="Rotated 2021 light",
+        label="Single-rate model",
     )
     ax.set(
         xlim=(0, 360),
@@ -143,7 +143,7 @@ def curves(ax, rows, earlier):
         xlabel="Sky angle east of north (degrees)",
     )
     ax.set_title(
-        "E    Two expected shadows, one bright sector",
+        "E    Lin’s single-rate forecast misses the southwest",
         loc="left",
         weight="bold",
         size=13,
@@ -152,7 +152,7 @@ def curves(ax, rows, earlier):
     ax.text(
         0,
         1.034,
-        "2024 at 88 au   ·   Pink bands mark the two forecast dark sectors",
+        "2024 at 88 au   ·   Pink bands mark Lin’s projected dark sectors",
         transform=ax.transAxes,
         color=GRAY,
         size=10,
