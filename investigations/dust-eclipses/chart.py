@@ -17,7 +17,7 @@ VIOLET = "#77529c"
 LIGHT = "#edf4f6"
 
 
-def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt):
+def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt, crossings, med):
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -44,7 +44,7 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
     fig.text(
         0.036,
         0.904,
-        "The centre of light shifted east. A single fixed neighbour struggles to explain both the shift and the shape.",
+        "The light probably shifted east. A single fixed neighbour struggles to explain both the shift and the shape.",
         fontsize=12,
         color=GRAY,
     )
@@ -118,15 +118,35 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
         mew=1.6,
     )
     b.errorbar(ix, obs, yerr=err, fmt="o", ms=5, capsize=3, color=INK, label="Gaia")
+    # Use all control stars with both visits. Whiskers are the full observed range.
+    matched = np.searchsorted(v, visits(x[:, 0])[crossings]) + 1
+    paired = med[np.isfinite(med).all(axis=1)]
+    middle = np.median(paired, axis=0)
+    b.errorbar(
+        matched,
+        middle,
+        yerr=np.vstack([middle - paired.min(0), paired.max(0) - middle]),
+        fmt="s",
+        ms=4,
+        capsize=4,
+        color=VIOLET,
+        label="Field stars",
+    )
     b.set(
         xticks=ix,
         xlim=(0.4, 11.6),
-        ylim=(-18, 18),
+        ylim=(-18, 20),
         ylabel="Position relative to bright track (mas)",
         xlabel="Deep visit group in time order",
     )
     b.legend(
-        loc="upper left", ncol=3, frameon=False, fontsize=9, handletextpad=0.3, columnspacing=1.0
+        loc="upper left",
+        ncol=4,
+        frameon=False,
+        fontsize=8.5,
+        handlelength=1.4,
+        handletextpad=0.3,
+        columnspacing=0.8,
     )
     sub(c, "Hubble 2009  ·  one reference star, unequal exposure times")
     sub(d, "Same ungated image groups and pair models as C")

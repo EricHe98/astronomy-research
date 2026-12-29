@@ -12,7 +12,9 @@ from halo import (
     RCB,
     astrometry,
     detector_checks,
+    field_checks,
     forecasts,
+    matched_scans,
     photofit,
     skew_test,
     widths,
@@ -207,6 +209,38 @@ def run(a):
         )
         assert 60 < geo[0] < 63 and 105 < geo[1] < 109
         y, u, t = forecasts(x)
+        diag = matched_scans(db, x, a.details)
+        np.testing.assert_allclose(
+            diag,
+            [
+                6,
+                19,
+                32,
+                9.49844,
+                6.82227,
+                99.71762,
+                9.68886,
+                5.72888,
+                12.81794,
+                4.80523,
+                9.52858,
+                0.39832,
+            ],
+            atol=1e-5,
+            rtol=0,
+        )
+        controls, med = field_checks(db, x, *diag[1:3], details=a.details)
+        np.testing.assert_allclose(
+            controls,
+            [
+                [16, 16, 16, -0.085193, 0.111963],
+                [16, 16, 16, -0.082298, 0.101623],
+                [6, 7, 3, -0.082696, -0.040085],
+                [6, 7, 3, -0.070442, -0.026921],
+            ],
+            atol=1e-6,
+            rtol=0,
+        )
         test = detector_checks(db, x, y)
         np.testing.assert_allclose(test[:4, 0], [2605.34, 2366.67, 2075.92, 2583.71], atol=0.01)
         np.testing.assert_allclose(near, alt[0][0], atol=1e-6)
@@ -223,7 +257,22 @@ def run(a):
         if a.figure:
             from chart import plot
 
-            plot(a.figure, x, (y, u, t), j, vis, near, center, pc, sig, days, skew, alt)
+            plot(
+                a.figure,
+                x,
+                (y, u, t),
+                j,
+                vis,
+                near,
+                center,
+                pc,
+                sig,
+                days,
+                skew,
+                alt,
+                diag[1:3],
+                med,
+            )
         # Keep source IDs exact, round only the human-readable export.
         ledger = ledger.drop(columns=["train_dot", "blend_train_dot"])
         if a.table:

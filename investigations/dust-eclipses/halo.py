@@ -75,6 +75,142 @@ def sky_test(u, refmag, coef, floor=2.0, gates=True):
     return np.r_[h[-1], zero - fixed, zero - g, j[-2:] * 1e3, zero - e, e]
 
 
+def matched_scans(db, x, details=False):
+    """Retrospective same-setup contrast, independent of the choice of flux law."""
+    images = db["images"]
+    idx = images[:, 0].astype(int)
+    # Match class, row, gate and field. Retrospective pairing uses G alone.
+    setup = np.c_[images[:, 1:3], x[idx, 16:18]]
+    visit = visits(x[:, 0])
+    a, b = np.triu_indices(len(idx), k=1)
+    good = (visit[idx[a]] != visit[idx[b]]) & np.all(setup[a] == setup[b], axis=1)
+    i, j = idx[a[good]], idx[b[good]]
+    g = x[:, 11]
+    pair = np.argmin(abs(g[i] - g[j]))
+    lo, hi = i[pair], j[pair]
+    image_class = images[a[good][pair], 1]
+    H, sky, y = design(x)
+    ref = masks(x)[1]
+    sem = np.floor((x[:, 0] - 57936.875) / 182.625)
+
+    def residual(train, data=y):
+        h = H[:, :5] / x[:, 4, None]
+        beta, _, rank, _ = np.linalg.lstsq(h[train], data[train] / x[train, 4], rcond=None)
+        assert rank == 5
+        return data - H[:, :5] @ beta
+
+    r = residual(ref)
+    d = r[hi] - r[lo]
+    if details:
+        print("Eligible equal-setup pairs (indices, G difference, AL difference in mas)")
+        print(np.c_[i, j, g[j] - g[i], r[j] - r[i]])
+    diff = sky[hi] - sky[lo]
+    direction = np.degrees(np.arctan2(diff[1], diff[0]))
+    projection = d / np.linalg.norm(diff)  # only for a constant sky displacement
+    leave = [residual(ref & (sem != k)) for k in np.unique(sem[ref])]
+    delta = np.array([q[hi] - q[lo] for q in leave])
+    raw = residual(ref, x[:, 3])
+    print(
+        "Nearest pair, AL residuals (mas), difference, formal scale, plate JK, no colour",
+        lo,
+        hi,
+        r[lo],
+        r[hi],
+        d,
+        np.hypot(x[hi, 4], x[lo, 4]),
+        jack(delta),
+        raw[hi] - raw[lo],
+    )
+    print(
+        "Common vector component (mas), PA (deg), either-epoch geometric scale",
+        projection,
+        direction,
+        d / 2,
+    )
+    # Different field, no CCD-row cut. Avoid reusing even the transits of the closest pair.
+    other = idx[
+        (images[:, 1] == image_class)
+        & (x[idx, 17] != x[lo, 17])
+        & (x[idx, 16] == x[lo, 16])
+        & (abs(g[idx] - 12.85) < 0.05)
+    ]
+    early, late = (other[visit[other] == visit[k]] for k in (lo, hi))
+    alt = np.median(r[late]) - np.median(r[early])
+    sm = combine(db["sm"], floor=0)
+    m = np.array([lo, hi])
+    pos = np.argmin(abs(sm[:, 0, None] - x[m, 0]), axis=0)
+    np.testing.assert_allclose(sm[pos, 0], x[m, 0], rtol=0, atol=1e-8)
+    print("SM minus AF (mas) on selected pair", sm[pos, 3] - x[m, 3])
+    print("Other field counts and AL difference", len(early), len(late), alt)
+    scale = np.expm1(0.4 * np.log(10) * (12.85 - np.percentile(g, 10)))
+    east = np.array([photofit(x, use=sem != k)[0][1] * scale for k in np.unique(sem)])
+    print(
+        "One-vector east at G=12.85 (mas), semester deletions min/max/JK",
+        east.min(),
+        east.max(),
+        jack(east),
+    )
+    daily = [np.median(r[(abs(x[:, 0] - x[k, 0]) <= 1) & (x[:, 16] == x[k, 16])]) for k in (lo, hi)]
+    return [
+        len(i),
+        lo,
+        hi,
+        d,
+        projection,
+        direction,
+        alt,
+        east.min(),
+        east.max(),
+        jack(east),
+        daily[1] - daily[0],
+        jack(delta),
+    ]
+
+
+def field_checks(db, x, lo, hi, details=False):
+    """Same dates as the matched pair, all 16 pre-existing comparison stars."""
+    rows = []
+    times = x[[lo, hi], 0]
+    a = db["ref_ast"]
+    for k in range(len(db["ref_ids"])):
+        t, angle, pf, raw, err, y, gate, field = a[a[:, 0] == k, 1:].T
+        diff = abs(t[:, None] - times)
+        keep = diff.min(axis=1) > 1
+        unit = np.c_[np.cos(np.radians(angle)), np.sin(np.radians(angle))]
+        A = np.c_[unit, unit * ((t - 57936.875) / 365.25)[:, None], pf]
+        beta, _, rank, _ = np.linalg.lstsq(
+            (A / err[:, None])[keep], (np.c_[y, raw] / err[:, None])[keep], rcond=None
+        )
+        assert rank == 5
+        r = np.c_[y, raw] - A @ beta
+        held = ~keep & (gate == x[lo, 16])
+        exact = held & (field == x[lo, 17])
+        row = [k, keep.sum()]
+        for sel, width in [(held, 1), (exact, 0.002)]:
+            for column in diff.T:
+                u = r[sel & (column <= width)]
+                row.extend(np.median(u, axis=0) if u.size else [np.nan, np.nan])
+        rows.append(row)
+    a = np.array(rows)
+    if details:
+        print("Field star index, training count, visit residuals and exact field residuals", a)
+    result = []
+    for j in (2, 3, 6, 7):
+        r = a[:, [j, j + 2]]
+        both = np.isfinite(r).all(axis=1)
+        d = np.diff(r[both], axis=1).ravel()
+        result.append([*np.isfinite(r).sum(axis=0), both.sum(), d.min(), d.max()])
+        print(
+            "Controls per visit, paired, range along scan, paired differences",
+            np.isfinite(r).sum(axis=0),
+            both.sum(),
+            np.nanmin(r),
+            np.nanmax(r),
+            d,
+        )
+    return np.asarray(result), a[:, [2, 4]]
+
+
 def detector_checks(db, x, y):
     """Identical plate and errors. The nuisance rivals shift along scan, not on sky."""
     dm = masks(x)[0]

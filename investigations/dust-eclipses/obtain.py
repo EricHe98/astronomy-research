@@ -215,6 +215,23 @@ def source_values(folder, target):
     return s.loc[target, ["parallax", "parallax_error", "ruwe"]].to_numpy(float)
 
 
+def field_astrometry(ids):
+    """A compact control plate for the two equal-brightness R CrB visits."""
+    from crossings import combine, reduce, system
+
+    rows = []
+    for start in range(0, len(ids), 8):
+        batch = ids[start : start + 8]
+        ast = data(batch)
+        phot = data(batch, "EPOCH_PHOTOMETRY")
+        for k, sid in enumerate(batch, start):
+            c = combine(reduce(ast[ast.source_id == sid], phot), floor=0.5)
+            assert len(c) > 5
+            corrected = system(c, acc=False)[2]
+            rows.append(np.c_[np.full(len(c), k), c[:, :5], corrected, c[:, 16:18]])
+    return np.round(np.vstack(rows), 8)
+
+
 def rebuild(destination):
     """Export time-matched summaries, retaining rejected visits and flags."""
     import json
@@ -264,4 +281,5 @@ def rebuild(destination):
         band=passbands(folder),
         **shape_data(target, a, store[target], folder),
     )
+    store["ref_ast"] = field_astrometry(store["ref_ids"])
     np.savez_compressed(destination, index=json.dumps(groups, allow_nan=False), **store)
