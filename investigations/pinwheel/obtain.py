@@ -198,7 +198,22 @@ def pack():
         templates.append(pd.DataFrame(y).median().fillna(0).to_numpy())
     out["templates"] = np.array(templates).astype("f4")
     out["field_g"] = np.array(FIELD_G)
-    out["primary_rp"] = np.array([resample(r) for r in u[u.wr == 104].itertuples()]).astype("f4")
+    primary = u[u.wr == 104]
+    out["primary_rp"] = np.array([resample(r) for r in primary.itertuples()]).astype("f4")
+    # Fail a rebuild if any usable bright or dim negative-offset scan has
+    # invalid samples contributing to the additional RP 32..35 comparison.
+    for row in primary.itertuples():
+        angle = theta.get(row.transit_id, np.nan)
+        offset = 0.977 / 0.05893 * np.cos(np.deg2rad(angle - 74.7))
+        if not (offset < -5 and (row.g_mag < 12 or row.g_mag >= 13)) or m.line(row, "rp") is None:
+            continue
+        wave = m.v(row.rp_pseudo_wavelength)
+        used = (wave > 30.75) & (wave < 36.25)
+        assert wave[used].min() <= 32 and wave[used].max() >= 35
+        if pd.notna(row.rp_masked_samples):
+            assert not used[m.v(row.rp_masked_samples).astype(int)].any()
+        err = m.v(row.rp_flux_error)[used]
+        assert np.all((err > 0) & (m.v(row.rp_flux)[used]/err > 8))
     out["asas"] = keck.asas().to_numpy()
     for k in ("lris", "nirspec"):
         rows = keck.roster(k)

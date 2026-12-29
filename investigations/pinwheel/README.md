@@ -1,6 +1,6 @@
 # WR 104 · The Pinwheel’s 971 nm carbon feature loses contrast during deep fades
 
-Two massive stars make a spiral of dust. Gaia saw the carbon feature stand **11% above the nearby continuum in bright groups and 5% in the four faintest**. That change is **Probable**. A steady contribution from hot dust would make the line look less prominent as the stars dim even if the wind itself never changes.
+Two massive stars make a spiral of dust. Gaia saw the carbon feature stand **11% above the nearby continuum in bright groups and 5% in the four faintest**. That change is **Probable**. The light faded much more at 820 nm than around the line. Hot dust that stays visible while the stars dim could account for this difference without any change in the wind. The dust has to be hot enough to do so without radiating more energy than it receives.
 
 **The important limit is repeatability.** Using the early Gaia trend reduced the squared prediction error in later orbits by only 11%. Older Keck spectra paired with ground photometry did **not** establish a reliable brightness rule. They did show how much the spectrum can change. In August 2003, another carbon line changed roughly **13-fold in relative strength in 23 days**. A nearby star contributed some light, but its measured position makes it a poor explanation for that entire swing.
 
@@ -39,7 +39,11 @@ Under symmetric independent orbital-cycle contributions, **8/256** sign patterns
 
 Two faint groups 184 days apart match bright scans within 5°. At continuum ratios 0.525 and 0.576, a constant observed line predicts 18% and 22% contrast. A common smooth screen gives 9.64–12.40% and 12.71–15.13%. Field-spectrum subtraction leaves a decline of at least five percentage points in both [stress tests](JOURNAL.md).
 
-**Two alternatives without a wind change.** Let the line track G, while about 40% of bright 971 nm continuum stays visible, possibly extended 1,100–1,200 K dust. Predicted contrasts are **3.97% and 6.40%**, observed **4.08% and 7.34%**. Alternatively assign a third of the bright continuum to the carbon star and the rest to its hot companion. Fitting transmissions 0.22/0.33 for the WC9 star and 0.68/0.70 for the OB star reproduces both pairs by construction. This illustrates the ambiguity.
+**Two alternatives without a wind change.** Let the line track G, while about 40% of bright 971 nm continuum stays visible, possibly extended 1,100–1,200 K dust. Predicted contrasts are **3.97% and 6.40%**, observed **4.08% and 7.34%**. Alternatively assign a third of the bright continuum to the carbon star and the rest to its hot companion. Fitting transmissions 0.22/0.33 for the WC9 star and 0.68/0.70 for the OB star reproduces both pairs by construction. Both explanations use the observed 971 nm continuum.
+
+**A check at a different colour.** In those same scans only **29% and 33%** of the bright light remains at 802–836 nm, against 53% and 58% around 971 nm. With a constant 1,200 K blackbody contribution the prediction at shorter wavelengths is 27% and 34%. Two stars of identical colour fading by different but wavelength-independent amounts would instead retain 53% and 58%. Wavelength-dependent obscuration can still work. These are retrospective comparisons in the same crowded spectra.
+
+**Can the dust supply that much light?** [Lau et al. (2020), Tables 3–4](https://arxiv.org/abs/2006.08695) put about 41% of the stellar luminosity in the warmer dust component. At their nominal 970 K a simple blackbody providing 40% of the bright continuum at 971 nm would need **more than twice the entire stellar luminosity**. At 1,200 K it needs 27–28%. Real grains can emit more efficiently at short wavelengths. This [energy check](JOURNAL.md#dust-power-and-colour) limits one simple explanation, without identifying the grains or measuring their temperature.
 
 **Keck and ASAS.** We extracted 70 LRIS red and 102 NIRSPEC exposures from the [Keck Observatory Archive](https://koa.ipac.caltech.edu/). We summed around each stellar trace after local sky subtraction and integrated the continuum-normalized carbon excess, positive for emission. We used a 5577 Å sky anchor for LRIS and the separation from He I 10830 for NIRSPEC. Absolute equivalent widths are approximate. Within-night ranges measure repeatability. Alternative apertures and sidebands probe extraction errors.
 
@@ -49,7 +53,7 @@ Match nightly medians to grade-A ASAS-3 V photometry within three days. Combine 
 
 ## What could overturn this
 
-Resolved spectrophotometry through a deep fade could separate the outer star, the inner pair and extended dust. Measure absolute 5696 and 9711 Å line fluxes together with the continuum. Only a change left over after independently constraining the extinction to each star and the extended emission would support changing wind excitation.
+Resolved spectrophotometry through a deep fade could separate the outer star, the inner pair and extended dust. Measure absolute 5696 and 9711 Å line fluxes together with the 820 nm continuum and the 1–3 µm dust spectrum. A constant red component should independently supply roughly 40% of the bright continuum near 971 nm. Only a change left over after independently constraining the extinction to each star and the extended emission would support changing wind excitation.
 
 [Replay and data dictionary](REPRODUCE.md) · [Design, control failures and prior work](JOURNAL.md)
 

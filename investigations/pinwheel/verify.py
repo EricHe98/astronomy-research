@@ -56,6 +56,21 @@ def verify(path="observations.npz", details=False, table=None, figure=None):
     assert ((target.flag.astype(int) & (1<<13)) != 0).all()
     np.testing.assert_allclose(pairs.dust, [.03967,.06400], atol=.00001)
     np.testing.assert_allclose(pairs.binary, pairs.faint)
+    # New wavelengths from these same transits, not independent observations.
+    np.testing.assert_allclose(pairs.blue, [.28693, .33074], atol=1e-5)
+    np.testing.assert_allclose(pairs.corrected_min, [.19244, .30292], atol=1e-5)
+    np.testing.assert_allclose(pairs.extinction_power, [4.761, 4.627], atol=.001)
+    budget = c.dust_budget(pairs)
+    for temp, beta, power, blue in [
+        (970, 0, [2.158, 2.239], [.251, .323]),
+        (1200, 0, [.271, .281], [.274, .345]),
+        (970, 2, [.174, .180], [.264, .335]),
+    ]:
+        model = budget[(budget["T"] == temp) & (budget.beta == beta)]
+        np.testing.assert_allclose(model.Ldust_Lstar, power, atol=.001)
+        np.testing.assert_allclose(model.predicted, blue, atol=.001)
+    if details:
+        print("Retrospective colour and luminosity budget", budget.round(4).to_string(index=False))
     assert (pairs.min_delta > 0.05).all()
     assert (pairs.faint < pairs.screen_lo).all()
     assert (pairs.bright < pairs.fixed).all()

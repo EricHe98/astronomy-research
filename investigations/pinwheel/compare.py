@@ -146,6 +146,70 @@ WL = np.array([915.636729, 922.362162, 929.148704, 935.994505, 942.900277,
                1022.598793, 1030.165653])
 
 
+# RP grid 32..35, same GaiaXPy dispersion as WL. No overlap with the 971 nm index.
+BLUE = np.array([801.592998, 812.671525, 824.017241, 835.631022])
+
+
+def blue_fade(z, bright, dim):
+    """Compare the same scans at shorter wavelengths. No single-band flux calibration."""
+    sample = np.arange(32, 36)
+    grid = np.arange(0, 61, 0.25)
+    ratios = []
+    for sub in (bright, dim):
+        raw = z["primary_rp"][sub["rp_row"].to_numpy()][:, 4*sample].astype(float)
+        values = [raw]
+        for template, g in zip(z["templates"], z["field_g"]):
+            shifted = np.array([np.interp(sample-h, grid, template) for h in sub.offset])
+            values.append(raw - 10**(0.4*(g-14.34))*shifted)
+        assert np.all(np.isfinite(values)) and np.min(values) > 0
+        # Keep all bright dates separate for the choice-of-reference check.
+        ratios.append(np.stack([pd.DataFrame(v).groupby(sub.date.to_numpy()).median()
+                                for v in values]))
+    b, f = ratios
+    fade = np.median(f[:, 0, :] / np.median(b, axis=1), axis=1)
+    nightly = np.median(f[0] / b[0], axis=1)
+    return dict(blue=fade[0], corrected_min=fade.min(), corrected_max=fade.max(),
+                bright_min=nightly.min(), bright_max=nightly.max())
+
+
+def dust_budget(pairs):
+    """Can a constant thermal contribution pass both a colour and a power check?"""
+    from scipy.special import gamma, zeta
+
+    # Lau et al. (2020), Tables 3 and 4. Only the warm component is available.
+    hot = 0.4901 * 5.46 / (1 + 5.46)
+
+    def x(t, w):
+        return 14387768.8 / (w*t)
+
+    rows = []
+    for r in pairs.itertuples():
+        tstar = 40000
+        tg = (r.ratio-r.floor)/(1-r.floor)
+        # One common foreground transmission to both components cancels.
+        # f_nu,dust proportional to nu^beta B_nu(T), star to B_nu(Tstar).
+        for td in (970, 1050, 1100, 1200, 2200):
+            for beta in (0, 1, 2):
+                x0 = x(td, WL[8])
+                scale = r.floor/(1-r.floor) * np.expm1(x0)/np.expm1(x(tstar, WL[8]))
+                dust_star = scale*(WL[8]/BLUE)**beta * np.expm1(x(tstar, BLUE))/np.expm1(x(td, BLUE))
+                fade = np.median((tg+dust_star) / (1+dust_star))
+                # Integrate nu^beta B_nu over frequency at fixed 971 nm amplitude.
+                luminosity = scale*(td/tstar)**4 * gamma(4+beta)*zeta(4+beta)/(gamma(4)*zeta(4)*x0**beta)
+                rows.append((r.day, td, beta, fade, luminosity, luminosity/hot))
+    return pd.DataFrame(rows, columns="day T beta predicted Ldust_Lstar required_over_warm".split())
+
+
+def chromatic_screen(wc, ob, observed):
+    """Optical-depth exponent required by the two-star model, using one extra colour."""
+    from scipy.optimize import brentq
+
+    def transmission(power):
+        scale = (WL[8]/BLUE)**power
+        return np.median((wc**scale + 2*ob**scale)/3)
+    return brentq(lambda p: transmission(p) - observed, 0, 10)
+
+
 def angle_test(q):
     """Retrospective scan adjustment. Forecast uses only early coefficients."""
     w = q.dropna(subset=["rp", "offset", "g"])
@@ -167,6 +231,7 @@ def matched(z, d, ref):
     # A clean side of the dispersed overlap. Only within 5 degrees of
     # a faint scan and away from the neighbour's flux peak.
     x = d[d.wr == 104].reset_index().rename(columns={"index": "i"})
+    x["rp_row"] = np.arange(len(x))
     v = x.dropna(subset=["rp", "theta", "g"]).copy()
     v["date"] = (v.t.diff() > 1).cumsum()
     rows = []
@@ -210,6 +275,7 @@ def matched(z, d, ref):
         # Alternative inversion, assuming WC provides 1/3 of the bright continuum.
         twc = low[0, 0] * scale[0] / base[0, 0]
         tob = (3 * scale[0] - twc) / 2
+        colour = blue_fade(z, bright, dim)
         screens = []
         for power in [0, 1, 2, 3, 4, 5, 6]:
             trial = spectra[bright.i] * scale[0] ** ((971.0 / wl) ** power)
@@ -224,6 +290,7 @@ def matched(z, d, ref):
                 bright=base[0, 0],
                 ratio=scale[0],
                 fixed=base[0, 0] / scale[0],
+                **colour, extinction_power=chromatic_screen(twc, tob, colour['blue']),
                 floor=floor, dust=base[0, 0] * tg / scale[0],
                 twc=twc, tob=tob, binary=base[0, 0]*3*twc/(twc+2*tob),
                 screen_lo=min(screens),

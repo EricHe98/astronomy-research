@@ -19,7 +19,7 @@ Set OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS to 1 to avoid thre
 python3 obtain.py --check
 ```
 
-This separate online path downloads to the ignored repository-level data/cache/pinwheel directory, fits traces, extracts the spectra, builds the time matches and checks all 18 arrays against the reference. Numeric arrays allow floating-point roundoff. Keys and shapes must match. Only `--write` replaces observations.npz. Run in an empty cache to test fresh archive delivery. The original archive check used the downloaded cache. Changes to archive products or availability can affect the rebuild.
+This separate online path downloads to the ignored repository-level data/cache/pinwheel directory, fits traces, extracts the spectra, builds the time matches and checks all 19 arrays against the reference. Numeric arrays allow floating-point roundoff. Keys and shapes must match. Only `--write` replaces observations.npz. Run in an empty cache to test fresh archive delivery. The original archive check used the downloaded cache. Changes to archive products or availability can affect the rebuild.
 
 - [Gaia DataLink](https://gea.esac.esa.int/archive/) with Gaia DR4, CSV, DATAMODEL_GAIA and VALID_DATA=false. Keep the full transit list so rejected samples can be counted. The IDs and field G values are explicit in [obtain.py](obtain.py). Use EPOCH_PHOTOMETRY and EPOCH_SPECTRUM_XP for the named stars, XP for the eight field references and EPOCH_ASTROMETRY for the target scan angles. Join on source and transit, preserving integer IDs. See the selection and public dispersion calibration in [the journal](JOURNAL.md).
 - [Keck archive](https://koa.ipac.caltech.edu/UserGuide/PyKOA/TAPClients.html) via TAP and the public file handles. [keck.py](keck.py) queries within 0.016° of (270.51718°, −23.62838°), then selects the specified instruments, nights, setups and exposure times. Telescope pointings can be offset from the slit position. The archive's object and engineering text can disagree. Keep both WR 104 object and target matches on NIRSPEC. Use Astropy for heliocentric times at Maunakea without online Earth-orientation updates.
@@ -27,7 +27,7 @@ This separate online path downloads to the ignored repository-level data/cache/p
 
 ## Evidence dictionary
 
-Invert GaiaXPy’s TabulatedDispersionFunction-DR4-v461zv198u.csv by linear interpolation of wl_nm versus rp_pwl at 45.36 + GRID. Both screen tests use the resulting 17 wavelengths in compare.WL, centered on 971.106 nm.
+Invert the [GaiaXPy DR4 dispersion table](https://github.com/gaia-dpci/GaiaXPy/blob/f3c5b83f2aa3712fe464ad0f471534f816a52623/src/gaiaxpy/config/dispersion/TabulatedDispersionFunction-DR4-v461zv198u.csv) by linear interpolation of wl_nm versus rp_pwl at 45.36 + GRID. Both screen tests use the resulting 17 wavelengths in `compare.WL`, centered on 971.106 nm. Repeat at 32, 33, 34 and 35 for `compare.BLUE`. The extra colour uses `primary_rp` in the identical matched transits. `--details` prints each temperature, emissivity exponent, predicted transmission, required fraction of stellar luminosity and ratio to Lau’s warm component. The last three columns are dimensionless.
 
 Archive bytes stay outside Git. The committed **observations.npz** is a compact reduction. SHA-256 of this copy is `6032b92087409ab81b9dbb9aab1a3487c5573cd282951375eb003ec03bbdc1fc`. The offline path starts after detector masks, extraction and resampling. It does not refit two-dimensional traces from raw images.
 
