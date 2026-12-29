@@ -10,7 +10,7 @@ from matplotlib.colors import AsinhNorm
 from matplotlib.patches import Circle
 
 from physics import bb
-from verify import V, contrasts, fading, replay
+from verify import V, contrasts, fading, old_light, replay
 
 ink = "#142c40"
 faint = "#486274"
@@ -167,7 +167,7 @@ ax.set_ylabel("F555W flux density (nJy)")
 ax.set_xlim(-0.38, 3.4)
 ax.set_ylim(9, 89)
 ax.text(0.24, 34.1, "35 nJy from published ratio", color=violet, size=9.4)
-ax.plot([-0.18, 0.18], [35.2, 35.2], color=violet, lw=2.0)
+ax.plot([-0.18, 0.18], [old_light(R)[0][1]] * 2, color=violet, lw=2.0)
 ax = axes([0.571, 0.118, 0.398, 0.305], "F    Fading light can hide a hot star")
 ax.axhline(0, color=faint, lw=1.3, ls="--")
 x = np.arange(3)
@@ -182,9 +182,11 @@ for mode, off, col, mk, lab in [
 hot = 25 * bb() / bb()[1]
 change, cov, _ = contrasts(R, field, "flux", ids, "2019")
 frac, cost, rival = fading(R, change, cov, hot)
+_, kept_cost, kept = fading(R, change, cov, hot, keep_old=True)
 for y, dx, marker, c, label in [
     (hot, 0, "D", amber, "2019 unchanged"),
-    (rival, 0.19, "^", violet, f"2019 at {100 * frac:.0f}%"),
+    (rival, 0.19, "^", violet, f"All fades to {100 * frac:.0f}% (χ² {cost:.1f})"),
+    (kept, -0.19, "v", "#225f9b", f"S1 kept (χ² {kept_cost:.1f})"),
 ]:
     ax.scatter(
         x + dx,
@@ -200,7 +202,7 @@ for y, dx, marker, c, label in [
 ax.text(
     -0.29,
     37,
-    "Both models add the same 20,000 K star",
+    "All three models add the same 20,000 K star",
     color=ink,
     weight="bold",
     size=10,
@@ -208,12 +210,12 @@ ax.text(
 ax.set_xticks(x, ["Blue  ·  F435W", "Green  ·  F555W", "Red  ·  F814W"])
 ax.set_ylabel("2025 − 2019 (nJy)")
 ax.set_xlim(-0.41, 2.4)
-ax.set_ylim(-52, 46)
+ax.set_ylim(-65, 46)
 ax.legend(
     loc="lower center",
     frameon=False,
     ncol=2,
-    fontsize=9.1,
+    fontsize=8.7,
     handlelength=1.3,
     columnspacing=1.4,
 )

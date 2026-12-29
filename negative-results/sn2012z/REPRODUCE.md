@@ -5,14 +5,14 @@
 Tested with Linux Python 3.12, NumPy 2.5.5, SciPy 1.18.1, Astropy 8.0.3, pandas 3.1.2 and Matplotlib 3.11.2. The archive path also uses requests 2.34.2. Install the dependencies ahead of time. No archive cache or credentials are needed for the following commands.
 
 ```sh
-cd leads/sn2012z
+cd negative-results/sn2012z
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
 python3 verify.py
 python3 figure.py
 git diff --check
 ```
 
-The verifier refits the central scene in 188 frames, reconstructs both green tests, visits, position profiles, band covariance, blackbody comparisons and perturbations. It injects observed stellar cores at the SN position in both reductions, fits a fading 2019 source with and without added hot light, and tests the 8,000 K green excess. It checks exposure counts, the registration of the additional bright epoch, injection performance, signed contrasts and reported fluxes. The figure redraws from the same files. Re-estimating registration or measuring off-site controls from their pixels requires the online path.
+The verifier refits the central scene in 188 frames, reconstructs both green tests, visits, position profiles, band covariance, blackbody comparisons and perturbations. It recomputes the required S1 alternative using the Schwab Table 1 ratios, tests a full model point source against the truncated observed cores, injects the latter at the SN position in both reductions, fits a fading 2019 source with and without added hot light, and tests the 8,000 K green excess. It checks exposure counts, the registration of the additional bright epoch, injection performance, signed contrasts and reported fluxes. The figure redraws from the same files. Re-estimating registration or measuring off-site controls from their pixels requires the online path.
 
 ## What the files contain
 

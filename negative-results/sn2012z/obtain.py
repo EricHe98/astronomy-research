@@ -6,7 +6,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-import requests
 from astropy.io import fits
 
 C = Path("../../data/cache")
@@ -230,6 +229,8 @@ local = threading.local()
 
 
 def chunk(root, start, size):
+    import requests
+
     name = root + "_flc.fits"
     cached = C / name
     if cached.exists():
@@ -372,6 +373,8 @@ def fetch(pair):
 
 
 def download(stage):
+    import requests
+
     C.mkdir(parents=True, exist_ok=True)
     task = [
         (k, r)
@@ -403,6 +406,8 @@ def download(stage):
 
 
 def library(block):
+    import requests
+
     yr, filt = block.split("-")
     if yr in ("2010", "2013a", "2013", "2014", "2020"):
         key = f"STDPSFs/WFC3UV/STDPSF_WFC3UV_{filt}"

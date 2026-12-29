@@ -43,6 +43,8 @@ def replay():
     frames, k, z = load()
     a = pd.read_csv("field.csv.gz")
     d = a[a.band != "2006-F555W"]
+    acs = frames[frames.f.str.startswith("j")]
+    assert len(acs) == 168 and (acs.focus == 0).sum() == 64
     assert len(frames) == 188 and frames.f.nunique() == 188
     assert np.array_equal(
         frames.offset.values, np.r_[0, np.cumsum(frames["count"].values)[:-1]]
@@ -248,13 +250,14 @@ def fading(results, d, cov, hot, keep_old=False):
 
 
 def check_donors(results, images):
-    """Run the empirical PSF through both complete target reductions."""
+    """Add observed cores, then bracket that test with a matched model PSF."""
     from physics import bb
 
     frames, k, z = load()
     with np.load("scene.npz") as f:
         donor = f["donor"]
     amp = 25 * bb() / bb()[1]
+    point = []
     responses = []
     for start in ("2005", "2019", "2025"):
         gains = []
@@ -266,6 +269,12 @@ def check_donors(results, images):
                 for r in g.itertuples()
                 if r.edge > 3
             )
+            if start == "2025":
+                # Same detector pixels and crowding, no mismatch in PSF or
+                # pixel phase. Re-estimate masks and weights in the fit.
+                components = design(g, k, z)
+                added = [(p, a, y + scale * a[:, 0]) for p, a, y in components]
+                point.append((solve(added)[0][0] - results[name]["f"][0]) / scale)
             inj = z.copy()
             inj[:, 2] += donor * scale
             newfit = solve(design(g, k, inj))[0][0]
@@ -286,6 +295,8 @@ def check_donors(results, images):
         [[0.8681, 0.4477], [0.7210, 0.4169], [0.7745, 0.4335]],
         atol=0.0001,
     )
+    print("2025 full fitted point source, same-template diagnostic", point)
+    np.testing.assert_allclose(point, [1.078, 1.039, 1.008], atol=0.001)
     return responses[-1]
 
 
@@ -358,7 +369,7 @@ def investigate(results, images):
                 return (d - p * color) @ den @ (d - p * color)
 
             print(
-                "hot amp, err, one-sided 95% scale, costs(0,25,best), rival tail",
+                "hot amp, err, floor plus 1.645 sigma, costs(0,25,best), rival tail",
                 np.round(
                     [
                         amp,
@@ -373,7 +384,7 @@ def investigate(results, images):
                 ),
             )
             print(
-                "blue-only UL", (max(0, d[0]) + 1.645 * np.sqrt(cov[0, 0])) / color[0]
+                "blue-only sensitivity", (max(0, d[0]) + 1.645 * np.sqrt(cov[0, 0])) / color[0]
             )
             print(
                 "brightening z",
@@ -440,7 +451,7 @@ def investigate(results, images):
                     atol=0.02,
                 )
                 print(
-                    "hot upper, x1.5 errors and 65% transfer, stress pull",
+                    "hot sensitivity, x1.5 errors and 65% transfer, stress pull",
                     up,
                     1.5 * up / 0.65,
                     (25 * 0.65 - amp) / (1.5 * sig),
@@ -610,7 +621,33 @@ def calibration(g, k, z):
     print("external 2019 level", 3662.24e9 * 10 ** (-0.4 * 27.055))
 
 
+def old_light(r):
+    """Schwab et al. Table 1. Ratios cancel per-filter Vega zero points.
+
+    The two estimates share HST data. Do not average them or interpret
+    the propagated uncertainty here as an independent measurement.
+    """
+    before = np.array([27.589, 27.622, 27.532])
+    late = np.array([27.402, 27.055, 27.193])
+    ratio = 10 ** (-0.4 * (before - late))
+    anchor = np.array([r["2019-" + b]["f"][0] for b in FILT])
+    old = np.array([r[("pre-" if b == V else "2005-") + b]["f"][0] for b in FILT])
+    return anchor * ratio, -2.5 * np.log10(old / anchor) - (before - late)
+
+
 def tests_on_report(r, t):
+    external, dm = old_light(r)
+    residual = r["2025-" + V]["f"][0] - external[1]
+    floor = t["2005-" + V][1]
+    # Bracket fixing the literature ratio and adding its published errors
+    # independently. The same 2019 reference enters the calibration.
+    ratio_err = external[1] * 0.4 * np.log(10) * np.hypot(.060, .060)
+    bracket = residual / np.array([np.hypot(floor, ratio_err), floor])
+    print("Published-ratio S1, pre-minus-2019 magnitude offsets", external, dm)
+    print("Green excess against higher S1, working error units", residual, bracket)
+    np.testing.assert_allclose([dm[1], dm[2], external[1], residual], [.35,.65,35.2,9.6], atol=.06)
+    assert 1.2 < min(bracket) <= max(bracket) < 1.5
+
     np.testing.assert_allclose(
         [
             r[q + "-" + V]["f"][0]

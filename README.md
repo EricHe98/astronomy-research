@@ -43,7 +43,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 |---|---|---|
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
-| [SN 2012Z](leads/sn2012z/README.md) | **Established** source in five Hubble visits almost 14 years after the explosion. **Suggestive** extra green light above the old level. An overall rise is disfavored, but fading light could hide a hot companion. | Repeat deep blue and green images. Look for a hot continuum in the ultraviolet. |
 
 ### Negative results and retired studies
 
@@ -55,6 +54,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|
+| [SN 2012Z](negative-results/sn2012z/README.md) | Is a star brighter than before the explosion nearly 14 years later? | **Inconclusive.** Hubble sees light in all five green visits, but the higher pre-explosion baseline halves the apparent excess. Neither change passes. |
 | [Dust around fading stars](negative-results/planetary-collision/README.md) | 5,243 Gaia light curves and 960 sustained-dip stars with infrared comparisons | TYC 5360-1167-1 repeatedly faded. Its infrared rise lies near the star, but the weakest measurement depends on image processing. An older disc could explain it. No new collision established. |
 | [Dust around 52 white dwarfs](negative-results/spherex-wd-disks/README.md) | Do the five disks that reddened as they brightened show more cool dust? | **Inconclusive.** A single temperature can mimic a mixture over 2–5 µm. The DR1 + QR3 exposure atlas survives for all 52 disks. |
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
