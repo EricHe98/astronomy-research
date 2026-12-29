@@ -35,9 +35,9 @@ Values are semiamplitudes in parts per million of total light. Free amplitudes a
 
 ## How we tested the prediction
 
-We fixed the question, cuts and failure tests [before target photometry](JOURNAL.md). Following Jacobs eq. 5, the prediction adds two cosines with 79 and 91 cycles per orbit. Add 0.99 and 1.15 hours respectively to the time since transit **inside** each cosine. Fit both cosine and sine coefficients with finite-exposure averaging. Project their four-vector on the predicted vector and divide by its squared length. A negative scale means that the pattern tends to be inverted.
+In our recorded commit sequence, the [question, cuts and failure tests](JOURNAL.md) precede the target analysis. Following Jacobs eq. 5, the prediction adds two cosines with 79 and 91 cycles per orbit. Add 0.99 and 1.15 hours respectively to the time since transit **inside** each cosine. Fit both cosine and sine coefficients with finite-exposure averaging. Project their four-vector on the predicted vector and divide by its squared length. A negative scale means that the pattern tends to be inverted.
 
-We used all six 120 s SPOC sectors. Of 105,417 pipeline rows, 93,711 have clean flags and usable flux and time. We removed transit and occultation windows and short trend segments, leaving **81,119** points. A separate cubic in each one-day interval absorbs slow changes in the star, planet and instrument. We apply the identical operation to each hypothetical wave. No primary flux clipping. Sectors count equally.
+We used all six 120 s SPOC sectors. Of 105,417 pipeline rows, 93,711 have clean flags and usable flux and time. We removed transit and occultation windows and short trend segments, leaving **81,119** points. A separate cubic in each one-day interval absorbs slow changes in the star, planet and instrument. We apply the identical operation to each hypothetical wave. We require positive, finite PDCSAP flux and add no outlier clip in the primary fit. Sectors count equally.
 
 | Uncertainty source | Error in scale |
 |---|---:|
@@ -46,6 +46,8 @@ We used all six 120 s SPOC sectors. Of 105,417 pipeline rows, 93,711 have clean 
 | Nearby pairs, excluding orbital harmonics / including all | 0.063 / 0.061 |
 
 The largest error gives an approximate two-sided 95% Student interval **−0.16 to +0.23** for the fixed pattern. The four later sectors give **−0.33 to +0.40**. Treating each year as one block raises the overall upper end to +0.36. Varying the clock, phases and amplitudes across their quoted marginal errors with that three-season penalty gives a largest upper end of **+0.47**. This last range is a sensitivity check without a joint Hubble covariance. None of these limits applies to an arbitrary pulse confined to a few minutes each orbit.
+
+What if the planet’s closest approach shifts relative to its transit? A separate retrospective test lets the orbit turn between −1° and +2° per year. Tying each wave to closest approach instead still leaves a maximum absolute scale of 0.108 and both amplitudes below 4.6 ppm on this grid. These are fitted values, without the error margins above.
 
 The search recovered two known waves in another star without being given their frequencies. Adding the full signal to six same-detector stars recovered both waves in 768/768 phase trials, versus 0/768 with neither added. Those trials reuse stars. Independent confirmation comes from later optical data and the prediction supplied by a different telescope. Subtracting the comparison-star mean gives +0.015 ± 0.100. The less processed TESS aperture series gives +0.047.
 
@@ -64,9 +66,9 @@ We fitted the eccentric orbit, slow velocity drift and instrument offsets togeth
 
 ## Could the waves be hiding?
 
-1. **Changing phase or brief activity.** Even if each sector has its own phase, typical amplitudes are 8–9 ppm, comparable to nearby frequencies. Near occultation alone the scale is −0.31 ± 0.31 over 22 events. The second wave there can reach 24 ppm at a different phase with noisy coefficients. Short-lived or irregular activity remains viable.
-2. **Color.** A small uniform temperature change on a 6,380 K blackbody gives about 1.49 times more fractional modulation at 0.8 than at 1.4 µm. A persistent, purely thermal copy would be easier to see. Changes in apparent area and temperature could cancel in one band. Real surface patterns, viewing angle and absorption lines also matter. The [journal](JOURNAL.md) quantifies a cancellation example.
-3. **Infrared systematics.** Hubble sampled every 95.3 min, close to the 95.4 min midpoint in frequency of the two waves. Refitting 192 spectra with a different detector model gives +0.88 ± 1.07 times the published pair. The two visits give +1.86 and −0.31. Allowing individual slopes largely removes sensitivity. These same photons cannot adjudicate the original fit or explain Spitzer on their own.
+1. **Changing phase or brief activity.** Even if each sector has its own phase, typical amplitudes are 8–9 ppm, comparable to nearby frequencies. Near occultation alone the scale is −0.31 ± 0.31 over 22 events. The second wave there can reach 24 ppm at a different phase with noisy coefficients. Individual δ Scuti-like modes can also wander in amplitude and phase without being locked to the planet. The data leave that explanation as open as episodic tidal forcing.
+2. **Color.** A small uniform temperature change on a 6,380 K blackbody gives about 1.49 times more fractional modulation at 0.8 than at 1.4 µm. A persistent, purely thermal copy would be easier to see. Changes in apparent area and temperature could cancel in one band. Hiding the pair this way requires the right relative amplitude and phase separately for **each** wave. Real surface patterns, viewing angle and absorption lines also matter. The [journal](JOURNAL.md) quantifies a cancellation example.
+3. **Infrared systematics.** Hubble sampled every 95.3 min, close to the 95.4 min midpoint in frequency of the two waves. Refitting 192 spectra with a different detector model gives +0.88 ± 1.07 times the published pair. The two visits give +1.86 and −0.31. Subtracting the published planet phase curve before our differential fit gives +0.86. Allowing individual slopes largely removes sensitivity. These same photons cannot adjudicate the original fit or explain Spitzer on their own.
 
 A simultaneous optical and infrared recurrence with the predicted relative phases would distinguish a change with time from a wavelength effect. Repeated changes in stellar absorption lines at those frequencies would connect the light to motion of the star. Until then, using the two infrared amplitudes as universal measures of tidal forcing risks assigning the wrong strength to the planet's effect.
 

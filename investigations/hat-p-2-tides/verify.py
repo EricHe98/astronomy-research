@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from assess import controls, report, summary_controls
-from hubble import hst_audit
+from hubble import hst_audit, timing_test
 from obtain import BENCH, GROUPS, REF, SECTORS, STAR, read
 from waves import HST, Design, basis, blind, masked, predict
 
@@ -80,6 +80,10 @@ def main(audit):
     from velocity import check as velocity_check
 
     velocity_check()
+    maxima, leak = timing_test(z)
+    print("Apsidal grid maxima (abs scale, amplitudes), planet leakage ppm", maxima, leak)
+    confirm(maxima, [0.108, 4.59, 4.58], 0.006)
+    confirm(leak, [0.035, 0.032], 0.001)
     diag = hst_audit(h)
     confirm(diag[[0, 2, 3, 5, 6, 7]], [192, 42.82, 39.73, 17.46, 0.876, 40.06], 0.01)
     if audit:
