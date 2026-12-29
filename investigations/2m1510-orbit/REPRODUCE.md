@@ -24,6 +24,8 @@ The second command includes all the first command's checks. It rebuilds the figu
 python3 -c "from verify import data; from physics import nights; import polar; polar.check(*nights(data()), count=64, tol=2e-12)"
 ```
 
+[eclipses.py](eclipses.py) tests the predicted timing departures on TESS sectors 11, 38 and 65 and checks the sector 91 gap. Run `python3 eclipses.py` for this part alone. The default verifier includes the control injections, event profiles and comparisons with and without the ground anchor. In [eclipses.npz](eclipses.npz), suffixes give eclipse cycle. `t` is minutes from the published line, `corr` the applied barycentric adjustment in seconds, `offset` the displacement in ten-hour blocks and `y` the relative flux by extraction, block and cadence. Extraction order is Gaussian, aperture, then TGLC for sector 11. Block zero is the event, followed by sixteen controls. Cycle 135 has only times and corrections.
+
 ## Optional public archive replay
 
 Add Astropy 8.0.3 and requests 2.34.2. The offline commands above do not import [archive.py](archive.py). The following commands use the network on a fresh checkout and write only to the ignored repository cache under `data/cache/2m1510/`.
@@ -32,7 +34,10 @@ Add Astropy 8.0.3 and requests 2.34.2. The offline commands above do not import 
 python3 lines.py
 python3 forecast.py
 python3 sky.py
+python3 eclipses.py --archive
 ```
+
+The fourth command compares a new extraction with the offline blocks. It downloads [MAST TESSCut](https://mast.stsci.edu/tesscut/) 11-pixel squares centered at 227.6988°, −28.3051° and the sector 11 [TGLC](https://archive.stsci.edu/hlsp/tglc) product for Gaia 6212595980928732032. Each `hash` in the compact archive is keyed by **sector**. SHA-256 covers TIME, TIMECORR, QUALITY and FLUX followed in sector 11 by TGLC cal_psf_flux, cal_aper_flux and TGLC_flags. Cast to little-endian float64 with canonical NaNs in C order. This avoids hashing volatile FITS metadata.
 
 The third command refetches Gaia DR4 epoch astrometry for 6212595980928732032 and 6212595980924278144 from [ESA](https://gea.esac.esa.int/archive/), including flagged CCDs, and [ESO MUSE ADP.2021-07-26T20:53:10.901](https://dataportal.eso.org/dataPortal/file/ADP.2021-07-26T20:53:10.901). It rebuilds the transit arrays and image in the cache and compares them with the committed values.
 

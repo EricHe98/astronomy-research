@@ -304,6 +304,7 @@ def verify():
     from physics import nights, physical, stats, uncertainty
     from sky import check as sky_check
     from polar import check as polar_check
+    from eclipses import check as eclipse_check
 
     d = data()
     a = d[d.start > 60000]
@@ -373,9 +374,9 @@ def verify():
         print("joint fixed", p, h @ h)
     stats(d)
     sky_check()
-    polar_check(t, y, s)
+    eclipse_check(polar_check(t, y, s))
     print(
-        "PASS — 34 spectra, 456 injections, 10 forecast nights, 7 Keck epochs, precession, polar companions, Gaia and MUSE checks"
+        "PASS — 34 spectra, 456 injections, 10 forecast nights, 7 Keck epochs, precession, polar companions, Gaia, MUSE and TESS checks"
     )
 
 

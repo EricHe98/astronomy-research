@@ -70,7 +70,9 @@ Retrospective checks on 83 visits allow any sky orientation and phase. The envel
 | Circular, best of 32 starting configurations | 2.18 | +43.37 |
 | Elongated, eccentricity 0.60, one selected configuration | 1.10 | +1.58 |
 
-The circular examples fit Gaia poorly. The elongated one is hard to distinguish from no planet. Both fit the velocities about equally well. This [retrospective three-body test](JOURNAL.md#two-planets-with-the-same-year) assumes a dark, exactly polar companion. The elongated example falls outside Baycroft’s initially circular models. It still needs a check against the individual eclipse times.
+The circular examples fit Gaia poorly. The elongated one is hard to distinguish from no planet. Both fit the velocities about equally well. This [retrospective three-body test](JOURNAL.md#two-planets-with-the-same-year) assumes a dark, exactly polar companion. The elongated example falls outside Baycroft’s initially circular models.
+
+**Can eclipse times settle it? Inconclusive.** The elongated orbit would shift the first TESS eclipse by 7½ minutes, a quarter of one exposure. [Refitting all four recorded eclipses](JOURNAL.md#what-the-four-eclipses-can-tell-us) lets each clock adjust its start time and period. A steady clock wins by just 0.21 weighted squared-error units, far short of the nine required. When we inserted 4% eclipses into the star’s nearby light curve, neither clock won decisively in any of 256 trials per clock. Both examples survive this timing test. Gaia still disfavors the circular examples.
 
 **A different companion would be harder to hide.** [Calissendorff et al.](https://arxiv.org/abs/1906.05871) reported a candidate about four Earth–Sun distances away in projection. If its true separation equaled that projection, a 17.68-Jupiter-mass object on a circular orbit with 10% of the optical light would worsen Gaia’s fit by Δχ² = 74.6, over 31 across the checks. More distance along our line of sight or similar shares of mass and light could hide it. This tests one geometry of a possible contaminant, separate from the planet hypothesis.
 

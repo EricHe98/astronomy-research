@@ -158,4 +158,5 @@ def check(t, y, s, count=16, tol=1e-11, turns=3):
                                [43.37, 20.00, 1.58], rtol=0, atol=.02)
     np.testing.assert_allclose([slope[-2], rates[-2], oc[1, -2]],
                                [-344.14, -412.48, -7.53], rtol=0, atol=.03)
-    return values
+    # Timing offsets, minutes, for TESS cycles 31, 66, 101, 102.
+    return oc[[1, 2, 4, 5]].T
