@@ -2,7 +2,9 @@
 
 Two stars in CY Arietis eclipse each other every few hours. Their eclipses also run early and late over about five years. A third body can explain that slow change by pulling the pair closer to Earth and then farther away. Previous work suggested a white dwarf, the small, hot remnant of a star.
 
-**Probable · a cooler, ordinary star supplies the extra light.** When the pair dims, the apparent center of the system shifts as if pulled toward a steady light. Its direction changes as the pair goes around its outer orbit. The shift implies **about 5 ± 1% of the visible light near maximum**. A white dwarf bright enough to do that should be conspicuous in ultraviolet. Even giving it all the ultraviolet light measured by GALEX, the models tested here allow at most **1.1%**.
+**Probable · light from a companion on the outer orbit.** When the pair dims, the apparent center of the system shifts as if pulled toward a steady light. Its direction changes as the pair goes around its outer orbit. The shift implies **about 5 ± 1% of the visible light near maximum**. A white dwarf bright enough to do that should be conspicuous in ultraviolet. Even giving it all the ultraviolet light measured by GALEX, the hydrogen and helium models tested here allow only **about 1.2%** or less.
+
+**Suggestive · an ordinary late-K star.** The mass estimate for the eclipsing pair itself used the total light. Once we subtract the companion’s share and update the distance, the companion looks roughly twice as bright as a typical dwarf of its revised mass. Measuring the two orbiting stars’ speeds separately would test the mass scale.
 
 **Established · the sky orbit.** [Gaia’s supplementary solution](https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu4nss/sec_cu4nss_intro/ssec_cu4nss_intro_preprocessing.html) supersedes the original flux-dependent fit. It reports an orbit alone. Our independent reduction still recovers the light term after correcting the detector flags. Both reductions share Gaia photons. Four later TESS timings fall below [Xiao et al.’s forecast](https://doi.org/10.3847/1538-4357/ae314c) and our sky-orbit prediction. For **V Puppis**, the companion type remains **inconclusive**. Priority remains unresolved.
 
@@ -36,7 +38,13 @@ Let **B** be the third body's share of total mass, **F₃** its steady G flux, *
 | Third mass | 0.67 ± 0.03 solar masses | For Xu's 1.4 solar masses in the inner pair. Varying that to 1.1–1.7 gives 0.58–0.75. |
 | Third light in G | 5.1% at high state, G ≈14.77, absolute G ≈7.20 before dust correction | About 6% at mean observed flux. A late K dwarf is plausible. |
 
-The mass follows from the projected axis cubed divided by the period squared in AU and years, equal to M₃³ sin³ i divided by total mass squared. The larger of the fitted and half-year jackknife errors sets the quoted precision. The 0.82 percentage point formal light error, shifts up to 0.26 points from nuisance models and 0.36 points from the inner mass give about one point combined. The [Pecaut–Mamajek sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt) puts 0.64–0.70 solar mass dwarfs near absolute G 7.57–6.83 and 4,100–4,440 K. This is a comparison, not a temperature measurement.
+The mass follows from the projected axis cubed divided by the period squared in AU and years, equal to M₃³ sin³ i divided by total mass squared. The larger of the fitted and half-year jackknife errors sets the quoted precision at fixed inner mass. The table describes the original 64-visit fit. The corrected selections give third masses 0.659–0.662 and light fractions 4.82–4.97% on that assumption. The 0.82 percentage point formal light error, shifts up to 0.26 points from nuisance models and 0.36 points from the inner mass give about one point combined. The [Pecaut–Mamajek sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt) puts 0.64–0.70 solar mass dwarfs near absolute G 7.57–6.83 and 4,100–4,440 K. This is a comparison, not a temperature measurement.
+
+### The two masses depend on the same light
+
+Xu et al. used the system’s brightness, a 2.97 mas parallax, temperatures and eclipse shape to estimate 1.4 solar masses for the pair. That number is sensitive to extra light. Keeping their stellar model otherwise fixed and using the corrected Gaia scans at Xu’s 5.39-year period gives **1.19 solar masses for the pair and 0.60 for the companion**. Its inferred absolute G is 7.18–7.21 before extinction. A typical 0.60-solar-mass dwarf is fainter at 7.90–7.93.
+
+When the model must match the motion and brightness together, an average dwarf fits almost as well as free light if we assume 1.4 solar masses (extra χ² 0.4–0.5). With the brightness-based mass rescaled at each step, it costs 16–19, close to the white-dwarf light ceiling’s 17–20. [These sensitivity tests](JOURNAL.md#joint-mass-and-light-test) show why identifying the star needs independent masses. Neither the mean dwarf sequence nor the rescaling accounts for the full range of stellar properties.
 
 ### The strongest objections
 
@@ -44,7 +52,7 @@ The mass follows from the projected axis cubed divided by the period squared in 
 
 The moving model has χ² 17.6 for 51 degrees of freedom. Predicting withheld half-years gives summed squared normalized errors of 25.3 for moving light, 31.6 for a physical fixed blend and 95.2 without extra light. Doubling the adopted scan floor reduces the gain over darkness from 38.9 to 14.4 while the inferred fraction stays near 5%. These are internal checks.
 
-**Could a hot white dwarf supply the light?** The [GALEX AIS](https://mast.stsci.edu/) source J022601.3+222646 lies 1.56″ away and has near-ultraviolet magnitude 17.18 ± 0.03 in 112 s. We allow it to be 0.2 mag brighter and assign every photon to the third star. The [IRSA dust map](https://irsa.ipac.caltech.edu/applications/DUST/) gives E(B−V) 0.120–0.139 through the entire sightline. We allow two magnitudes of UV extinction, well above the roughly one expected from [Yuan et al.](https://arxiv.org/abs/1301.1427), and zero optical extinction. The [Montréal grids](https://www.astro.umontreal.ca/~bergeron/CoolingModels/) at 0.60, 0.65 and 0.70 solar masses need 96,000–133,000 K to supply the inferred G light. Even then they predict near-UV 15.04–15.14, over six times the measured flux. Inverting the test gives the 1.1% ceiling. A hidden white dwarf could still share an unresolved subsystem with another source of light. Exceptional local UV absorption or a mistaken flux association would weaken this argument.
+**Could a hot white dwarf supply the light?** The [GALEX AIS](https://mast.stsci.edu/) source J022601.3+222646 lies 1.56″ away and has near-ultraviolet magnitude 17.18 ± 0.03 in 112 s. We allow it to be 0.2 mag brighter and assign every photon to the third star. The [IRSA dust map](https://irsa.ipac.caltech.edu/applications/DUST/) gives E(B−V) 0.120–0.139 through the entire sightline. We allow two magnitudes of UV extinction, well above the roughly one expected from [Yuan et al.](https://arxiv.org/abs/1301.1427), and zero optical extinction. The [Montréal grids](https://www.astro.umontreal.ca/~bergeron/CoolingModels/) at 0.60, 0.65 and 0.70 solar masses need 96,000–133,000 K to supply the inferred G light. Even then they predict near-UV 15.04–15.14, over six times the measured flux. Inverting the test gives a 1.1% ceiling for these six tracks. Widening the mass grid to 0.45–0.80 solar masses raises it to 1.22%. A hidden white dwarf could still share an unresolved subsystem with another source of light. Exceptional local UV absorption or a mistaken flux association would weaken this argument.
 
 
 ## Where the clocks fail
@@ -70,7 +78,7 @@ Here the fixed [14-year model](https://doi.org/10.3847/1538-4357/ae314c) improve
 
 ## External Handoff
 
-CY Ari · Xu and Zhu’s team could refit both spotted and unspotted light curves with the astrometric constraint.<br>
+CY Ari · Xu and Zhu’s team could measure both inner velocities at quadrature and refit spotted and unspotted eclipses with third light.<br>
 Xiao and Feng’s team could jointly fit the new timings and the Gaia scans with a luminous companion.<br>
 The Gaia DPAC astrometric-binary team could check the flux calibration across detector gates.<br>
 Obtain high-resolution red spectra near both outer velocity extrema to test a narrow component moving with ≈16 km/s semiamplitude against a fixed blend.<br>

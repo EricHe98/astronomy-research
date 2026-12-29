@@ -23,6 +23,7 @@ from astrometry import (
     luminosity,
     nuisance,
     oldvp,
+    physical_profiles,
     refine,
     scramble,
     season_test,
@@ -199,6 +200,20 @@ def validate(d):
             refine(a, z, fixed=0.0)[0][0] - b[0],
             b[-1],
         )
+        for floor in (0.045, 0.09):
+            base, costs = physical_profiles(a, z, d["aux"], floor)
+            show("corrected", int(key), floor)
+            show("free chi, rescaled inner, tertiary, light, M_G, dwarf M_G", base)
+            show("fixed then rescaled M12, UV / MS / MS+A_G, delta chi, M12, M3, light", costs)
+            check(base[1:4], [1.19, 0.60, 0.051], 0.004)
+            assert 0.70 < base[5] - base[4] < 0.74
+            assert 0.012 < costs[0, 3] < 0.0125
+            if floor == 0.045:
+                expected = ([19.63, 0.40, 3.80, 20.00, 18.70, 22.95] if key == "3"
+                            else [17.08, 0.46, 3.87, 17.41, 16.13, 20.02])
+                check(costs[:, 0], expected, 0.03)
+            else:
+                assert costs[0, 0] > 6 and costs[1, 0] < 0.2 and costs[4, 0] > 5
     blend = contaminant(x, z)
     show("fixed source chi, fraction, offset mas", *blend)
     check(blend, [17.1335, 0.1527, 0.2592], 0.001)

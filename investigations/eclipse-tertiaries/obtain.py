@@ -355,7 +355,9 @@ def aux(photo):
     out["dust"] = [
         float(root.find(".//refPixelValue" + k).text.strip().split()[0]) for k in ("SandF", "SFD")
     ]
-    for m in ["0.60", "0.65", "0.70"]:
+    out["wd_extra"] = {}
+    original = ["0.60", "0.65", "0.70"]
+    for m in original + ["0.45", "0.50", "0.55", "0.75", "0.80"]:
         p = download(
             C / f"model{m}.txt",
             "https://www.astro.umontreal.ca/~bergeron/CoolingModels/Tables/Table_Mass_" + m,
@@ -370,7 +372,8 @@ def aux(photo):
                 a = np.loadtxt(
                     lines[j + 1 : j + 1 + int(lines[j - 1].split()[0])], usecols=(0, 37, 41)
                 )
-                out["wd"][m + label] = a[a[:, 0] >= 10000].tolist()
+                key = "wd" if m in original else "wd_extra"
+                out[key][m + label] = a[a[:, 0] >= 10000].tolist()
     close = tap(
         "close",
         "select source_id,ra,dec,phot_g_mean_mag,pmra,pmdec from gaiadr4.gaia_source where 1=contains(point('ICRS',ra,dec),circle('ICRS',36.50580,22.44582,0.006))",

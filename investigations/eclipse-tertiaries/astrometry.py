@@ -358,3 +358,72 @@ def luminosity(x, z, d):
             ]
         )
     return np.array(rows), np.array(wd)
+
+
+def physical_profiles(x, z, d, floor=0.045):
+    """Fit physical light budgets to the same corrected scans at Xu's timing period."""
+    x = x.copy()
+    x[:, 4] = np.sqrt(x[:, 4]**2 - 0.045**2 + floor**2)
+    a, h = plate(x), 1 + inverse(x)
+    Q = np.linalg.qr(a[:, :4] / x[:, 4, None])[0]
+    g0 = d["zp"] - 2.5*np.log10(np.percentile(x[:, 10], 96))
+    # Pecaut & Mamajek dwarf table, v2022.04.16, M3.5V–K0V (mass and absolute G).
+    masses = [0.27,0.37,0.40,0.44,0.47,0.50,0.54,0.57,0.59,0.62,0.64,0.69,0.70,0.73,0.78,0.82,0.86,0.88]
+    mags = [10.87,10.05,9.67,9.29,8.98,8.82,8.44,8.16,8.03,7.74,7.57,7.02,6.83,6.53,6.20,5.83,5.65,5.553]
+    tracks = [np.asarray(g).T for g in {**d["wd"], **d["wd_extra"]}.values()]
+
+    for _, g, nuv in tracks:
+        assert np.all(np.diff(nuv) < 0) and np.all(np.diff(g) < 0)
+
+    # Free light with the period held fixed. Eliminate the other linear terms.
+    def free(p):
+        return solve(x, np.r_[XU[0], p], h - 1)[2]
+
+    fit0 = least_squares(free, z[1:], x_scale="jac", bounds=([0.001,-100,-0.8], [0.95,100,1]))
+    assert fit0.success
+    zz = np.r_[XU[0], fit0.x]
+    base, b, _ = solve(x, zz, h - 1)
+    _, orb = physical(zz, b)
+
+    def run(kind, rescale, ag=0):
+        def residual(p, details=False):
+            e, w, m, inc, node, companion, plx = p
+            dm = 10 - 5*np.log10(plx)
+            if kind == "WD":
+                # Deliberately grant the largest optically allowed light over
+                # all tested temperatures, masses and atmospheres at this distance.
+                limit = d["uv"]["nuv_mag"] - 0.2 - dm - 2
+                mg = min(np.interp(limit, nuv[::-1], g[::-1]) for _, g, nuv in tracks)
+            else:
+                mg = np.interp(companion, masses, mags) + ag
+            light = 10**(-0.4*(mg + dm - g0))
+            inner = 1.4 * (2.97/plx)**3 * (1-light)**1.5 if rescale else 1.4
+            total = inner + companion
+            ax = (total * (XU[0]/365.25)**2)**(1/3)
+            k = ax * np.sin(inc)*TAU*AU/(XU[0]*np.sqrt(1-e*e))
+            separation = sky(x, np.r_[XU[0], p[:5], k, plx])
+            model = separation * (companion/total - light*h)
+            r = (x[:, 3] - plx*a[:, 4] - model) / x[:, 4]
+            r -= Q @ (Q.T @ r)
+            if details:
+                return [r@r - base, inner, companion, light]
+            return r
+
+        bounds = ([0.05,-10,-100,0.4,-10,0.27,2.7], [0.86,10,100,2.7,10,0.88,3.4])
+        fits = [least_squares(residual, np.r_[orb[1:6], mc, orb[7]], bounds=bounds,
+                              x_scale="jac", ftol=1e-10, xtol=1e-11)
+                for mc in (0.45, 0.55, 0.64, 0.70, 0.78)]
+        assert all(s.success for s in fits)
+        return residual(min(fits, key=lambda f: f.cost).x, True)
+
+    # Reinterpret the free-light orbit with Xu's luminosity normalization.
+    frac = 0.
+    for _ in range(10):
+        inner = 1.4*(2.97/orb[7])**3*(1-frac)**1.5
+        func = projected(orb)**3 / (orb[0]/365.25)**2
+        companion = brentq(lambda t: (t*np.sin(orb[4]))**3/(t+inner)**2-func, 0, 10)
+        frac = companion/(companion+inner) * zz[3]/(1+zz[3])
+    abs_g = g0 - 2.5*np.log10(frac) - 10 + 5*np.log10(orb[7])
+    return (np.array([base, inner, companion, frac, abs_g, np.interp(companion, masses, mags)]),
+            np.array([run(kind, scale, ag) for scale in (False, True)
+                      for kind, ag in [("WD", 0), ("MS", 0), ("MS", 0.3)]]))

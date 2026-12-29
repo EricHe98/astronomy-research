@@ -84,6 +84,21 @@ The retrospective calcium search on 31 Gaia RVS spectra was inconclusive (moving
 
 In the independent GALEX cone the next detection is 54″ away. Gaia's only other row inside 21.6″ is G 19.62 at about 21″. Even allowing for ~0.4″ proper motion since the ultraviolet era, the identification is plausible within the GALEX beam. Treat the ultraviolet flux as an upper bound on a steady companion. The far-UV −999 field is missing, not a flux limit. The near-UV comparison assumes no special occultation at that epoch. To match absolute G 7.20 the six cooling tracks predict NUV 15.04–15.14 even through 2 mag of extinction. An extra ≈2 mag of differential UV obscuration beyond that generous allowance, an unrelated blend or a bad crossmatch would require re-evaluation. The Gaia spectrum and UV result together do not yield a spectral classification.
 
+### Joint mass and light test
+
+Retrospective, 28 December 2026. [Xu et al. §3 and Table 8](https://doi.org/10.3847/1538-4357/ade152) derive the pair's masses photometrically. At fixed bolometric correction, extinction, temperatures, fractional radii and inner period, length scales as distance times the square root of flux. Kepler's law makes mass scale as the cube of that length. Approximate their high-state normalization by F₉₆. With tertiary fraction f and parallax π in mas this gives M₁₂ = 1.4 (2.97/π)³ (1−f)³ᐟ². This is an alternative scaling of rounded values, not a new light-curve solution. A roughly 150 K decrease in the shared temperature scale near 5,850 K would erase most of this change through the approximate T⁻⁶ dependence alone.
+
+At the published 5.39 yr timing period, we project the relative sky orbit multiplied by M₃/(M₁₂+M₃) − f F₉₆/F. Fit parallax, third mass, eccentricity, phase, inclination, argument and node, projecting out position and proper motion. Use five starting masses over 0.45–0.78 solar masses, bounds 0.27–0.88, and recompute the mass scaling and apparent flux at every trial. Values below are **excess χ²** over free light at the same period. These alternatives share the earlier timing and photometric inputs. They are not forecasts or calibrated probabilities.
+
+| Corrected filter | M₁₂ prescription | White-dwarf ceiling | Mean dwarf | Mean dwarf with 0.3 mag G extinction |
+|---|---|---:|---:|---:|
+| 62 visits | 1.4 fixed | 19.63 | 0.40 | 3.80 |
+| 58 visits | 1.4 fixed | 17.08 | 0.46 | 3.87 |
+| 62 visits | rescale | 20.00 | 18.70 | 22.95 |
+| 58 visits | rescale | 17.41 | 16.13 | 20.02 |
+
+Free-light χ² values are 12.43 and 12.17. With doubled scan floor and rescaling, WD costs drop to 7.02 / 6.38 and unreddened dwarf costs to 6.52 / 5.87. Use the brightest G allowed at the GALEX limit over **all** H and He tracks from 0.45 to 0.80 solar masses in 0.05 steps, even if the best orbital mass differs. This gives the WD an advantage. Use linear interpolation in absolute G for the [Pecaut–Mamajek dwarf sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt), version 2022.04.16, with no intrinsic scatter. A normal dwarf with a different metallicity, age or luminosity could give different results. The 5% light measurement is more robust than either stellar assignment.
+
 ### Literature and priority
 
 The 27 December check used CY Ari / CY Arietis / TIC 247003050 / Gaia 101358960442870528 at 36.50581°, +22.44582°, and V Pup / V Puppis / HD 65818 / HIP 38957 / TIC 269562415 / Gaia 5517171678276669696 at 119.56012°, −49.24487°. ASAS had already found CY Ari. V Pup's variability goes back to Williams in the 1880s. The relevant prior evidence is the published eclipse and orbital history, including the competing long clocks in the table above.
