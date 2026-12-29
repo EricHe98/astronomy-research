@@ -189,6 +189,7 @@ def run(data, extended):
     for key in ("ground", "wobble", "steady"):
         when, err = physics.delay(future, fits[key], 15 if key == "wobble" else None)
         result["future"][key] = dict(seconds=when, error=err)
+    result["ground_minima"] = ground_minima(r, fits)
     result["score"] = {k: joint.wild(r, k == "free") for k in ["tied", "free"]}
     if extended:
         fit = forecast.freeze(d)
@@ -199,6 +200,27 @@ def run(data, extended):
         result["aliases"] = {k: joint.aliases(r, k == "free") for k in ["tied", "free"]}
         result["grid_null"] = joint.global_null(r)
         result["injections"] = simulate.power(raw, f)
+    return result
+
+
+def ground_minima(data, fits):
+    """Retrospective, same double-wave minimum for all ground-only clocks."""
+    from scipy.optimize import brentq
+    from clocks import P0, T0, phase
+    dates = np.array([61406., 62137.])  # 1 Jan 2027 and 2029, TDB
+    # One orbit past the minimum nearest midnight, with a common cycle label. A half orbit swaps minima.
+    cycles = np.rint(2*((dates - T0)*86400 + 195)/P0).astype(int) + 2
+    result = dict(half_cycles=cycles)
+    for key, rate in [("ground", None), ("wobble", 0.), ("elm15", -4.86),
+                      ("mid15", -6.69), ("high15", -8.14)]:
+        years = None if rate is None else 15
+        fit = fits[key] if key in fits else joint.compare(data, rate=rate, years=years)
+        t = np.array([brentq(lambda s: phase(s, fit["v"], years) - n/2,
+                             date-.02, date+.02) for n, date in zip(cycles, dates)])
+        oc, err = physics.delay(t, fit, years)
+        # Recover the same cycle independently from the linear reference.
+        np.testing.assert_allclose((t-T0)*86400 - P0*cycles/2 + 195, oc, atol=.00001)
+        result[key] = dict(chi=fit["chi"], bmjd=t, seconds=oc, error=err)
     return result
 
 
@@ -222,6 +244,8 @@ def check(a, b, path=""):
             phase(t, a, years) * P0, phase(t, b, years) * P0, rtol=0, atol=0.02, err_msg=path
         )
         np.testing.assert_array_equal(np.asarray(a)[[2, 5]], np.asarray(b)[[2, 5]])
+    elif path.startswith("/ground_minima/") and path.endswith("/bmjd"):
+        np.testing.assert_allclose(a, b, rtol=0, atol=.02/86400, err_msg=path)
     elif path == "/fits/gaia/range":
         # The shortest single-survey deletion fits have shallow minima.
         np.testing.assert_allclose(a, b, rtol=0, atol=0.001, err_msg=path)

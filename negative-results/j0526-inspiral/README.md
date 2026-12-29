@@ -1,5 +1,5 @@
 > **Why this stopped** — The pre-registered Pan-STARRS test could not separate orbital shrinkage from a 15-year wobble.<br>
-> Precise absolute timings over the next few years could distinguish the two predictions.
+> Precise timings could test a pure wobble. Distinguishing shrinkage plus a wobble needs a longer record.
 
 # J0526+5934 · Probable apparent speedup if the brightness pattern stays stable
 
@@ -89,7 +89,21 @@ Using only the ground solution to predict the phases, the measured velocity cros
 
 ## What could overturn this?
 
-The largest risk is a slowly moving brightness pattern. The independent spectra anchor one part of the baseline, while the old light is sparse and has no simultaneous velocity anchor. A disagreement between fresh velocity crossings and brightness minima would call the orbital interpretation into question. Repeated, precise timings could also show the bend changing direction. Around January 2029 the ground quadratic and the pure 15-year delay predict offsets of −180 ± 25 and +21 ± 51 s from the same reference. A wider outer orbit can imitate a quadratic for longer. Ruling out one particular delay would leave that ambiguity.
+The largest risk is a slowly moving brightness pattern. The independent spectra anchor one part of the baseline, while the old light is sparse and has no simultaneous velocity anchor. A disagreement between fresh velocity crossings and brightness minima would call the orbital interpretation into question. Repeated, precise timings could also show the bend changing direction. Around January 2029 the ground quadratic and the pure 15-year delay predict offsets of −180 ± 25 and +21 ± 51 s from the same reference. That 201-second gap is an optimistic comparison. A detached pair should radiate even if it also has a third companion.
+
+### What an observer could distinguish
+
+The table gives the predicted time of the **same double-wave minimum** under each model, in barycentric modified Julian days (TDB), on 1 January 2027 and 1 January 2029. Errors are one standard deviation in seconds within each model. These are times at the Solar System barycenter. Convert to the telescope’s clock before scheduling and cover multiple cycles.
+
+| Ground fit, intrinsic rate in 10⁻¹² s/s | 2027 BMJD ± seconds | 2029 BMJD ± seconds | Ground χ² |
+|---|---:|---:|---:|
+| Shortening alone, fitted | 61406.012737 ± 14 | 62137.009614 ± 25 | 864.68 |
+| Pure 15-year delay, zero rate | 61406.013598 ± 32 | 62137.011940 ± 51 | 866.96 |
+| −4.86 plus delay | 61406.013105 ± 25 | 62137.010498 ± 41 | 863.23 |
+| −6.69 plus delay | 61406.012926 ± 24 | 62137.009966 ± 40 | 863.23 |
+| −8.14 plus delay | 61406.012786 ± 23 | 62137.009547 ± 40 | 863.74 |
+
+Allowing a 15-year delay alongside the three mass-based rates leaves the 2029 predictions **76 seconds later, 30 seconds later or 6 seconds earlier** than shortening alone. The last two are well inside forecast uncertainty. The mixed models have an extra fitted parameter, and these predictions share data. Agreement with the shortening forecast could reject this particular pure wobble without establishing a chirp mass.
 
 [Offline replay and data dictionary](REPRODUCE.md) · [Methods, controls and priority record](JOURNAL.md) · [Numerical evidence](evidence.json)
 
