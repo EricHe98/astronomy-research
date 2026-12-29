@@ -5,7 +5,7 @@
 From the repository root with Python 3.12 and the listed libraries already installed, run
 
 ```sh
-cd leads/hm-cnc
+cd negative-results/hm-cnc
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg
 python3 verify.py
 python3 verify.py --audit
@@ -13,7 +13,7 @@ python3 figure.py
 git diff --check
 ```
 
-Tested with Linux Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2 and Matplotlib 3.11.2. The first verifier reconstructs the campaign times, forecast tests and physical alternatives. The default run also checks the shared optical clock covariance, near-contemporaneous lag changes and unbinned X-ray moments in `drift_checks`. The audit also repeats the blind period search and control experiments. The figure is generated from these measurements. Pixel equality depends on the rendering stack. There is no network or astronomy package dependency on this path.
+Tested with Linux Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2 and Matplotlib 3.11.2. The first verifier reconstructs the campaign times, forecast tests and physical alternatives. The default run also checks the shared optical clock covariance, near-contemporaneous lag changes and unbinned X-ray moments in `drift_checks`. The default call also runs `forecast_sensitivity` for the printed-coefficient, clock-covariance, crest-definition and October-background checks. The audit also repeats the blind period search and control experiments. The figure is generated from these measurements. Pixel equality depends on the rendering stack. There is no network or astronomy package dependency on this path.
 
 ## What is stored
 

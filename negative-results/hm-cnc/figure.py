@@ -139,7 +139,7 @@ def forecasts(ax, g):
         ax,
         "B",
         "No clock passed every test",
-        "Four later campaigns  ·  Shading shows 1σ uncertainty of fitted clocks",
+        "Four later campaigns  ·  Shading uses refitted clock-error proxies",
     )
     early = g[g.mjd < 59200]
     late = g[g.mjd >= 59200]

@@ -516,6 +516,60 @@ def shifts(g):
     return np.array(delta)
 
 
+def forecast_sensitivity(g):
+    """Retrospective checks. No new fit to any held-out clock coefficients."""
+    train, late = g.iloc[:-4], g.tail(4)
+    nic = train[train.inst == "NICER"]
+    floor = uncertainty(train)
+    w = 1 / (nic.err.to_numpy()**2 + floor**2)
+    t = late.mjd.to_numpy()[-1]
+    # Preserve early-fit correlations but scale the shape error to the
+    # published marginal f-double-dot error. Do not shrink our alignment noise.
+    cov = measure(train, 3, floor=floor)[1]
+    proxy = abs(TO_DD) * np.sqrt(cov[3, 3])
+    v = predict(train, [t])["S3"][1][0, 0]
+    common = 1 / w.sum()
+    narrow = np.sqrt((v - common) * (1.4 / proxy)**2 + common)
+    print("X-ray fddot uncertainty, proxy vs rescaled forecast s", proxy, np.sqrt(v), narrow)
+    np.testing.assert_allclose([proxy, np.sqrt(v), narrow], [3.119, 9.779, 4.479], atol=.001)
+    for epoch, df in [(53009.889943753, 5e-12), (EPOCH, 5e-13)]:
+        u = (nic.mjd.to_numpy() - epoch) * DAY
+        z = (t - epoch) * DAY
+        # Half the last printed unit per coefficient, one at a time.
+        shifts = [P * delta * (z**j - np.average(u**j, weights=w))
+                  for j, delta in enumerate([df, 5e-20/2, 5e-30/6], start=1)]
+        print("rounding, epoch and maximum shifts (s)", epoch, np.round(shifts, 3))
+
+    # Use the same late blocks, fixed phase window opposite the bright pulse.
+    obs = pd.read_csv("visits.csv", dtype={"obs": str})
+    obs = obs[(obs.instrument == "NICER") & (obs.counts > 0) & (obs.bmjd > 59200)]
+    phase = (np.arange(B) + .5) / B
+    off = (phase > .68) & (phase < .95)
+    rows = []
+    obs = obs.sort_values("bmjd")
+    with np.load("folds.npz") as f:
+        for _, group in obs.groupby((obs.bmjd.diff() > 30).cumsum()):
+            d, n, _, _, _, dq, nq, _ = sum(f[o] for o in group.obs)
+            peak = [(np.argmax(np.fft.irfft(np.fft.rfft(n / d)[:k+1], n=4096))
+                     / 4096 + .5/B) * P for k in (1, 2, 7)]
+            rows.append([n[off].sum()/d[off].sum(), nq[off].sum()/dq[off].sum(), *peak])
+    rows = np.array(rows)
+    print("off pulse counts/s raw, screened; peak seconds H=1/2/7", rows.round(3))
+    np.testing.assert_allclose(rows[:, 0], [.357, 2.089, .617, .227], atol=.001)
+    np.testing.assert_allclose(rows[:, 2], late.oc, atol=P/8192)
+    subset = g.drop(late.index[1])
+    gain = results(subset, log=False)
+    dg = [np.sum(gain[k+"2"][0] - gain[k+"3"][0]) for k in ("X", "opt", "S")]
+    dd = detail(combined(subset, campaigns(pn=True)))[0][0]
+    print("omit Oct 2022, gains X opt S and joint fddot", np.round([*dg, dd], 3))
+    np.testing.assert_allclose([*dg, dd], [1.84, 16.08, -50.19, -4.07], atol=.006)
+    q = campaigns(quiet=True)
+    for early, end in ((train, g.iloc[-1]), (train, q.iloc[-1]), (q.iloc[:-4], q.iloc[-1])):
+        predictions = predict(early, [end.mjd])
+        print("published X-ray, optical residuals s",
+              [round(float(end.oc - predictions[k][0][0]), 3) for k in ("S3", "opt3")])
+
+
 def phase_budget(g):
     """Contrast two campaigns. Their common early alignment cancels."""
     late = g.tail(4)
@@ -852,6 +906,9 @@ def optical_checks():
     g = zsample()
     eras = [g[g.year < 2022], g[g.year.between(2022, 2023)], g[g.year >= 2024]]
     assert [len(x) for x in eras] == [355, 205, 328]
+    color = np.array([zfit(x[x.fid == 1])[2] - zfit(x[x.fid == 2])[2] for x in eras])
+    print("ZTF g minus r phase seconds", color)
+    np.testing.assert_allclose(color, [-12.10, 20.50, -6.02], atol=.01)
     fits = np.array([zfit(x) for x in eras])
     np.testing.assert_allclose(
         fits[:, :4],
@@ -913,6 +970,7 @@ def main():
     assert abs(uncertainty(g.iloc[:16]) - 2.76655) < 0.0001
     train = g[g.mjd < 59200]
     forecast(g)
+    forecast_sensitivity(g)
     for key, expected in {
         "X2": [90.97, 89.79, 88.38, 83.0, 82.73],
         "X3": [97.66, 98.19, 98.81, 101.10, 101.21],

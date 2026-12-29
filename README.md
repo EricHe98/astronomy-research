@@ -43,7 +43,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 |---|---|---|
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
-| [HM Cancri](leads/hm-cnc/README.md) | The 2024 X-ray pulse arrived 20 s early against one published forecast and 7 s early against another. Optical timing leans the same way but remains inconclusive. | Compare simultaneous light pulses and helium velocities to check whether the stars or the hot spot changed phase. |
 
 ### Negative results and retired studies
 
@@ -51,6 +50,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Timing result | What survived | Why it stopped |
 |---|---|---|
+| [HM Cancri](negative-results/hm-cnc/README.md) | The 2024 X-ray pulse arrived 20 s early against one published cubic clock and 7 s early against another. | All three changing-acceleration forecasts lost in 2024. The optical shift cannot distinguish orbital evolution from a moving hot spot. |
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
 
 | Survey | What was tested | Why it stopped |
