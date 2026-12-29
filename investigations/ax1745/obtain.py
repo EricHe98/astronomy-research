@@ -68,7 +68,7 @@ def correction(times,ref):
 def position(e):
  w=WCS(naxis=2)
  for q,k in [('ctype','TCTYP'),('cdelt','TCDLT'),('crpix','TCRPX'),('crval','TCRVL')]:
-  setattr(w.wcs,q,[e.header[k+str(e.columns.names.index(t)+1)] for t in ['X','Y']])
+  setattr(w.wcs,q,[e.header[k+str([s.upper() for s in e.columns.names].index(t)+1)] for t in ['X','Y']])
  x,y=w.all_world2pix(AX.ra.deg,AX.dec.deg,1)
  return float(x),float(y),abs(w.wcs.cdelt[0])*3600
 def extract(obs,path):
@@ -142,7 +142,7 @@ def roster(local=None):
  from astropy.table import Table
  import io
  rows=[]
- for table in ['xmmmaster','chanmaster']:
+ for table in ['xmmmaster','chanmaster','numaster']:
   if local is None:
    q=f"SELECT TOP 4000 * FROM {table} WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',266.416,-29.018,0.15))"
    r=requests.get('https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync',params=dict(LANG='ADQL',REQUEST='doQuery',QUERY=q),timeout=90)
@@ -156,8 +156,59 @@ def roster(local=None):
    Ch=table=='chanmaster'
    obs=str(int(x.DataLinkID)).zfill(5 if Ch else 10)
    j='chandra' if Ch else ('discovery' if x.time<60676 else 'later')
-   rows.append(dict(obsid=obs,cohort=j,pointing=x.name.strip(),utc_mjd=round(x.time,6),end_est=round(x.time+x.exposure/DAY if Ch else x.end_time,6),mode=x.detector if Ch else x.pn_mode,public=int(x.public_date)))
+   if table=='numaster': j='nustar'
+   rows.append(dict(obsid=obs,cohort=j,pointing=x.name.strip(),utc_mjd=round(x.time,6),end_est=round(x.time+x.exposure/DAY if Ch else x.end_time,6),mode=x.detector if Ch else (x.observation_mode if j=='nustar' else x.pn_mode),public=int(x.public_date)))
  return pd.DataFrame(rows).sort_values('utc_mjd')
 def ids(stem):
  d=pd.read_csv(ROOT/'roster.csv',dtype={'obsid':str})
  return d.obsid[d.cohort==stem].tolist()
+def nuurl(o,c,suffix='gti.fits.gz'):
+ return HOST+f'nustar/data/obs/{o[1:3]}/{o[0]}/{o}/event_cl/nu{o}{c}01_{suffix}'
+def nufile(t):
+ obs,cam,kind=t
+ url=nuurl(obs,cam,kind)
+ p=C/url.split('/')[-1]
+ if p.exists():return p
+ for tr in range(4):
+  try:
+   with requests.get(url,stream=True,timeout=(25,160)) as r:
+    if r.status_code==404 and kind.startswith("gti"):return None
+    r.raise_for_status()
+    f=p.with_suffix('.part')
+    with f.open('wb') as fd:
+     for x in r.iter_content(1024*1024):fd.write(x)
+    with fits.open(f) as h:
+     if kind.startswith('gti'):assert h[1].name=='STDGTI' and h[1].header['TELESCOP']=='NuSTAR'
+     else:assert int(h[1].header['OBS_ID'])==int(obs)
+    f.replace(p)
+    if kind.startswith('cl'):print(p.name,p.stat().st_size,flush=True)
+    return p
+  except Exception as er:
+   if tr==3:raise
+   time.sleep(tr+1)
+def nu_gti():
+ ob=pd.read_csv(ROOT/'roster.csv',dtype={'obsid':str})
+ jobs=[(o,c,'gti.fits.gz') for o in ob.obsid[ob.cohort=='nustar'] for c in 'AB']
+ with ThreadPoolExecutor(4) as ex:return list(ex.map(nufile,jobs))
+def sample_gti():
+ files=nu_gti()
+ rows=[]
+ for o,p in zip([o for o in ids('nustar') for _ in range(2)],files):
+  if p is None:
+   print(o,'missing GTI');continue
+  with fits.open(p) as h:
+   b=h[1].header
+   assert b['MJDREFI']==55197 and not b['TIMEZERO']
+   ts=np.array([h[1].data['START'],h[1].data['STOP']]).T
+   if not ts.size:continue
+   g=ts+correction(ts.ravel(),b['MJDREFI']+b['MJDREFF']).reshape(ts.shape)
+   for n in cycles(g.min(),g.max(),650):
+    a,l=(g-pred(n)).T
+    def live(x,y):return np.maximum(0,np.minimum(l,y)-np.maximum(a,x)).sum()
+    rows.append(dict(obsid=o,cam=p.name[13],cycle=n,left=live(-650,0),right=live(0,650),mid=live(-20,20)))
+ return pd.DataFrame(rows)
+def chosen(d):
+ return d[(d.mid>=36)&(d.left>=180)&(d.right>=180)].copy()
+def nu_download(d):
+ jobs=[(o,c,'cl.evt.gz') for o in sorted(chosen(d).obsid.unique()) for c in 'AB']
+ with ThreadPoolExecutor(3) as ex:return list(ex.map(nufile,jobs))
