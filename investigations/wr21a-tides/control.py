@@ -215,6 +215,52 @@ def local_clock(data, opts=None):
     return np.array([best, max(subsets), 27 / best, 27 * max(subsets) / best**2])
 
 
+def fixed_rivals(early, a):
+    """Transfer the same TESS amplitudes and phases to an outside survey, no refitting."""
+    from modes import gain, train
+
+    f0 = 27 / P
+    f = np.array([f0, .85512, f0 - 1/365.25, f0 + 1/365.25, 1 - f0, 1 + f0])
+    waves = train(early, f=f)
+    data = observations(a)
+    seasons = data[3]
+
+    def compare(keep):
+        g, b, *_ = fit([d[keep] for d in data], f)
+        result = gain(g, b, waves)
+        return np.column_stack([result, result[0] - result])
+
+    base = compare(np.ones(len(seasons), bool))
+    drop = np.array([compare(seasons != k) for k in np.unique(seasons)])
+    error = np.std(drop[:, :, 1], axis=0) * np.sqrt(len(drop) - 1)
+    return np.column_stack([f, base, error, drop[:, :, 1].min(0)])
+
+
+def excise_arc(late, ind, w, fraction=.25):
+    """Fit both quadratures again after excising a moving segment of the orbit."""
+    f = [27 / P]
+    wave = w[7] / np.linalg.norm(w[7])
+    projected = []
+    for angle in np.arange(128) / 128:
+        def outside(t):
+            return np.abs((t / P - angle + .5) % 1 - .5) >= fraction / 2
+
+        row = []
+        for a in late:
+            t = a[0] - T
+            ok = (abs((t / P + .5) % 1 - .5) > .06) & outside(t)
+            x = t[ok] - t[ok].mean()
+            g, b, *_ = project(t[ok], a[1, ok], f, np.c_[np.ones(len(x)), x, x*x])
+            row.append(solve(g, b)[0] @ wave)
+        for tag in ("G", "g", "V"):
+            data = observations(ind[tag])
+            keep = outside(data[0])
+            g, b, *_ = fit([z[keep] for z in data], f)
+            row.append(solve(g, b)[0] @ wave)
+        projected.append(row)
+    return np.array(projected)
+
+
 def alternatives(data, ind):
     # Same clock in the three surveys. Allow each passband its own amplitude and phase.
     f = np.r_[
@@ -410,16 +456,15 @@ def outlook(data):
         _a, ph = polar(z)
         return T + (round(freq * anchor - ph) + ph) / freq + 2457000
 
+    forecast = []
     for sample, freq in [(data, 27 / P), (data, None), (data[:4], 0.85512)]:
         groups = [(0, 1), (2, 3), (4, 5), (6,), (7,)][: 5 if len(sample) == 8 else 2]
         dates = [
             predict([a for j, a in enumerate(sample) if j not in omit], freq)
             for omit in groups
         ]
-        print(
-            "June 2027",
-            freq,
-            predict(sample, freq),
-            "delete-campaign hours",
-            24 * np.std(dates) * np.sqrt(len(dates) - 1),
-        )
+        mean_date = predict(sample, freq)
+        scale = 24 * np.std(dates) * np.sqrt(len(dates) - 1)
+        print("June 2027", freq, mean_date, "delete-campaign hours", scale)
+        forecast.append([mean_date, scale])
+    return np.array(forecast)

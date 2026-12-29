@@ -6,7 +6,7 @@ Every 31.68 days, two stars with a combined mass of about 146 Suns swing close t
 
 * **Established** — a recurring brightness wave near 28.16 hours. Its fitted TESS semi-amplitude ranges from 1.3 to 1.6 parts per thousand (ppt) across extractions and models, about 0.3% from trough to crest. Whole-campaign errors reach 0.23 ppt. This measures light in the aperture.
 * **Probable** — the wave follows the orbit. The closest competing peak differs by only about one cycle a year. Both predictions even improve the fit in two of the four later visits. A slightly mistuned natural oscillation is still possible.
-* **Suggestive** — the stars’ gravity drives a stellar oscillation. A repeating wind pattern, a structured orbital light curve or rotation could mimic it. The phase actually **misses** a simple tidal model’s prediction. Which star varies is **inconclusive**. Priority for this timing comparison is unresolved.
+* **Suggestive** — the stars’ gravity drives a stellar oscillation. A repeating wind pattern, a structured orbital light curve or rotation could mimic it. The phase actually **misses** a simple tidal model’s prediction. Removing a different quarter of every orbit in turn leaves a positive signal in all four later TESS visits. That makes one isolated burst less convincing as the cause. Which star varies is **inconclusive**. Priority for this timing comparison is unresolved.
 
 ![Later TESS brightness folded on the predicted maximum with the competing wave, all ten timing tests, Gaia and ground amplitudes, and the eclipse and wave locations in two detector images](tides.png)
 
@@ -59,6 +59,8 @@ At first **25 of 27 neighbors also pointed the same way** in Gaia. The field med
 
 The strongest signed projection in both g and G is at 27. In a retrospective check we flipped the same whole years in both surveys, preserving all ten tests. The family maximum matches or beats their combined standardized signal for 113/16,384 signs, or 53/16,384 after the field cut. This assumes sign symmetry. We do not multiply it by the TESS result. In an unconstrained 0.80–0.90/day scan, g actually prefers 0.87894/day. V is inconclusive. [Full tests and failures](JOURNAL.md) · [Offline replay](REPRODUCE.md).
 
+**Could the annual look-alike explain the other telescopes too?** We carried the early TESS waves across unchanged in a retrospective comparison. The exact orbital rhythm improved the prediction in both Gaia G after the field cut and ASAS-SN g. The printed frequency made both worse. The ranking survived removing any one observing year in each survey. There is a limit to that evidence. The errors on the gain differences are large, the surveys see different colours and ASAS-SN V actually prefers a daily sampling alias. [Rival predictions and timing tests](JOURNAL.md#how-much-can-one-part-of-the-orbit-explain)
+
 ## What the wave can tell us about the stars
 
 | Physical quantity | Value and status |
@@ -68,12 +70,12 @@ The strongest signed projection in both g and G is at 27. In a retrospective che
 | Distance | Gaia DR3 and DR4 parallaxes disagree, 0.250 ± 0.014 and 0.144 ± 0.005 mas. Simple inversions span roughly 13,000–23,000 light-years. No distance enters the timing result. |
 | A single rotating spot | A 28.16 h spin requires about 1,008 or 616 km/s at the equator. Simple centrifugal limits are about 872 or 841 km/s. A single primary spot is implausible at these radii. Secondary rotation or multiple spots remain possible. |
 
-**Can the tide explain it?** An eccentric orbit can force many different rhythms. At 27 the calculated quadrupole forcing is about a quarter of its strongest harmonic. The driving strength alone cannot predict the stellar response. The observed sine phase relative to closest approach is 0.561 ± 0.025 cycles, about 0.096 cycles from the nearest simple aligned, adiabatic prediction of [Guo et al., Eq. 3](https://arxiv.org/abs/1911.08687). The uncertainty excludes errors in the physical model. We cannot assign a mode. A smooth distortion and wind model leaves 1.49 ± 0.21 ppt, but a more structured collision of the two winds has yet to be tested.
+**Can the tide explain it?** An eccentric orbit can force many different rhythms. At 27 the calculated quadrupole forcing is about a quarter of its strongest harmonic. The driving strength alone cannot predict the stellar response. The observed sine phase relative to closest approach is 0.561 ± 0.025 cycles, about 0.096 cycles from the nearest simple aligned, adiabatic prediction of [Guo et al., Eq. 3](https://arxiv.org/abs/1911.08687). Tying each visit to its own measured eclipse moves the fitted phase by just 0.004 cycle. The quoted uncertainty excludes errors in the physical model and periastron time. We cannot assign a mode. A smooth distortion and wind model leaves 1.49 ± 0.21 ppt, but a more structured collision of the two winds has yet to be tested.
 
 ## External Handoff
 
 1. The OWN Survey team could test which star carries the wave using lines that follow the two stars separately.
-2. Multi-site southern photometry over several weeks in June 2027 would separate the two previous predictions by about 11 hours near June 6.
+2. Use several weeks of southern photometry around 6 June 2027, when rival predictions differ by about 11 h. A single clear night covers only part of this 28 h wave.
 3. The orbit-tied maximum is near BJD TDB 2461562.57 with ~0.7 h campaign scatter, or 2461562.62 ± 1.4 h freeing the nearby frequency. The printed rival gives 2461562.11.
 4. A repeating velocity pattern across a photospheric line would support a stellar wave. Changes confined to wind emission would favor the collision region.
 5. Continued phase drift relative to the eclipses would weaken the claim of orbital locking. Recheck against fresh eclipse times before scheduling.

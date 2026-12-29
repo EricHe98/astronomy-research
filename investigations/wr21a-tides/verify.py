@@ -94,6 +94,36 @@ def independent(m, w):
             print(key, phase, c.ground_feature(m[key], phase))
 
 
+def challenges(m, early, late, w):
+    # Retrospective. All variants share the original streams.
+    _, _, filtered = c.neighbors(m, w)
+    outside = dict(filtered, V=m["V"])
+    comparisons = [c.fixed_rivals(early, outside[k]) for k in ("G", "g", "V")]
+    print("Fixed rivals in cleaned G, g, V. f, gain, exact advantage, year SE, minimum advantage")
+    print(np.array(comparisons))
+    assert_near(np.array(comparisons)[:, 1, 2:4],
+                [[3.643, 2.470], [3.820, 1.861], [1.662, 1.930]], .002)
+    assert all(np.all(r[1:, 4] > 0) for r in comparisons[:2])
+    assert comparisons[2][4, 2] < 0  # V favors the daily mirror
+    for fraction in (.25, 1/3):
+        a = c.excise_arc(late, outside, w, fraction)
+        print("Arc removed, minimum projected ppt, nonpositive counts",
+              fraction, a.min(0), (a <= 0).sum(0))
+        if fraction == .25:
+            assert_near(a.min(0), [.203, .623, .535, .786, 1.140, 1.063, -.198], .001)
+        else:
+            assert (a <= 0).sum(0).tolist() == [1, 0, 0, 0, 0, 0, 19]
+
+    shifted = []
+    for a in early + late:
+        b = a.copy()
+        mid = mo.eclipse(*a[:2])[0]
+        b[0] -= (mid - mo.T + mo.P/2) % mo.P - mo.P/2
+        shifted.append(b)
+    print("Each sector tied to its own eclipse", c.stability(shifted))
+    assert_near(c.stability(shifted), [1.407, -.182, .177, .025], .001)
+
+
 def audit(m, early, late, w):
     allsets = early + late
     print("Injections by n. Zero, exact 1/2/4, printed 1/2/4, transient only")
@@ -139,7 +169,7 @@ def audit(m, early, late, w):
             else "",
         )
     print("Free-phase power. Frequency, TESS, G, g, V", c.alternatives(allsets, m))
-    c.outlook(allsets)
+    assert_near(c.outlook(allsets), [[2461562.56993, .697], [2461562.61929, 1.436], [2461562.10776, .222]])
     c.scan(allsets, m)
 
 
@@ -154,6 +184,7 @@ def main(full):
         early, late = series(m)
         w = primary(m, early, late)
         independent(m, w)
+        challenges(m, early, late, w)
         a = early + late
         assert_near(c.stability(a), [1.418, -0.179, 0.170, 0.025])
         assert_near(

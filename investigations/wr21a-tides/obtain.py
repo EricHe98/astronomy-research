@@ -249,7 +249,7 @@ def ground():
     return out
 
 
-def nightly():
+def nightly(early_wave=None):
     # Current ASAS-SN exports can grow. Pin the last BJD and row counts.
     import pandas as pd
 
@@ -277,6 +277,16 @@ def nightly():
                 )
             )
             print(tag + band, len(a), len(r))
+            if tag == "" and early_wave is not None:
+                from control import observations, scores
+                from modes import P
+
+                raw = np.vstack((a.bjd - 2457000, 1e3 * (a.flux / a.flux.median() - 1),
+                                 pd.factorize(a.camera, sort=True)[0]))
+                result = scores(observations(raw), early_wave[None, :], [27/P])[0]
+                print(band, "individual exposure fit (ppt, phase, signed, year SE)", result)
+                expected = 2.186 if band == "g" else 1.166
+                np.testing.assert_allclose(result[0, 2], expected, atol=.001)
     ga = data["gaia"]
     for label in ("g", "bp", "rp"):
         f = ga.dropna(subset=[label + "_obs_time", label + "_mag"])
@@ -347,7 +357,7 @@ def assemble():
     w = train([base[f"S{s}"] for s in EARLY])[7]
     for s in EARLY + LATE:
         base[f"D{s}"] = spatial(base[f"S{s}"], base.pop(f"I{s}"), w)
-    base.update(nightly())
+    base.update(nightly(w))
     base.update(field())
     return base, rows
 
