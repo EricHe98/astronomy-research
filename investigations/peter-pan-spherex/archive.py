@@ -73,10 +73,11 @@ IRSA_TAP = "https://irsa.ipac.caltech.edu/TAP/sync"
 # NONLINEAR, PERSIST, OUTLIER, CROSSTALK, GHOST, GHOST_FPA, GHOST_EXT,
 # STREAK, BLOOM, SNOWBALL, and HALO. Bit 29 has no MSKN card in the R7
 # files sampled, and it stays masked because the exploratory mask had it.
-# Just as important is what's missing: OVERFLOW (1), FULLSAMPLE (12), and
-# SOURCE (21) don't reject a pixel. SOURCE in particular marks pixels
+# FULLSAMPLE (12) is excluded in new extractions. The deposited legacy
+# photometry pre-dates this change. OVERFLOW (1) and SOURCE (21) alone
+# do not reject a pixel. SOURCE marks pixels
 # mapped to a known source, so masking it would remove the stars.
-MASK_BITS = (0, 2, 6, 7, 9, 10, 11, 14, 15, 17, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29)
+MASK_BITS = (0, 2, 6, 7, 9, 10, 11, 12, 14, 15, 17, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29)
 MASK = sum(1 << bit for bit in MASK_BITS)
 
 DETECTOR_PIXELS = 2040
@@ -825,7 +826,7 @@ def extract_all(targets, cache, workers=32):
     """Fit every inventoried file once, however many targets share it.
 
     A successful file lands in ``cache/files`` under a hash of its URL
-    and target ids, matching the exploratory cache. Files that still
+    and target ids plus the pixel mask. Files that still
     fail after four attempts produce ``error:`` rows in the table but
     nothing in the cache, and cached error rows are refetched rather
     than trusted. The exploratory cache holds thousands of 400 and 503
@@ -845,7 +846,7 @@ def extract_all(targets, cache, workers=32):
     def one(item):
         url, shared = item
         key = hashlib.sha256(
-            (url + "|" + "|".join(sorted(str(t["id"]) for t in shared))).encode()
+            (str(MASK) + "|" + url + "|" + "|".join(sorted(str(t["id"]) for t in shared))).encode()
         ).hexdigest()[:20]
         path = cache / "files" / f"{key}.json"
         if path.exists():
@@ -964,12 +965,40 @@ def fetch_wise(sample, cache, chunk=25):
             .reindex(columns=WISE_COLUMNS).reset_index(drop=True))
 
 
+def wise_quality(sample, data, raw=None):
+    """Upload all 119 positions. Preserve extra matches until the offline fit."""
+    old = sample[(sample.group == "old") & sample.figure_status.isin(["exact", "secure"])]
+    old = old.reset_index(drop=True)
+    if raw is None:
+        query = """SELECT TAP_UPLOAD.t.idx AS idx, allwise_p3as_psd.designation,
+        allwise_p3as_psd.ra, allwise_p3as_psd.dec, w1mpro, w2mpro, w3mpro,
+        w3sigmpro, w3snr, w3rchi2, w4mpro, w4sigmpro, w4snr, w4rchi2,
+        cc_flags, ph_qual, ext_flg, nb, na FROM allwise_p3as_psd
+        WHERE CONTAINS(POINT(allwise_p3as_psd.ra,allwise_p3as_psd.dec),
+        CIRCLE(TAP_UPLOAD.t.ra,TAP_UPLOAD.t.dec,0.0014))=1"""
+        up = old[["ra", "dec"]].rename_axis("idx").reset_index().to_csv(index=False)
+        response = requests.post(IRSA_TAP, files={"table": ("positions.csv", up, "text/csv")},
+                                 data={"QUERY": query, "FORMAT": "csv", "UPLOAD": "t,param:table"},
+                                 timeout=180)
+        response.raise_for_status()
+        raw = io.BytesIO(response.content)
+    match = pd.read_csv(raw, dtype={"cc_flags":str})
+    if set(match.idx) != set(old.index):
+        raise ValueError("Missing or unrecognized AllWISE target")
+    match.insert(0, "id", old.id.iloc[match.idx].to_numpy())
+    match.drop(columns="idx").sort_values(["id","designation"]).to_csv(
+        data / "allwise-quality.csv", index=False, lineterminator="\n")
+
+
 def _write_gzip(frame, path):
     """Write a CSV whose bytes don't change just because the clock did."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_name(path.name + ".part")
-    part.write_bytes(gzip.compress(frame.to_csv(index=False).encode(), mtime=0))
+    if "core_flags" in frame:
+        frame = frame.copy()
+        frame["core_flags"] = frame.core_flags.astype("Int64")
+    part.write_bytes(gzip.compress(frame.to_csv(index=False, lineterminator="\n").encode(), mtime=0))
     part.replace(path)
     print(path, len(frame), "rows")
     return path
@@ -1000,6 +1029,8 @@ def main(cache, data_dir=None, workers=32, only=None):
     if only in (None, "wise"):
         out["wise"] = fetch_wise(sample, cache)
         _write_gzip(out["wise"], data / "wise.csv.gz")
+    if only in (None, "quality"):
+        wise_quality(sample, data)
     return out
 
 
@@ -1008,7 +1039,7 @@ if __name__ == "__main__":
     parser.add_argument("cache", help="directory for cached archive downloads")
     parser.add_argument("--workers", type=int, default=32,
                         help="fitting threads; IRSA connections stay capped separately")
-    parser.add_argument("--only", choices=("spherex", "wise"),
+    parser.add_argument("--only", choices=("spherex", "wise", "quality"),
                         help="run one stage instead of both")
     args = parser.parse_args()
     main(args.cache, workers=args.workers, only=args.only)

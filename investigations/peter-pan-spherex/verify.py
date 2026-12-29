@@ -20,7 +20,7 @@ one doesn't hide the others:
    pipeline that shifted its own controls wouldn't mean anything on the
    disk stars either.
 3. The full analysis reruns in a temporary directory holding only the
-   seven input files, at the committed 20,000 permutations per comparison.
+   eight input files, at the committed 20,000 permutations per comparison.
    Every value in the fresh ``evidence.json`` and every cell of the fresh
    ``results.csv``, ``spectra.csv`` and ``epochs.csv`` then has to match
    the committed copy, so the check covers far more than the numbers the
@@ -61,7 +61,7 @@ DATA = HERE / "data"
 # Everything analysis.py reads. The rerun directory gets these and nothing
 # else, so a missing input can't be papered over by a committed output.
 INPUTS = ("sample.csv", "spherex.csv.gz", "wise.csv.gz", "ben_matches.csv",
-          "confirmed.csv", "RSR-W1.EE.txt", "RSR-W2.EE.txt")
+          "confirmed.csv", "allwise-quality.csv", "RSR-W1.EE.txt", "RSR-W2.EE.txt")
 OUTPUTS = ("results.csv", "spectra.csv", "epochs.csv", "evidence.json")
 
 # Seeds are fixed in analysis.py, so a rerun should land very close to the
@@ -356,6 +356,23 @@ def check_headline(evidence):
     _expect(failures, _counts(epochs.survey) == EXPECTED["epochs_by_survey"]
             == evidence["test_B"]["epochs_by_survey"],
             f"epochs by survey: {_counts(epochs.survey)}")
+    oldest = results[results.analysis_group == "old_25plus"]
+    _expect(failures, len(oldest) == 69 and (oldest.f46 < .50).all(), "oldest excess ceiling")
+    _close(failures, "largest f46", oldest.f46.max(), .46658087633356193)
+    review = evidence["retrospective"]
+    ref = review["cluster"]["clean"]["f46"]
+    _expect(failures, [ref["extreme"], ref["total"]] == [643, 6435], "cluster comparison")
+    xfer = review["hold_cluster"]
+    _expect(failures, xfer["n_above_half"] == 1 and xfer["detections"] == 11,
+            "cluster-excluded reassessment of 69 oldest candidates")
+    _close(failures, "held-cluster maximum", xfer["old_max"], .5054402275434324)
+    pair = review["pairs"][1]
+    _expect(failures, pair["original_shared_templates"] == 23, "template dependence")
+    _expect(failures, [pair["n"], pair["candidate_only"], pair["control_only"]] ==
+            [27, 5, 1], "paired excess flags")
+    _close(failures, "paired discordant reference", pair["discordant_p"], .21875)
+    _expect(failures, review["wise"]["poor_profile"] == [[0, 0], [12, 13]],
+            "long-band quality check")
     detail = (f"headline {counts['young']}/{counts['old_10_25']}/"
               f"{counts['old_25plus']}, controls near zero, "
               f"Test A {EXPECTED['tier']} in f35 and f46")
@@ -440,7 +457,7 @@ def _compare_csv(fresh_path, committed_path):
 
 
 def check_rerun(evidence):
-    """The whole analysis again, from the seven inputs and nothing else."""
+    """The whole analysis again, from the eight inputs and nothing else."""
     failures = []
     analysis = _load("analysis")
     with tempfile.TemporaryDirectory(prefix="peter-pan-verify-") as tmp:
