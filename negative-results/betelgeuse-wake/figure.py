@@ -45,7 +45,7 @@ def diagram(ax, a):
     ax.set_title("A    Where Hubble looked", loc="left")
     ax.set(aspect="equal", xlim=(-129, 129), ylim=(-95, 95))
     ax.axis("off")
-    ax.add_patch(Circle((0, 0), 67, fc="#fdf2dc", ec="#d8a962", lw=0.9, ls="--"))
+    ax.add_patch(Circle((0, 0), 62.5, fc="#fdf2dc", ec="#d8a962", lw=0.9, ls="--"))
     ax.add_patch(Circle((0, 0), 21, fc="#f3c06b", ec="#ca8635"))
     for n, color in zip(SEPT, COLS, strict=True):
         for r in [-50, 0, 50]:
@@ -56,7 +56,7 @@ def diagram(ax, a):
             v = np.array([-u[1], u[0]])
             pts = np.array(
                 [
-                    c + 50 * i * u + 15 * j * v
+                    c + 50 * i * u + 12.5 * j * v
                     for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
                 ]
             )
@@ -73,7 +73,7 @@ def diagram(ax, a):
     ax.text(
         0,
         -93,
-        "Optical disk and UV atmosphere (schematic)",
+        "Optical disk and UV continuum (schematic)",
         ha="center",
         fontsize=9,
         color=SUB,
@@ -168,8 +168,8 @@ def relation(ax, a):
         ]
     ):
         ax.scatter(
-            g.nw * g.iron,
-            g.nw * g.k,
+            g.iron,
+            g.k,
             s=[25, 51, 51][ix],
             marker=["o", "o", "s"][ix],
             color=[SUB, OLD, NEW][ix],
@@ -196,7 +196,7 @@ def relation(ax, a):
     ax.text(
         0.97,
         0.045,
-        "NW-facing minus SE-facing",
+        "+50 minus −50 mas in scan coordinates",
         transform=ax.transAxes,
         ha="right",
         color=SUB,
@@ -250,7 +250,7 @@ def main():
     fig.text(
         0.07,
         0.96,
-        "Betelgeuse  /  The larger blue-to-red ratio changed sides",
+        "Betelgeuse  /  A change across the star, no clear cycle",
         fontsize=20,
         weight="bold",
     )

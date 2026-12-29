@@ -152,7 +152,15 @@ def verify():
         "\n",
         t.round(4),
     )
-    assert comparable(gradient(a, 50)) == (53, 21, 5)
+    pairs = gradient(a, 50)
+    assert comparable(pairs) == (53, 21, 5)
+    assert comparable(pairs, axial=True) == (94, 36, 13)
+    fe_sept = pairs.loc[[SEPT[0], "oevc05", SEPT[1]], "iron"].to_numpy()
+    close(fe_sept[:2] - fe_sept[-1], [0.337, 0.395], atol=0.0006)
+    # These are illustrative projected distances, not an orbit fit.
+    projected = 52.32 * np.sin(2 * np.pi * pairs.loc[SEPT, "phase"])
+    close(projected.to_numpy(), [28, 16], atol=0.6)
+    print("Illustrative SE offsets (mas)", projected.round(2).to_dict())
     e = difference(a, sp, fe)
     close(
         np.hypot(e.xs(50, level=1), e.xs(-50, level=1)).loc[SEPT],
@@ -168,9 +176,17 @@ def verify():
     wide, tight, tied = joint(a, sp, fe)
     print("Joint centre and wavelength grid: 2019 Fe/k, 2025 Fe/k", wide, tight)
     print("Minimum 2019 minus 2025 contrast for repeated errors (Fe, k)", tied)
-    close(wide, [[-.095, .480], [.090, .187], [-.445, .247], [-.307, -.197]], atol=.0006)
-    close(tight, [[.121, .276], [.148, .187], [-.217, -.024], [-.296, -.252]], atol=.0006)
-    close(tied, [.183, .287], atol=.0006)
+    close(
+        wide,
+        [[-0.095, 0.480], [0.090, 0.187], [-0.445, 0.247], [-0.307, -0.197]],
+        atol=0.0006,
+    )
+    close(
+        tight,
+        [[0.121, 0.276], [0.148, 0.187], [-0.217, -0.024], [-0.296, -0.252]],
+        atol=0.0006,
+    )
+    close(tied, [0.183, 0.287], atol=0.0006)
     close(no_blends(a, sp), [0.265, -0.246], atol=0.001)
     sim, mx = nuisance(a, sp)
     close(sim, [-0.093, 0.003, 0.097], atol=0.001)

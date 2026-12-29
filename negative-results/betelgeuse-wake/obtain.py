@@ -33,7 +33,7 @@ def query(name, url, params):
 
 
 def meta(key):
-    if key in ("hst", "older"):
+    if key in ("hst", "older", "census"):
         f = query(
             "hstbet.csv",
             "https://hst.esac.esa.int/tap-server/tap/sync",
@@ -45,6 +45,8 @@ def meta(key):
             },
         )
         d = pd.read_csv(f)
+        if key == "census":
+            return d
         # Includes offset slit pointings, acquisition-independent science products.
         d = d[
             (d.instrument_name == "STIS/NUV-MAMA") & (d.calib_level == 3)
@@ -123,6 +125,35 @@ def load(n):
     return p
 
 
+def census():
+    """Retrospective coverage check. No samples enter the frozen comparison."""
+    d = meta("census")
+    hrs = d[
+        (d.instrument_name == "HRS/2")
+        & (d.calib_level == 2)
+        & d.t_min.between(49718, 50082)
+    ]
+    print("1995 GHRS", sorted(hrs.obs_id.unique()))
+    assert hrs.obs_id.nunique() == 4
+    stis = d[
+        (d.instrument_name == "STIS/NUV-MAMA")
+        & (d.calib_level == 3)
+        & d.obs_id.str.startswith("obkk")
+        & (d.t_exptime > 0)
+    ]
+    assert stis.obs_id.nunique() == 14
+    wide = []
+    for n in sorted(stis.obs_id.unique()):
+        with fits.open(load(n)) as h:
+            header = h[0].header
+            wave = h[1].data["WAVELENGTH"]
+            assert header["POSTARG1"] == header["POSTARG2"] == 0
+            print(n, header["OPT_ELEM"], header["APERTURE"], wave.min(), wave.max())
+            if wave.min() < 2693 and wave.max() > 2797:
+                wide.append(n)
+    assert wide == ["obkk72020", "obkk73010", "obkk74010"]
+
+
 def fetch(n):
     try:
         return n, hashlib.sha256(load(n).read_bytes()).hexdigest()
@@ -145,6 +176,9 @@ def gather(key):
 
 if __name__ == "__main__":
     C.mkdir(exist_ok=True, parents=True)
+    if sys.argv[1] == "census":
+        census()
+        sys.exit(0)
     keys = {"calibrate": ["hst", "tau", "gcru"], "history": ["older", "ori"]}[
         sys.argv[1]
     ]

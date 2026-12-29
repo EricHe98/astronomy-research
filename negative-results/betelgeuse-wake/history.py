@@ -98,7 +98,6 @@ def regress(
     if pulsation:
         cols.extend(design(x, pulsation).T)
     z = np.stack(cols, axis=1)
-    np.c_[z, a]
     y = q.value.to_numpy()
     r = y - z @ np.linalg.lstsq(z, y, rcond=None)[0]
     p = a - z @ np.linalg.lstsq(z, a, rcond=None)[0]

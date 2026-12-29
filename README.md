@@ -36,7 +36,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [J2307−0002](investigations/j2307-calcium/README.md) | Swan et al. reported possible calcium emission in DESI. | Three spectra show recurring broad emission from 2010 to 2022. | A rotating gas ring and a split-line model fit almost equally well. |
 | [WD 0816−310](investigations/magnetic-scars/README.md) | Gaia DR4 extracted the 8.90-day frequency. Bagnulo et al. found a metal scar. | The **established** light cycle repeats in both halves and fits the published iron and magnetic measurements. | **Probable** spin. Two similar regions could hide a longer turn. Priority unresolved. |
 | [Southern fading white dwarfs](investigations/southern-debris/README.md) | Devine (2026) reported J2352−5459 as a southern episodic dipper. | SkyMapper, DECam, eROSITA, SPHEREx, and Gaia detectors characterize J2352−5459 as **Probable** debris, with J0954−4540 and J0646−7107 as provisionally novel southern leads. | No spectrum exists during a fade, and low-luminosity binaries or crowding could still explain the weaker two. |
-| [Betelgeuse](investigations/betelgeuse-wake/README.md) | Dupree et al. found similar central iron signatures before the Great Dimming and six years later. | **Probable** reversal in the spatial balance of blue and red magnesium light between September 2019 and 2025. Iron agrees at the nominal positions but is sensitive to combined pointing and wavelength errors. | The old spectra do not establish recurrence. No density swap or companion attribution. |
 
 ### Leads awaiting telescope follow-up
 
@@ -55,6 +54,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|
+| [Betelgeuse](negative-results/betelgeuse-wake/README.md) | Would the proposed companion’s wake recur in older spectra? | Historical and directional tests failed. A **probable** change in ultraviolet line shape across the star survives between 2019 and 2025. |
 | [Dust around fading stars](negative-results/planetary-collision/README.md) | 5,243 Gaia light curves and 960 sustained-dip stars with infrared comparisons | TYC 5360-1167-1 repeatedly faded. Its infrared rise lies near the star, but the weakest measurement depends on image processing. An older disc could explain it. No new collision established. |
 | [Dust around 52 white dwarfs](negative-results/spherex-wd-disks/README.md) | Do the five disks that reddened as they brightened show more cool dust? | **Inconclusive.** A single temperature can mimic a mixture over 2–5 µm. The DR1 + QR3 exposure atlas survives for all 52 disks. |
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |

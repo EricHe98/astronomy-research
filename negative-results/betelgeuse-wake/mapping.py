@@ -161,7 +161,9 @@ def joint(a, sp, fe):
         v = (g.dv.values[None, :] + dv[:, None]).reshape(-1, 1, 1)
         ids = np.tile(g.index, len(dv))
         iron = compute(fe[ids], v)[0][:, FE].mean(axis=1)
-        mg = compute(sp[ids, :1], v, lower=np.array([45]), upper=np.array([155]))[1][:, 0]
+        mg = compute(sp[ids, :1], v, lower=np.array([45]), upper=np.array([155]))[1][
+            :, 0
+        ]
         for field in (iron, mg):
             lo, hi = np.split(field.reshape(len(dv), 6), 2, axis=1)
             # Both sides can have their own wavelength error. Axis 2 is
@@ -174,8 +176,12 @@ def joint(a, sp, fe):
     small = pairs[:, abs(dv) <= 2][:, :, abs(dv) <= 2]
     mid = small[..., 1:2]
     step = 0.6 * mid + 0.4 * small[..., [0, 2]]
-    tight = np.array([[min(m.min(), p.min()), max(m.max(), p.max())]
-                      for m, p in zip(mid, step, strict=True)])
+    tight = np.array(
+        [
+            [min(m.min(), p.min()), max(m.max(), p.max())]
+            for m, p in zip(mid, step, strict=True)
+        ]
+    )
     # Repeat identical registration errors on both dates. The sign of
     # each gradient and the change between dates are separate questions.
     tied = np.min(pairs[:2] - pairs[2:], axis=(1, 2, 3))
@@ -279,21 +285,38 @@ def ledger(a):
     return t.sort_values("mjd").reset_index()
 
 
-def comparable(g):
-    """Empirical context, not exchangeable trials. Keep native position angles."""
+def comparable(g, axial=False):
+    """Retain signed rolls by default. Reverse both endpoints for opposite rolls."""
     from itertools import combinations
 
     t = g[g.clean]
     rows = []
     for (n, x), (m, y) in combinations(t.iterrows(), 2):
-        if abs(x.pa - y.pa) < 5 and x.season != y.season:
-            rows.append([n, m, x.iron - y.iron, x.k - y.k, x.uv - y.uv, y.mjd - x.mjd])
+        delta = x.pa - y.pa
+        sign = 1
+        if axial:
+            delta = (delta + 180) % 360 - 180
+            if abs(delta) > 90:
+                sign = -1
+                delta = 180 - abs(delta)
+        if abs(delta) < 5 and x.season != y.season:
+            rows.append(
+                [
+                    n,
+                    m,
+                    x.iron - sign * y.iron,
+                    x.k - sign * y.k,
+                    x.uv - sign * y.uv,
+                    y.mjd - x.mjd,
+                ]
+            )
     p = pd.DataFrame(rows, columns=["A", "B", "Fe", "k", "uv", "days"]).set_index(
         ["A", "B"]
     )
     b = p.loc[tuple(SEPT)].abs()
     print(
-        "Different-season pairs within five degrees",
+        "Slit axes" if axial else "Directed rolls",
+        "within five degrees across seasons",
         len(p),
         "at least as large",
         p.abs().ge(b).sum().to_dict(),
