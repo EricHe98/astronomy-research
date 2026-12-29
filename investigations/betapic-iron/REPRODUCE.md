@@ -10,7 +10,7 @@ python3 figure.py
 git diff --check
 ```
 
-The first command after setup checks the full array digest, IDs and stage counts, then repeats the primary fit, both ground-line contrasts and uncertainty checks. The audit also runs the pre-endpoint benchmark, real-spectrum injections, width and sampling controls, independent instruments, later-year diagnostic, calcium cuts and column fits. The figure is regenerated from the same data. Do not disable Python assertions.
+The first command after setup checks the full array digest, IDs and stage counts, then repeats the primary fit, both ground-line contrasts and uncertainty checks. The audit also runs the pre-endpoint benchmark, real-spectrum injections, width and sampling controls, independent instruments, later-year diagnostic, calcium cuts and column fits. The final screen rows give the reference and extrema across 81 variants. Read the columns as early and late ground-state column (10¹² cm⁻²), required late width (km/s), thermal ceiling (K), relative covering, strong-line warm minimum and three weak-line predictions (mÅ, in README order). The figure is regenerated from the same data. Do not disable Python assertions.
 
 ## Inputs
 

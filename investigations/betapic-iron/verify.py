@@ -83,7 +83,10 @@ def audit(d, h):
     close(a["UVES"][-1][:, 0], [5.692, 4.845, 4.187, 4.203, 3.892])
     close(a["FEROS"][-1][:, 0], [5.129, 4.191])
     close(c.recent(h), [1.191, 0.317, 0.973, 0.225])
-    k = c.columns(h)
+    k, screen = c.columns(h)
+    close(screen[0], [2.577, 1.505, .151, 76.527, .618, 6.192, .924, .965, 1.374], .001)
+    close(screen[1:, 3], [39.670, 130.730], .001)
+    assert screen[1, 5] > 5.92 and screen[2, 2] < .20
     close(k[:, 0], [2.601, 1.716, 1.702, 1.507], 0.001)
     r = c.rival(h)
     assert all(-0.18 < x[-1] < 0 for x in r.values())

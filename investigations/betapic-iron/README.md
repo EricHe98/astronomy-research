@@ -4,7 +4,7 @@ When light from this young star passes through its edge-on disk, iron atoms remo
 
 **Established for the observed nights.** The line was about a third weaker than in 2003–11. Depending on how we measure it, the shortfall is 31–38%. A second, weaker iron line also remained below its old level. The evidence for a partial rebound in 2025 is **suggestive**. The last four nights all beat the first three, but there are only seven and the telescope optics were serviced between the two groups. The cause remains **inconclusive**. Iron that loses an electron disappears from these measurements even if it stays in the same place.
 
-The distinction matters for models of how a young planetary system supplies gas. A model that replenishes the earlier neutral iron column smoothly and keeps it high by 2024 has a problem. A model with changing illumination, short bursts of supply, or gas moving across our view could still work. We cannot tell what happened in the gaps.
+The distinction matters for models of how a young planetary system supplies gas. The old amount of warm iron spread across the same part of the star would absorb too much light. Clouds covering less of the star can imitate a loss of iron. A model with changing illumination, short bursts of supply, or gas moving across our view could still work. We cannot tell what happened in the gaps.
 
 ![The iron absorption measured over two decades, two spectral lines, the seven later nights and independent UVES checks](iron.png)
 
@@ -38,6 +38,17 @@ The [design](https://github.com/EricHe98/astronomy-research/commit/a933d3739a12f
 **Uncertainty.** Use the largest of the between-season standard error, pooled scatter of nights within seasons propagated through the actual counts, and dispersion over ten offset windows. For the main line also impose at least 0.74 mÅ per independent night from the paired observations below. Propagate separate eras in quadrature and check against the actual scatter of offset contrasts. The early-to-late differences are 2.46 ± 0.42 and 0.74 ± 0.29 mÅ. These are empirical error scales with three late seasons. Continuum, width and profile choices are reported separately. The estimated deficit relative to halfway spans 1.04–1.48 mÅ across those choices.
 
 ## Physical interpretation
+
+**Could the same iron hide in a narrower line?** Concentrating the atoms at one velocity makes them compete for the same photons. Fit only the stronger line and predict the weaker one in the same spectra. The late measurement is **0.94 ± 0.27 mÅ**.
+
+| Retrospective one-layer model | What must change to match 3.97 mÅ at 3859 Å | Predicted 3824 Å |
+|---|---|---:|
+| Fewer neutral atoms along each ray | Ground-state column from 2.58 to 1.51 × 10¹² cm⁻² | 0.92 mÅ |
+| Same atoms per covered ray | Cover 62% of the previously covered stellar light | 0.96 mÅ |
+| Same column and covering | Narrow the Doppler width from 0.80 to 0.15 km/s | 1.37 mÅ |
+
+That last width requires a kinetic temperature at most 77 K, or at most 131 K over the sensitivity grid. If the gas instead stayed near the [earlier 1,300 K excitation temperature](https://arxiv.org/abs/1709.08170), thermal motion alone predicts 6.19 mÅ in the strong line. Excitation and kinetic temperatures can differ, and there may be several clouds. The weak line alone cannot resolve these alternatives. This comparison uses the same nights as the joint fit below.
+
 
 | Quantity | Constraint |
 |---|---|

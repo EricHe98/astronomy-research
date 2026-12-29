@@ -109,7 +109,38 @@ def columns(d):
         result.append([*central, limits.min(), limits.max()])
     print("COG error floors", se.round(3))
     print("COG N, local err, cost, b+resolution envelope", np.round(result, 3))
-    return np.array(result)
+    return np.array(result), screen(obs, se, area)
+
+
+def screen(obs, se, area):
+    """Predict 3824 from 3859 alone under three one-layer explanations."""
+    # Retrospective rivals use only the strong transition as input; the
+    # weak ground line is a check within the same spectra, not another epoch.
+    from scipy.optimize import brentq
+
+    thermal = np.sqrt(2 * 1.380649e-23 * 1300 / (55.845 * 1.66053906660e-27)) / 1000
+
+    def rival(y0, y1, b, res):
+        def column(target):
+            return brentq(lambda n: area(n, b, res)[0] - target, .01, 20.)
+
+        n0, n1 = column(y0), column(y1)
+        narrow = brentq(lambda v: area(n0, v, res)[0] - y1, .025, b)
+        temp = 1300 * (narrow/thermal)**2
+        cover = y1/y0
+        # For fixed covering the width-only model needs an extreme thermal drop.
+        return np.array([n0, n1, narrow, temp, cover, area(n0, thermal, res)[0],
+                         area(n1, b, res)[1], cover*area(n0, b, res)[1],
+                         area(n0, narrow, res)[1]])
+
+    val = rival(obs[0, 0], obs[-1, 0], .80, 115000)
+    grid = np.array([rival(obs[0, 0]+i*se[0, 0], obs[-1, 0]+j*se[-1, 0], b, res)
+                     for b in (.4, .8, .95) for res in (95000, 115000, 125000)
+                     for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    summary = np.array([val, grid.min(axis=0), grid.max(axis=0)])
+    print("Reference, minimum and maximum over one-error corners, width and R")
+    print("N0 N1 b Tmax covering warm-floor weak-column weak-area weak-width", summary)
+    return summary
 
 
 def rival(d):
