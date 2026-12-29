@@ -30,6 +30,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | Earlier finding | What the archives add | Remaining uncertainty |
 |---|---|---|---|
+| [R Coronae Borealis](investigations/dust-eclipses/README.md) | Hubble saw a faint halo during the 2009 minimum. | **Probable** shift of about 8 mas east near G = 12.9 in the 2015–16 fade. Gaia also sees a wider image than nearby stars. | The constant shift failed on later visits. Leaving out six months at a time gives 5.7–12.8 mas east. The origin of the glow remains open. |
 | [ASASSN-22gm](investigations/asassn-22gm/README.md) | ASAS-SN recorded an outburst. VSX lists eclipses. | TESS recovers the 41.47441-minute Gaia clock. Four helium lines recur in Sloan spectra. | The helium-rich accretion interpretation is probable. The blue eclipse anomaly and priority remain unresolved. |
 | [J0831+0013](investigations/wd-velocity/README.md) | Jiang et al. proposed a 62.6-minute orbit from seven velocities. | **Probable** 85.68-minute orbit. A fit to DESI data predicts the motion in six Sloan spectra. | Nearby periods remain possible. The companion has yet to be identified. |
 | [J0852+5142](investigations/binary-periods/README.md) | Adamane Pallathadka et al. proposed 46.52 hours. | Two 2014 nights show a 176 ± 28 km/s velocity fall consistent with the later Sloan orbit. | **Probable** period. A 49-hour rival remains sensitive to night errors. |
