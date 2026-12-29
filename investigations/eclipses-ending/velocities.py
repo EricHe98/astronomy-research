@@ -52,3 +52,54 @@ if __name__=="__main__":
         np.savez(CACHE/f"link{k}",v=data,a=pos,rv=x,sky=h)
         for floor,cut in [(5,False),(10,False),(5,True)]:
             print(np.round(covariance(data,x.sum(axis=1),floor,cut),3),flush=True)
+
+def apogee():
+    """VizieR DR17 visit table. Preserve visit keys and both RV conventions."""
+    from obtain import CACHE
+    import requests
+    import io
+    import pandas as pd
+    from astropy.coordinates import EarthLocation,SkyCoord
+    from astropy.utils import iers
+    from obtain import POS
+    iers.conf.auto_download=False
+    k=5731312
+    fn=CACHE/'apo.tsv'
+    if not fn.exists():
+        r=requests.get('https://vizier.cfa.harvard.edu/viz-bin/asu-tsv',params={'-source':'III/286/allvis','-c':'298.25181846 +40.90357747','-c.rs':4,'-out.max':500},timeout=90)
+        r.raise_for_status()
+        assert b'2M19530043+4054127' in r.content
+        fn.write_bytes(r.content)
+    rows=[x for x in fn.read_text(encoding="utf8").splitlines() if x.startswith("APOGEE\t") or x.strip().startswith("2M19530043+4054127")]
+    d=pd.read_csv(io.StringIO("\n".join(rows)),sep="\t").sort_values("JD")
+    assert len(d)==19 and d.Visit.is_unique and set(d.APOGEE.str.strip())=={'2M19530043+4054127'}
+    np.testing.assert_allclose(d.RV+d.BC,d.VHelio,atol=.001)
+    site=EarthLocation.from_geodetic(-105.8203,32.7803,2788)
+    t=Time(d.JD.to_numpy(),format="jd",scale="utc",location=site)
+    star=SkyCoord(*POS[k],unit="deg")
+    bjd=(t.tdb+t.light_travel_time(star)).jd-2400000
+    return d.Visit.str.strip().to_numpy(str),np.c_[bjd,d.VHelio,d.e_RV,np.ones(len(d)),d.SFlag,d.FlRV,d.Ncomp,d.JD,d.RV,d.BC]
+
+def bridge(visit,coef):
+    t=visit[:,0]
+    k=5731312
+    return predict(k,end=t.max()+5,sample=t-shift(t,k,coef))[:,:2]
+
+def apotest(visit,x):
+    fit=covariance(visit,x.sum(axis=1))
+    print("APOGEE scale, gamma and chi2",fit.round(4))
+    print("starflag=0",covariance(visit,x.sum(axis=1),cut=True).round(3))
+    print("component counts",np.unique(visit[:,6],return_counts=True))
+    def solve(mask):
+        m=np.c_[np.ones(len(x)),x][mask]
+        y=visit[mask,1]
+        b=np.linalg.lstsq(m,y,rcond=None)[0]
+        return np.r_[b,np.mean((y-m@b)**2)**.5]
+    t=visit[:,0]//90
+    full=solve(t>0)
+    jack=np.array([solve(t!=v) for v in np.unique(t)])
+    print("offset, inner/outer scales and RMS",full.round(3),"jackknife", (jack.std(axis=0)*np.sqrt(len(jack)-1)).round(3))
+    for y in (x[:,0],x.sum(axis=1)):
+        r=visit[:,1]-y
+        print("fixed-scale RMS",np.std(r).round(4))
+    return fit,full
