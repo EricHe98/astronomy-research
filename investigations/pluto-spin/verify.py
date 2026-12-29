@@ -168,6 +168,8 @@ def replay(refit):
                     "n, null, forecast, scale, power, gain, ties or better, draws",
                     r.round(4),
                 )
+                if pid == 1658 and m == 0 and name == "sine1":
+                    assert abs(r[5] - 5.6065) < 0.002
                 if name == "sine0":
                     assert (
                         abs(

@@ -72,7 +72,7 @@ In our recorded commit sequence, the [refit through 2019](forecast2.csv) and [ot
 | Webb NIRCam, 3 dates in October 2022 | Simple wave **worsens** it by 2.45. Revised wobble improves it by 6.52, including 6.20 from F090W alone. | Simple wave improves it by 2.48 |
 | Hubble WFC3, 3 dates in 2025 | Only two usable dates, almost identical predicted rotational brightness | All three compatible, improvement 1.39 |
 
-These are weak checks individually. Webb’s four filters share the same three dates. The revised Nix model predicts an axis circuit in about 8.4 years, compared with roughly 6.2 years in the original fit with the opposite sense. **Inconclusive** for precession. A shape model constrained by resolved images, tested over well-separated new rotation phases, could distinguish a real change of aspect from surface markings and changing illumination.
+These are weak checks individually. Webb’s four filters share the same three dates. Even a competing simple wave for Nix (1.83080 d per two maxima) gains 5.61 there, almost as much as the revised wobble. It fit the earlier Hubble data much worse (530.05 vs 384.91), so we keep the original choice. The revised Nix model predicts an axis circuit in about 8.4 years, compared with roughly 6.2 years in the original fit with the opposite sense. **Inconclusive** for precession. A shape model constrained by resolved images, tested over well-separated new rotation phases, could distinguish a real change of aspect from surface markings and changing illumination.
 
 [Reproduce the analysis](REPRODUCE.md) · [Selection, prior work and objections](JOURNAL.md) · [Visit measurements and forecasts](visits.csv) · [Hubble roster](frames.csv) · [Other cameras](independent.csv)
 
