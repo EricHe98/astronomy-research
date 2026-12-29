@@ -14,7 +14,7 @@ Every **381.86 seconds**, a faint southern star loses about **40% of its light**
 
 **Established.** The dips repeat, and their spacing shortened across 2010–2019. **Leading hypothesis.** Two white dwarfs may circle each other every 12.73 minutes, each passing in front once per orbit. If so, their shrinking orbit could tell us how gravitational waves and tides affect stars near merger. A 6.36-minute orbit with a more distant companion can still fit the timing.
 
-[Read the evidence](investigations/gaia-j0952/README.md) · [Observing guide](investigations/gaia-j0952/README.md#a-test-with-a-fast-camera) · [Reproduce the analysis](investigations/gaia-j0952/REPRODUCE.md) · [Zenodo software release · DOI 10.5281/zenodo.25560838](https://doi.org/10.5281/zenodo.25560838)
+[Read the evidence](investigations/gaia-j0952/README.md) · [Observing guide](investigations/gaia-j0952/README.md#appendix-e-observing-windows-and-competing-timing-predictions) · [Reproduce the analysis](investigations/gaia-j0952/REPRODUCE.md) · [Zenodo software release · DOI 10.5281/zenodo.25560838](https://doi.org/10.5281/zenodo.25560838)
 
 **Southern observing windows · Cerro Tololo, UTC.** Each time is one predicted dip center from the 2010 + Gaia fit. The interval covers timing uncertainty under that model. The last column compares the specific 22-year triple model with these updated centers.
 
