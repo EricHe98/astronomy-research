@@ -43,8 +43,8 @@ def physical(m1, m2, rate, period):
     )
 
 
-def scales():
-    shared = pd.read_csv(J / "profiles.csv").set_index("name").loc["shared"]
+def scales(root=J):
+    shared = pd.read_csv(root / "profiles.csv").set_index("name").loc["shared"]
     rate = shared.rate * 1e-12
     prop = [
         physical(a, b, rate, shared.period)

@@ -1,5 +1,6 @@
 """Resolve the dimensionless eclipse geometry, retaining inclination degeneracy."""
 
+from functools import cache
 import json
 
 import numpy as np
@@ -10,16 +11,20 @@ from scipy.optimize import minimize
 from scipy.special import roots_legendre
 from timing import load_forecast, CACHE, VISITS, gaia, phase
 
-M = load_forecast()
-P = M["period"]
 EX, EW = roots_legendre(5)
 MU, WT = roots_legendre(10)
 MU, WT = (MU + 1) * 0.5, WT * 0.5
 GM = GM_sun.to_value(u.km**3 / u.s**2)
 
 
+@cache
+def clock():
+    """Load the archive clock only if requested. Plotting supplies its own."""
+    return load_forecast()
+
+
 def scale(m):
-    return (GM * m * (P / (2 * np.pi)) ** 2) ** (1 / 3)
+    return (GM * m * (clock()["period"] / (2 * np.pi)) ** 2) ** (1 / 3)
 
 
 def area(d, a, b):
@@ -32,9 +37,11 @@ def area(d, a, b):
     return np.where(d >= a + b, 0.0, np.where(d <= abs(a - b), np.pi * np.minimum(a, b) ** 2, cap))
 
 
-def curve(t, r1, r2, cosi, fraction, limb, duration=4.42):
+def curve(t, r1, r2, cosi, fraction, limb, duration=4.42, *, period=None):
     """Circular projected separation, linear limb darkening, opaque round shadow."""
-    sin2 = np.sin(2 * np.pi * (np.asarray(t)[:, None] + duration / 2 * EX) / P) ** 2
+    if period is None:
+        period = clock()["period"]
+    sin2 = np.sin(2 * np.pi * (np.asarray(t)[:, None] + duration / 2 * EX) / period) ** 2
     d = np.sqrt(cosi**2 + (1 - cosi**2) * sin2) / r1
     k = r2 / r1
     overlap = (1 - limb) * area(d, 1.0, k)
@@ -47,7 +54,7 @@ def curve(t, r1, r2, cosi, fraction, limb, duration=4.42):
 def dataset():
     ids, t, y, e, good = gaia()
     sel = ids.get_indexer(VISITS)
-    xx = phase(t[sel], M)
+    xx = phase(t[sel], clock())
     m = good[sel]
     return xx[m], y[sel][m], e[sel][m], np.broadcast_to(np.arange(5)[:, None], m.shape)[m]
 
@@ -104,7 +111,7 @@ def fit(
     r1, r2, b, frac = unpack(result.x)
 
     def interval(r):
-        return P / np.pi * np.arcsin(np.sqrt(max(0.0, (r * r - b * b) / (1 - b * b))))
+        return clock()["period"] / np.pi * np.arcsin(np.sqrt(max(0.0, (r * r - b * b) / (1 - b * b))))
 
     outer = interval(r1 + r2)
     inner = interval(abs(r1 - r2))
@@ -256,7 +263,7 @@ def auxiliary(grid):
         scale = np.median(ref)
         mad = 1.4826 * np.median(abs(ref / scale - 1))
         ii = raw.index.get_indexer(VISITS)
-        dt = phase((Time(t[ii] + 2455197.5, format="jd", scale="tcb").tdb.jd - BASE) * DAY, M)
+        dt = phase((Time(t[ii] + 2455197.5, format="jd", scale="tcb").tdb.jd - BASE) * DAY, clock())
         y = f[ii] / scale
         err = np.hypot(np.maximum(e[ii] / scale, mad), 0.03)
         for k in [1.0, 2.0, 3.0, 6.0, 18.0]:

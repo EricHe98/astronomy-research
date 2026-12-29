@@ -55,6 +55,65 @@ def compare_tables():
     print("Tables, physical calculation and figure generation checked.", flush=True)
 
 
+def seasonal_audit(root):
+    """Test a changepoint against smooth curvature in the eight plotted seasons."""
+    from clock import MID
+
+    rows = json.loads((root / "timing.json").read_text())["seasons"]
+    assert len(rows) == 8 and sum(r["count"] for r in rows) == 3471
+    t = np.array([r["day"] - MID for r in rows]) / 365.25
+    y = np.array([r["oc_s"] for r in rows])
+    s = np.array([max(r["jack_s"], r["formal_s"]) for r in rows])
+    assert np.all(np.diff(t) > 0)
+
+    def fit(use, x):
+        a = x[use] / s[use, None]
+        b = np.linalg.lstsq(a, y[use] / s[use], rcond=None)[0]
+        return np.sum(((y[use] - x[use] @ b) / s[use])**2), x @ b, b
+
+    def compare(use):
+        # Fit epoch and slope afresh. Search only the retained times for a
+        # hinge, with at least two seasons on each side including the knot.
+        p = np.c_[np.ones(len(t)), t]
+        grid = np.linspace(t[use][1], t[use][-2], 1001)
+        broken = min(
+            (fit(use, np.c_[p, np.maximum(t - cut, 0)]) for cut in grid),
+            key=lambda q: q[0],
+        )
+        return fit(use, p), fit(use, np.c_[p, t*t]), broken
+
+    full = compare(np.ones(len(t), bool))
+    cv = [compare(np.arange(len(t)) != i) for i in range(len(t))]
+    factor = 2 * (86400 / F) / (365.25 * 86400)**2 * 1e12
+    rates = np.array([q[1][2][-1] * factor for q in [full] + cv])
+    print("Seasonal rate, then one omitted (1e-12 s/s)", rates)
+    np.testing.assert_allclose([rates[0], min(rates), max(rates)], [19.396, 17.426, 22.024], atol=.001)
+    rms = []
+    for j, (loss, _, _) in enumerate(full):
+        held = np.array([c[j][1][i] for i, c in enumerate(cv)])
+        rms.append(np.sqrt(np.mean((y-held)**2)))
+        print(("steady", "smooth", "one break")[j], "season loss and omitted RMS (s)", loss, rms[-1])
+    np.testing.assert_allclose(rms, [33.724, 10.935, 10.907], atol=.001)
+
+
+def physical_audit():
+    from physical import scales, trough
+    from clock import MID, lock
+
+    model = lock()
+    p = json.loads((HERE / "physical.json").read_text())
+    fresh = scales(HERE)
+    for k, v in fresh.items():
+        if k != "mass_examples":
+            np.testing.assert_allclose(p[k], v, rtol=1e-6)
+    for old, new in zip(p["mass_examples"], fresh["mass_examples"], strict=True):
+        for k, v in new.items():
+            np.testing.assert_allclose(old[k], v, rtol=1e-6)
+    for key, band in (("zero_s", "clean"), ("green_s", "g"), ("red_s", "r")):
+        np.testing.assert_allclose(trough(model[band+"_quadratic"]), p[key], atol=.001)
+    np.testing.assert_allclose(2459000.5 + MID + p["zero_s"]/86400, p["bjd"], atol=1e-8, rtol=0)
+
+
 def report_tests(root=J):
     d = pd.read_csv(root / "prediction.csv")
     g = d[(d.archive == "Gaia") & (d["sample"] == "early")]
@@ -80,6 +139,8 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--offline"]:
         from figure import run
         report_tests(HERE)
+        seasonal_audit(HERE)
+        physical_audit()
         pred = pd.read_csv(HERE / "prediction.csv")
         strict = pred.query("qa == 'strict' and sample == 'early' and archive == 'Gaia'")
         assert round(strict.vs_constant.item(), 2) == 32.86
@@ -94,7 +155,8 @@ if __name__ == "__main__":
         peak()
         for step in ("clock", "predict", "profiles", "compare", "physical", "figure"):
             print("Running", step, flush=True)
-            subprocess.run([sys.executable, str(HERE / (step + ".py"))], check=True)
+            options = ["--archive"] if step == "figure" else []
+            subprocess.run([sys.executable, str(HERE / (step + ".py")), *options], check=True)
     elif sys.argv[1:] == ["peak"]:
         peak()
         sys.exit(0)

@@ -2,13 +2,14 @@
 
 From the repository root, run `cd negative-results/ztf-j2228`.
 
-Run from this directory with Python 3.12 and a fresh environment. Run `python replay.py --offline` after installing the requirements for a cache-free check. It validates the sealed forecast digest, the pass and failure decisions, and redraws the figure from [binned data and timing offsets](timing.json). It cannot repeat the extraction. The full commands below require public archives. The main replay uses only this binary and its immediate field. No tokens or accounts are needed.
+Run from this directory with Python 3.12 and a fresh environment. Run `python replay.py --offline` after installing the requirements for a cache-free check. It validates the sealed forecast digest, the pass and failure decisions, refits the eight plotted seasonal offsets with three rival clocks, reconstructs the physical scales and times of minimum from the stored fits, and redraws the figure from [binned data and timing offsets](timing.json). It cannot repeat the extraction. The full commands below require public archives. The main replay uses only this binary and its immediate field. No tokens or accounts are needed.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python replay.py --offline
+python figure.py  # standalone offline redraw of timing.png
 # Full archive replay follows
 python calibration.py
 python replay.py
@@ -22,7 +23,7 @@ In PowerShell replace the second line with `& .\.venv\Scripts\Activate.ps1`. The
 - [archive.py](archive.py) reads eight ZTF object IDs from [IRSA](https://irsa.ipac.caltech.edu/Missions/ztf.html), Gaia DR4 1988156068027106304 from [DataLink](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_photometry/ssec_dm_epoch_photometry_ccd.html), [the ESA correction table](https://www.cosmos.esa.int/web/gaia/dr4-coefficients-for-photometric-error-renormalization), the Gaia field within 15″ and [Pan-STARRS DR2](https://outerspace.stsci.edu/spaces/PANSTARRS/pages/298812394/PS1%2BDatabase%2Bobject%2Band%2Bdetection%2Btables) object 167783371127866174 from MAST.
 - [replay.py](replay.py) independently locates the 14.27987-minute peak in a sweep of 24–180 cycles/day. [clock.py](clock.py) rebuilds all ten ZTF fits and their year omissions. It checks the frozen file's SHA-256 and compares coefficients with a tolerance of 0.00003 for differences in nonlinear optimization. A rerun never overwrites the sealed predictions.
 - [predict.py](predict.py) reproduces the two earlier-epoch experiments, including sign and phase controls. The output [prediction.csv](prediction.csv) includes the strict, inclusive, equal-weight and ESA-corrected tests. Rows overlap. The three Gaia time intervals and the different weighting choices must not be combined as if independent.
-- [profiles.py](profiles.py) refits periods and waveforms after the predictions. [compare.py](compare.py) compares conditional predictions on earlier data only. [physical.py](physical.py) tests image motion, residual peaks and physical scales. [figure.py](figure.py) regenerates the [evidence figure](timing.png).
+- [profiles.py](profiles.py) refits periods and waveforms after the predictions. [compare.py](compare.py) compares conditional predictions on earlier data only. [physical.py](physical.py) tests image motion, residual peaks and physical scales. [figure.py](figure.py) alone redraws the [evidence figure](timing.png) offline. The full replay calls `python figure.py --archive` to rebuild the bins and timing offsets from survey rows, writing the outputs under the cache. PNG encoding can vary even with identical pixels.
 - `python replay.py check` compares the four generated tables and [physical.json](physical.json) with the checked-in summaries and checks that a PNG was generated. `python replay.py peak` only repeats the initial frequency search. A complete replay runs both checks. A successful replay must reproduce the **failed** strict Pan-STARRS test. The extra rows pass the same thresholds only in the inclusive check.
 
 The code writes to the ignored `data/cache/ztf-j2228/` under the repository root. To repeat a download, move that cache aside. If a survey changes contents, investigate a mismatch before using regenerated scores. The public raw files are not needed in Git. No part of the replay contacts a person or submits a result.

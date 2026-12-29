@@ -9,8 +9,10 @@ from zipfile import ZipFile
 import numpy as np
 import pandas as pd
 import requests
-from geometry import M, fit
+from geometry import clock as forecast, fit
 from timing import CACHE, VISITS, clock, edges, gaia, phase
+
+M = forecast()
 
 URL = (
     "https://anonftp.cosmos.esa.int/pub/GAIA_PUBLIC_DATA/Gaia_DR4/"

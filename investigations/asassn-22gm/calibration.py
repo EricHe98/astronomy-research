@@ -249,6 +249,7 @@ def inspect_stamp(a):
 
 
 def stamps(panel):
+    CACHE.mkdir(exist_ok=True, parents=True)
     dest = CACHE / "panel.csv.gz"
     ids = ",".join(sorted(panel.source_id))
     if not dest.exists():
