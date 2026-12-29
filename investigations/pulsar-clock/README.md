@@ -6,9 +6,9 @@ A white dwarf, the remnant of a dead star, turns once every **319.4 seconds**. I
 
 **What survived.** The changing optical signal is established. Its physical origin remains unresolved. We noticed the TESS pattern while testing a different question. We [wrote down the prediction](JOURNAL.md#unexpected-optical-beat-change--independent-test-frozen-before-asas-sn) before checking ASAS-SN. The ground data support a change in beat amplitude, but the predicted change in the **ratio** is inconclusive there. Our original attempt to measure the long-term slowing of the star also failed. **Priority unresolved.**
 
-![TESS beat and spin compared in three seasons, the separate ground detection against a sampling alias, 2014–26 history, and two TESS pulse maps](pulsar-clock.png)
+![TESS beat and spin compared in three seasons, the separate ground detection against a sampling alias, 2014–26 history, two TESS pulse maps and the simultaneous XMM-Newton blue and X-ray test](pulsar-clock.png)
 
-*Each pulse strength is the semiamplitude of its fundamental sinusoid, half the peak-to-trough swing. The ground points in B have other fitted waves removed. The two colours in C have different bandpasses. D shows the same sky pixels and scale for both waves.* [Numerical ledger](ledger.csv) · [Methods and checks](JOURNAL.md) · [Offline replay](REPRODUCE.md)
+*Each pulse strength is the semiamplitude of its fundamental sinusoid, half the peak-to-trough swing. The ground points in B have other fitted waves removed. The two colours in C have different bandpasses. D shows the same sky pixels and scale for both waves. E compares two cameras over the same hours. F tests how much a prompt echo could change the balance.* [Numerical ledger](ledger.csv) · [Methods and checks](JOURNAL.md) · [Offline replay](REPRODUCE.md)
 
 ## What the measurements add
 
@@ -38,6 +38,19 @@ The **pre-specified unsigned flux comparison** gives +0.077 ± 0.017 mJy for 202
 
 **Exploratory brightness clue.** Across nine ASAS-SN g seasons the beat follows mean flux (Pearson r = 0.89, Spearman ρ = 0.90), while spin gives r = −0.14. In 2020, 2023, 2025 and 2026 the arithmetic mean went 0.28 → 0.15 → 0.20 → 0.14 mJy. The neighbour stayed at 0.29–0.31 mJy. Beat/mean spans 0.08–0.46. Changing brightness or accretion state could affect the beat. The small sample, shared photons and camera changes preclude a causal inference.
 
+### Two cameras saw different pulses
+
+On 18–19 September 2024, [XMM-Newton](https://xmm-tools.cosmos.esa.int/external/xmm_mission_plan/odf_pps/catstrip_4501_4600.shtml) watched this star in blue light and X-rays at the same time. **Which pulse stood out depended on the camera.** In blue light the beat was about 1.7 times the spin. In X-rays the spin stood out and the beat was too weak to establish separately. A change of season cannot explain a difference measured during the same hours.
+
+| Matched intervals | Spin (counts/s) | Beat (counts/s) | Beat / spin | Ratio after flare cuts |
+|---|---:|---:|---:|---:|
+| Blue · Optical Monitor B | 0.438 ± 0.061 | 0.733 ± 0.049 | 1.68 ± 0.25 | 1.65 |
+| X-rays · EPIC-pn | 0.0184 ± 0.0045 | 0.0030 ± 0.0046 | 0.16 ± 0.23 | 0.18 |
+
+Compare ratios across cameras. Bars measure sensitivity to deleting groups of exposures together. The last column uses a fresh X-ray extraction during quiet intervals. Every blue exposure carries a quality warning, but counting raw photons reproduces the ordering. Particle flares make the early part inconclusive on its own.
+
+**Probable** — the two bands are seeing more than a simple echo. A few seconds of extra travel time would barely change the balance of two rhythms this close in period. The measured difference exceeds the limit even allowing a full minute of spread in travel times in each band. This test assumes a stable response throughout the orbit. A beam sweeping across the companion, changing viewing angle or slower thermal response could evade it. One visit cannot locate the emission or date the change in the redder TESS band. [Test and alternatives](JOURNAL.md#simultaneous-blue-and-x-ray-pulses)
+
 ## Physical interpretation and method
 
 | Quantity | Value and interpretation |
@@ -59,6 +72,6 @@ A rotating beam could still sweep across the companion at a different angle from
 
 1. Ingrid Pelisoli and Callum Hodge at Warwick could compare the 27–28 June 2025 ULTRACAM runs with the start of S94.
 2. Patrick Woudt and Emil Meintjes at Cape Town could supply a common-epoch MeerKAT radio spin prediction.
-3. Simultaneous fast optical polarimetry and radio timing over several complete orbits would separate pulse shape from rotation.
-4. Compare both sidebands and the spin against the same radio phase in strong and weak beat seasons.
+3. Axel Schwope’s XMM-Newton team could check the blue and X-ray pulse ratios in independent orbits with stable pointing.
+4. Compare optical polarimetry, X-rays and both sidebands against simultaneous radio timing in different beat states.
 5. A stable radio pulse alongside moving optical crests would favour changing emission geometry.

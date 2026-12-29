@@ -255,6 +255,9 @@ def main():
     a, b, c = [dict(np.load(f + ".npz", allow_pickle=False)) for f in ["gaia", "tess", "ground"]]
     for tag, n in [("curve", 6065), ("sub", 5455), ("neighbor", 6125)]:
         assert len(c[tag]) == n and len(np.unique(c[tag]["t"])) == n
+    import xmm
+
+    simultaneous = xmm.check()
     check_gaia(a, args.blind)
     if args.blind:
         from astropy.timeseries import LombScargle
@@ -279,8 +282,8 @@ def main():
             raise FileExistsError(args.figure)
         from chart import chart
 
-        chart(b, c, args.figure)
-    print("PASS · Gaia forecasts, all five TESS sectors, independent ground test and annual ledger")
+        chart(b, c, args.figure, simultaneous)
+    print("PASS · Gaia forecasts, all five TESS sectors, ground test, annual ledger and two XMM observations")
 
 
 if __name__ == "__main__":

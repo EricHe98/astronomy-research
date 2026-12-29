@@ -49,7 +49,76 @@ def folded(a):
     )
 
 
-def chart(z, gd, path):
+def xray_row(fig, head, s):
+    """Simultaneous observables. The independent variable in F is also measured."""
+    from xmm import system, DAY, CLOCK, ORB, deletion
+
+    head(0.066, 0.282, "E    One visit, two different strongest pulses")
+    ax = fig.add_axes([0.076, 0.091, 0.39, 0.17])
+    freq = 1 / np.sqrt(CLOCK[1] ** 2 + 4 * CLOCK[2] * (60571.7 - CLOCK[0]))
+    grid = np.linspace(314.0, 332.0, 221)
+    for key, label, col in [("B", "Blue light", "#245eae"), ("X", "X-rays", "#803c85")]:
+        vals = []
+        for period in grid:
+            a, y = system(s[key], [(1, 0)], DAY / period - freq)
+            h = a.T @ y
+            vals.append(h @ np.linalg.solve(a.T @ a, h))
+        ax.plot(grid, np.array(vals) / max(vals), label=label, color=col, lw=2.1)
+    for x, name in ((DAY / freq, "Spin"), (DAY / (freq - 1 / ORB), "Beat")):
+        ax.axvline(x, color=GREY, lw=1, ls=":", zorder=-2)
+        ax.text(x, 1.055, name, ha="center", fontsize=10, color=INK)
+    ax.set(
+        xlim=(314, 332),
+        ylim=(0, 1.23),
+        xlabel="Trial period (seconds)",
+        ylabel="One-wave fit gain\n(relative to each peak)",
+    )
+    ax.legend(loc="upper right", fontsize=9, frameon=False)
+    fig.text(
+        0.076,
+        0.040,
+        "XMM-Newton  •  18–19 Sep 2024. Each curve is scaled to its own maximum.",
+        color=GREY,
+        fontsize=9,
+    )
+    head(0.548, 0.282, "F    A simple echo cannot explain both rhythms")
+    ax = fig.add_axes([0.562, 0.091, 0.398, 0.17])
+    z = np.linspace(0.0, 2.25)
+    floor = np.cos(np.pi * 60 * freq / DAY) * np.cos(np.pi * 60 * (freq - 1 / ORB) / DAY)
+    ax.fill_between(z, z * floor, z / floor, color="#e0eae5", label="Echoes spread over ≤60 s")
+    ax.plot(z, z, ls="--", lw=1.2, color="#38614e", label="Exact copy")
+    b, x = s["B"], s["X"]
+    v = deletion(b, x, 1)[0]
+    err = np.max([deletion(b, x, k)[2] for k in (1, 2, 3)], axis=0)
+    ax.errorbar(
+        abs(v[2]),
+        abs(v[5]),
+        xerr=err[2],
+        yerr=[[min(err[5], abs(v[5]))], [err[5]]],
+        fmt="o",
+        color=INK,
+        ms=8,
+        capsize=4,
+        lw=2,
+    )
+    ax.text(abs(v[2]), 0.53, "Measured together", ha="center", fontsize=10, weight="bold")
+    ax.set(
+        xlim=(0, 2.22),
+        ylim=(-0.05, 2.1),
+        xlabel="Blue light  •  beat / spin",
+        ylabel="X-rays  •  beat / spin",
+    )
+    ax.legend(loc="upper left", fontsize=9, frameon=False)
+    fig.text(
+        0.562,
+        0.040,
+        "Bars show paired window sensitivity, truncated at zero. The X-ray beat is weak.",
+        color=GREY,
+        fontsize=9,
+    )
+
+
+def chart(z, gd, path, samples):
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -67,7 +136,7 @@ def chart(z, gd, path):
             "axes.axisbelow": True,
         }
     )
-    fig = plt.figure(figsize=(14.5, 9.35), facecolor=PAPER)
+    fig = plt.figure(figsize=(14.5, 13.2), facecolor=PAPER)
 
     def head(x, y, txt):
         fig.text(x, y, txt, fontsize=13, weight="bold", ha="left", va="bottom")
@@ -213,10 +282,19 @@ def chart(z, gd, path):
         color=GREY,
         fontsize=9.5,
     )
+    # Preserve the scale and spacing of the optical panels.
+    frac = 9.35 / 13.2
+    for axis in list(fig.axes):
+        x, y, w, h = axis.get_position(original=True).bounds
+        axis.set_position([x, 1 - (1 - y) * frac, w, h * frac])
+    for note in fig.texts:
+        x, y = note.get_position()
+        note.set_position((x, 1 - (1 - y) * frac))
+    xray_row(fig, head, samples)
     fig.text(
         0.066,
-        0.025,
-        "Sources    NASA TESS  /  ASAS-SN Sky Patrol V3     •     Spin clock from Hodge et al. and orbit from Pelisoli et al.     •     Errors on the ground fold use whole days.",
+        0.012,
+        "Sources    NASA TESS  /  ASAS-SN Sky Patrol V3  /  ESA XMM-Newton     •     Spin clock from Hodge et al. and orbit from Pelisoli et al.     •     Errors on the ground fold use whole days.",
         fontsize=9.2,
         color=GREY,
     )
