@@ -41,6 +41,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 
 | Object | What we can see | What would settle it |
 |---|---|---|
+| [FN Velorum](leads/cepheid-scale/README.md) | Gaia’s published tilt and a pulsation-corrected velocity check support the Cepheid orbit. Two controls beat the search score. | Measure the hot star’s velocity in ultraviolet spectra and verify that it is a single companion. |
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
 
