@@ -235,6 +235,13 @@ def shadow():
     from occultation import KM, SITES, analyse, norm
 
     vec, v, yrs, plane, shape, cases, _rms, _pds, ledger, err = analyse()
+    # Fix the raster coordinates at sub-pixel precision across math libraries.
+    # Scores and uncertainty estimates use the original unrounded inputs.
+    vec, v, yrs, plane, shape, cases = [
+        np.round(z, 4) for z in (vec, v, yrs, plane, shape, cases)
+    ]
+    err = round(err, 6)
+    ledger = [(*row[:3], np.round(row[3], 4)) for row in ledger]
     fig = plt.figure(figsize=(15.7, 6.75))
     fig.text(
         0.05,
