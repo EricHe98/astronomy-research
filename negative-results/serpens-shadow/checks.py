@@ -222,102 +222,33 @@ def color_checks(m):
         )
 
 
-def ls(t, y, p=695, ids=None):
-    t, y = np.array(t), np.array(y)
-    arg = 2 * np.pi * (t - 58000) / p
-    h = np.column_stack([np.cos(arg), np.sin(arg)])
-    if ids is None:
-        ids = t * 0
-    n = (np.array(ids)[:, None] == np.unique(ids)).astype(float)
-    a = np.column_stack([h, n])
-    x = np.linalg.lstsq(a, y, rcond=None)[0]
-    base = y - n @ np.linalg.lstsq(n, y, rcond=None)[0]
-    return (
-        np.hypot(*x[:2]),
-        np.arctan2(x[1], x[0]) / (2 * np.pi) % 1,
-        1 - np.sum((y - a @ x) ** 2) / np.sum(base**2),
+def field_wings(m, k, l):
+    """Repeat the angular fits in the field-star frame, including slice losses."""
+    from measure import changes, cuts, fits
+
+    reg = register(m)
+    a, b = [fits(cuts(m[key], origin=reg[key])) for key in (k, l)]
+    good = accepted(a) & accepted(b)
+    delta = np.where(good, b[:, :, 0] - a[:, :, 0], np.nan)[:, 6:]
+    dropped = np.array(
+        [angles(np.nanmedian(delta[:, np.arange(6) // 2 != i], axis=1)) for i in range(3)]
     )
+    return angles(changes(a, b)), dropped.std(0) * np.sqrt(2), good[:, 6:].sum(1)
 
 
-def periods():
-    import csv
-    from itertools import product
-    from pathlib import Path
+def sharp_edge(a, turn):
+    """Rotate the measured radial median over fixed fine cloud texture."""
+    from measure import cuts
 
-    a = np.array(
-        [
-            (r["band"], int(r["id"]), float(r["mjd"]), float(r["mag"]))
-            for r in csv.DictReader(
-                Path("optical.csv").read_text(encoding="utf8").splitlines()
-            )
-        ],
-        dtype=[("band", "U1"), ("id", "i8"), ("mjd", "f8"), ("mag", "f8")],
-    )
-    out = []
-    for band in ["G", "g", "r"]:
-        v = a[a["band"] == band]
-
-        def fit(v, p):
-            return np.array(ls(v["mjd"], v["mag"], p, v["id"]))
-
-        d = fit(v, 695)
-        b = np.floor((v["mjd"] - 57023.0) / 365.25).astype(int)
-        ids = np.unique(b)
-        drop = np.array([fit(v[b != s], 695) for s in ids])
-        se = np.std(drop, axis=0) * np.sqrt(len(ids) - 1)
-        best = max((fit(v, p)[2], p) for p in range(350, 1050))
-        alt = [
-            fit(v, p)[2]
-            for p in (
-                365.25,
-                730.5,
-                1 / (1 / 365.25 + 1 / 695),
-                1 / (1 / 365.25 - 1 / 695),
-            )
-        ]
-        print(
-            band,
-            len(v),
-            len(ids),
-            np.round(d, 4),
-            np.round(se, 4),
-            best[1],
-            round(best[0], 4),
-            "aliases",
-            np.round(alt, 3),
-        )
-        means = np.array([np.mean(v["mag"][v["id"] == j]) for j in v["id"]])
-        # Season signs preserve cadence, short-term correlations and the observed set of magnitudes within a block, up to reflection.
-        signs = np.array(list(product((-1, 1), repeat=len(ids))))
-        flips = signs[:, np.searchsorted(ids, b)]
-        null = np.array(
-            [
-                ls(v["mjd"], means + flip * (v["mag"] - means), 695, v["id"])[2]
-                for flip in flips
-            ]
-        )
-        print("exceedances at catalog period", sum(null >= d[2] - 1e-10), len(null))
-        out.append((d, se))
-    return out
-
-
-def smooth_shift(a, shift):
-    """Shift just the fitted western trough over a fixed multiplicative sky."""
-    from measure import AXIS, cuts, fits
-
-    west = fits(cuts(a))[1, 6:]
-    assert accepted(west).all()
-    p, d, s, _ = west.T
-    assert np.all(d < 1)
-    theta = np.arange(360)[:, None, None] + np.arange(-3.0, 3.1, 0.5)[None, :, None]
-
-    def trans(turn):
-        return 1 - d * np.exp(-0.5 * ((theta - turn - AXIS[1] - p) / s) ** 2)
-
-    ratio = np.median(np.log(trans(shift) / trans(0)), axis=1)
-    return np.median(
-        ratio - 0.5 * (np.roll(ratio, 12, axis=0) + np.roll(ratio, -12, axis=0)), axis=1
-    )
+    # Six 60-degree arcs sampled every half degree, beginning at -30 deg.
+    raw = cuts(a, axes=np.arange(0, 360, 60))[:, 6:, 10:130]
+    wave = np.nanmedian(np.log(raw), axis=1).ravel()
+    # In log ratios the stationary multiplicative texture cancels.
+    theta = np.arange(360)[:, None] * 2 + 60 + np.arange(-6, 7)
+    offset = int(round(2 * turn))
+    assert abs(offset - 2 * turn) < 1e-8
+    contrast = np.nanmedian(wave[(theta - offset) % 720] - wave[theta % 720], axis=1)
+    return contrast - (np.roll(contrast, -12) + np.roll(contrast, 12)) / 2
 
 
 def detector_scores(rays, mjd, select=None):

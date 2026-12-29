@@ -14,11 +14,11 @@ from checks import (
     detector_control,
     detector_pairs,
     detector_scores,
-    periods,
+    field_wings,
     register,
     rotation,
     sample,
-    smooth_shift,
+    sharp_edge,
     spikes,
     surface,
 )
@@ -213,10 +213,10 @@ def pattern(m):
         if i in (0, 2):
             for shift in (0, 1.13, 2, 3, 4):
                 model = rotation(m[k], shift)
-                smooth = smooth_shift(m[k], shift)
-                print("smooth only", shift, smooth[202])
-                if i == 2 and shift == 3:
-                    check(smooth[202], 0.0403)
+                if i == 2 and shift in (2, 3):
+                    sharp = sharp_edge(m[k], shift)
+                    print("rotate measured edge over fixed texture", shift, sharp[202])
+                    check(sharp[202], {2: 0.1545, 3: 0.2325}[shift])
                 rms = [
                     np.sqrt(np.mean((q[lo:hi] - model[lo:hi]) ** 2))
                     for lo, hi in [(194, 211), (218, 241), (180, 256)]
@@ -240,10 +240,6 @@ def main(audit):
         (
             "images.csv",
             "940c0020c15ffa037d17971b5786ad4b9bfcf221e1f9a613469c43eda2d52e64",
-        ),
-        (
-            "optical.csv",
-            "e7bc496594b5ab3a7fe2aaf6bf0b642ea2b85da3aab76d5a1a853c179d13c172",
         ),
     ]:
         f = Path(name)
@@ -276,11 +272,29 @@ def main(audit):
         assert np.isfinite(v).sum() == n
         if n:
             check(np.nanmedian(v), y)
-    for (x, e), target in zip(
-        periods(), [(0.2695, 0.3692), (0.2067, 0.3615), (0.1825, 0.3792)], strict=True
-    ):
-        check(x[:2], target)
-        assert abs(x[1] - 0.37) < e[1]
+    # Refit the geometry after an independent choice of image origins.
+    for i, delta, jack in [
+        (2, [0.239, 1.079, -0.841, 0.659], [0.306, 0.208, 0.457, 0.127]),
+        (3, [1.538, -1.363, 2.902, 0.087], [0.497, 1.493, 1.983, 0.505]),
+    ]:
+        k, l = PAIRS[i]
+        med, scatter, n = field_wings(m, k, l)
+        check(n, [6, 6], 0)
+        check(med, delta, 0.003)
+        check(scatter, jack, 0.003)
+        frozen, err, *_ = angle_result(m[k], m[l])
+        envelope = np.maximum.reduce([err, scatter, abs(med - frozen)])
+        check(envelope, err)
+        print(k, "field origin, jackknife, expanded envelope", med, scatter, envelope)
+    k, l = PAIRS[3]
+    phase = spikes(m[l], register(m)[l])[0]
+    q = outer(lane_profiles(m[k], m[l])[0])
+    ahead = np.flatnonzero(q > q[202])
+    near = abs((ahead - phase + 30) % 60 - 30) <= 5
+    check(phase, 44.25)
+    check([len(ahead), near.sum()], [18, 13], 0)
+    print("F360M stronger rays within 5 degrees of later spikes", ahead[near])
+    assert [bool(sample(m, *PAIRS[i])[4]) for i in (3, 4, 9)] == [False, True, True]
     if audit:
         calibrate(m)
     print(

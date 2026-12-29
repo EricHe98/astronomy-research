@@ -51,7 +51,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 | Object | What survived | Why it stopped |
 |---|---|---|
 | [ZTF J2228+4949](negative-results/ztf-j2228/README.md) | Gaia favors a changing 28.56-minute light cycle. | Pan-STARRS missed the threshold for smooth change. A moving pattern in the gas can imitate a changing orbit. |
-| [The Serpens Bat Shadow](negative-results/serpens-shadow/README.md) | One edge brightened by about a quarter at 2.10 µm relative to its neighbors, including in detector-level checks. | Webb’s two filters disagree on the wings’ motion. Only one reserved strip test passed, and a same-visit color change could also pass. |
+| [The Serpens Bat Shadow](negative-results/serpens-shadow/README.md) | Webb measured a brighter strip at 2.10 µm. Turning the sharp edge by 3° can mimic it. | The two bands disagree on wing motion. Only the cross-filter test passed, as did a same-day color control. |
 
 | Survey | What was tested | Why it stopped |
 |---|---|---|

@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from scipy.ndimage import shift
 
-from checks import PAIRS, rotation, sample, smooth_shift
+from checks import PAIRS, rotation, sample, sharp_edge
 from measure import center, images, lane_profiles, outer
 
 ink = "#152e46"
@@ -42,14 +42,14 @@ f = plt.figure(figsize=(13.8, 9.65), facecolor="white")
 f.text(
     0.049,
     0.951,
-    "The Bat Shadow brightened along one edge",
+    "One edge of the Bat Shadow brightened",
     fontsize=24,
     weight="bold",
 )
 f.text(
     0.05,
     0.916,
-    "EC 82   /   Serpens     •     Webb confirms the brighter strip at 2.10 µm. The predicted opposite swing of the two wings remains inconclusive.",
+    "EC 82   /   Serpens     •     A turn of the sharp edge can mimic the local change. The two wings show no clear repeat motion.",
     fontsize=13,
     color=muted,
 )
@@ -166,7 +166,7 @@ f.text(
     color=muted,
 )
 
-caption(0.05, 0.342, "D   A smooth turn misses the bright strip")
+caption(0.05, 0.342, "D   A turn can mimic the bright strip")
 ax = f.add_axes([0.077, 0.113, 0.442, 0.207])
 ang = np.arange(177, 251)
 ax.axhline(0, color="#93a6b5", lw=1)
@@ -175,7 +175,7 @@ for i, name, col in [(0, "Hubble", ink), (2, "Webb 2.10 µm", teal)]:
     d = outer(lane_profiles(*[m[k] for k in PAIRS[i]])[0])
     ax.plot(ang, d[ang], color=col, lw=2.2, label=name)
 for model, ls, col, name in [
-    (smooth_shift, "--", rust, "Smooth trough +3°"),
+    (sharp_edge, "--", rust, "Measured edge +3°"),
     (rotation, ":", "#805396", "Entire image +3°"),
 ]:
     ax.plot(ang, model(m["23f210m"], 3)[ang], ls=ls, color=col, lw=2, label=name)
