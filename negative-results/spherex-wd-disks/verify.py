@@ -124,7 +124,37 @@ def tails(base, moved, trial):
     return p
 
 
-def injections(obj, prepared, stars):
+def eruption_colour(obj):
+    """Retrospective check on the known WD 0145+234 eruption, after Wang et al."""
+    from spectra import wise
+
+    w = wise(obj["stars"]["0145+234"])
+    w = w[w.mission == "signed"].dropna(subset=["f1", "f2", "e1", "e2"])
+    before = w[w.mjd < 58200]
+    high = w[w.mjd.between(58200, 58800)]
+    assert len(before) == 8 and len(high) == 3 and not (w.multiple > 0).any()
+    ratio = (high.f1 - before.f1.median()) / (high.f2 - before.f2.median())
+    # Push each flux by three reported errors in the adverse direction,
+    # even allowing the two reference bands to use different quiet visits.
+    den = high.f2 + 3 * high.e2 - (before.f2 - 3 * before.e2).min()
+    lower = (high.f1 - 3 * high.e1 - (before.f1 + 3 * before.e1).max()) / den
+    assert (den > 0).all()
+    predictions = {}
+    for temp in [700, 1115, 1950]:
+        flux = []
+        for pivot, rsr in zip([3.3526, 4.6028], obj["response"], strict=True):
+            lam, tr = np.array(rsr).T
+            weight = tr / lam * np.gradient(lam)
+            # Same photon response and Rayleigh-Jeans convention as convolve().
+            flux.append((weight @ planck(lam, temp)) / (weight @ (pivot / lam) ** 2))
+        predictions[temp] = flux[0] / flux[1]
+    np.testing.assert_allclose(ratio, [1.277, 1.138, 0.910], atol=0.0005)
+    assert min(lower) > 0.63 and 0.489 < predictions[700] < 0.491
+    print("WD 0145+234 W1/W2 differences", ratio.tolist(), "stress minima", lower.tolist(),
+          "Planck colours", predictions)
+
+
+def injections(obj, prepared, stars, temp=700.0):
     """Entire conditional pool. Evaluate both statistics in each assignment."""
     from itertools import combinations
 
@@ -141,7 +171,7 @@ def injections(obj, prepared, stars):
         _, star = atmosphere(nm, obj["stars"][nm], obj, g)
         stash[nm] = star, [win for _, win in g.groupby("v") if shape(win, star, floor)["gate"] == "ok"]
     out = {}
-    for frac in [0.0, 0.1, 0.25, 0.50, 1.0]:
+    for frac in ([0.0, 0.1, 0.25, 0.50, 1.0] if temp == 700 else [0.5, 1.0]):
         moved = []
         lost = 0
         for star, windows in stash.values():
@@ -149,7 +179,7 @@ def injections(obj, prepared, stars):
             for win in windows:
                 new = win.copy()
                 level = win[win.wl >= 4].f.mean()
-                new.f += frac * level * planck(win.wl.values, 700.0) / planck(4.6, 700.0)
+                new.f += frac * level * planck(win.wl.values, temp) / planck(4.6, temp)
                 z = shape(new, star, floor)
                 if z["gate"] == "ok":
                     scores.append([z["R"], z["change"]])
@@ -347,7 +377,11 @@ def run(only_cal=False):
         _, v = evaluate(obj, prepared, k)
         print(k, tests(v))
     selection(obj, prepared, stars)
-    print("Power", injections(obj, prepared, stars))
+    eruption_colour(obj)
+    for temp, hits in [(700, [3393, 7090]), (1115, [795, 911]), (1950, [9652, 13399])]:
+        power = injections(obj, prepared, stars, temp)
+        print("Power", temp, power)
+        assert [power[f]["either"] for f in (0.5, 1.0)] == hits
     b = changes(obj, prepared)
     c, fits = states(obj, prepared)
     print("Historic comparisons", len(b), b.clean.sum(), b[b.flag][["wd", "v", "band", "z", "family_p"]])

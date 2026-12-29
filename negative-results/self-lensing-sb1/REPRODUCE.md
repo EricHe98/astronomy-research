@@ -6,6 +6,8 @@ From the repository root, run `cd negative-results/self-lensing-sb1`.
 
 From this investigation directory run `python3 verify.py` with Python 3.12 and its standard library. Run without optimization. The verifier reads the committed files, checks both assignment hashes and both control forecasts, recomputes every inverse-variance stack, reconstructs the fixed validation predictions, checks the discovery-record fingerprints and tabulates the simulations and primary upper bounds. For each repeat, an independent Newton solver checks the companion mass and recomputes the crossing time, lensing height and generous brightness comparison. The verifier also evaluates the five saved fits against the binned discovery and validation data and checks the winning shapes for all 200 repeats. This tests the numbers downstream of extraction. It cannot validate the telescope or re-read an absent light curve.
 
+Run `python3 vet.py --plot` to redraw `pulses.png` offline from those same files with NumPy and Matplotlib (versions below). This path skips archive imports and needs no cache.
+
 The 8.93 MB compressed [decision ledger](evidence.json.gz) is the offline input. It contains per-star orbit and event summaries for both samples, the injections, the two control forecasts and the binned comparisons for repeat triggers. Keeping just the 200 triggers would prevent reconstruction of the denominator, event stacks and sensitivity. The pixel cutouts and full time series stay outside Git.
 
 ## Replay from the archives
@@ -55,7 +57,7 @@ Run assembly on a working copy. This step rebuilds the primary ledger and preser
 
 For three illustrative targets, [vet.py](vet.py) also records aperture light curves, when present, by hashing the unfiltered SAP values separately. It tests the individual Gaia velocities and the G < 20 neighboring field within 108 arcsec, retaining neighbors within 63 arcsec. The center and dip windows are retrospective. The fits in panels A, B, E and F are descriptive. E and F use the same vertical limits. Panel C shows median points with 800 sector resamples. Panel D shows the larger of the one-standard-error target scatter and a jackknife by first discovery sector. That error check does not remove shared calibration across later sectors.
 
-The second run started after establishing the primary record. Rebuild both parts before drawing the six-panel figure. It reads local QLP catalogues again for a separate ID match. Its manifest is recreated outside Git and checked against the digest committed in the journal. The combined TAP clause exceeded the anonymous timeout, so the code evaluates the same cuts in disjoint ranges. The secondary scan does not adjust primary counts or fit a new rate.
+The second run started after establishing the primary record. Rebuilding the secondary sample reads local QLP catalogues again for a separate ID match. Its manifest is recreated outside Git and checked against the digest committed in the journal. The combined TAP clause exceeded the anonymous timeout, so the code evaluates the same cuts in disjoint ranges. The secondary scan does not adjust primary counts or fit a new rate.
 
 ```sh
 python3 sectors.py --secondary

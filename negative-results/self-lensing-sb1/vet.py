@@ -5,14 +5,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from calibrate import plan
-from hunt import frozen, lookup, save
-from orbits import GM, RSUN, C, P, digest, rvfit, timing
-from population import lens, params, polarity, stellar
-from pulse import scatter
 
 
 def profile(curves, fit):
+    from pulse import scatter
+
     # Bin in units of the fitted width, after removing a local level only.
     # Do not fit the original sloping baseline here. It may include a deep eclipse.
     edges = np.arange(-4.125, 4.126, 0.25)
@@ -93,6 +90,9 @@ def alternatives(d, v):
 
 
 def physical_check(o, model, joint, w):
+    from orbits import GM, RSUN, C
+    from population import lens
+
     # Central chord maximizes duration. Extreme amplification envelope ignores
     # occultation, sets I(0)/<I> = 1.5, and allows a smaller primary.
     high = lens(o, 1.5 * model["m1"], 0.65 * model["r1"])
@@ -109,6 +109,10 @@ def physical_check(o, model, joint, w):
 
 
 def audit(o, d, v, tab):
+    from hunt import lookup
+    from orbits import timing
+    from population import params, polarity
+
     tic = d["tic"]
     data = lookup(o, tic, "D", d)[0]
     val = lookup(o, tic, "V", v)[0]
@@ -144,7 +148,7 @@ def eclipse_test(o, d, v):
     from astropy.time import Time
     from astropy.wcs import WCS
     from light import F, paths
-    from orbits import tap
+    from orbits import P, rvfit, tap
 
     sid = o["id"]
     tic = d["tic"]
@@ -256,6 +260,11 @@ def eclipse_test(o, d, v):
 
 
 def review(groups):
+    from calibrate import plan
+    from hunt import frozen, save
+    from orbits import P, digest
+    from population import stellar
+
     roster = plan()
     tab = stellar()
     root = P / "audits"
