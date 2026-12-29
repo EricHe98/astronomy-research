@@ -322,6 +322,36 @@ def summary(ranked):
     return len(main), rank(main), len(ranked), rank(ranked)
 
 
+def emitting_area(df):
+    """Projected area needed if the February increment is thermal continuum."""
+    star = ob["star"]
+    d = 1000 / star["gaia_source4"][0]["parallax"] * 3.08567758149e16  # m
+    r = star["astrophysical_parameters3"][0]["radius_flame"] * 6.957e8
+    depth = 1 - 10 ** (-0.4 * asassn()[2].dm.median())
+    omega = np.pi * (r / d) ** 2 * depth  # minimum opaque patch, sr
+    nu = 299792458 / (1e-6 * np.array([3.4, 4.6]))
+    h, k = 6.62607015e-34, 1.380649e-23
+
+    def patch(temp):
+        intensity = 2 * h * nu**3 / 299792458**2 / np.expm1(h * nu / (k * temp))
+        return omega * intensity * 1e29  # mJy
+
+    def visit(t):
+        v = df[df.t.between(t - 2, t + 2)].set_index("band")
+        assert len(v) == 2
+        return v.loc[[1, 2], "primary"].to_numpy() * np.array([30.954, 17.1787])
+
+    ref = visit(58173)
+    extra = visit(58540) - ref
+    err = ref * scatter(df)[:, 3:].max(axis=1)
+    # Hold the temperature fixed in both reductions. These are not bounds
+    # on the size of an off-centre, diffuse or evolving obscurer.
+    ratios = np.array([extra / patch(1820), extra / patch(2500), (extra - 3 * err) / patch(2500)])
+    print("February mJy from one 1820 K patch", patch(1820))
+    print("W1/W2 areas in patches at 1820 K, 2500 K and 2500 K minus three floors", ratios)
+    return ratios
+
+
 def dust(df, changes):
     # Monochromatic F_nu. An added blackbody is a limiting description,
     # not a fit to the entire, permanently dusty system.
@@ -514,6 +544,11 @@ def check_ir():
     assert np.allclose(alt_sn, [3.381, 3.910, 2.145, 2.977], atol=0.001)
     assert (radii < 1).all() and alt.n.sum() == 250
     dust(df, changes)
+    for reduction, expected in [
+        (df, [[18.18, 18.16], [8.73, 9.90], [3.55, 1.68]]),
+        (alt, [[16.46, 21.53], [7.91, 11.73], [0.89, 2.73]]),
+    ]:
+        np.testing.assert_allclose(emitting_area(reduction), expected, atol=0.01)
     return df, changes, sc
 
 

@@ -58,6 +58,8 @@ We required four changes above three times the empirical scatter, each within 2�
 | Extra emission | The February rise is about 2.5 and 2.0 mJy. A single added blackbody gives roughly 1,820 K then 900 K in September. The allowed colours overlap widely. There is no measured cooling trend. |
 | Radial velocity | Of 38 Gaia velocities, five during the extended faint interval have median 36.5 km/s and 33 outside have median 35.5 km/s. The respective scatters are 2.6 and 3.1 km/s. Sparse sampling leaves companions and accretion open. |
 
+**Could the patch blocking our view also produce all the extra infrared light?** At 1,820 K, a blackbody just big enough to block 11.6% of the star would supply about 0.14 and 0.11 mJy. The February increase would need about **18 times that projected area**. Even at 2,500 K both image reductions need about 8–12 such patches at the measured fluxes. A much larger cloud could graze the star, or an existing disc could brighten elsewhere. The observations were weeks apart, so this comparison cannot establish that the same dust caused both changes.
+
 The strongest rival is a young Herbig Ae star with UX Ori–like dips. A warped dusty disc can block starlight and change its infrared output without an impact. The large apparent infrared fraction (L_IR/L_★) makes this plausible. Nearly grey dips are less typical of small grains but compatible with opaque clouds. Youth and accretion remain unverified.
 
 ## How the survey worked
