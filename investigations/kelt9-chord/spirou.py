@@ -70,7 +70,33 @@ def spectrum(temp=10000):
     return w[k], 1 - f[k] / b[k]
 
 
+def check_frame(mjd, btjd, berv, waves):
+    """Separate check on time standard and sign of the wavelength correction."""
+    from astropy.coordinates import EarthLocation, SkyCoord
+    from astropy.time import Time
+    from astropy.utils import iers
+
+    iers.conf.auto_download = False
+    star = SkyCoord("20h31m26.43s +39d56m20.3s")
+    cfht = EarthLocation.from_geodetic(-155.4681, 19.825, 4204)
+    t = Time(mjd, format="mjd", scale="utc", location=cfht)
+    velocity = star.radial_velocity_correction(obstime=t).to_value("km/s")
+    times = (t.tdb + t.light_travel_time(star)).jd - 2457000
+    dt = max(abs(times - btjd)) * 86400
+    diff = max(abs(velocity - berv))
+    grid = 299792.458 * np.nanmedian(np.log(waves[:, 7] / waves[0, 7]), axis=1)
+    slope = np.polyfit(velocity, grid, 1)[0]
+    print(
+        "Max clock (s), velocity (km/s) differences and order shift slope",
+        dt,
+        diff,
+        slope,
+    )
+    assert dt < 0.005 and diff < 0.002 and abs(slope - 1) < 0.01
+
+
 def read(files):
+    mjd = []
     t = []
     f = []
     e = []
@@ -80,12 +106,14 @@ def read(files):
         with fits.open(x) as h:
             q = h[3].header
             assert q["CORRBERV"] and h[3].name == "StokesI"
+            mjd.append(q["MJDFWCEN"])
             t.append(q["BJDFWCEN"] - 2457000)
             f.append(np.array(h[3].data, float))
             e.append(np.array(h[4].data, float))
             ws.append(np.array(h[7].data, float))
             berv.append(q["MEANBERV"])
     t, f, e, ws, berv = map(np.array, (t, f, e, ws, berv))
+    check_frame(mjd, t, berv, ws)
     return (
         (t - 1162.09128 + 0.74055958) % 1.48111916 * 24 - 0.74055958 * 24,
         f,

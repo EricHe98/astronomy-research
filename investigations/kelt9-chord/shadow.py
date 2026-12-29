@@ -53,6 +53,8 @@ def summary(ccf, t, V, yr, zero=-18.0, sub=25, width=6.6, detrend=False):
 REST = np.array([1068.60110, 1068.82754, 1069.41774, 1071.02668])
 OMEGA = 2 * np.pi / (24 * 1.48111916)
 
+STARTS = [(34, 5), (46, -4), (16, 6), (33, -4)]
+
 
 def load():
     with np.load("shadow.npz") as a:
@@ -144,10 +146,15 @@ def carbon(
 
     fits = [
         minimize(score, guess, method="Nelder-Mead", bounds=((16, 47), (-7, 9)))
-        for guess in (pred(1), pred(0))
+        for guess in (pred(1), pred(0), *STARTS)
     ]
     p = min(fits, key=lambda q: q.fun)
     assert p.success
+    if pulsation and details:
+        print(
+            "Pulsation multistarts (u, slope, gain)",
+            np.unique(np.round([np.r_[q.x, -q.fun] for q in fits], 2), axis=0),
+        )
     out = np.r_[p.x, score(p.x, detail=True), [-score(pred(i), i) for i in (1, 0, -1)]]
     if details:
         # Rival with the old b but favorable extreme rotation (119), zero point (-21)
@@ -201,6 +208,103 @@ def scorecards(ds):
         z = bg + a
         n.append(int(((z.argmax(axis=1) == i) & (z[:, i] > 0)).sum()))
     return raw, no7, slope, np.array(n), bg
+
+
+def july_joint(ds, width=14, wind=-5, individual=False, line=None):
+    """Retrospective July check. Stellar light removed is positive in the
+    residual spectrum, planetary absorption is negative. Allow both in the
+    same pixels, after projecting out a time-variable stellar spectrum.
+    """
+    from scipy.optimize import nnls
+
+    w = ds[1]["w"]
+    u = C_LIGHT * (w[None, :] / REST[:, None] - 1)
+    n, ix = np.where((u >= -80) & (u <= -22))
+    if line is not None:
+        keep = n == line
+        n, ix = n[keep], ix[keep]
+    assert len(np.unique(ix)) == len(ix)
+    t, th, y, night, area = [], [], [], [], []
+    for j, d in enumerate(ds[1:]):
+        t.extend(d["t"])
+        th.extend((d["btjd"] - ds[1]["btjd"][0]) * 24)
+        night.extend([j] * len(d["t"]))
+        area.extend(path(d["t"], float(d["yr"]), 1)[1])
+        assert w[ix].min() >= d["w"][0] and w[ix].max() <= d["w"][-1]
+        y.extend([np.interp(w[ix], d["w"], f) for f in d["f"]])
+    t, th, y, night, area = map(np.asarray, [t, th, y, night, area])
+    base = np.eye(2)[night].T
+    pulse = np.array([np.sin(2 * np.pi * th / 7.587), np.cos(2 * np.pi * th / 7.587)])
+    if individual:
+        pulse = np.vstack([pulse * base[0], pulse * base[1]])
+    b = np.vstack([base, pulse])
+    lines = np.eye(len(REST))[n].T
+    right = np.eye(len(n)) - np.linalg.pinv(lines) @ lines
+    left = np.eye(len(t)) - np.linalg.pinv(b) @ b
+    vel = u[:, ix]
+
+    def template(v, sigma):
+        z = vel[:, None, :] - v[None, :, None]
+        model = area[:, None] * np.exp(-0.5 * (z / sigma) ** 2).sum(0)
+        return (left @ model @ right).ravel()
+
+    phase = t * OMEGA
+    data = (left @ (y * 1000) @ right).ravel()
+    planet = -template(-18 + 235 * np.sin(phase) + wind, width)
+    null = max(0, planet @ data) ** 2 / (planet @ planet)
+
+    def cost(p):
+        v, s = p
+        shadow = template(-18 - v * np.cos(phase) + s * np.sin(phase) / OMEGA, 6.6)
+        x = np.column_stack([shadow, planet])
+        fitted = x @ nnls(x, data)[0]
+        return (null - fitted @ (2 * data - fitted)) / 36
+
+    fits = [
+        minimize(cost, guess, method="Nelder-Mead", bounds=((16, 47), (-7, 9)))
+        for guess in STARTS
+    ]
+    best = min(fits, key=lambda fit: fit.fun)
+    assert best.success
+    old = max(-cost((23, s)) for s in np.arange(-7, 9.01, 0.2))
+    return np.r_[best.x, -best.fun, old]
+
+
+def challenge(ds, raw, skip, bg):
+    """Translated backgrounds keep the common velocity and the two nights."""
+    passed = []
+    for shift in range(-165, 166):
+        if abs(shift) < 45:
+            continue
+        k = 195 + shift
+        if not np.all(raw[1:, 0, k] > np.maximum(0, raw[1:, 1:, k].max(1))):
+            continue
+        for data in (raw, skip):
+            z = data[1:, :, k - 3 : k + 4].mean(0)
+            if not np.all(z[0] > np.maximum(0, z[1:].max(0))):
+                break
+        else:
+            passed.append((shift, raw[1:, 0, k].mean()))
+    print(
+        "Translated rules, count, strongest (km/s, ppm)",
+        len(passed),
+        max(passed, key=lambda z: z[1]),
+    )
+    assert len(passed) == 10 and 405 < max(q[1] for q in passed) < 406
+    inj = np.mean([d["injection"] for d in ds[1:]], axis=0)
+    weak = bg[None, :, :] + 0.8 * inj[:, None, :]
+    n = [((z.argmax(1) == i) & (z[:, i] > 0)).sum() for i, z in enumerate(weak)]
+    print("80% amplitude", np.array(n))
+    np.testing.assert_array_equal(n[:2], [169, 187])
+    q = july_joint(ds)
+    sep = july_joint(ds, individual=True)
+    alts = np.array([july_joint(ds, w, v) for w in (7, 14, 22) for v in (-20, -5, 15)])
+    one = np.array([july_joint(ds, line=j) for j in range(4)])
+    print("Joint July u, slope, gain, best gain at u=23", q.round(2), sep.round(2))
+    print("Other winds and widths", alts.round(2), "One window each", one.round(2))
+    np.testing.assert_allclose(q, [32.45, 4.39, 107.1, 6.4], atol=0.12)
+    assert np.all((alts[:, 0] > 32.3) & (alts[:, 0] < 32.6))
+    assert 33.4 < sep[0] < 33.9 and np.all((one[:, 0] > 30) & (one[:, 0] < 36))
 
 
 def verify(audit=False):
@@ -273,9 +377,15 @@ def verify(audit=False):
                 variants[:, :2].round(2),
             )
             print("Free pixel pulsations", wobble.round(2))
+            if i == 1:
+                tilt = carbon(d, pulsation=True, tilt=True)
+                print("Pulsation and pixel tilt", tilt.round(2))
+                np.testing.assert_allclose(tilt[:3], [34.15, 5.03, 48.83], atol=0.03)
             assert np.max(np.abs(variants[:, 0] - q[0])) < 1.6
             assert np.max(np.abs(blocks[:, 0] - q[0])) < 1.9
             assert 30.0 < wobble[0] < 35.0 if i else wobble[0] < 16.01
+    if audit:
+        challenge(ds, raw, no7, bg)
     print(
         "PASS | 98 SPIRou sequences, two reserved nights. Velocity drift during a crossing is unstable."
     )

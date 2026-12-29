@@ -57,7 +57,9 @@ These are filtered line signals, in parts per million of the surrounding starlig
 
 **Where is the shadow?** After seeing the outcome, we fitted four non-overlapping carbon-line regions in that strong order. The blocked gas approaches us at roughly **32 ± 4 km/s relative to the star** at mid-transit. The 2019 path predicts 23 km/s and the outward path predicts 33–35 km/s. The uncertainty is a working scale from calibration, line choice and time blocks. The three nights share an instrument and the carbon fit reuses the same spectra.
 
-**What still fails?** The fitted speed *during* a crossing changes at quite different rates on different nights. Letting every wavelength pulsate at the star’s known period breaks the pilot fit, although both July fits still favor larger offsets. Only one sequence provides a clear post-transit baseline. We trust the direction more than the exact tilt or rate. A complete transit with long baselines on both sides and a second spectrograph is the decisive check.
+**Could the planet’s atmosphere fool us?** Gas around the planet absorbs extra starlight and the star itself pulsates. Allowing both effects together still places the missing starlight at 32–34 km/s in July. The speed at mid-transit is the part that holds up best. This comparison reuses the same four lines. [How we tested it](JOURNAL.md#could-stellar-pulsation-and-the-planets-atmosphere-mimic-the-shadow)
+
+**What still fails?** The velocity changes at different rates during the three crossings. Giving each wavelength its own pulsation breaks the September fit and leaves a second possible speed near 46 km/s on July 6. Only one sequence provides a clear post-transit baseline. We trust the direction more than the exact tilt or rate. A complete transit with long baselines on both sides and a second spectrograph is the decisive check.
 
 ## Physical scale
 
@@ -85,7 +87,7 @@ The rate is a local estimate. Fitting the star’s gravitational quadrupole or a
 
 The hardest rival is changing surface brightness or instrument response. The entrance and exit steps weaken by 260 ± 151 and 312 ± 130 ppm. At fixed path, even a large change of the limb-darkening coefficients in our test moves the width by 0.52 min. A localized feature is less well constrained. Occultations, when the planet goes behind the star, also shorten by 4.9 ± 3.2 min, **inconclusive**. A new line-shadow measurement showing unchanged *b* on the same spectrograph would seriously weaken the outward-motion interpretation.
 
-**Spectroscopic method.** We stack usable metal lines, subtract each night’s mean at each wavelength and compare the filtered residual along three paths. The prediction moves with the occulted surface, with less weight when only part of the planet overlaps the star. At common velocity offsets in the two July nights, planted outward and stationary shadows were classified correctly in 189 and 208 of 242 trials. Those offsets overlap and share the data. They measure sensitivity, not independent trials. [Wavelength and timing checks](JOURNAL.md#the-infrared-result) · [Offline measurements](shadow.npz)
+**Spectroscopic method.** We stack usable metal lines, subtract each night’s mean at each wavelength and compare the filtered residual along three paths. We give less weight to times when only part of the planet overlaps the star. At common velocity offsets in the two July nights, planted outward and stationary shadows were classified correctly in 189 and 208 of 242 trials. Reducing the planted amplitude by 20% drops outward recovery to 169/242, just below the planned 70%. Without injections 10/242 displaced tracks pass the ranking rules. These offsets overlap and share the data, so that count does not give a false-alarm probability. [Wavelength and timing checks](JOURNAL.md#the-infrared-result) · [Offline measurements](shadow.npz)
 
 [Replay](REPRODUCE.md) · [Decision history and limitations](JOURNAL.md) · [Input products](manifest.csv)
 

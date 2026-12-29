@@ -119,3 +119,16 @@ This check was designed after the outcome. The [NIST Atomic Spectra Database](ht
 * **Spectral specificity.** Removing the order containing the carbon lines leaves a positive July mean but a stronger response 27 km/s away from the prediction. It is a poor independent locator. That is the main reason to keep the path shift **Probable**. A stable position in matched-instrument repeat transits, or a bump that persists outside transit, would change the conclusion.
 
 [Stephan et al.](https://arxiv.org/abs/2203.02546) already measured the earlier drift. [Borsato et al.](https://arxiv.org/abs/2609.10695) subtract the moving stellar feature to study atmospheric absorption. [Lavail et al.](https://arxiv.org/abs/2610.05951) supplied the CFHT/SPIRou sequences for a different question. A later OpenAlex retry on KELT-9 returned 50 records. The unresolved bibliographic and catalogue limitations above still preclude claiming priority.
+
+### Could stellar pulsation and the planet’s atmosphere mimic the shadow?
+
+Retrospective challenge. Put both July nights on the July 3 carbon grid. Allow a separate mean per night and wavelength, a local level per line and sequence, and a free 7.587 h sine and cosine at every wavelength using the actual interval between nights. Project data and templates identically. Fit a positive stellar shadow and **negative** absorption by the planet simultaneously by nonnegative least squares. Both use the four laboratory wavelengths and the changing overlap area. The planet follows −18 + 235 sin(ωt) + wind in km/s, close to [Hoeijmakers et al.'s projected speed of 234.24 ± 0.90 km/s](https://pure.uva.nl/ws/files/45915000/A_spectral_survey_of_an_ultra_hot_Jupiter.pdf#page=12). Allow for possible overlap between lines. Try at least four starting combinations of shadow offset and slope. These are nuisance models, not a detection of carbon in the atmosphere.
+
+| July fit, wind −5 km/s and planetary width σ = 14 km/s | Offset, km/s | Slope, km/s per hour | Gain over pulsation + planet | Gain at 23 km/s, slope free |
+|---|---:|---:|---:|---:|
+| Pulsation coherent between nights | 32.45 | 4.39 | 107.1 | 6.4 |
+| Separate pulsations | 33.62 | 4.25 | 38.5 | 2.7 |
+
+The old-offset column uses the same fixed overlap envelope as the other fits here. With coherent pulsation, σ = 7, 14, 22 crossed with winds −20, −5, +15 km/s give 32.40–32.45. The four windows separately give 35.2, 31.5, 33.5 and 32.1. This agreement does not remove a shared velocity zero point. **The slope disagrees** with the forecast of about 1 km/s per hour. With individual nights and free pulsations, July 6 has a second solution at 45.65 km/s with slope −3.52 and gain 5.80, close to 7.56 for the preferred fit. Adding a local wavelength tilt to the pulsation model on July 3 gives 34.15 and gain 48.83. Limited starting points can miss this solution. Gains use the same descriptive scale as above.
+
+**Sensitivity.** Without injecting any signal, 10/242 displaced locations pass the ranking and sign rules, including the strongest-order deletion and zero-point sweep. The largest passing response is 405.5 ppm at −117 km/s. At 80% injected strength the outward, unchanged and reversed tracks win 169, 187 and 218 times. This weaker outward case would miss the original calibration criterion. The full-strength forecast remains the registered test.
