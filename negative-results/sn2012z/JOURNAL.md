@@ -1,5 +1,7 @@
 # SN 2012Z · Did the extra green light outlast the explosion?
 
+In our recorded commit sequence 006dde5 sets the comparison using 150 earlier images and 0ec216f records the 2025 result. This documents our order of decisions. It cannot independently establish first access to public images. The alternative baseline and transfer experiments below are retrospective.
+
 ## Choice from literature and footprints, 28 December 2026
 
 1. **An exploded white dwarf in NGC 1309.** Did the site return to its old brightness, stay unusually bright in green light, or brighten again as a companion heated up? [McCully et al. 2014](https://doi.org/10.1038/nature13615) found S1 before the explosion. [McCully et al. 2022](https://arxiv.org/abs/2106.04602) and [Schwab et al. 2026](https://doi.org/10.3847/1538-4357/ae38db) found light above that baseline through 2019. The 2019 F555W excess is ~69% of S1. Continuing the same excess or returning to baseline differs by 0.57 mag versus ~0.10–0.18 mag expected error with 11,488 s, dominated by deblending and local galaxy light. HST program [17907](https://www.stsci.edu/hst-program-info/program/?program=17907) provides 28 public ACS exposures in Oct 2025, well past the published baseline. Use all ACS optical visits in these bands. Calibrate on the old epochs and neighbours and anchor to bright WFC3 supernova images. Hold out the new visits, test colour independently and look for motion of the light centroid. This could constrain the lifetime of a remnant wind or reveal a surviving star.
