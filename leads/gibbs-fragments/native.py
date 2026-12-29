@@ -211,5 +211,108 @@ def axis_test(z, ax):
     return np.array([pair(spin(ax / np.linalg.norm(ax), i)) for i in range(0, 360, 5)])
 
 
+def shape_test(a, axis, seeds, frames, include_bad=False):
+    """Cross-predict unregistered detector counts. Seeds came from the whole field."""
+    y, x = np.mgrid[-28:29, -28:29]
+    uv = (
+        np.stack((x, y), axis=-1) @ a["basis"][:, None, :, :]
+        + a["origin"][:, None, None, :]
+    )
+    u = axis / np.linalg.norm(axis)
+    basis = np.stack((u, [-u[1], u[0]]))
+    loc = seeds @ basis.T
+    center = loc.mean(0)
+    d = uv @ basis.T - center
+    xy = loc - center
+    # Estimate a separate inclined sky on both sides of the track, independent
+    # of which source model is being tested. Leave all near-trail pixels out.
+    z = (a["counts"] - a["bg"][:, None, None]).astype(float)
+    plane = np.concatenate([np.ones((*z.shape, 1)), d], axis=-1)
+    usable = np.isfinite(z) & (abs(d[..., 0]) < 0.79)
+    side = usable & (abs(d[..., 1]) > 0.25) & (abs(d[..., 1]) < 0.58)
+    for i, mask in enumerate(side):
+        design = plane[i][mask]
+        dep = z[i][mask]
+        assert len(dep) > 450
+        for _ in range(3):
+            par = np.linalg.lstsq(design, dep, rcond=None)[0]
+            ok = abs(dep - design @ par) < 3 * a["sigma"][i]
+            dep, design = dep[ok], design[ok]
+        z[i] -= plane[i] @ par
+    use = usable & (abs(d[..., 1]) < 0.20) & (include_bad | ~a["bad"][:, None, None])
+    idx = np.where(use)[0]
+    group = a["idx"][idx]
+    point = d[use]
+    counts = z[use]
+    scale = a["sigma"][idx]
+    # Scale each Gaussian to constant integrated light for a given width model.
+    psf = np.array([m["shape"][0] for m in frames]) * np.sqrt(
+        abs(np.linalg.det(a["basis"]))
+    )
+    assert len({m["sec"] for m in frames}) == 1
+    width = psf[idx]
+    losses = {}
+    for label, source, trail in [
+        ("sky", (), False),
+        ("trail", (), True),
+        ("inner", (0,), False),
+        ("outer", (1,), False),
+        ("compact", (0, 1), False),
+        ("broad", (0, 1), False),
+        ("inner broad", (0, 1), False),
+        ("outer broad", (0, 1), False),
+        ("inner + trail", (0,), True),
+        ("outer + trail", (1,), True),
+        ("compact + trail", (0, 1), True),
+    ]:
+
+        def residual(par, source=source, label=label, trail=trail):
+            result = np.zeros(len(counts))
+            if trail:
+                amp, dy = par[-2:]
+                par = par[:-2]
+                result += (
+                    amp
+                    * np.exp(-0.5 * ((point[:, 1] - dy) / width) ** 2)
+                    * 0.04
+                    / width
+                )
+            for j, (amp, dx, dy) in zip(source, par.reshape(-1, 3), strict=True):
+                long = (
+                    np.hypot(width, 0.10)
+                    if label in ("broad", ("inner broad", "outer broad")[j])
+                    else width
+                )
+                along = (point[:, 0] - xy[j, 0] - dx) / long
+                across = (point[:, 1] - xy[j, 1] - dy) / width
+                result += (
+                    amp
+                    * np.exp(-0.5 * (along**2 + across**2))
+                    * 0.04**2
+                    / (long * width)
+                )
+            return (counts - result) / scale
+
+        costs = []
+        for test in range(4):
+            train = group != test
+            p = np.array([5, 0, 0] * len(source) + [1, 0] * trail)
+            if p.size:
+                lo = [0, -0.08, -0.08] * len(source) + [0, -0.08] * trail
+                hi = [80, 0.08, 0.08] * len(source) + [80, 0.08] * trail
+                fit = least_squares(
+                    lambda p, f=residual, t=train: f(p)[t],
+                    p,
+                    bounds=(lo, hi),
+                    loss="cauchy",
+                    f_scale=2.0,
+                )
+                assert fit.success
+                p = fit.x
+            costs.append(2 * np.log1p((residual(p)[~train] / 2) ** 2).sum())
+        losses[label] = np.array(costs)
+    return {k: v - losses["compact"] for k, v in losses.items()}
+
+
 if __name__ == "__main__":
     build()

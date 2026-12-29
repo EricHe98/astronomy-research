@@ -2,7 +2,7 @@
 
 A piece of this asteroid may itself have broken in two. Did that happen in 2011, months after the initial breakup, or two years later? In 28 Hubble images from May 2024 we find **two probable concentrations of light** on the predicted trail, about **1,570 ± 120 km apart** in projection. Their spacing falls between the forecasts. **Neither passed the full identification test.**
 
-The match to the known fragments B and C is **suggestive**. The nearer knot is 0.28″ beyond B's forecast. The farther one clears the brightness threshold in only one of four Hubble orbits. The July images miss both predicted paths. **The breakup date is inconclusive.** Another pair of pieces or knots of dust could fool us. Even if these are B and C, allowing a small sustained push changes which date fits better.
+The match to the known fragments B and C is **suggestive**. The nearer knot is 0.28″ beyond B's forecast. The farther one clears the brightness threshold in only one of four Hubble orbits. The July images miss both predicted paths. **The breakup date is inconclusive.** Two compact spots predict the light better than a smooth trail in three of four orbits. Small dust clumps or different fragments could still fool us. Even if these are B and C, allowing a small sustained push changes which date fits better.
 
 ![Hubble images of the primary and two faint peaks, three equal-scale close-ups and the measured spacing compared with the early and late split forecasts.](fragments.png)
 
@@ -23,6 +23,8 @@ In a second, retrospective reduction, we filtered the individual detector images
 
 The strongest evidence against a detector blemish comes from moving the asteroid across the chip. The first two spacecraft orbits picked these two positions without a location hint. At those coordinates the last two scored +2.14 and +2.21. Their sum beat all 56 fully covered rotations. **The reverse search failed.** The last two orbits alone picked other peaks. All splits were examined after seeing May. None supplies an independent discovery probability.
 
+**Could a smooth dust trail look like two pieces?** We used three Hubble orbits to predict the detector counts in the fourth, taking turns. Two compact spots beat a uniform streak, either spot by itself, and two elongated clumps in orbits 1, 2 and 4. In orbit 3 even blank sky did better. The camera blurs a point into a spot roughly 180 km across at the asteroid. A 140-m rock and a compact cloud of dust could both look like that. The [pixel tests](JOURNAL.md#compact-knots-or-a-smooth-trail) support two light concentrations while leaving their identities open.
+
 | Physical quantity | Value | Limitation |
 |---|---:|---|
 | Distance from Earth, 16 May 2024 UTC | 2.553 au, about 382 million km | 1″ spans 1,852 km |
@@ -33,7 +35,7 @@ The strongest evidence against a detector blemish comes from moving the asteroid
 
 ## How we tested the dates
 
-We aligned charge-transfer-corrected WFC3 images on the primary, removed broad background structure and searched for compact peaks. Before downloading the 2024 data we required two repeats in different Hubble orbits, a match within 0.18″ of B and a relative match within 0.14″ of either forecast. The measured gap misses the fixed forecasts by 0.166″ and 0.172″ in two dimensions. With artificial pairs of the published brightness we recovered only 43 or 47 of 71 in May, depending on the assumed spacing. Half as bright, only 3 of 71 survived in each case. A missed threshold cannot establish that a fragment vanished.
+We aligned charge-transfer-corrected WFC3 images on the primary, removed broad background structure and searched for compact peaks. Before downloading the 2024 data we required two repeats in different Hubble orbits, a match within 0.18″ of B and a relative match within 0.14″ of either forecast. The measured gap misses the fixed forecasts by 0.166″ and 0.172″ in two dimensions. With artificial pairs of the published brightness we recovered only 43 or 47 of 71 in May, depending on the assumed spacing. Half as bright, only 3 of 71 survived in each case. At the measured May peak contrasts we recovered 13 and 10 of 71 at the two predicted spacings, and 8 of 71 with the measured geometry. A missed threshold cannot establish that a fragment vanished.
 
 We integrated the primary and the effects of tiny changes in velocity under the Sun and eight planets. We refit one split date and three velocity components per history on 2015–18. The May score below is the squared two-coordinate discrepancy weighted by the combined prediction and measurement covariance. Smaller fits better. We use the scatter between spacecraft orbits with a 0.020″ minimum per coordinate. The quoted uncertainties assume the peaks are correctly identified.
 

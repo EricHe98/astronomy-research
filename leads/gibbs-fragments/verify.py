@@ -89,6 +89,18 @@ def fields(o):
                 np.linalg.norm(sel[0, :2] - b),
                 [np.linalg.norm(np.diff(sel[:, :2], axis=0)[0] - d) for d in ds],
             )
+            ratios = sel[:, 4] / pk.gaussian(v[0], pk.N, pk.N)[2]
+            print("Retrospective trials at measured contrasts", ratios)
+            counts = [
+                len(pk.trials(v, c, d, 1.0, ratios=ratios))
+                for c, d in [
+                    (b, ds[0]),
+                    (b, ds[1]),
+                    (sel[0, :2], sel[1, :2] - sel[0, :2]),
+                ]
+            ]
+            print("published spacings and measured configuration", counts)
+            assert counts == [13, 10, 8]
             may = v, sel
     return may
 
@@ -137,6 +149,23 @@ def pixels(o, pair):
                 np.array([native.refine(a, p, good & s) for s in use]).round(4),
             )
     close(loc, [[-7.746, -1.827], [-8.545, -2.019]], atol=0.002)
+    for bad_too in (False, True):
+        losses = native.shape_test(a, b, pair[:, :2], FRAMES["may"], bad_too)
+        print(
+            "Held-orbit excess Cauchy loss over compact pair. Include shifted frames",
+            bad_too,
+        )
+        for label, values in losses.items():
+            print(label, values.round(3), round(values.sum(), 3))
+        close(
+            [losses[k].sum() for k in ("sky", "trail", "inner", "outer", "broad")],
+            [15.02, 15.79, 8.35, 6.67, 8.05]
+            if bad_too
+            else [16.08, 18.18, 8.90, 7.18, 10.23],
+            atol=0.04,
+        )
+        for rival in ("inner", "outer", "trail", "broad"):
+            assert np.array_equal(losses[rival] > 0, [True, True, False, True])
     return np.array(loc)
 
 

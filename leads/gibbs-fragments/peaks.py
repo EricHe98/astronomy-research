@@ -132,7 +132,7 @@ def spin(v, k):
     return np.array([c * v[0] - s * v[1], s * v[0] + c * v[1]])
 
 
-def trials(images, center, delta, fraction, steps=72):
+def trials(images, center, delta, fraction, steps=72, ratios=(0.00724, 0.00855)):
     """Place scaled copies of real primary PSFs at rotated sky positions.
     Use the empirical spread of recovered displacements, including blends.
     Recompute the detection statistics in each neighborhood with the global noise.
@@ -153,7 +153,7 @@ def trials(images, center, delta, fraction, steps=72):
         good = (u >= 0) & (u < 2 * N + 1) & (v >= 0) & (v < 2 * N + 1)
         a = np.full((len(images), *i.shape), np.nan)
         a[:, good] = images[:, v[good], u[good]]
-        for loc, ratio in zip(pix, [0.00724, 0.00855]):
+        for loc, ratio in zip(pix, ratios, strict=True):
             xx, yy = loc
             # Only interpolate a compact empirical template, not the noisy field.
             support = (abs(u - xx) <= 9) & (abs(v - yy) <= 9)
