@@ -118,6 +118,9 @@ def main():
         for k in keep
     ]
     print("deleting one transit", min(omit), max(omit))
+    import shadow
+
+    shadow.verify(audit=args.audit)
     err = timing_checks(d, x)
     path = Path("injections.csv")
     if args.write or args.audit:

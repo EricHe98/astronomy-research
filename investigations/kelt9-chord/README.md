@@ -1,10 +1,10 @@
-# KELT-9 b · A shorter transit and a probable shift toward the star’s edge
+# KELT-9 b · Shorter transits and a probable shift toward the star’s edge
 
 **KELT-9 b took about three minutes less to cross its star in 2024 than in 2019.** Think of a line across a circle. Sliding the line away from the center shortens the distance between its ends. Seven earlier observations of the planet’s shadow in the star’s spectrum suggested exactly that motion. Here both ends of the crossing move inward in time.
 
 The main measurement is **2.69 ± 0.68 minutes shorter** over 4.76 years. Credible choices of how to follow the surrounding starlight give **2.6–3.6 minutes**. Both 2024 observing runs were held back until the predictions were recorded. The star spins fast enough to bulge at the equator. Its uneven pull can slowly turn the planet’s orbital plane, a process called nodal precession.
 
-**Probable** outward motion. The strongest objection is that the star also pulses and has a bright pole. A change in the shape of the dip can move its measured edges. A fresh spectrum tracing the planet from entry to exit would test the geometry directly. **Inconclusive** on the date the planet will stop crossing the star. The published precession interpretation predates this work. Priority for this particular photometric comparison remains unresolved.
+**Probable outward shift.** A change in the star’s bright surface could fool our stopwatch. The Canada–France–Hawaii Telescope also sees the planet blocking faster-moving gas, as expected for the new path. Both reserved July 2026 transits favor that path. Much of the signal comes from four carbon lines. The precession prediction and much of the TESS trend were already public. Priority for the comparison is unresolved. The date the planet will stop crossing the star remains **inconclusive**.
 
 ![KELT-9 b moves outward in spectroscopy. Six transit-width measurements follow the shortening forecast. The changes are visible on both edges and absent from fixed-path injections.](chord.png)
 
@@ -34,8 +34,30 @@ The 2019 average was 210.91 ± 0.62 min. The 2024 average was 208.22 ± 0.30 min
 | [Jones et al. 2022](https://arxiv.org/abs/2208.04818) | Combined fit gave *b* = 0.195 (+0.016/−0.015) and first-to-last duration 238.35 min. | A differential measurement avoids interpreting differences in absolute duration conventions. |
 | [Wong et al. 2020](https://arxiv.org/abs/1910.01607), [Harre et al. 2023](https://arxiv.org/abs/2211.05646), [Kutluay et al. 2026](https://doi.org/10.1088/1538-3873/ae406a) | Pulsations every 7.587 h. Harre’s alternative orbit has eccentricity 0.00122 ± 0.00025. Kutluay’s period change is +0.45 ± 0.96 ms/yr. | Removing a 7.59 h wave gives −2.70 min. Harre’s rotating ellipse alone predicts about −0.39 min. A few milliseconds of period change are immaterial here. |
 | [NASA TESS Science Processing Operations Center (SPOC)](https://archive.stsci.edu/missions-and-data/tess/data-products), TOI 1150.01 | Latest single-sector validation fits give total durations of 231.91, 232.43, 229.83, 228.93, 229.47 and 229.22 min in sector order. | Their endpoint difference is already −2.83 min. Older processing gives ~−1.7 min. Same photons. This work tests the spectroscopic prediction with one estimator and explicit controls. |
+| [Borsato et al. 2026](https://arxiv.org/abs/2609.10695) | Thirteen optical transits. Stellar velocity −17.99 ± 0.04 km/s and projected rotation 110.54 ± 0.05 km/s. They remove the stellar shadow to study the planet’s gas. | The projected velocity offset is still larger than in 2019 if we use their rotation scale. |
+| [Lavail et al. 2026](https://arxiv.org/abs/2610.05951), [data](https://doi.org/10.5281/zenodo.21806418) | Three transits with SPIRou. Stellar velocity adopted −17.86 km/s. Their planetary magnetic-field result is tentative. | We measure the missing **stellar** absorption in total light. This cannot validate the polarization claim. |
 
 **Sign check.** Stephan’s arXiv Table 3 prints −0.0144 ± 0.0025/yr in one column and +0.0148/yr for the best fit. Both Table 1 reductions rise within **each** instrument. Before opening TESS we carried both signs, using +0.0144/yr for the outward prediction. The three first-reduction slopes range from +0.0043 to +0.0350/yr. The rate is much less secure than the direction.
+
+## A second telescope tests the path
+
+As the star spins, one side moves toward us. That motion shifts its absorption lines toward the blue. When the planet hides part of that side, a little of the absorption goes missing at **the speed of the gas behind the planet**. For this nearly pole-to-pole crossing, blocking faster gas at mid-transit means crossing farther from the projected center.
+
+[Lavail and colleagues](https://doi.org/10.5281/zenodo.21806418) made the infrared observations public. We used their September 2025 transit to develop the measurement and [fixed the comparison](https://github.com/EricHe98/astronomy-research/commit/f5ff0f8) before opening either July 2026 transit. On each new night, we asked which of three predicted tracks through the spectrum lost the most absorption.
+
+| SPIRou night | Outward | 2019 path | Reversed | Outward, omitting the strongest spectral order |
+|---|---:|---:|---:|---:|
+| 7 Sep 2025, pilot | +816 | −181 | −520 | +451 |
+| 3 Jul 2026, withheld | **+470** | −190 | −181 | +179 |
+| 6 Jul 2026, withheld | **+689** | +154 | −565 | +204 |
+
+These are filtered line signals, in parts per million of the surrounding starlight. Positive means less absorption during the crossing. On the two July nights together, the outward signal is **+579 ppm** against 167 ppm scatter along displaced tracks. Omitting the strongest order leaves +191 against 159 ppm scatter. The ordering survives, but the other lines alone are weak.
+
+![Three maps of the missing stellar absorption, three predicted paths and a separate fit to four carbon lines. In both July tests the signal follows the outward prediction better than the 2019 path.](shadow.png)
+
+**Where is the shadow?** After seeing the outcome, we fitted four non-overlapping carbon-line regions in that strong order. The blocked gas approaches us at roughly **32 ± 4 km/s relative to the star** at mid-transit. The 2019 path predicts 23 km/s and the outward path predicts 33–35 km/s. The uncertainty is a working scale from calibration, line choice and time blocks. The three nights share an instrument and the carbon fit reuses the same spectra.
+
+**What still fails?** The fitted speed *during* a crossing changes at quite different rates on different nights. Letting every wavelength pulsate at the star’s known period breaks the pilot fit, although both July fits still favor larger offsets. Only one sequence provides a clear post-transit baseline. We trust the direction more than the exact tilt or rate. A complete transit with long baselines on both sides and a second spectrograph is the decisive check.
 
 ## Physical scale
 
@@ -45,6 +67,7 @@ The 2019 average was 210.91 ± 0.62 min. The 2024 average was 208.22 ± 0.30 min
 | KELT-9 b | ~2.9 Jupiter masses, ~1.84 Jupiter radii, orbit every 35.55 hours | Discovery and gravity-darkened fits |
 | Change in projected path | Roughly 0.06–0.07 stellar radii, about 95,000–115,000 km | Conditional on a near-circular orbit, a stable surface and the two 2019 geometries below |
 | Outward rate | +0.0119/yr for initial *b* = 0.20 or +0.0142/yr for 0.16 | Inverting the simulated widths. Moving the measurement by one working error spans +0.0091 to +0.0173/yr across these models. |
+| Projected mid-transit offset in 2025–26 | About 0.28 stellar radii, roughly 0.24–0.33 across the working velocity range | For rigid rotation, speed divided by projected rotation (110–119 km/s) gives *b* × \|sin λ\|. At λ near −90° this is very close to *b*. The star’s flattening and local velocity field still matter. |
 
 The rate is a local estimate. Fitting the star’s gravitational quadrupole or a transit-loss date would require the three-dimensional geometry and its uncertainties. The data do not give a new value for either.
 
@@ -62,12 +85,14 @@ The rate is a local estimate. Fitting the star’s gravitational quadrupole or a
 
 The hardest rival is changing surface brightness or instrument response. The entrance and exit steps weaken by 260 ± 151 and 312 ± 130 ppm. At fixed path, even a large change of the limb-darkening coefficients in our test moves the width by 0.52 min. A localized feature is less well constrained. Occultations, when the planet goes behind the star, also shorten by 4.9 ± 3.2 min, **inconclusive**. A new line-shadow measurement showing unchanged *b* on the same spectrograph would seriously weaken the outward-motion interpretation.
 
+**Spectroscopic method.** We stack usable metal lines, subtract each night’s mean at each wavelength and compare the filtered residual along three paths. The prediction moves with the occulted surface, with less weight when only part of the planet overlaps the star. At common velocity offsets in the two July nights, planted outward and stationary shadows were classified correctly in 189 and 208 of 242 trials. Those offsets overlap and share the data. They measure sensitivity, not independent trials. [Wavelength and timing checks](JOURNAL.md#the-infrared-result) · [Offline measurements](shadow.npz)
+
 [Replay](REPRODUCE.md) · [Decision history and limitations](JOURNAL.md) · [Input products](manifest.csv)
 
 ## External Handoff
 
-1. Alexander Stephan and Ji Wang’s tomography collaborators could compare new line profiles with the 2019 PEPSI baseline.
+1. Alexander Stephan and Ji Wang’s tomography collaborators could fit the 2019 PEPSI and 2025–26 SPIRou profiles together with separate line strengths.
 2. The PEPSI team at the Large Binocular Telescope could cover a full crossing with unobscured spectra on both sides.
 3. John Ahlers and the TESS gravity-darkening team could fit all six sectors with shared stellar geometry and camera-dependent dilution.
 4. A larger spectroscopic offset together with a shorter chord would support nodal precession. A stable offset would favor a changing light profile.
-5. A short archival research note would need a joint error model, a complete priority check and a test against the new spectra.
+5. Lavail’s SPIRou collaborators could check the carbon profiles against the individual subexposures and telluric standards before any claim about the rate.

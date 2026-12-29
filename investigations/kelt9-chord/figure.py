@@ -316,5 +316,184 @@ def main():
     fig.savefig("chord.png")
 
 
+def infrared():
+    """Plot both the pre-specified test and the weaker carbon-line inference."""
+    from matplotlib.lines import Line2D
+    from scipy.ndimage import gaussian_filter1d
+
+    import shadow
+
+    ds = shadow.load()
+    raw, skip, _, _, _ = shadow.scorecards(ds)
+    fig = plt.figure(figsize=(14, 9.7), dpi=150)
+    fig.text(
+        0.058,
+        0.954,
+        "KELT-9 b   /   A shadow on a spinning star",
+        fontsize=22,
+        weight="bold",
+    )
+    fig.text(
+        0.058,
+        0.911,
+        "The planet blocks light from gas approaching us. A faster approach puts the crossing farther from the star’s center.",
+        fontsize=13,
+        color=slate,
+    )
+    grid = fig.add_gridspec(
+        1, 3, left=0.071, right=0.918, bottom=0.535, top=0.817, wspace=0.13
+    )
+    tm = np.linspace(-2.1, 2.1, 200)
+    leg = [
+        Line2D([], [], color=ink, lw=1.8, ls=ls, label=name)
+        for name, ls in [
+            ("Outward forecast", "-"),
+            ("2019 path", "--"),
+            ("Reversed change", ":"),
+        ]
+    ]
+    fig.legend(
+        handles=leg,
+        loc="upper center",
+        bbox_to_anchor=(0.498, 0.898),
+        ncol=3,
+        fontsize=11,
+    )
+    titles = [
+        "7 Sep 2025    ·    pilot",
+        "3 Jul 2026    ·    withheld",
+        "6 Jul 2026    ·    withheld",
+    ]
+    for j, d in enumerate(ds):
+        ax = fig.add_subplot(grid[0, j])
+        v = d["V"] + 18.0
+        t = d["t"]
+        z = d["profiles"].astype(float) * 1e6
+        z -= gaussian_filter1d(z, 12.5, axis=1)
+        z = gaussian_filter1d(z, 3.3, axis=1)
+        ax.set_facecolor("#eceff1")
+        im = ax.pcolormesh(
+            v, t, z, cmap="RdBu_r", vmin=-1300, vmax=1300, shading="nearest"
+        )
+        for sign, line in zip((1, 0, -1), leg):
+            vel, g = shadow.path(tm, float(d["yr"]), sign)
+            hit = (g > 0.12) & (tm < t[-1] + 0.07)
+            ax.plot(vel[hit], tm[hit], color=ink, lw=1.25, ls=line.get_linestyle())
+        ax.set(
+            xlim=(-77, 11),
+            ylim=(-3.25, 2.27),
+            yticks=range(-3, 3),
+            xticks=[-70, -50, -30, -10, 10],
+        )
+        if j == 0:
+            ax.set_ylabel("Hours from mid-transit")
+        else:
+            ax.tick_params(labelleft=False)
+        ax.set_title(titles[j], fontsize=12, pad=8)
+        if j == 1:
+            ax.set_xlabel("Line velocity relative to the star   (km/s)")
+    cb = fig.colorbar(
+        im, cax=fig.add_axes([0.934, 0.535, 0.010, 0.282]), ticks=[-1000, 0, 1000]
+    )
+    cb.ax.tick_params(labelsize=9)
+    cb.ax.set_title("ppm", fontsize=9)
+    fig.text(
+        0.07,
+        0.458,
+        "Red means less absorption than the night’s average. Blue means more. Gray marks missing coverage. Velocity smoothing is 6.6 km/s.",
+        fontsize=10.5,
+        color=slate,
+    )
+    ax = fig.add_axes([0.073, 0.153, 0.398, 0.222])
+    ax.set_title("Which path matches the missing light?", fontsize=13, pad=12)
+    ax.axhline(0, color=slate, lw=0.8)
+    idx = (abs(np.arange(-195, 196)) >= 45) & (abs(np.arange(-195, 196)) <= 165)
+    for j, (label, col, mark) in enumerate(
+        [("Outward", teal, "o"), ("2019", rust, "s"), ("Reversed", blue, "^")]
+    ):
+        x = np.arange(3) + 0.2 * (j - 1)
+        ax.errorbar(
+            x,
+            raw[:, j, 195],
+            yerr=raw[:, j, idx].std(1),
+            color=col,
+            fmt=mark,
+            capsize=3,
+            ms=7,
+            label=label,
+        )
+    ax.scatter(
+        np.arange(3) - 0.2,
+        skip[:, 0, 195],
+        marker="x",
+        c=ink,
+        s=52,
+        label="Outward, omit order 7",
+        zorder=4,
+    )
+    ax.set(
+        ylabel="Track projection  (ppm)",
+        xticks=range(3),
+        xticklabels=["Sep 7", "Jul 3", "Jul 6"],
+        xlim=(-0.55, 2.55),
+        ylim=(-1080, 1250),
+    )
+    ax.grid(axis="y", color=rule, lw=0.6)
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.13),
+        ncol=4,
+        fontsize=8.7,
+        columnspacing=0.9,
+        handlelength=1.4,
+    )
+    ax = fig.add_axes([0.575, 0.153, 0.374, 0.222])
+    ax.set_title("Where do four carbon lines put the shadow?", fontsize=13, pad=12)
+    for j, d in enumerate(ds):
+        a = shadow.carbon(d)
+        jk, variants, _ = shadow.diagnostics(d)
+        err = np.sqrt(3**2 + max(jk[0], np.max(abs(variants[:, 0] - a[0]))) ** 2)
+        ax.errorbar(
+            j,
+            a[0],
+            yerr=err,
+            fmt="o",
+            color=ink,
+            ms=7,
+            capsize=4,
+            zorder=4,
+            label="Measured" if not j else None,
+        )
+        for i, (label, col) in enumerate([("Outward", teal), ("2019", rust)]):
+            value = -shadow.path(np.array([0.0]), d["yr"], 1 - i)[0][0]
+            ax.plot(
+                [j - 0.23, j + 0.23],
+                [value] * 2,
+                lw=2.2,
+                color=col,
+                ls="--" if i else "-",
+                label=label if not j else None,
+            )
+    ax.set(
+        xlim=(-0.55, 2.55),
+        ylim=(20.0, 39.0),
+        xticks=range(3),
+        xticklabels=["Sep 7", "Jul 3", "Jul 6"],
+        ylabel="Approach speed at mid-transit  (km/s)",
+    )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3, fontsize=9)
+    ax.grid(axis="y", color=rule, lw=0.6)
+    fig.text(
+        0.068,
+        0.036,
+        "Left bars show scatter on displaced tracks. Right bars include the velocity zero point. The carbon fit reuses the same data and was added after inspection.",
+        fontsize=10,
+        color=slate,
+    )
+    fig.savefig("shadow.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     main()
+    infrared()
