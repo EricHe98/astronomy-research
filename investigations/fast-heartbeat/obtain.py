@@ -1,0 +1,66 @@
+"""Fetch only the explicitly requested TESS season. All raw files stay out of Git."""
+import argparse
+import hashlib
+import io
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from zipfile import ZipFile
+
+import numpy as np
+import requests
+from astropy.io import fits
+
+C = Path(__file__).resolve().parents[2] / 'data/cache/fast'
+RA, DEC = 81.60158, -68.78489
+GROUPS = [list(range(1,14)), [27,*range(29,38),39], list(range(61,70)), [87,88,89,90,*range(93,99)]]
+
+def group(s):
+    return next(i for i,S in enumerate(GROUPS) if s in S)
+
+def path(s):
+    return C / f's{s}.fits'
+
+def digest(h,s):
+    d=h[1].data
+    assert h[0].header['SECTOR']==s and h[1].header['TIMESYS']=='TDB'
+    assert d['FLUX'].shape[1:]==(17,17)
+    g=hashlib.sha256()
+    for k,typ in [('TIME','<f8'),('QUALITY','<i4'),('FLUX','<f4')]:
+        a=np.array(d[k],dtype=typ)
+        if a.dtype.kind=='f':
+            a[np.isnan(a)]=np.nan
+        g.update(a.tobytes())
+    return g.hexdigest()
+
+def get(s):
+    C.mkdir(exist_ok=True,parents=True)
+    dest=path(s)
+    for n in range(4):
+        try:
+            if not dest.exists():
+                r=requests.get('https://mast.stsci.edu/tesscut/api/v0.1/astrocut',
+                    params=dict(ra=RA,dec=DEC,sector=s,x=17,y=17,units='px'),timeout=(15,180))
+                r.raise_for_status()
+                with ZipFile(io.BytesIO(r.content)) as z:
+                    f,=[a for a in z.namelist() if a.endswith('.fits')]
+                    raw=z.read(f)
+                tmp=dest.with_suffix('.tmp')
+                tmp.write_bytes(raw)
+                with fits.open(tmp) as h:
+                    digest(h,s)
+                tmp.replace(dest)
+            with fits.open(dest) as h:
+                print(s,len(h[1].data),digest(h,s),flush=True)
+            return
+        except Exception as exc:
+            print(s,n,str(exc)[:160],flush=True)
+            if n==3: raise
+            time.sleep(3*(n+1))
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('year', type=int, choices=range(1,5),nargs='+')
+    args=p.parse_args()
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(get,[s for y in args.year for s in GROUPS[y-1]]))
