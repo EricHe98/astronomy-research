@@ -1,0 +1,15 @@
+# Do the measured shifts persist in a broader filter?
+
+18 December 2026 · The WFI16 result is in [result.json](result.json). No Roman F146 pixels of the Orion field have been used.
+
+Both individual targets failed the full protocol. The two nominal molecular fits differ by 0.73″. HH 207 gives consistent offsets but the smallest correlation on WFI16 is 0.669, below the fixed 0.75. It sits beside a saturated star. The proposed differential test therefore ends without a convergence or deceleration measurement.
+
+All seven selected comparison regions passed the initial two-detector and control tests. The median absolute directional error is 3.77° from the published center, compared to 39.53° and 20.68° for the two displaced centers. This looks promising, but the fit windows were centered near published predictions. A detector-independent effect from the bandpass or the brightness distribution of a neighboring structure could bias both reductions. Changing the fit direction and wavelength provides a stronger test than another bootstrap of the same pixels.
+
+## Additional test, separate from the original protocol
+
+- Preserve all seven identifiers (2, 3, 7, 9, 10, 13, 16) and the original failures. The target regions are dominated by compact F162M structure, but their precise emission lines and associations with old subfeatures are uncertain. These tests measure displacements of brightness patterns.
+- Open only the two F146 exposures at the field center. Register to the same F162M reference set with the same cuts, requiring five or more matches, median residual below 0.035″ and maximum leave-one-out change below 0.025″. Compare with the F158 results. F146 overlaps F158 and samples the same epoch. It supplies a passband check, not an independent epoch.
+- For both F146 and F158, repeat the nominal fits within 0.60″ with the same 0.087″ blur and plane. **Center this control at the fixed Webb peak, with zero assumed displacement**, and search the full ±0.85″ square in both coordinates. Do not supply the published motion to the estimator. Also check F146 with the original geometry to separate passband effects from window placement.
+- Call an individual region robust to this test only if all four fits centered on the unshifted peak have at least 30 pixels, correlation above 0.70 and offsets within 0.09″ of the two-detector F158 mean. Require five of seven to support a group claim insensitive to both window placement and passband. Keep the original seven in every display, including failures. Check for registration biases shared across windows and sensitivity to the stellar sample. Do not use a positive group result as a measurement of the ejection date.
+- Trial known stationary and translated sources under the original masks and comparison windows to check whether the algorithm forces motion away from Orion. Retain and report failures. Angular motion and a conditional kinematic timescale can be quoted for reproducible patterns. Different structures, color-dependent morphology and evolving shock illumination preclude directly comparing speeds of individual gas parcels with the older features.
