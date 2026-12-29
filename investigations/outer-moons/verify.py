@@ -147,8 +147,30 @@ def run(audit):
                 np.round(physics(f), 5),
             )
         injection()
+    from occultation import analyse, norm
+
+    vec, v, yrs, _plane, shape, cases, rms, pds, ledger, err = analyse(audit)
+    check(vec, [-67.00, 123.33], 0.01)
+    check(v, [0.07068, 0.07278, -4.172, 9.022, -0.641], 0.002)
+    check(v[0], 0.07068, 0.0001)
+    check([min(yrs[:, 0]), max(yrs[:, 0]), err], [0.0590, 0.0925, 0.02783], 0.0002)
+    check(norm(vec) * v[0], 9.92, 0.02)
+    check(shape[:4], [3.64, -0.35, 383.31, 0.0703], 0.02)
+    check(cases[:, 3], [3.048, -5.670, -3.661, -8.731], 0.005)
+    check(rms, [1.2685, 1.3154], 0.001)
+    check(pds[0], 0.07275, 0.0002)
+    assert (
+        len(ledger) == 10
+        and len({row[1] for row in ledger if row[2] == "primary"}) == 5
+    )
+    check(
+        [row[3][0, 2] for row in ledger if row[2] == "primary"],
+        [2.332, 1.107, 0.890, 0.930, 2.021, 2.167],
+        0.003,
+    )
+    check(physics(v[0]), [0.07605, 18.906, 340.31, 0.55168], 0.04)
     print(
-        "PASS · 3 systems, 9 controls, signed predictions, independent images, grouped nulls and light models."
+        "PASS · Two moons, independent images and shadow, signed scans, five additional comparison bodies."
     )
 
 

@@ -230,5 +230,202 @@ def main():
     plt.close(fig)
 
 
+def shadow():
+    """Keep the one-event inference visually separate from the locked search."""
+    from occultation import KM, SITES, analyse, norm
+
+    vec, v, yrs, plane, shape, cases, _rms, _pds, ledger, err = analyse()
+    fig = plt.figure(figsize=(15.7, 6.75))
+    fig.text(
+        0.05,
+        0.919,
+        "Varda’s shadow gives us a place to measure from",
+        fontsize=22,
+        weight="bold",
+    )
+    fig.text(
+        0.051,
+        0.864,
+        "10 September 2018    /    Five observers saw the same star go dark. Gaia puts the system’s balance point toward the moon.",
+        fontsize=12.5,
+        color=grey,
+    )
+    gs = fig.add_gridspec(
+        1,
+        3,
+        left=0.055,
+        right=0.971,
+        top=0.718,
+        bottom=0.228,
+        wspace=0.36,
+        width_ratios=[1.01, 1.03, 0.84],
+    )
+    a, b, d = [fig.add_subplot(gs[i]) for i in range(3)]
+    for x, t in [
+        (0.047, "A    Where was Varda?"),
+        (0.364, "B    Where was the balance point?"),
+        (0.712, "C    Could the orbit fit be off?"),
+    ]:
+        fig.text(x, 0.771, t, fontsize=13.4, weight="bold")
+    x, y, major, f, pa = shape
+
+    def outline(ax, scale):
+        ax.add_patch(
+            Ellipse(
+                [0, 0],
+                2 * major / scale,
+                2 * major * (1 - f) / scale,
+                angle=-pa,
+                facecolor="#e5f1f5",
+                edgecolor=blue,
+                lw=1.3,
+                zorder=0,
+            )
+        )
+        ax.set_aspect("equal")
+        ax.axhline(0, color="#cbdbe0", lw=0.7, zorder=-2)
+        ax.axvline(0, color="#cbdbe0", lw=0.7, zorder=-2)
+
+    outline(a, 1)
+    for j, pair in enumerate((plane - [x, y]).reshape(-1, 2, 2)):
+        a.plot(*pair.T, c=teal, lw=1.65)
+        a.scatter(
+            *pair.T, s=29, color=ink, edgecolors="white", linewidths=0.6, zorder=3
+        )
+        for pt, sg in zip(pair, SITES[j, 9:]):
+            a.add_patch(Circle(pt, sg * 10.86, facecolor="none", edgecolor=ink, lw=0.6))
+    a.scatter(0, 0, c=ink, s=100, marker="+")
+    a.text(
+        0,
+        60,
+        "Varda",
+        ha="center",
+        fontsize=11,
+        weight="bold",
+        color=ink,
+        bbox={"facecolor": "#e5f1f5", "edgecolor": "none", "pad": 2},
+    )
+    a.text(420, 401, "N ↑   E ←", ha="left", color=grey)
+    a.set(
+        xlim=(460, -460),
+        ylim=(-460, 460),
+        xlabel="East of fitted center  (km)",
+        ylabel="North  (km)",
+    )
+    a.set_xticks([-400, -200, 0, 200, 400])
+    outline(b, KM)
+    direction = vec / norm(vec)
+    b.annotate(
+        "",
+        xy=direction * 24.2,
+        xytext=(0, 0),
+        arrowprops={"arrowstyle": "->", "color": grey, "lw": 1.35},
+    )
+    b.text(-10.8, 23, "To Ilmarë", ha="center", color=grey, fontsize=10)
+    b.scatter(0, 0, s=85, marker="+", color=ink, zorder=4)
+    b.text(0.6, -2.5, "Shadow center", ha="center", color=grey)
+    b.set(
+        xlim=(18, -19),
+        ylim=(-12, 25),
+        xlabel="East  (milliarcseconds)",
+        ylabel="North  (milliarcseconds)",
+    )
+    cov = np.cov(yrs[:, 2:4].T, ddof=0) * (len(yrs) - 1) + 4 * np.eye(2)
+    vals, V = np.linalg.eigh(cov)
+    b.add_patch(
+        Ellipse(
+            v[2:4],
+            *2 * np.sqrt(vals),
+            angle=np.rad2deg(np.arctan2(*V[:, 0][::-1])),
+            edgecolor=teal,
+            facecolor="#cceae3",
+            lw=1.3,
+            alpha=0.85,
+        )
+    )
+    b.scatter(*v[2:4], s=72, color=teal, edgecolor="white", zorder=6)
+    for j, (value, label, at, col) in enumerate(
+        [
+            (cases[0, 0], "4.7%", (13, 4.4), red),
+            (v[0], f"{100 * v[0]:.1f}%  fit", (13, 10.7), teal),
+            (cases[1, 0], "11.5%", (13, 16.2), red),
+            (cases[3, 0], "13.8%", (13, 20.9), red),
+        ]
+    ):
+        pos = v[2:4] if j == 1 else value * vec
+        if j != 1:
+            b.scatter(
+                *pos,
+                s=48,
+                marker="D",
+                color="white",
+                edgecolors=red,
+                linewidths=1.4,
+                zorder=5,
+            )
+        b.annotate(
+            label,
+            xy=pos,
+            xytext=at,
+            color=col,
+            ha="left",
+            va="center",
+            fontsize=10,
+            weight="bold",
+            arrowprops={"arrowstyle": "-", "color": col, "shrinkB": 6, "lw": 0.8},
+        )
+    zz = [r for r in ledger if r[2] == "primary"]
+    names = ["2002 GZ32", "Chariklo I", "Chariklo II", "Bienor", "2002 MS4", "2003 VS2"]
+    d.set_yticks(range(7), names + ["Varda"])
+    d.set(
+        xlim=(0, 15.5), ylim=(-0.65, 6.8), xlabel="Distance from shadow center  (mas)"
+    )
+    d.set_xticks([0, 3, 6, 9, 12, 15])
+    d.grid(axis="x", color="#dce5e8", lw=0.8)
+    for j, (_, _, _, pair) in enumerate(zz):
+        d.plot(pair[:, 2], [j, j], lw=1.1, color=grey)
+        d.scatter(pair[0, 2], j, s=32, c=ink, zorder=4)
+        d.scatter(pair[1, 2], j, s=52, marker="|", c=red, zorder=5)
+    d.errorbar(
+        norm(v[2:4]),
+        6,
+        xerr=err * norm(vec),
+        fmt="o",
+        color=teal,
+        capsize=4,
+        ms=8,
+        elinewidth=1.8,
+    )
+    d.axhline(5.53, color="#c3d3d8", lw=0.9)
+    d.text(4, 3.2, "●  Orbit only", color=ink, fontsize=10)
+    d.text(4, 2.6, "│  Allow a moon-like wobble", color=red, fontsize=10)
+    d.text(
+        4,
+        1.35,
+        "Two visits to Chariklo\ncount as one body.",
+        color=grey,
+        fontsize=10,
+        linespacing=1.5,
+    )
+    fig.text(
+        0.05,
+        0.086,
+        "Diamonds show where the balance point would lie for three assumed mass shares. The oval and bar include year-to-year scatter and a 2 mas allowance.",
+        color=grey,
+        fontsize=10.4,
+    )
+    fig.text(
+        0.05,
+        0.046,
+        "One shadow, one epoch. The mass is suggestive. The measurement cannot distinguish a smaller moon from a particularly low-density one.",
+        color=ink,
+        fontsize=10.4,
+        weight="bold",
+    )
+    fig.savefig("shadow.png", dpi=170, facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     main()
+    shadow()
