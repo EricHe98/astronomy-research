@@ -68,15 +68,15 @@ One illustration of why the difference matters is the predicted gravitational-wa
 
 **Error budget and rival models.** The preferred period wins all eight leave-one-night-out searches, spanning 85.67915–85.67932 min. The night jackknife errors are 0.00014 min and 4.4 km/s, below the adopted local errors. Removing Hα from both telescopes gives 85.67936 min. Hα alone gives 85.67879 with much weaker separation from 80.85. A common instrumental offset gives 85.67931 min. The two daily aliases have joint χ² = 21.72 and 24.21. The best period above six hours gives 190.82.
 
-| Assumptions | Weight on 60–360 min among five models | Within that family, weights near 80.85 / 85.68 / 91.12 min |
-|---|---:|---:|
-| Equal family priors, 15 km/s floor | >99.9% | 0.04 / 99.94 / 0.01% |
-| Skeptical priors, 30 km/s floor | 99.86% | 3.43 / 92.63 / 3.94% |
-| Skeptical priors, 15 km/s floor plus 20 km/s shared per night | 99.99% | 0.09 / 99.69 / 0.22% |
-| Skeptical priors, 30 km/s floor plus 20 km/s shared per night | 99.53% | 4.27 / 89.36 / 6.34% |
-| DESI alone, skeptical priors, 15 km/s floor | 92.27% | 7.01 / 80.30 / 12.17% |
+**What if each night starts at a different velocity?** We repeated the search while allowing the wavelength calibration to shift all measurements on the same night together. Even if every night has a completely unknown offset, the motion *within* nights still favors about 86 minutes and strongly rejects 63 minutes. The exact number of turns between seasons is less secure.
 
-These are conditional sensitivity calculations. The five models are three period ranges, constant velocity and independent extra scatter. The skeptical prior puts 40% on 18–60 minutes, 1% on 60–360 minutes, 9% on longer periods, 49% on extra scatter and 1% on constant velocity. We integrate over the frequencies searched. The three narrow windows need not sum to 100%. These numbers cannot identify the companion, distinguish all physical causes of a periodic signal or measure the survey-wide false-discovery rate. [Calculation details and full results](REPRODUCE.md).
+| Zero-point assumption | χ² near 85.68 min | One fewer turn, 85.69 min | Near 80.85 min | Near 91.12 min | Near 62.6 min |
+|---|---:|---:|---:|---:|---:|
+| One constant per telescope | 6.28 | 180.74 | 21.72 | 24.21 | 228.96 |
+| Plus a common 20 km/s error each night | 5.22 | 80.13 | 19.20 | 17.53 | 189.65 |
+| Independent constant for every night | 4.26 | 6.12 | 13.80 | 9.91 | 149.42 |
+
+Read across each row. Extra free offsets reduce the information in the data. In the last row the rival at 85.69412 minutes needs DESI offsets spanning 266 km/s versus 33 for the best fit. Excluding the one single-exposure night from the span gives 86 versus 30 km/s. These are required shifts, not measured calibration errors. The [original prior sensitivity analysis](REPRODUCE.md) assigned 40% weight to the 18–60 minute range in its skeptical variant. No model weight identifies the companion.
 
 ## Could the companion be an ordinary star?
 
@@ -102,7 +102,7 @@ TESS is much less useful for tiny variations outside eclipse. The nearby star is
    | 62.57 min | 100% | 100% | 100% |
    | 19.50 min | 100% | 100% | 100% |
 
-   A 100% entry means all simulated trials passed. The 19.50-minute case is a timing control. A persistent phase drift or coherent non-sinusoidal signal would require a new fit.
+   A 100% entry means all simulated trials passed. This design tests daily aliases. The 85.67914 and 85.69412 minute fits with free nightly offsets differ by only 0.003 cycles after 27 hours. A repeat sequence about 90 days later separates them by 0.26 cycles. The 19.50-minute case is a timing control. A persistent phase drift or coherent non-sinusoidal signal would require a new fit.
 
 2. **Line distortion instead of motion.** A spot on a rotating star of the estimated size would have only 66–80 km/s of equatorial speed at this period. A simple radial pulsation producing 155 km/s would require a 127,000 km excursion, larger than the star. Magnetic line changes, nonradial modes and unresolved composite spectra need phase-resolved line shapes. Gaia's nearest other source is 9.2″ away, with a brighter one 10.1″ away. RUWE is 0.96 with zero multi-peak fraction. A static blend cannot explain the reversals by itself. A moving unresolved contaminant or close pair in a triple remains possible.
 3. **Wrong companion.** A cool spectrum, irradiation or a second set of lines could change the interpretation. A 0.30-solar-mass compact companion would induce a plausible tidal brightness variation of about 3–6 thousandths of a magnitude. The exact value depends on stellar structure and dilution.
