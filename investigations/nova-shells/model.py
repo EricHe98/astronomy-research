@@ -103,7 +103,7 @@ def loss(q):
     return np.sqrt(q + 0.05**2) - 0.05
 
 
-def compare(q, age):
+def compare(q, age, weights=None):
     """Compare a common size and one scaling with age. No size input."""
     # Parameterize radius at Hubble, keeping trial radii on the computed grid.
     sizes = RADII[(RADII >= 30) & (RADII <= 260)]
@@ -111,7 +111,7 @@ def compare(q, age):
     moving = np.array(
         [np.interp(sizes * t, RADII, row) for t, row in zip(age, q, strict=True)]
     )
-    a, b = loss(static).mean(0), loss(moving).mean(0)
+    a, b = [np.average(loss(x), axis=0, weights=weights) for x in (static, moving)]
     return sizes[a.argmin()], sizes[b.argmin()], a.min() - b.min()
 
 

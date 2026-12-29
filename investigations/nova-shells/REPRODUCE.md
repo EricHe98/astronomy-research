@@ -12,7 +12,7 @@ python3 figure.py
 git diff --check
 ```
 
-The first command inside Python reruns the two forecasts, group and season checks, the two independent instrument tests and a byte comparison to the regenerated [crossing ledger](sizes.csv) after newline normalization. The audit adds the slow field-star trials, variable halos, two stationary layers, individual Hubble response stars and kernel changes. The figure reads the ledger and reduced arrays. Reproduction checks the measurements, not the historical order of inspection. See [the journal](JOURNAL.md) for that order.
+The first command inside Python reruns the two forecasts, group and season checks, the two independent instrument tests and a byte comparison to the regenerated [crossing ledger](sizes.csv) after newline normalization. The printed same-view rows give each MJD pair, angle difference in degrees, both ring radii in mas, age and size ratios, static and growing pair losses, and the smallest radius increase over the blur grid. The pairs are selected before looking at fitted sizes. The audit adds the slow field-star trials, variable halos, two stationary layers, individual Hubble response stars and kernel changes. The figure reads the ledger and reduced arrays. Reproduction checks the measurements, not the historical order of inspection. See [the journal](JOURNAL.md) for that order.
 
 ## Evidence and conventions
 

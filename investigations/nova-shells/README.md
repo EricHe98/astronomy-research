@@ -6,6 +6,8 @@ In Sagittarius, Gaia saw the explosion site look **more like a single star** as 
 
 We tried a simple prediction on two known novae. Take one Hubble picture of each. If the gas coasts, at twice the age the picture should be twice as large. Project that picture onto each of Gaia's narrow scans and let the central star brighten or fade freely. **The growing pictures beat the best single fixed size for both novae**, including the second nova tested after we set the rules on the first.
 
+Could the shells just look wider from a different angle? In Delphinus, Gaia returned to almost the same viewing direction at least a year later in six separate pairs of observations. **The shell looked larger in all six.** Its fitted radius increased by a median factor of 1.85, close to the 1.91 expected from its age. This check uses no Hubble image.
+
 **Established** · Gaia resolves extended light at both sites. **Probable** · The optical pattern grew roughly in proportion to the time since eruption. **Inconclusive** · Whether individual gas knots coasted. Two layers lighting up in turn fit part of the record just as well. A later Hubble spectrum resolves the gas but misses the predicted 13% growth. These were known shells. Priority for the scan-by-scan measurements remains unresolved.
 
 ![Hubble images of both nova shells, Gaia sizes tracking the rising prediction rather than a horizontal line, the shrinking point-source discrepancy in Sagittarius and the failed oxygen-line forecast in Delphinus.](shells.png)
@@ -48,7 +50,7 @@ We used [Gaia DR4 epoch images](https://gea.esac.esa.int/archive/documentation/G
 | Primary groups separated by gaps >5 days | 10 | 27 |
 | Held-out field crossings above 0.10 | 1 / 1,005 | 2 / 1,604 |
 
-Both usable pre-eruption scans of V5668 Sgr look stellar. The primary interval is 0.4–1.5 times the age at the Hubble observation, in complete 18-sample windows. Later material can extend beyond the window. One Sagittarius group contains 23 scans. We weight each group equally. For a fractional profile mismatch *r*, the loss is √(*r*² + 0.05²) − 0.05. Smaller is better. This is a robust measure of shape error, not χ².
+Both usable pre-eruption scans of V5668 Sgr look stellar. The primary interval is 0.4–1.5 times the age at the Hubble observation, in complete 18-sample windows. Later material can extend beyond the window. One Sagittarius group contains 23 scans. We weight groups equally for the Hubble comparison. Giving each group equal weight in the separate Gaia ring fit, originally one vote per scan, leaves both growing radii unchanged. For a fractional profile mismatch *r*, the loss is √(*r*² + 0.05²) − 0.05. Smaller is better. This is a robust measure of shape error, not χ².
 
 | Primary comparison | Hubble size unchanged | Best single static size | Age prediction | Two fixed layers, variable light |
 |---|---:|---:|---:|---:|
@@ -58,6 +60,8 @@ Both usable pre-eruption scans of V5668 Sgr look stellar. The primary interval i
 | Delphinus · Hα+[N II] | 0.02089 | 0.01848 | **0.00465** | 0.00459 |
 
 Bold marks the preset prediction. The two bands model the same Gaia photons. The last column is a more flexible, retrospective rival. The advantage over **one** fixed shell survives deleting any observing year. At the actual angles and dates, we injected the other filter's picture through field-star profiles with changing central brightness. In each of four comparisons, 0/32 static and 32/32 growing trials favored growth. They reuse stars and test these alternatives only. No population rate or discovery significance follows.
+
+**Repeat directions.** For the retrospective check we matched the same Gaia field of view and window class within 3° of the same axis. We took the closest angle matches first without reusing any observing group. In all six primary Delphinus pairs the growing ring fit better than a constant radius, allowing the star and shell to change brightness in either model. Each increase stayed at least 20 mas even with opposing changes to Gaia’s blur. Sagittarius had no year-long match in the primary interval. Including the later scans gives one pair there, 205 → 270 mas, and nine in Delphinus. These are alternative cuts of the same data. Changing illumination remains a serious rival.
 
 ## What could overturn this?
 

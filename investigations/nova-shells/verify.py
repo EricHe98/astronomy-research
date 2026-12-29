@@ -17,6 +17,7 @@ from sensitivity import (
     fixed_layers,
     matched,
     powerlaw,
+    repeat_pairs,
     response_check,
     sample,
     shifted,
@@ -167,6 +168,27 @@ def check(z, k, audit):
     )
     assert (s, r) == ((210, 165) if sgr else (125, 110))
     np.testing.assert_allclose(delta, 0.0227073 if sgr else 0.0102844, atol=1e-6)
+    # The original ring estimates weight crossings equally. Check the dominance
+    # of the 23-scan cluster using the same group weights as the HST forecast.
+    grouped = compare(q, t, w)
+    np.testing.assert_allclose(
+        grouped, [195, 165, 0.039602] if sgr else [125, 110, 0.013730], atol=1e-6
+    )
+    print("group-balanced ring static and growing radii, gain", grouped)
+    for subset, expected in [(m, 0 if sgr else 6), (u, 1 if sgr else 9)]:
+        pair = repeat_pairs(d, subset)
+        print(
+            "same-view repeats: MJDs, angle gap, fitted radii, age and radius ratios, static/growing loss sums, adverse radius change",
+            pair.round(5),
+        )
+        assert len(pair) == expected
+        assert np.all(pair[:, 7] > pair[:, 8]) and np.all(pair[:, 9] >= 20)
+        if subset is m and not sgr:
+            np.testing.assert_allclose(
+                np.median(pair[:, 5:7], axis=0), [1.90994, 1.85337], atol=1e-5
+            )
+        if subset is u and sgr:
+            np.testing.assert_allclose(pair[0, 3:5], [205, 270])
     year = np.floor((day - 57023) / 365.25)
     print(
         "ring by dropped year",

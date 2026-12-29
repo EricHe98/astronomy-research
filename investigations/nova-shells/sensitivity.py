@@ -5,7 +5,7 @@ from scipy.special import j0, j1
 
 from archive import DAY0
 from hubble import SCALE, groups, growth, project, weights
-from model import loss, mixture, points, rotate_data
+from model import RADII, loss, mixture, points, rings, rotate_data
 from scans import TRAIN, K, unit
 
 
@@ -231,3 +231,57 @@ def fixed_layers(d, h, mask=None, chosen=None):
     best = (SCALE[ix[a[i]]], SCALE[ix[b[i]]], scores[i])
     print("two fixed layers, scales + loss", np.round(best, 5))
     return best
+
+
+def repeat_pairs(d, m, tolerance=3):
+    """Compare similar projections without reusing a visit group or any HST image.
+
+    Match on geometry and date only. Allow a separate radius per sightline,
+    either constant across the pair or scaled by the ratio of eruption ages.
+    Each crossing still fits both brightnesses and the position independently.
+    """
+    day, pa, cl, fov, age = (d[k][m] for k in ("day", "pa", "cl", "fov", "age"))
+    da = np.abs((pa[:, None] - pa + 90) % 180 - 90)
+    i, j = np.where(
+        (day - day[:, None] >= 365.25)
+        & (da <= tolerance)
+        & (cl[:, None] == cl)
+        & (fov[:, None] == fov)
+    )
+    group = groups(day)
+    used, pairs = set(), []
+    for a, b in sorted(zip(i, j), key=lambda x: da[x]):
+        if group[a] in used or group[b] in used:
+            continue
+        pairs.append((a, b))
+        used.update((group[a], group[b]))
+    if not pairs:
+        return np.empty((0, 10))
+    response = []
+    for width in (0, -20, 20):
+        p = d["lsf"].copy()
+        if width:
+            p[m] = shifted(d, m, width)
+        response.append(loss(rings(dict(d, lsf=p), m)[0]))
+    radius = RADII[np.argmin(response, axis=2)]
+    table = []
+    for a, b in pairs:
+        ratio = age[b] / age[a]
+        first, last = response[0][[a, b]]
+        static = np.min(first + last)
+        grow = np.min(first + np.interp(RADII * ratio, RADII, last, right=np.inf))
+        table.append(
+            [
+                day[a],
+                day[b],
+                da[a, b],
+                radius[0, a],
+                radius[0, b],
+                ratio,
+                radius[0, b] / radius[0, a],
+                static,
+                grow,
+                radius[:, b].min() - radius[:, a].max(),
+            ]
+        )
+    return np.array(table)
