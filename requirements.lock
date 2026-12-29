@@ -33,6 +33,7 @@ pillow==13.0.0
 pyarrow==26.0.1
 pyerfa==2.0.1.5
 pyparsing==3.3.4
+pypdf==7.4.2
 python-dateutil==4.0.0
 pyvo==1.10.0
 pywin32-ctypes==0.2.3
