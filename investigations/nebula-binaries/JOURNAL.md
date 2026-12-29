@@ -320,7 +320,7 @@ fixes rather than quietly absorbing them. The alignment code folded the node
 modulo 180 degrees, which throws away a genuine mirror ambiguity: astrometry
 alone gives two distinct three-dimensional angles, and signed velocities plus
 receding-lobe kinematics are what choose between them. That correction moves
-LoTr 5 from 62 to about 32 degrees and makes NGC 3132 look aligned, so the
+LoTr 5 from 62 to about 29 degrees and makes NGC 3132 look aligned, so the
 headline changed.
 
 Three earlier choices also weren't disclosed well enough. Commit `cd6e712`
@@ -338,3 +338,10 @@ Keplerian template, and TESS errors come from two-day blocks with pixel-level
 centroiding. Skydex PR #1641 overlaps 14 nominations by source id, and its
 follow-up #1647 adds four more, including a TESS test of PTB 19 that failed a
 stricter per-sector rule.
+
+### Amendment 5 · 29 December 2026, Round 2 review
+
+Distances and masses now use Gaia's tentative parallax bias, profile intervals
+come from bracketed roots rather than coarse interpolation, and OpenOrbit gets
+credit for 11 of the astrometric periods. The science didn't change direction,
+but several numbers became less dramatic and more honest.

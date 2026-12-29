@@ -247,8 +247,25 @@ def rv_test(velocities, sid, period, fit=None):
     chi0 = float(np.sum(((y - np.average(y, weights=weights)) / e) ** 2))
     sigma = float(np.sqrt(cov[1, 1] * max(chi2 / max(len(t) - 2, 1), 1.0)))
     flip = beta[1] < 0
+    # Groups separated by more than a day, and leave-one-out range: a few
+    # clustered velocities shouldn't be able to invent a detection.
+    grp = np.cumsum(np.r_[0, np.diff(t) > 1])
+    scores = np.array([np.sum(weights[grp == q] * shape[grp == q] * resid[grp == q])
+                       for q in np.unique(grp)])
+    bread = cov[1, 1]
+    grouped = float(np.sqrt(np.sum(scores**2) * len(scores) / max(len(scores) - 1, 1))
+                    * bread)
+    loo = []
+    for k in range(len(t)):
+        keep = np.arange(len(t)) != k
+        c = np.linalg.inv((design[keep].T * weights[keep]) @ design[keep])
+        b = c @ ((design[keep].T * weights[keep]) @ y[keep])
+        rr = y[keep] - design[keep] @ b
+        s = float(np.sqrt(c[1, 1] * max(np.sum((rr / e[keep])**2) / max(keep.sum() - 2, 1), 1)))
+        loo.append(float(b[1] / s))
     out.update(
         k_signed=float(beta[1]), k_sigma=sigma, z=float(beta[1] / sigma),
+        z_grouped=float(beta[1] / max(sigma, grouped)), loo_z_min=float(np.min(np.abs(loo))),
         gamma=float(beta[0]), chi0=chi0, chi2=chi2,
         resid_mad=float(1.4826 * np.median(np.abs(resid - np.median(resid)))),
         ascending_node=float((fit["node"] + (180 if flip else 0)) % 360),
@@ -293,8 +310,16 @@ def orbits(sample, cat, transits, velocities, draws=200):
             parallax_zero=m.kepler(row["period"], fixed_parallax=0.0),
             parallax_catalogue=m.kepler(row["period"], fixed_parallax=row["parallax"]),
             draws=summarise_draws(resampled, blind),
+            parallax_bias=float(info.loc[sid, "tentative_parallax_bias"]),
+            parallax_corrected=float(blind["parallax"]
+                                     - info.loc[sid, "tentative_parallax_bias"]),
+            catalogue_parallax_corrected=float(
+                row["parallax"] - info.loc[sid, "tentative_parallax_bias"]),
             masses=mass_bounds(same, m1_range=ident.get("m1", (0.53, 0.66)),
-                               flux_ratios=(0.0, 0.05, 0.1, 0.3, 1.0)),
+                               flux_ratios=(0.0, 0.05, 0.1, 0.14, 0.3, 1.0),
+                               parallax_bias=float(info.loc[sid, "tentative_parallax_bias"])),
+            masses_raw=mass_bounds(same, m1_range=ident.get("m1", (0.53, 0.66)),
+                                   flux_ratios=(0.0,)),
             m1_range=list(ident.get("m1", (0.53, 0.66))),
             identity={k: ident.get(k) for k in ("kind", "prior", "note")},
             rv=rv_test(velocities, sid, blind["period"], blind),
@@ -402,7 +427,7 @@ def ngc3132(cat, transits, orbit_rows=()):
     row = next((r for r in orbit_rows if r["name"] == "NGC 3132"), None)
     wide = None
     if row:
-        distance = 1000 / row["blind"]["parallax"]
+        distance = 1000 / row["parallax_corrected"]
         separation = 1.696 * distance  # arcsec at pc gives AU
         # A sky-plane separation isn't a semimajor axis, so this is a scale
         # for a total mass near 3.4 solar masses, not a fitted period.
@@ -438,14 +463,17 @@ def part_a(draws=200):
     aligned = alignment_test(orbit_rows)
     for r in orbit_rows:
         r.pop("_draws", None)
-        r["profile"] = {k: v for k, v in r["profile"].items()
-                        if k not in ("periods", "chi2", "inclinations")} | dict(
-            at_2024=(lambda pr: dict(
-                dchi2=float(np.interp(np.log(2024), np.log(pr["periods"]), pr["chi2"])
-                            - pr["chi2_min"]),
-                inclination=float(np.interp(np.log(2024), np.log(pr["periods"]),
-                                            pr["inclinations"]))))(r["profile"])
-            if r["name"] == "MPA J1508-6455" else None)
+        pr = r["profile"]
+        fixed = {}
+        for label, period in (("at_2024", 2024.0), ("at_11_28yr", 11.28 * 365.25)):
+            if (label, r["name"]) in (("at_2024", "MPA J1508-6455"),
+                                       ("at_11_28yr", "LoTr 1")):
+                got = pr["at"](period)
+                fixed[label] = dict(period=period, dchi2=float(got[1] - pr["chi2_min"]),
+                                    eccentricity=float(got[2]),
+                                    inclination=float(got[3]))
+        r["profile"] = {k: v for k, v in pr.items()
+                        if k not in ("periods", "chi2", "inclinations", "at")} | fixed
     return _clean(dict(
         counts=cat["counts"], jones=cat["jones"],
         census=dict(dr4={k: len(v) for k, v in cat["dr4"].items()},
@@ -660,7 +688,7 @@ def tess_test(frame, period, beta, column="flux"):
     if not xs:
         return dict(n=0)
     x, y = np.concatenate(xs), np.concatenate(ys)
-    blocks = np.array([hash(b) % 10**9 for b in blocks])
+    blocks = np.array([int(s) * 100000 + int(q) for s, q in blocks])
     sectors_seen = np.array(sectors_seen)
     if np.std(x) == 0:
         return dict(n=len(y), status="flat template after detrending")

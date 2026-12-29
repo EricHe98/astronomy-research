@@ -272,7 +272,8 @@ SOURCE_FIELDS = (
     "phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag, bp_rp, "
     "ruwe, astrometric_excess_noise, ipd_gof_harmonic_amplitude, "
     "ipd_frac_multi_peak, astrometric_gof_al, astrometric_n_good_obs_al, "
-    "phot_g_n_obs, radial_velocity, radial_velocity_error, teff, logg, ag"
+    "phot_g_n_obs, radial_velocity, radial_velocity_error, teff, logg, ag, "
+    "tentative_parallax_bias"
 )
 
 

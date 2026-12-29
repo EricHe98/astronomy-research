@@ -12,7 +12,7 @@ Independent peer review found the alignment bug behind an earlier version of thi
 
 **Established as Gaia orbits, with new periods for known binaries.** WeBo 1 (1,406 d) and Pa 27 (1,529 d) were known composite systems without orbital periods, and Gaia's spectrograph detects both at the astrometric phase, at -4.1 and -4.1 sigma in our signed template fit. Their scores beat the strongest null injection by 122 and 8 times respectively. LoTr 1, near 2,463 days with a profile running to 3,139, is probable rather than established because its period runs well past the baseline.
 
-**Probable inner companion in NGC 3132, and a moved distance anchor.** The catalogue entry isn't the ionizing white dwarf. It's HD 87892, the bright A star 1.7 arcsec away, and that star has a 992-day companion. De Marco et al. (2022) already inferred at least a quartet around the white dwarf, while Sahai et al. (2023) gave the A star a possible Kozai role, so this companion deepens an already hierarchical system rather than adding a simple third body. DR4's orbital parallax also moves HD 87892 from the DR3 single-star distance of 754 pc to about 855 pc. That's 13% farther and 27% brighter, and it directly affects the isochrone age and progenitor-mass anchor built on that star.
+**Probable inner companion in NGC 3132, and a moved distance anchor.** The catalogue entry isn't the ionizing white dwarf. It's HD 87892, the bright A star 1.7 arcsec away, and that star has a 992-day companion. De Marco et al. (2022) already inferred at least a quartet around the white dwarf, while Sahai et al. (2023) gave the A star a possible Kozai role, so this companion deepens an already hierarchical system rather than adding a simple third body. DR4's orbital parallax also moves HD 87892 from the DR3 single-star distance of 754 pc to 813–818 pc after Gaia's parallax zero-point correction. That's about 8% farther and 17% brighter, and it directly affects the isochrone age and progenitor-mass anchor built on that star.
 
 **Probable binaries with weaker identity or prior notes.** Hen 2-187 (1,208 d) is the cleanest, since the moving source is probably the hot ionizing star itself. PHR J0755-3346 has strong velocity support, although it had an earlier candidate note and its link to the nebula was already doubtful. M 3-4 was known to vary, Fr 2-15 was already called a binary in the unrefereed AS-026 list, and FP J1912-0331's exploratory 17.3-day orbit stays suggestive.
 
@@ -36,27 +36,27 @@ close-pair bookkeeping rather than physical companions, and we don't claim them.
 
 | Nebula | DR4 type | Catalogue P (d) | Blind refit P (d) | e | i | Node | Photocentre (AU) | Prior status |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| Fr 2-15 | Orbital | 431 | 432 (429–433) | 0.05 | 85 | 73 | 1.04 | binary in unrefereed AS-026 |
-| Pa 27 | Orbital | 1540 | 1529 (1486–1597) | 0.39 | 122 | 3 | 0.28 | known binary, new period |
-| Fr 2-2 | Orbital | 1317 | 1316 (1316–1316) | 0.21 | 53 | 9 | 0.67 | no prior binary evidence found |
-| LoTr 1 | Orbital | 2555 | 2463 (2174–3139) | 0.16 | 24 | 145 | 1.78 | known binary, new period |
-| LoTr 5 | Orbital | 2763 | 2739 (2481–3164) | 0.29 | 137 | 353 | 1.47 | known binary, known period |
-| FP J1912-0331 | Orbital | 17 | 17 (17–17) | 0.31 | 82 | 51 | 0.04 | no prior binary evidence found |
-| WeBo 1 | Orbital | 1411 | 1406 (1400–1415) | 0.00 | 105 | 7 | 1.27 | known binary, new period |
-| NGC 3132 | Orbital | 992 | 992 (991–992) | 0.07 | 155 | 295 | 0.41 | known wide binary, new inner period |
-| PHRJ0755-3346 | Orbital | 778 | 778 (776–779) | 0.22 | 91 | 43 | 0.51 | earlier candidate note, new period |
-| M 3-4 | Orbital | 1314 | 1309 (1287–1339) | 0.24 | 155 | 352 | 1.73 | variable, no period claimed |
-| SuWt 2 | OrbitalPoorlyConstrained | 3253 | 2799 (2152–6527) | 0.58 | 101 | 347 | 1.89 | known binary, known period |
-| MPA J1508-6455 | Orbital | 2882 | 2503 (2044–3733) | 0.65 | 82 | 315 | 2.45 | known binary, known period |
-| Hen 2-187 | Orbital | 1201 | 1208 (1195–1225) | 0.19 | 90 | 212 | 1.14 | no prior binary evidence found |
+| Fr 2-15 | Orbital | 431 | 432 (426–436) | 0.05 | 85 | 73 | 0.90 | binary in unrefereed AS-026 |
+| Pa 27 | Orbital | 1540 | 1529 (1486–1597) | 0.39 | 122 | 3 | 0.26 | known binary, new period |
+| Fr 2-2 | Orbital | 1317 | 1316 (1312–1319) | 0.21 | 53 | 9 | 0.66 | no prior binary evidence found |
+| LoTr 1 | Orbital | 2555 | 2463 (2171–3139) | 0.16 | 24 | 145 | 1.58 | known binary, new period |
+| LoTr 5 | Orbital | 2763 | 2739 (2478–3164) | 0.29 | 137 | 353 | 1.43 | known binary, known period |
+| FP J1912-0331 | Orbital | 17 | 17 (17–17) | 0.31 | 82 | 51 | 0.03 | no prior binary evidence found |
+| WeBo 1 | Orbital | 1411 | 1406 (1389–1424) | 0.00 | 105 | 7 | 1.14 | known binary, new period |
+| NGC 3132 | Orbital | 992 | 992 (987–997) | 0.07 | 155 | 295 | 0.39 | known wide binary, new inner period |
+| PHRJ0755-3346 | Orbital | 778 | 778 (772–784) | 0.22 | 91 | 43 | 0.46 | earlier candidate note, new period |
+| M 3-4 | Orbital | 1314 | 1309 (1280–1343) | 0.24 | 155 | 352 | 1.34 | variable, no period claimed |
+| SuWt 2 | OrbitalPoorlyConstrained | 3253 | 2799 (2151–6527) | 0.58 | 101 | 347 | 1.65 | known binary, known period |
+| MPA J1508-6455 | Orbital | 2882 | 2503 (2044–3733) | 0.65 | 82 | 315 | 1.82 | known binary, known period |
+| Hen 2-187 | Orbital | 1201 | 1208 (1187–1232) | 0.19 | 90 | 212 | 0.97 | no prior binary evidence found |
 
-Intervals are profile-chi-squared, because transit resampling understated long periods badly. Nodes are the blind astrometric branch, before velocities choose an ascending node. SuWt 2's bright star is a
+Intervals come from bracketed roots of the profile chi-squared, because coarse-grid interpolation and transit resampling both understated widths. Distances and masses use Gaia's tentative parallax bias, from -0.053 to -0.067 mas here; raw values stay in evidence.json. OpenOrbit (arXiv:2612.30798) already contains 11 of these 13 orbits in a generic DR4 catalogue, all except FP J1912-0331 and SuWt 2, so it independently confirms the periods without planetary-nebula context. DR3 accelerations already flagged LoTr 1 and PHR J0755-3346. Nodes are the blind astrometric branch, before velocities choose an ascending node. SuWt 2's bright star is a
 proven field binary rather than the central star, so its poorly constrained
 outer solution says nothing about the nebula.
 
 ## Calibration came first, and it wasn't flattering
 
-Only two of the three named benchmarks can test a period. LoTr 5 passes: DR4 gives 2,763 days against 2,689 ± 52 from two spectroscopic cycles, and our blind refit gives 2,739. MPA J1508-6455 fails the frozen 10% test, because DR4 gives 2,882 ± 899 days and our refit 2,503, while SALT spectroscopy measured 2,024 ± 22 days. The spectroscopic period costs only Δχ² = 1.9 on our profile and gives an inclination of 83 degrees, so the surface is flat rather than contradictory. LoTr 1 has no measured orbital period; Martínez et al. (2022) found an 11.28 ± 0.95 year magnetic cycle, and Bhattacharjee et al. (2025) speculated that it might be orbital.
+Only two of the three named benchmarks can test a period. LoTr 5 passes: DR4 gives 2,763 days against 2,689 ± 52 from two spectroscopic cycles, and our blind refit gives 2,739. MPA J1508-6455 fails the frozen 10% test, because DR4 gives 2,882 ± 899 days and our refit 2,503, while SALT spectroscopy measured 2,024 ± 22 days. The spectroscopic period costs only Δχ² = 1.8 when period alone is fixed and eccentricity and phase refit, giving an inclination of 83 degrees; it isn't a full spectroscopic (P, e, T_p) fit, so the surface is flat rather than contradictory. LoTr 1 has no measured orbital period; Martínez et al. (2022) found an 11.28 ± 0.95 year magnetic cycle, and Bhattacharjee et al. (2025) speculated that it might be orbital.
 
 Injections on the real cadences explain the pattern. Periods of 300–800 days usually come back, 1,800 days is marginal, and 3,000 days rarely returns within 10% because DR4 astrometry spans only about 1,900 days. We therefore treat long periods as scales rather than measurements. Inclinations hold up better than periods, which matters for the alignment test.
 
@@ -66,19 +66,21 @@ This question decided several results. In the barium and composite systems the c
 
 The photocentre isn't either star, so companion masses depend on how much G-band light the companion contributes, and the equation has two branches because the wobble vanishes when the mass and flux ratios match. Pa 27 shows this best. Integrating Bond & Zeimann's two SED components over G gives a hot-to-cool flux ratio near 0.14, where the main branch needs roughly half a solar mass and the low branch about 0.15–0.25. The signed velocities are also far larger than the dark-companion photocentre predicts, which independently points to strong flux dilution.
 
-| System | Distance | Dark, 16–84% | Flux ratio 0.1 | Flux ratio 0.3 |
+| System | Corrected distance | Dark, 16–84% | Flux ratio 0.1 | Flux ratio 0.3 |
 |---|---:|---:|---:|---:|
-| WeBo 1 | 6,000 ly | 0.72–0.97 | 0.97–1.04 | 1.50–1.61 |
-| LoTr 1 | 6,300 ly | 0.66–1.02 | 0.89–1.09 | 1.40–1.69 |
-| LoTr 5 | 1,500 ly | 0.47–0.63 | 0.65–0.70 | 1.03–1.11 |
-| Pa 27 | 5,200 ly | 0.10–0.17 | 0.22–0.25 | 0.46–0.50 |
-| NGC 3132 A star | 2,800 ly | 0.40–0.45 | 0.69–0.72 | 1.30–1.34 |
-| Hen 2-187 | 9,800 ly | 0.49–0.65 | 0.64–0.76 | 0.98–1.17 |
-| FP J1912-0331 | 410 ly | 0.18–0.36 | 0.27–0.44 | 0.45–0.69 |
+| WeBo 1 | 1,646 pc | 0.62–0.84 | 0.85–1.16 | 1.33–1.83 |
+| LoTr 1 | 1,709 pc | 0.56–0.87 | 0.77–1.19 | 1.22–1.88 |
+| LoTr 5 | 444 pc | 0.45–0.61 | 0.63–0.85 | 1.01–1.38 |
+| Pa 27 | 1,465 pc | 0.10–0.15 | 0.21–0.33 | 0.45–0.69 |
+| NGC 3132 A star | 818 pc | 0.38–0.43 | 0.67–0.76 | 1.27–1.45 |
+| Hen 2-187 | 2,552 pc | 0.39–0.51 | 0.52–0.68 | 0.80–1.05 |
+| M 3-4 | 3,431 pc | 0.55–0.81 | 0.71–1.05 | 1.09–1.60 |
+| MPA J1508-6455 | 4,078 pc | 0.47–0.68 | 0.61–0.89 | 0.94–1.36 |
+| FP J1912-0331 | 124 pc | 0.17–0.36 | 0.25–0.49 | 0.43–0.78 |
 
-Mass spreads combine bootstrap uncertainty with the stated primary-mass range. Gaia's own `nss_masses` row for HD 87892 gives 0.375 [0.241, 0.529] solar masses at a flux ratio near zero, close to our dark branch; its low branch sits near 0.17–0.23. M 3-4's 16th percentile is 0.80 solar masses, so it doesn't require more than a solar mass. Mousley et al. state a dynamical-versus-Kiel tension for MPA J1508-6455, although their own elements give about 0.88 rather than 1.2 solar masses, so the tension is nearer 2.4 sigma.
+Mass spreads combine bootstrap uncertainty with the stated primary-mass range. Gaia's own `nss_masses` row for HD 87892 gives 0.375 [0.241, 0.529] solar masses at a flux ratio near zero, close to our dark branch; a low branch appears only at larger flux ratios, and it would flip which node the velocities select. M 3-4 doesn't require more than a solar mass. Mousley et al. state a dynamical-versus-Kiel tension for MPA J1508-6455, although their own elements give about 0.88 rather than 1.2 solar masses, so the tension is nearer 2.4 sigma.
 
-At 855 pc the NGC 3132 wide separation becomes about 1,450 AU, with a period scale near 30,000 years for plausible total mass. That's a scale from a sky-plane separation, not a fitted orbit, and the inner companion could in principle have affected Kozai dynamics. We won't claim it shaped the shell, but we also won't claim it couldn't have mattered.
+At 818 pc the NGC 3132 wide separation becomes about 1,390 AU, with a period scale near 28,000 years for plausible total mass. That's a scale from a sky-plane separation, not a fitted orbit, and the inner companion could in principle have affected Kozai dynamics. We won't claim it shaped the shell, but we also won't claim it couldn't have mattered.
 
 ## Orbit against nebula
 
@@ -86,18 +88,18 @@ Only three systems have a surviving orbit and a published nebula axis we can tes
 
 | System | Astrometric branches | Velocities and kinematics | Result |
 |---|---|---|---|
-| WeBo 1 | 35° or 13° | RVS z = -4.1 fixes the node, but Tyndall's slit caption and overlay disagree | open |
-| LoTr 5 | 59° or 29° | RVS z = +6.2; southwest lobe approaches | about 29° |
-| MPA J1508-6455 | 13° or 15° | no Gaia velocities | aligned either way |
-| NGC 3132, bystander | 52° or 17° | RVS z = +2.0 and Ring 1 kinematics favour one branch | about 17°, favoured |
+| WeBo 1 | Orbital | 1411 | 1406 (1389–1424) | 0.00 | 105 | 7 | 1.14 | known binary, new period |
+| LoTr 5 | Orbital | 2763 | 2739 (2478–3164) | 0.29 | 137 | 353 | 1.43 | known binary, known period |
+| MPA J1508-6455 | Orbital | 2882 | 2503 (2044–3733) | 0.65 | 82 | 315 | 1.82 | known binary, known period |
+| NGC 3132, bystander | 52° (40–61) or 17° (12–27) | RVS z = +2.0 and Ring 1 kinematics favour one branch | about 17°, favoured |
 
-Branch spreads propagate bootstrap orbits, the published nebula range and a five-degree position-angle sensitivity error. LoTr 5 therefore isn't a dramatic misalignment. Its folded inclination still sits at least 26 degrees from Graham et al.'s non-unique 17-degree model, which removes the super-Chandrasekhar problem while leaving a real tilt or model error. NGC 3132 stays out of the formal test because the A star didn't throw off the shell, and Kastner's second ring is nearly orthogonal in projection and edge-on near 78 degrees inclination.
+Branch spreads propagate bootstrap orbits, the published nebula range and a five-degree position-angle sensitivity error. LoTr 5 therefore isn't a dramatic misalignment. Its folded inclination still sits at least 26 degrees from Graham et al.'s non-unique 17-degree model, which removes the super-Chandrasekhar problem while leaving a real tilt or model error. NGC 3132 stays out of the formal test because the A star didn't throw off the shell, and Kastner's section 3.1 wording conflicts with section 3.2, but Figures 4–5 match our sign; their second ring is nearly orthogonal in projection and edge-on near 78 degrees inclination. Tyndall's WeBo 1 text gives a 263-degree slit while Figure 11 draws roughly 97–99 degrees.
 
 ## Accelerations and velocities
 
-Lo 8 deserves follow-up. It's a hot O(H)3 central star with no binary claim, an uncrowded field and the strongest acceleration in the sample, although no closed orbit fits the baseline. Sh 2-216 and We 1-6 are weak in the flagged transits. K 1-6 isn't a planetary nebula any more, since Merc et al. (2026) showed it's interstellar gas ionized by a white dwarf in a triple system.
+LoTr 1's suggested 11.28-year period costs only Δχ² = 2.5 on the astrometric profile, so Gaia doesn't exclude it. Lo 8 deserves follow-up. It's a hot O(H)3 central star with no binary claim, an uncrowded field and the strongest acceleration in the sample, although no closed orbit fits the baseline. Sh 2-216 and We 1-6 are weak in the flagged transits. K 1-6 isn't a planetary nebula any more, since Merc et al. (2026) showed it's interstellar gas ionized by a white dwarf in a triple system.
 
-The signed Keplerian template fixes period, eccentricity and phase from astrometry, so only amplitude and mean are free. It detects WeBo 1 at -4.1 sigma, Pa 27 at -4.1, LoTr 5 at +6.2 and PHR J0755-3346 at +8.7, with the sign choosing the ascending node. WeBo 1 and Pa 27 both move much faster than a dark photocentre predicts, which supports flux dilution and giant-star jitter rather than a clean mass. LoTr 5's phase sits about half a cycle from Aller et al.'s periastron epoch under a naive reading, largely because their published ω belongs to the unseen companion in the usual convention.
+The signed Keplerian template fixes period, eccentricity and phase from astrometry, so only amplitude and mean are free. WeBo 1 and Pa 27 give noisy phase and sign support rather than clean amplitudes: Pa 27 falls to 3.0 sigma when velocities are grouped by gaps over a day, its 10.8 km/s amplitude exceeds the l=0.14 photocentre scale, and WeBo 1's residual MAD is 26.7 km/s. NGC 3132 falls from 2.0 to 1.3 sigma under leave-one-out, although DR4's RVS orbit at 1.63 ± 0.49 km/s agrees in phase. LoTr 5 and PHR J0755-3346 are the clean detections. Aller et al.'s plotted LoTr 5 curve shows the steep periastron rise near BJD 2457170, matching Gaia, while their tabulated T0 lies near apastron; both stars reach periastron together, so a companion-versus-primary omega convention can't explain that offset.
 
 Gaia also publishes three `rvs_two_body_orbit` rows here: HD 87892 at 995.24 ± 5.41 days, PHR J0755-3346 at 781.94 ± 4.00 and SuWt 2 at 2,098 ± 229. Those solutions inherit preliminary astrometric elements, so they corroborate velocities without independently discovering periods. Hen 3-1312's DR4 long SB1 replaces a DR3 solution near 15 days. Me 1-1 appears in Gaia's DR4 symbiotic paper, and its 3.2-day SB1 still rests on 13 velocities whose blind peak sits near 39 days.
 
@@ -105,7 +107,7 @@ Gaia also publishes three `rvs_two_body_orbit` rows here: HD 87892 at 995.24 ± 
 
 The search screened 1,891 light curves with at least 40 visits, of which 1,706 weren't in DR4 or DR3 eclipsing tables or David Jones's catalogue. It masked Gaia's six-hour spin harmonics, calibrated every star with 32 observing-group sign flips, and recovered all 19 catalogued eclipsing periods, usually at half the orbital period. Thirty-two flips can't resolve a p-value below about 0.03, so roughly 52 of the 105 nominations are expected null false positives before independent testing. K 1-6 sits in that discovery denominator because the frozen catalogues still list it, even though newer work demoted it.
 
-PTB 19 is crowded enough to deserve suspicion. A G=14.59 star sits 5.58 arcseconds away, well inside a TESS pixel and about 30 times brighter there, with 42 stars brighter than RP 17.5 within the cone. Pixel-level difference imaging nevertheless puts the in-phase centroid within 0.15 pixels of PTB 19 in all three sectors, the bright neighbour is flat in Gaia, and two-day block errors give sector values of 6.2, 7.5 and 4.2 sigma. Gaia alone prefers twice the period for the harmonic content (χ² 269.5 at P against 133.2 at 2P), so 1.688 days may be irradiation or half an ellipsoidal orbit; we don't settle that here.
+PTB 19 is crowded enough to deserve suspicion. A G=14.59 star sits 5.58 arcseconds away, well inside a TESS pixel and about 30 times brighter there, with 42 stars brighter than RP 17.5 within the cone. The bright neighbour is flat in Gaia and the combined TESS waveform reaches 9.9 sigma with two-day block errors, at 6.2, 7.5 and 4.2 sigma by sector. Pixel centroiding is supporting evidence only: it has no formal uncertainty and the neighbour is just 0.27 pixels away. Gaia alone prefers twice the period for the harmonic content (χ² 269.5 at P against 133.2 at 2P, which spends four extra parameters), so 1.688 days may be irradiation or half an ellipsoidal orbit; we don't settle that here.
 
 | Nebula | Period (d) | Gaia power | Gaia classifier match | Skydex | TESS z | Confirmed here |
 |---|---:|---:|---|---|---:|---|
@@ -164,8 +166,7 @@ and VSX, including the last 30 days. CDS was unavailable for much of the work, s
 some negatives rest on mirrors and full texts rather than authoritative
 bibliographies. Sainty et al. (arXiv:2612.34184) had already published a DR4
 orbit for a newly found nebula, and an unrefereed AS-026 list named Fr 2-15.
-OpenOrbit's generic DR4 catalogue may contain some of these sources unidentified;
-we didn't check membership, so novelty wording stays narrow.
+OpenOrbit already contains 11 of the 13 astrometric orbits without nebula context. Bhattacharjee et al. (2026, arXiv:2603.23756) confirm no prior periods for WeBo 1, Pa 27 or LoTr 1. The December barium-star DR4 paper (arXiv:2612.42178) doesn't name WeBo 1 in its text, though its machine-readable table wasn't in the source we checked.
 
 ## Reproduce it
 

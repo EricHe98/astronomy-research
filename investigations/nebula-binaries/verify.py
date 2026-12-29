@@ -1,7 +1,7 @@
 """Clean-clone verification: no network, no archive cache.
 
-Recomputes the census counts, blind orbit fits, alignment angles and Part B
-template tests from the committed tables, checks them against evidence.json
+Reads evidence.json, refits the blind orbits and Part B tests from the
+committed tables, checks quoted census, alignment and mass numbers
 and the numbers the README quotes, and redraws the figure. The bootstrap
 intervals and injections stay in evidence.json; `python analyse.py`
 regenerates those too, in a few minutes.
@@ -63,6 +63,11 @@ def main():
                        [13.3, 34.7], atol=0.8)
     close(pairs["LoTr 5"]["resolved"]["angle"], 29.3, 0.8, "LoTr 5 resolved axis")
     assert np.allclose(sorted(axis_angle(30, 150, 30, 60)), [0, 60], atol=1e-6)
+    assert all(-0.07 < r["parallax_bias"] < -0.05 for r in a["orbits"])
+    close(1000 / by["NGC 3132"]["parallax_corrected"], 818, 2, "NGC corrected distance")
+    close(by["WeBo 1"]["masses"]["m2_l0.0"][0][1], 0.65, 0.02, "WeBo dark mass")
+    assert by["Fr 2-2"]["profile"]["hi"] - by["Fr 2-2"]["profile"]["lo"] > 5
+    assert len(a["rvs_orbits"]) == 3
 
     fresh = part_b()
     assert fresh["screened"] == b["screened"] == 1891

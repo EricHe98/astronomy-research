@@ -176,7 +176,7 @@ def bootstrap(rows, fit, draws=200, seed=0, fixed_parallax=None):
         try:
             r = AlongScan(pick).kepler(
                 fit["period"], fit["eccentricity"],
-                fit["m0"] + 2 * np.pi * (float(np.mean(pick[:, 0])) - fit["t0"]) / fit["period"],
+                (fit["m0"] + 2 * np.pi * (float(np.mean(pick[:, 0])) - fit["t0"]) / fit["period"]) % (2 * np.pi),
                 fixed_parallax=fixed_parallax)
         except Exception:
             continue
@@ -208,22 +208,18 @@ def profile_period(m, fit, factors=None):
 
     Transit resampling understates long periods badly, because it can't
     see how flat the surface is past the baseline. Errors are rescaled so
-    the minimum chi-squared equals the degrees of freedom, and the interval
-    is where the rescaled profile rises by one.
+    the minimum chi-squared equals the degrees of freedom. A coarse grid
+    brackets each crossing, then bracketed root finding evaluates the real
+    profile there; linear interpolation across a coarse grid made sharp
+    orbits look far better measured than they are.
     """
-    from scipy.optimize import least_squares
-    if factors is None:
-        factors = np.unique(np.concatenate([
-            np.logspace(-0.7, 0.7, 113), [1.0]]))
-    rows = []
-    for factor in factors:
-        period = fit["period"] * factor
-        if period < 5 or period > 30000:
-            continue
+    from scipy.optimize import brentq, least_squares
+
+    def evaluate(period):
         best = None
         for m0 in (fit["m0"], fit["m0"] + np.pi):
-            def resid(p, period=period):
-                _, r, _ = m.solve(m.orbit_cols(period, p[0], p[1]))
+            def resid(q, period=period):
+                _, r, _ = m.solve(m.orbit_cols(period, q[0], q[1]))
                 return r * m.w
             try:
                 got = least_squares(resid, [min(fit["eccentricity"], 0.8), m0],
@@ -234,33 +230,39 @@ def profile_period(m, fit, factors=None):
             if best is None or chi2 < best[1]:
                 beta, _, _ = m.solve(m.orbit_cols(period, got.x[0], got.x[1]))
                 el = thiele_innes_to_elements(*beta[5:9])
-                best = (period, chi2, float(got.x[0]), el["inclination"], el["node"],
-                        float(beta[4]))
-        if best:
-            rows.append(best)
+                best = (float(period), chi2, float(got.x[0]), el["inclination"],
+                        el["node"], float(beta[4]))
+        return best
+
+    if factors is None:
+        factors = np.unique(np.concatenate([np.logspace(-0.7, 0.7, 113), [1.0]]))
+    rows = [r for f in factors if 5 <= fit["period"] * f <= 30000
+            for r in [evaluate(fit["period"] * f)] if r]
     rows = sorted(rows)
     periods = np.array([r[0] for r in rows]); chi2 = np.array([r[1] for r in rows])
     dof = max(fit["dof"], 1)
     scale = max(chi2.min() / dof, 1.0)
     threshold = chi2.min() + scale
     j = int(np.argmin(chi2))
+
     def crossing(step):
         k = j
         while 0 <= k + step < len(periods) and chi2[k + step] <= threshold:
             k += step
         if not 0 <= k + step < len(periods):
             return float(periods[k]), True
-        x0, x1 = np.log(periods[k]), np.log(periods[k + step])
-        y0, y1 = chi2[k], chi2[k + step]
-        if y1 == y0:
-            return float(periods[k]), False
-        return float(np.exp(x0 + (threshold - y0) * (x1 - x0) / (y1 - y0))), False
+        lo, hi = sorted((np.log(periods[k]), np.log(periods[k + step])))
+        root = brentq(lambda x: evaluate(float(np.exp(x)))[1] - threshold,
+                      lo, hi, xtol=1e-7)
+        return float(np.exp(root)), False
+
     lo, unbounded_low = crossing(-1)
     hi, unbounded_high = crossing(1)
     return dict(periods=[float(x) for x in periods], chi2=[float(x) for x in chi2],
                 inclinations=[float(r[3]) for r in rows], lo=lo, hi=hi,
                 chi2_min=float(chi2.min()), scale=float(scale),
-                unbounded_high=unbounded_high, unbounded_low=unbounded_low)
+                unbounded_high=unbounded_high, unbounded_low=unbounded_low,
+                at=lambda period: evaluate(period))
 
 
 def circular_interval(values, centre):
@@ -430,17 +432,21 @@ def companion_mass(f_m, m1, flux_ratio=0.0, branch="q>l"):
     return float("nan")
 
 
-def mass_bounds(draws, m1_range=(0.5, 0.7), flux_ratios=(0.0, 0.1, 0.3, 1.0)):
+def mass_bounds(draws, m1_range=(0.5, 0.7), flux_ratios=(0.0, 0.1, 0.3, 1.0),
+                parallax_bias=0.0):
     """Propagate bootstrap draws, keeping a, parallax and period correlated."""
     out = {}
-    f = np.array([mass_function(d["semi_major_mas"], d["parallax"], d["period"])
-                  for d in draws if d["parallax"] > 0])
+    # Gaia's tentative bias is negative, so corrected parallax subtracts it.
+    f = np.array([mass_function(d["semi_major_mas"], d["parallax"] - parallax_bias,
+                                d["period"])
+                  for d in draws if d["parallax"] - parallax_bias > 0])
     f = f[np.isfinite(f)]
     if not len(f):
         return dict(status="no positive-parallax draws")
     out["f_m"] = [float(np.percentile(f, q)) for q in (16, 50, 84)]
     out["a_au"] = [float(np.percentile(
-        [d["semi_major_mas"] / d["parallax"] for d in draws if d["parallax"] > 0], q))
+        [d["semi_major_mas"] / (d["parallax"] - parallax_bias) for d in draws
+         if d["parallax"] - parallax_bias > 0], q))
         for q in (16, 50, 84)]
     for l in flux_ratios:
         masses = []

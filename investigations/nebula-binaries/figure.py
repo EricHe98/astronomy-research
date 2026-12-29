@@ -67,7 +67,7 @@ def main():
         label = p["name"].replace("MPA J1508-6455", "MPA J1508")
         ax.annotate(f"{label}\n3D {angles}", ((lo + hi) / 2, p["folded_i"]),
                     textcoords="offset points",
-                    xytext=(-58, 6) if "MPA" in label else (8, 6),
+                    xytext=(-70, 14) if "MPA" in label else ((8, -24) if "WeBo" in label else (8, 6)),
                     fontsize=8, color=color)
     ax.plot([0, 90], [0, 90], "--", color="#c0392b", lw=1, label="aligned")
     ax.set_xlim(0, 98); ax.set_ylim(0, 98)
