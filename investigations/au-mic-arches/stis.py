@@ -37,6 +37,11 @@ def center(d, deep):
     return np.array([x + (means[0] - means[1]) / 2, y + np.mean(means)])
 
 
+# The final audit requires all nonzero-weight inputs in both bilinear
+# interpolation steps to have DQ=0. Retain the historical masks as benchmarks.
+ZERO = "zero-dq"
+
+
 def raw(i, strict=False):
     with fits.open(C / (i + "_crj.fits")) as h:
         d = h[1].data.astype(float)
@@ -51,9 +56,13 @@ def raw(i, strict=False):
         co = [Y + ctr[1], X + ctr[0]]
         bad = (dq & 16) != 0
         d[bad] = median_filter(d, 3)[bad]
-        valid = ((dq & ~16) == 0) & (d < 93000) & (d > 0)
+        valid = (
+            ((dq == 0) if strict == ZERO else ((dq & ~16) == 0)) & (d < 93000) & (d > 0)
+        )
         image = sample(d, co, order=1 if strict else 3) / e
-        good = sample(valid.astype(float), co, order=1) > 0.999
+        good = sample(valid.astype(float), co, order=1) > (
+            1 - 1e-9 if strict == ZERO else 0.999
+        )
         dist = np.hypot(X, Y)
         usable = (
             good
@@ -95,7 +104,9 @@ def reduce(years, step, ref=False, strict=False):
         co = [n + (Y[0] * U + Y[1] * V) / S, 95 + (X[0] * U + X[1] * V) / S]
         pix = sample(np.where(ok, D, 0), co, order=1)
         weight = sample(ok.astype(float), co, order=1)
-        result.append(np.where(weight > 0.975, pix, np.nan))
+        result.append(
+            np.where(weight > (1 - 1e-9 if strict == ZERO else 0.975), pix, np.nan)
+        )
     return np.array(result).reshape(len(years), 3, len(z), len(r))
 
 
@@ -141,8 +152,14 @@ def bimage(i, strict=False):
         im = sample(d, co, order=1 if strict else 3, cval=0.0)
         ok = (im > 0) & (abs(Y) > (7 + 0.07 * abs(X))) & (abs(abs(X) - abs(Y)) > 5)
         if strict:
-            good = ((f[3].data & ~16) == 0) & (d > 0) & (f[1].data < 93000)
-            ok &= sample(good.astype(float), co, order=1) > 0.999
+            good = (
+                ((f[3].data == 0) if strict == ZERO else ((f[3].data & ~16) == 0))
+                & (d > 0)
+                & (f[1].data < 93000)
+            )
+            ok &= sample(good.astype(float), co, order=1) > (
+                1 - 1e-9 if strict == ZERO else 0.999
+            )
         return im, ok, a
 
 
@@ -170,7 +187,10 @@ def bars(y, strict=False):
             resid = sample(np.where(valid, d / scale - ref, 0), co, order=1)
             frames.append(
                 np.where(
-                    sample(valid.astype(float), co, order=1) > 0.975, resid, np.nan
+                    sample(valid.astype(float), co, order=1)
+                    > (1 - 1e-9 if strict == ZERO else 0.975),
+                    resid,
+                    np.nan,
                 )
             )
         results.append(median(frames))

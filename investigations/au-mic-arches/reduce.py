@@ -7,7 +7,7 @@ import numpy as np
 import irdis
 from obtain import catalog, digest
 from ridge import peaks, spine
-from stis import BAR, bars, median, reduce, strips
+from stis import BAR, ZERO, bars, median, reduce, strips
 
 WEDGE = [2010, 2011, 2017, 2019, 2020, 2021]
 GROUND = [2017, 2018, 2019, 20210903, 2021, 2023, 2024]
@@ -66,7 +66,17 @@ def make():
             )
         else:
             out[f"core{y}"] = spine(median(d))
+    out["clean"] = clean_traces()
+    out["bar_support"] = np.isfinite(bars(2022, strict=ZERO))
+    out["bar_visits"] = bars(2022)
     return {k: a.astype(np.float32) for k, a in out.items()}
+
+
+def clean_traces():
+    w = np.concatenate([reduce(WEDGE, s, strict=ZERO) for s in (3, 1)], axis=1)
+    return np.array(
+        [spine(median(im)) for im in [*w[2:], *(bars(y, strict=ZERO) for y in BAR)]]
+    )
 
 
 def mask_check():

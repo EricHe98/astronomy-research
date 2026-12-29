@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, minimize, nnls
 
 from obtain import catalog
 from reduce import GROUND, INJECT, KS, WEDGE
@@ -128,6 +128,112 @@ def annual(a, j=0):
     return np.array([WT[2], BT[0], WT[3], (BT[1] + WT[4]) / 2, WT[5], BT[2]]), np.array(
         [w[0, j], b[0, j], w[1, j], (b[1, j] + w[2, j]) / 2, w[3, j], b[2, j]]
     )
+
+
+def travel(t, x, mass):
+    """Most generous projected motion consistent with negative orbital energy.
+
+    If s is projected separation along one axis and R >= s is true distance,
+    |ds/dt| <= sqrt(2GM/R) <= sqrt(2GM/s). Therefore s**1.5 is Lipschitz.
+    Fitting this envelope only gives a lower bound on the cost of a bound orbit.
+    """
+    u = (x * DIST) ** 1.5
+    minimum = ((u[-1] - u[0]) / (t[-1] - t[0])) ** 2 / (18 * np.pi**2)
+    dt = 1.5 * np.sqrt(8 * np.pi**2 * mass) * np.diff(t)
+
+    def cost(v):
+        return np.sum(((v ** (2 / 3) / DIST - x) / FLOOR) ** 2)
+
+    opt = minimize(
+        cost,
+        u,
+        method="SLSQP",
+        constraints={"type": "ineq", "fun": lambda v: dt - abs(np.diff(v))},
+        bounds=[(1, None)] * len(t),
+        options={"ftol": 1e-9},
+    )
+    assert opt.success and np.all(abs(np.diff(opt.x)) <= dt + 1e-6)
+    return minimum, opt.fun
+
+
+def shapes(a):
+    """Retrospective test of stationary features which change their relative height."""
+    early, late = spine(a["wedge"][2]), spine(a["bar2022"])
+
+    # Use the early astrometry only to shift the 2017 shape. Give the static
+    # rival both endpoint profiles and refit both amplitudes independently.
+    def score(t, image, lo=1, hi=2.1, reverse=False):
+        grid = r[(r >= lo - 1e-6) & (r <= hi + 1e-6)]
+        y = spine(image)
+        if reverse:
+            y = y[::-1]
+        h = np.interp(grid, r, y)
+        move = old(np.array([t]))[0, 0] - 1.360
+        X = np.c_[
+            np.interp(grid, r, early),
+            np.interp(grid, r, late),
+            np.interp(grid - move, r, early),
+        ]
+        good = np.isfinite(np.c_[h, X]).all(axis=1)
+        B = np.c_[np.ones(len(grid)), grid][good]
+        assert len(B) >= 20
+        Q = np.eye(len(B)) - B @ np.linalg.pinv(B)
+        residual = [
+            nnls(Q @ model[good], Q @ h[good])[1] for model in (X[:, :2], X[:, 2:])
+        ]
+        return 1000 * np.array(residual) / np.sqrt(len(B))
+
+    data = [
+        (BT[0], a["bar2018"]),
+        (WT[3], a["wedge"][3]),
+        (BT[1], a["bar2020"]),
+        (WT[4], a["wedge"][4]),
+        (WT[5], a["wedge"][5]),
+    ]
+    data += [(t, a[f"vlt{y}"]) for t, y in zip(GT[1:], GROUND[1:], strict=True)]
+    return np.array(
+        [
+            [score(t, im, *args) for t, im in data]
+            for args in [(), (0.9, 2.2), (1.15, 2), (1, 2.1, True)]
+        ]
+    )
+
+
+def footprint(a):
+    """Does the new DQ footprint alone move or remove a 2022 crest?"""
+    from scipy.ndimage import map_coordinates
+
+    from stis import U, median
+
+    visits = a["bar_visits"].astype(float)
+    keep = a["bar_support"].astype(bool)
+    matched = median(np.where(keep, visits, np.nan))
+    assert len(peaks(spine(matched))) == 1
+    np.testing.assert_allclose(peaks(spine(matched))[0, 0], 1.9123, atol=0.0001)
+    cover = [
+        np.isfinite(matched[abs(z) < 0.25][:, abs(r - rho) < 0.2]).mean()
+        for rho in (1.84, 3.17)
+    ]
+    # Apply the actual four SE masks after putting the same test warp into
+    # the NW light in each visit. This isolates support loss after subtraction.
+    warped = []
+    for height in (0.035, 0.070):
+        for target in np.linspace(1.25, 2.35, 45):
+            u = np.clip((U - target) / np.where(U < target, 0.33, 0.43), -1, 1)
+            grid = np.indices(U.shape, dtype=float)
+            grid[0] -= height * np.cos(np.pi * u / 2) ** 2 / 0.025
+            added = np.array(
+                [
+                    map_coordinates(v[:, ::-1], grid, order=1, cval=np.nan)
+                    for v in visits
+                ]
+            )
+            err = []
+            for stack in (added, np.where(keep, added, np.nan)):
+                p = peaks(spine(median(stack)))[:, 0]
+                err.append(min(p - target, key=abs, default=np.inf))
+            warped.append([height, target, *err])
+    return np.array(cover), np.array(warped)
 
 
 def ks_check(image):
@@ -293,7 +399,59 @@ def audit(a):
         )
 
 
+def stress(a):
+    c, w = footprint(a)
+    np.testing.assert_allclose(c, [0.78125, 0.66875], atol=0.00001)
+    print("Strict support near the two crests", c)
+    for h, count in [(0.035, [13, 21]), (0.070, [45, 45])]:
+        q = w[w[:, 0] == h]
+        observed = (abs(q[:, 2:]) < 0.15).sum(0)
+        np.testing.assert_array_equal(observed, count)
+        print(
+            "Warp height, nominal and support-matched recoveries out of 45", h, observed
+        )
+    ref = np.array([1.36, 1.55, 1.65, 1.75, 1.42, 1.63, 1.85])
+    clean = np.array(
+        [
+            min(peaks(z0)[:, 0], key=lambda x: abs(x - q))
+            for z0, q in zip(a["clean"], ref, strict=True)
+        ]
+    )
+    assert len(peaks(a["clean"][-1])) == 1
+    u = clean[[0, 4, 1, 2, 3, 6]]
+    u[3] = (clean[2] + clean[5]) / 2
+    speed = linear(annual(a)[0], u)[0][1] * KMS
+    np.testing.assert_allclose(
+        [(u[-1] - u[0]) * DIST, speed], [5.411, 5.111], atol=0.001
+    )
+    print("Zero DQ, seasonal radii and speed", u, speed)
+    loss = shapes(a)
+    print(
+        "Profile RMS, stationary mix vs translated early arch, mas",
+        np.round(loss[0], 2),
+    )
+    assert (loss[:3, :7, 1] < loss[:3, :7, 0]).all()
+    assert (loss[3, :5, 1] > loss[3, :5, 0]).all()
+    np.testing.assert_allclose(
+        loss[0, [1, 6, 9, 10]],
+        [[23.50, 4.15], [40.11, 5.88], [3.05, 3.35], [3.37, 3.39]],
+        atol=0.006,
+    )
+    for j in [0, 1]:
+        t, x = annual(a, j)
+        g = np.isfinite(x)
+        costs = np.array([travel(t[g], x[g], mass) for mass in (0.5, 0.6, 0.7)])
+        np.testing.assert_allclose(costs[:, 0], [0.195, 1.247][j], atol=0.001)
+        np.testing.assert_allclose(
+            costs[:, 1], [[0, 0, 0], [14.67, 10.18, 6.79]][j], atol=0.006
+        )
+        print(
+            "Travel, minimum mass at exact endpoints and minimum envelope costs", costs
+        )
+
+
 def verify(a):
+    stress(a)
     w, b = tracks(a)
     np.testing.assert_allclose(
         w, [[1.347, 2.217], [1.538, 2.609], [1.675, 2.807], [1.769, 2.994]], atol=0.001
@@ -408,7 +566,7 @@ def verify(a):
 
 
 DIGESTS = {
-    "strips.npz": "68ef47733928b2f7797543efc4a812d9c911cf52adb9fe5013509d4e950e3f61",
+    "strips.npz": "9f638bfa01792903c183228492854a49b3c3bf2037fb477be9682c6d14703698",
     "archive.csv": "c857d32e29934cf7bc26941a87ff4f313068a9e60a4a4d59b94ed92611f6cdfa",
 }
 if __name__ == "__main__":

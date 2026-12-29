@@ -6,7 +6,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 
 from reduce import KS
-from ridge import bend, spine
+from ridge import bend, peaks, spine
 from stis import r
 from verify import BT, FLOOR, GROUND, GTEST, WT, old, tracks
 from verify import years as early
@@ -46,14 +46,14 @@ def main():
     fig.text(
         0.055,
         0.958,
-        "AU Mic   /   Probable outward shift of a dust arch by 4.7 ± 1.0 au",
+        "AU Mic   /   Probable outward shift of a dust arch by about 5 au",
         fontsize=22,
         weight="bold",
     )
     fig.text(
         0.055,
         0.926,
-        "From 2017 to 2022, the inner peak shifted nearly five Earth–Sun distances in projection. Its identity after 2022 is uncertain.",
+        "The measured 2017–22 shift ranges from 4.75 to 5.41 au as the pixel mask changes. The 2023 and 2024 infrared forecasts failed.",
         fontsize=12,
     )
     header(
@@ -152,6 +152,17 @@ def main():
     )
     ax.annotate(
         "Inner crest", xy=(2020.7, 1.84), color=teal, weight="bold", ha="center"
+    )
+    clean = peaks(a["clean"][-1])[0, 0]
+    ax.scatter([BT[-1]], [clean], marker="x", s=46, color=ink, zorder=6)
+    ax.annotate(
+        "Strict mask",
+        xy=(BT[-1], clean),
+        xytext=(2022.76, 2.12),
+        ha="right",
+        color=ink,
+        fontsize=9.2,
+        arrowprops={"arrowstyle": "-", "color": ink, "lw": 0.9},
     )
     ax.annotate("Stall", xy=(2022.75, 1.22), color=slate, ha="right")
     ax.legend(
