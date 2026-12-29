@@ -1,14 +1,17 @@
-# Fomalhaut’s second collision cloud · Suggestive return in 2025
+> **Why this stopped** — The fixed Hubble score was 3.29 against a required 4. The Webb mosaic check also failed. Two independent Hubble groups do not both clearly favor motion over a fixed spot.<br>
+> The deeper July 2026 Hubble sequence could reopen the question if it recovers faint comparison sources and distinguishes the predicted track from the original position.
 
-A faint patch of light near Fomalhaut may have moved north between 2023 and 2025. **All six August 2025 Hubble visits show extra light at the predicted spot.** In two groups of three visits, the brightest nearby patches line up to within 0.038″, less than half a Hubble resolution element. If this is the same cloud, it travelled about 1.4 times the distance from Earth to the Sun in under two years.
+# Fomalhaut’s second cloud · Suggestive light in 2025, motion inconclusive
 
-**Both tests for a strong detection failed.** At the exact forecast Hubble scored 3.29 against a minimum of 4. Searching nearby gave 4.37, higher than all 1,345 comparison searches, but that was a different test. Webb did not confirm it. Its estimated sensitivity at 0.90 µm was about seven times poorer than needed for a point source with the published optical flux density.
+Did the faint patch seen beside Fomalhaut in 2023 move north? **All six August 2025 Hubble visits show extra light at the predicted spot.** Two groups of three visits agree within 0.038″ using the same glare template. With separate templates their peaks are 0.089″ apart. If this is the same cloud, it travelled about 1.4 times the distance from Earth to the Sun in under two years.
 
-[Paul Kalas and colleagues](https://doi.org/10.1126/science.adu6266) discovered this source, Fomalhaut cs2, and reported a tentative second sighting. They also obtained the later images. This is a test of a forecast derived from their measurements using those archives. **Priority unresolved.** The central question is whether the new light follows the star’s orbiting belt or moves outward as starlight pushes on debris. The data cannot yet tell those paths apart.
+**Both tests for a strong detection failed.** At the exact forecast Hubble scored 3.29 against a minimum of 4. Searching nearby gave 4.37, higher than all 1,345 comparison searches, but that was a different test. Our Webb mosaic reduction did not confirm it. Its estimated sensitivity at 0.90 µm was about seven times poorer than needed for a point source with the published optical flux density.
+
+[Paul Kalas and colleagues](https://doi.org/10.1126/science.adu6266) discovered this source, Fomalhaut cs2, and reported a tentative second sighting. They also obtained the later images. This is a test of a forecast derived from their measurements using those archives. **Priority unresolved.** The central question is whether any returning light follows the star’s orbiting belt or moves outward as starlight pushes on debris. The data cannot yet tell those paths apart.
 
 ![The same patch of sky in Hubble’s discovery image, both groups of August visits, their combination and the unconvincing Webb check. Northward offsets and scores at fixed and searched positions appear below.](cloud.png)
 
-Every crop spans 1″ and has the same orientation and color scale, in units of each map’s local scatter. Display values clip at −2 and +5. The three middle images share data. The 2023 circle marks the published position. The other circles mark predictions made before opening those images. The bottom-left panel shows only northward displacement. The field-fixed background would also have moved 703 milliarcseconds west.
+Every crop spans 1″ and has the same orientation and color scale, in units of each map’s local scatter. Display values clip at −2 and +5. The odd and even frames use separate glare templates. The combined frame reuses their exposures with the original common template. A pink cross marks the old position. The 2023 circle marks the published position. The other circles mark predictions made before opening those images. The bottom-left panel shows only northward displacement. The field-fixed background would also have moved 703 milliarcseconds west.
 
 ## What changed
 
@@ -48,6 +51,19 @@ A **fixed score** is the smoothed intensity above a surrounding median divided b
 | Disjoint 2023 reference halves, retrospective | 3.10 | 4.37 | 2 / 0 | 1,345 |
 | Only 2025 references, retrospective | 2.69 | 3.57 | 6 / 6 | 1,350 |
 
+### Is the light brighter where it should have moved?
+
+**Retrospective test.** We gave the two Hubble groups separate reference images so that no exposure appears on both sides. Each column below uses a fixed position. Holding still means staying in the same place relative to Fomalhaut. A higher score means more light above the local background.
+
+| August score | Held still | Original forecast | Circular orbit | From July Webb peak |
+|---|---:|---:|---:|---:|
+| Visits 37, 39, 41 | 1.69 | 1.72 | 2.29 | 1.50 |
+| Visits 38, 40, 42 | −0.23 | 2.69 | 3.41 | 2.26 |
+
+Of 971 complete comparison regions, none matched the weaker group’s brightness at the original forecast. Yet **217/971** matched or beat the smaller improvement over the old position. The first group has light at both positions. Even the circular path gives 88/971. This distinguishes evidence for a patch from evidence it moved.
+
+[The later Webb reduction in #73](https://github.com/EricHe98/astronomy-research/pull/73) used the same 2025 observations. The final column carries its July position forward 25 days, assuming steady motion from 2023. The two reductions are one follow-up of cs2. Neither report supplies fresh exposures for the other.
+
 Testing the six predetermined tracks at their unrounded coordinates gives 3.97 for a north-going circular orbit, 3.31 for the faster continuation, 1.15 for radial expansion, 1.14 for stationary light relative to Fomalhaut, −0.46 for a stationary background object and −0.96 for reverse circulation. **The 3.29 score at the locked, rounded position governs the decision.** The rival scores use correlated pixels. Selecting the highest cannot establish an orbit.
 
 For astrometric error we took the largest per-axis scatter from whole-visit deletions, changes in the reduction and positional errors of recovered artificial sources, then added 18 mas for distortion and orientation in quadrature. We include missed centers in the implant scatter. Flux errors take the larger of local scatter and a visit jackknife, plus the dispersion of compact-source throughput. They exclude unknown morphology and absolute calibration. See the [audit and failed checks](JOURNAL.md) and [offline replay](REPRODUCE.md).
@@ -56,7 +72,7 @@ For astrometric error we took the largest per-axis scatter from whole-visit dele
 
 1. **A residual of the star’s glare is the main threat.** With disjoint reference images the combined peak shifts only 6 mas, but the first group’s peak moves 126 mas. Masking every flagged hot pixel leaves just 44% usable local background and weakens the score. The 2025-only reduction and the six positive visits make the signal worth following.
 2. **The circles constrain where we looked.** A searched peak will necessarily be nearby. Its position error does not include the chance that we picked noise. Stationary light scores poorly, but a chance patch in the belt remains possible.
-3. **Webb offers no rescue.** Two orientations and six bands yield no convincing counterpart at the predicted position. The longer-wave differences include negative residuals. A new deep optical epoch can reject the moving-source explanation if it recovers comparably bright artificial clouds yet finds light only at the old location. A blank field would leave fading or dispersal open.
+3. **The Webb answer depends on the reduction.** Our mosaic analysis found no convincing counterpart. The later native-image analysis found a spot, but it weakens substantially on disjoint subsets. The longer-wave differences include negative residuals. A new deep optical epoch can reject the moving-source explanation if it recovers comparably bright artificial clouds yet finds light only at the old location. A blank field would leave fading or dispersal open.
 
 ## External Handoff
 

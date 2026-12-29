@@ -98,6 +98,42 @@ def future(xy, err, epoch=61244.28):
     )
 
 
+def paired(e):
+    from measure import locations
+
+    table = e["paired"]
+    values = table[:, 2:].reshape(-1, 2, 4)
+    z = values[np.isfinite(values).all((1, 2))]
+    close(table[0, :2], 0)
+    assert np.isfinite(values[0]).all()
+    for half, scores in zip(np.split(e["sep"], 2), z[0], strict=True):
+        close(
+            [norm(local(half, where=p)[None])[0, 0, 0] for p in locations()],
+            scores,
+            atol=0.0003,
+        )
+    print("Disjoint fixed scores (2023, forecast, circular, propagated Webb)", z[0])
+    # Require *each* half to prefer the moving position to the original one.
+    contrast = (z[:, :, 1:] - z[:, :, :1]).min(axis=1)
+    changed = (contrast[1:] >= contrast[0]).sum(axis=0)
+    print(
+        "Minimum advantage over stationary, as high among controls, total",
+        contrast[0],
+        changed,
+        len(z) - 1,
+    )
+    bright = (z[1:].min(1) >= z.min(1)[0]).sum(0)
+    print("Both halves at least this bright", z.min(1)[0], bright)
+    close(
+        z[0],
+        [[1.69477, 1.71824, 2.28820, 1.49642], [-0.22651, 2.69266, 3.40742, 2.26340]],
+        atol=0.0001,
+    )
+    assert len(z) - 1 == 971
+    np.testing.assert_array_equal(changed, [217, 88, 284])
+    np.testing.assert_array_equal(bright, [348, 0, 0, 4])
+
+
 def hst(e, audit):
     assert e["meta"].shape == (137, 10)
     close(e["meta"][:, 3].sum(), 12872.3046 + 625 + 3750 + 264, atol=0.01)
@@ -307,6 +343,7 @@ if __name__ == "__main__":
     assert all(len(r["sha256"]) == 64 for r in rows)
     e = np.load("evidence.npz", allow_pickle=False)
     hst(e, audit)
+    paired(e)
     infrared(e, audit)
     print(
         "PASS · suggestive follow-up position only. Both strong-detection gates failed."

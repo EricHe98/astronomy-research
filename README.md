@@ -43,7 +43,6 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 |---|---|---|
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
-| [Fomalhaut cs2](leads/fomalhaut-cloud/README.md) | Suggestive return of a possible collision cloud in six 2025 Hubble visits. The fixed test fell short and Webb did not confirm it. | Test the predicted northward shift with the deeper July 2026 Hubble sequence when public. |
 
 ### Negative results and retired studies
 
@@ -60,6 +59,7 @@ A failed test can leave a narrower finding intact. Each archived report explains
 | [White dwarfs as gravitational lenses](negative-results/self-lensing-sb1/README.md) | 12,486 Gaia binaries with at least two TESS opportunities | All 200 repeats failed physical checks. Most plausible white dwarf pulses are too faint for this search. |
 | [DESI tidal disruptions](negative-results/desi-tde/README.md) | 49,794 screened DESI DR1 spectra, with ZTF imaging for 1,049 leads | Nine manually examined leads and 21 automated no-strong-flare checks established no defensible new TDE, leaving only the known 2022emf, whose rank is retrospective. Ninety-four leads remain untested, so this isn't a null for DR1. |
 | [Companions of dying stars with dusty discs](negative-results/post-agb-dr4/README.md) | 69 Galactic post-AGB candidates, Gaia DR4 motion and SPHEREx imaging | Inconclusive after matching. All six disc stars with Gaia main-table orbits had published periods. The conservative infrared veto excluded all 18 disc stars. |
+| [Fomalhaut cs2 · original tests](negative-results/fomalhaut-cloud/README.md) | Did Hubble and Webb recover a moving spot in 2025? | **Inconclusive motion.** Both fixed tests failed. The two Hubble halves both show excess light, but only one clearly favors the new position. [Native Webb analysis](https://github.com/EricHe98/astronomy-research/pull/73) uses the same observations. |
 
 #### Earlier archival studies (pre-charter)
 

@@ -40,14 +40,14 @@ def main():
     fig.text(
         0.047,
         0.937,
-        "Fomalhaut  /  A possible return of the second collision cloud",
+        "Fomalhaut  /  Does the faint spot move?",
         size=22,
         weight="bold",
     )
     fig.text(
         0.048,
         0.894,
-        "Suggestive   ·   Both Hubble groups show a peak near the prediction. The fixed-position test fell short and Webb did not confirm it.",
+        "Inconclusive motion   ·   Both Hubble groups show extra light, but the odd visits see nearly as much at the old position.",
         color=sub,
         size=12.2,
     )
@@ -57,10 +57,10 @@ def main():
         "Aug 2025  ·  odd visits",
         "Aug 2025  ·  even visits",
         "Aug 2025  ·  combined",
-        "Webb  ·  Jul 2025",
+        "Webb  ·  Jul 2025 mosaic",
     ]
     for j, d in enumerate(
-        [e["train"], e["all"][:3], e["all"][3:], e["all"], e["f090w_stamps"][1]]
+        [e["train"], e["sep"][:3], e["sep"][3:], e["all"], e["f090w_stamps"][1]]
     ):
         ax = fig.add_axes([0.047 + 0.1825 * j, 0.545, 0.172, 0.296])
         ref = [A, PRED, PRED, PRED, POS][j]
@@ -109,7 +109,7 @@ def main():
     fig.text(
         0.047,
         0.505,
-        "1″ fields  ·  gold rings mark 0.15″ search radii  ·  pink + marks the 2023 position  ·  numbers give the score at each ring’s center",
+        "1″ fields  ·  gold 0.15″ search rings  ·  pink + at the 2023 position  ·  center scores  ·  odd and even use separate glare templates",
         size=10.2,
     )
     cb = fig.colorbar(

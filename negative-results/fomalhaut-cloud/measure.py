@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-from motion import TH, predictions
+from motion import T0, TH, TW, predictions
 from score import (
     EVEN,
     ODD,
@@ -38,6 +38,30 @@ def later(points=None, psf=None):
 
 def separate():
     return np.concatenate([reduce(g, TRAIN[i::2]) for i, g in enumerate([ODD, EVEN])])
+
+
+def locations():
+    # Retrospective. PR 73 measured the same GO-9079 photons on the native detector.
+    # Propagate their rounded July estimate from the published 2023 position.
+    july = np.array([-9.595, 8.616])
+    august = A + (july - A) * (TH - T0) / (TW - T0)
+    return np.array([A, PRED, predictions(TH)["circular"], august])
+
+
+def paired_controls(stack):
+    """Same sky translations of every path in both disjoint halves."""
+    tracks = locations()
+    offset = controls() - S * np.rint(PRED / S)
+    # Keep the entire old-to-new footprint away from the source.
+    offset = np.vstack([np.zeros(2), offset[np.linalg.norm(offset, axis=1) > 0.75]])
+    blocks = []
+    for half in np.split(stack, 2):
+        samples = []
+        for pos in tracks:
+            row = trials(half, pos + offset)
+            samples.append(np.where(row[:, :, -1].all(1), norm(row)[:, 0, 0], np.nan))
+        blocks.append(np.asarray(samples).T)
+    return np.column_stack([offset, *blocks]).astype("f")
 
 
 def test(d, src):
@@ -144,6 +168,7 @@ def hubble(out):
         if key in ("internal", "sep", "valid"):
             out[key + "_test"] = test(d, PRED)
         if key == "sep":
+            out["paired"] = paired_controls(d)
             out["split1_test"] = test(d[:3], PRED)
             out["split2_test"] = test(d[3:], PRED)
 
