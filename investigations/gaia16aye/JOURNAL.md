@@ -1,5 +1,7 @@
 # Can the motions of a star's images verify the orbit of two stars bending its light?
 
+In our recorded commit sequence the trajectory and control choices at 92a4c68 precede the position results in d15116f. The cache already contained those columns. The wider blend challenge at 9057d1d is retrospective.
+
 ## Choice · 28 December 2026, before any epoch measurements
 
 * **Do two faint stars bend the light of a distant giant exactly as its five brightenings predicted?** [Wyrzykowski et al. 2020](https://arxiv.org/abs/1901.07281) inferred a rotating binary from Gaia16aye's light curve and predicted a ~3 mas centroid signal. [The DR4 team, §6.2](https://arxiv.org/abs/2612.04044) explicitly reports the failure of its single-lens fit to event 0060. The archive lists 112 matched transits. A bright blend moves too. Benchmark on the published light curve and image track, check nearby field stars and test the prediction against *positions* withheld from the photometric solution. Rough scale 0.2–0.5 mas per transit. Recovering the deflection would test the independently inferred mass scale and the two-star orbit.
