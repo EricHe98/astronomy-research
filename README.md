@@ -50,6 +50,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [KELT-9 b](investigations/kelt9-chord/README.md) | Stellar spectra traced an outward path in 2014–19. | TESS crossings shortened by about three minutes. Both reserved July 2026 infrared transits favor the planet blocking faster-moving gas. | **Probable** outward shift. Four carbon lines carry much of the new evidence. The exact orbital tilt remains uncertain. |
 | [WR 140](investigations/wr140-dust/README.md) | Webb showed clumps in expanding dust shells formed every 7.93 years. | Fine structure identified six of seven shells a year later. Different shells matched much less closely. | **Probable** differences on one flank of the arcs. The images cannot separate changes at birth from later evolution. |
 | [M87’s jet](investigations/m87-jet/README.md) | Hubble found that D West had nearly stopped moving outward by 2008. | **Established** shift of the light. Hubble puts the peak 0.15–0.17″ farther out than in 2008. Webb resolves two peaks that blend at Hubble’s resolution. | A new stationary patch lighting up farther out fits Webb as well as one moving pattern. |
+| [WR 21a](investigations/wr21a-tides/README.md) | Barbá et al. reported eclipses and eleven oscillation peaks. | A 28-hour wave predicted all four later TESS signs and has support from Gaia and ASAS-SN. The strongest published wave failed the test. | **Probable** 27 waves per orbit. A tidal origin is **suggestive**. |
 
 ### Leads awaiting telescope follow-up
 
