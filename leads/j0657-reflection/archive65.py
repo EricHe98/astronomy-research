@@ -19,8 +19,6 @@ iers.conf.auto_download = False
 P = Path(os.environ.get("J0657_CACHE", Path(__file__).resolve().parents[2] / "data/cache/j0657"))
 S = P / "spectra"
 Z = P / "checks"
-for folder in [S, Z]:
-    folder.mkdir(parents=True, exist_ok=True)
 SID = 3101596034218137728
 POS = SkyCoord(104.4979811, -5.08175495, unit="deg")
 PER = 187.25150
@@ -35,6 +33,8 @@ def sha(f):
 
 
 def download():
+    for folder in [S, Z]:
+        folder.mkdir(parents=True, exist_ok=True)
     for mjd in (59273, 59274, 59275, 59293):
         name = f"spec-015282-{mjd}-4478236038.fits"
         f = S / name

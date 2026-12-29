@@ -43,6 +43,10 @@ We exempted ±500 km/s around the four Balmer lines from the extra 8σ median gu
 
 **Do the absorption wings establish a second orbit?** No. Rejecting 326347 before width selection and masking ±650 km/s gives 98 ± 34 km/s against Hα. Hγ and Hδ alone give 114 ± 36. The masked blue-line χ² drops from 15.31 at constant speed to 7.22 with phase locked. Free phases give 6.99 at 3.12 h and 7.50 at 6.24 h. Core filling and changes in the line profiles could mimic a velocity. These tests overlap Hβ and cannot be multiplied into its evidence.
 
+## Retrospective physical consistency
+
+An optimistic 0.20-solar-radius companion at 0.90 solar radii with a 3,100 K night face reaches 3,460 K by day if the white dwarf is 25,981 K and 0.01347 solar radii. Matching the faint r flux first limits the 10,160 K model to 13% of the required red change. In the reference geometry the r-matched model predicts g and i semi-amplitudes of 26 and 148 millimagnitudes against 40 ± 2 and 104 ± 9 observed in the largest series. Simple rectangles stand in for real bands. This mismatch needs an atmosphere model before it can reject heating. Changing only the companion radius to 0.15 or 0.25 solar radii gives primary temperatures of 30,898 or 22,999 K. Changing only separation to 1.05 solar radii gives 29,363 K and changing only red extinction to 0.50 mag gives 24,830 K. These idealized full-face cases ignore eclipses and do not impose mass–radius or inclination consistency. A spectrum covering the ultraviolet and unheated companion absorption would test both assumptions.
+
 ## Which observations separate the clocks?
 
 Pairs 326389/327571 and 326390/327572 are each 138.02 brightness cycles apart. The four nights have integer cycle indices −22, −15, −7 and +131. The only even night, 59273, has two Hα bumps with peak log likelihood ratios 1.42 and 1.46, compared with at least 17 for the seven clear peaks. The first two nightly Sloan signal-to-noise values are 6.74 and 3.42, the last two 21.56 and 22.83.
