@@ -61,11 +61,19 @@ def verify_cache():
     print("Maximum changes in chi-square and K for 41 integration nodes", np.max(dev, axis=0))
 
 
-def independent_fit(t, duration, velocity, error, apo, bands):
+def independent_fit(t, duration, velocity, error, apo, bands, nights=None, jitter=0):
     """NumPy-only search, independent of the production frequency profiler."""
     offsets = np.column_stack([apo, ~apo]).astype(float)
     y = velocity / error
     zero = offsets / error[:, None]
+    whitener = None
+    if nights is not None:
+        if jitter:
+            n = nights / error[:, None]
+            whitener = np.linalg.inv(np.linalg.cholesky(np.eye(len(t)) + jitter**2 * n @ n.T))
+            zero, y = whitener @ zero, whitener @ y
+        else:
+            zero = nights / error[:, None]
     Q = np.linalg.qr(zero)[0]
     y = y - Q @ (Q.T @ y)
     flat = y @ y
@@ -75,6 +83,8 @@ def independent_fit(t, duration, velocity, error, apo, bands):
         angle = (2 * np.pi * f[:, None]) * t
         half = np.pi * f[:, None] * duration
         z = (np.exp(1j * (angle + half)) - np.exp(1j * (angle - half))) / (2j * half * error)
+        if whitener is not None:
+            z = z @ whitener.T
         z -= (z @ Q) @ Q.T
         X = np.stack([z.real, z.imag], axis=-1)
         T = np.swapaxes(X, 1, 2)
@@ -99,6 +109,37 @@ def independent_fit(t, duration, velocity, error, apo, bands):
         j = score.argmin()
         best.append((1 / centers[j], score[j]))
     return flat, best
+
+
+def nightly_check(t, duration, v, e, apo):
+    """Can within-night changes distinguish the orbit without a stable zero point?"""
+    days = np.floor(t / 1440).astype(int)
+    group = (days[:, None] == np.unique(days)).astype(float)
+    assert group.shape == (19, 8) and (group.sum(0) == 1).sum() == 1
+    # Local windows for the neighboring cycle counts. Include both 80.85 modes.
+    bands = [(18, 60), (60, 360), (62.568, 62.712), (80.8, 80.9), (91, 91.2),
+             (85.659, 85.670), (85.689, 85.699)]
+    _, free = independent_fit(t, duration, v, e, apo, bands, nights=group)
+    _, shared = independent_fit(t, duration, v, e, apo, bands[1:], nights=group, jitter=20)
+    np.testing.assert_allclose([z[1] for z in free],
+                               [27.273, 4.262, 149.417, 13.798, 9.910, 9.607, 6.121], atol=.001)
+    np.testing.assert_allclose([z[1] for z in shared],
+                               [5.219, 189.655, 19.202, 17.529, 40.247, 80.125], atol=.001)
+    _, adjacent = independent_fit(t, duration, v, e, apo, bands[-2:])
+    np.testing.assert_allclose([z[1] for z in adjacent], [82.074, 180.738], atol=.001)
+    spans = []
+    for p, chi in (free[1], free[-1]):
+        z = np.exp(2j*np.pi*t/p)*np.sinc(duration/p)
+        design = np.column_stack([z.real, z.imag, group])
+        b = np.linalg.lstsq(design/e[:, None], v/e, rcond=None)[0]
+        np.testing.assert_allclose(np.sum(((design@b-v)/e)**2), chi, atol=1e-6)
+        spans.append([np.ptp(b[2:][group[~apo].sum(0) >= k]) for k in [1, 2]])
+    np.testing.assert_allclose(spans, [[33.15, 29.87], [266.48, 86.08]], atol=.02)
+    cycles_per_day = 1440 * (1/free[1][0] - 1/free[-1][0])
+    print("Nightly zero test, periods (min), chi-square, DESI offset spans (all, repeated nights in km/s)")
+    print("Free", np.round(free, 5), np.round(spans, 2))
+    print("Shared 20 km/s, 60 min and up", np.round(shared, 5))
+    print("Separation in cycles at 27 h, 90 d", np.round(cycles_per_day*np.array([27/24, 90]), 4))
 
 
 def verify_orbit():
@@ -134,6 +175,7 @@ def verify_orbit():
         abs(n["(60, 360)"][0][0] - long[0]) < 0.001 for n in data["night_removals"].values()
     )
     assert (np.abs((v[apo] - data["DESI_to_Sloan"][0]["pred"]) / e[apo]) < 1).all()
+    nightly_check(t, s / 60, v, e, apo)
     published = data["jiang_replay"]
     rows = published["velocities"]
     assert len(rows) == 7
