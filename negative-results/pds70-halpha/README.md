@@ -33,7 +33,7 @@ Fluxes below are in 10⁻¹⁶ erg s⁻¹ cm⁻². Hubble F656N values assume a 
 
 ## Methods and decisive checks
 
-We measured all 666 F656N exposures in 39 visits. The same stellar quality cuts rejected 72 exposures in three failed 2024 pointings. We calibrated the method on 2020 and 2024, froze it before February, then committed the March forecast before opening that visit. The known benchmarks b and c ranked first in their respective full-ring searches. Method development knew both identities. See the [design and audit](JOURNAL.md) and [replay](REPRODUCE.md).
+We measured all 666 F656N exposures in 39 visits. The same stellar quality cuts rejected 72 exposures in three failed 2024 pointings. In our recorded commit sequence the 2020 and 2024 calibration precedes the February result, and the March forecast precedes the March result. The known benchmarks b and c ranked first in their respective full-ring searches. Method development knew both identities. See the [design and audit](JOURNAL.md) and [replay](REPRODUCE.md).
 
 We modeled the star in the original detector pixels with a common light pattern and seven maps describing changes with epoch, focus and image shape. Each planet’s model followed the sky as the camera turned. We fitted both planets and the stellar patterns together, allowing each planet a different brightness per epoch. Rotating the pair by multiples of 10° tests spurious signals at the same radius. We excluded positions within 80 mas of either planet. The final error uses the largest of the formal error and scatter by visit, orientation, day or angle, then adds 10% for calibration and 15% for profile and position in quadrature.
 

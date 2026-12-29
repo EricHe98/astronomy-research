@@ -1,5 +1,7 @@
 # Which growing planet lit up? · PDS 70 observing record
 
+In our recorded commit sequence the calibration (2824fe9) precedes the February result. That result is in the same commit as the March prediction (eb23dae). The ordering documents our procedure and cannot independently certify when the exposures were viewed.
+
 ## Choices before opening science images · 28 December 2026
 
 * **Did the outer planet stay bright as it grew?** [Zhou et al.](https://arxiv.org/abs/2502.14024) found PDS 70 c at 7.3 ± 1.3 versus <3.04 four years earlier (10⁻¹⁶ cgs). Recover c in 2024 and b in 2020. MAST shows eight further WFC3 F656N orbits in February 2025. A sustained high state could clear ~4 noise scales, a return to low would be harder to tell apart. A separate visit a week later tests persistence. [MagAO-X](https://arxiv.org/abs/2502.14038) checks the earlier trend. STIS samples a different accretion observable for b.
