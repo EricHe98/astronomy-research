@@ -20,6 +20,8 @@ The optional `--orbits` requires g++ and compiles into a temporary directory. It
 * `windows.npz` contains only reduced windows within ±0.81 d, named by sector plus `_sap` and `_pdc`. Rows are BTJD, flux, flux error, background (rates in electrons/s) and quality. For S3 these are alternative apertures. No finite corrected series exists in the S30 window. Timing fits use the same central 0.79 d each side as in the full sector.
 * `test.json.gz` stores the later fits and controls, 10-sector coverage ledger, difference-image summaries, stellar residuals, refit retries, updated orbits and five reduced LCO time series. Ground rows contain BTJD, normalized flux and error, then the supplied covariate(s). Public files, tables and observing notes are indexed by ExoFOP file ID and SHA-256. Source files remain outside Git. TESS digests hash shapes and canonical little-endian float64 arrays, including times and flags. Compare science contents, not FITS creation dates.
 
+The default verifier also prints the retrospective edge check. Read the two offsets as minutes from the published first and last contacts to the fitted half-depth transitions. Average them to remove symmetric ingress/egress offsets. A missing edge invalidates the average. The 18 variants measure sensitivity to choices, not sampling uncertainty.
+
 ## Archive rebuild
 
 For a fresh online acquisition use a disposable clone. It writes ignored files to `../../data/cache/toi/`. Install `astropy`, `requests` and `pypdf==7.4.2` as well. Keep the original prediction file. The archive commands overwrite local derived test products, so first save a separate copy for comparison.

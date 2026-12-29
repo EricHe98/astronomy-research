@@ -27,6 +27,8 @@ We [froze three predictions](https://github.com/EricHe98/astronomy-research/comm
 
 June gives 2.74 standard errors, two-sided Bonferroni-adjusted *p* = 0.0185 over the three original tests or 0.0247 over all four. This assumes Gaussian marginal errors. Adding another 12 minutes of unmodeled uncertainty would lose the three-test threshold. The common forecast covariance is unavailable. **Four positive signs do not give four independent detections.** The March-to-June interval is 23.5 minutes longer than predicted, with uncertainty up to 36 minutes allowing arbitrary correlation of the two published predictions.
 
+**Does the delay depend on the transit model?** We let the start and end of each dip move separately, without specifying the planet’s speed or the brightness pattern on the star. Averaging those two edge times gives delays of **31, 57 and 56 minutes** in March, June and December. All 18 choices of light curve, local baseline length and transition width give 56–60 minutes in June. The September entry hits the search boundary. This retrospective check uses the same photons. Only the ground observations below change telescope.
+
 ## Independent ground check
 
 [Las Cumbres Observatory data on ExoFOP](https://exofop.ipac.caltech.edu/tess/target.php?id=260128333) were tested after [recording the comparison](https://github.com/EricHe98/astronomy-research/commit/cd801ea19ead9b68a318f503af304a7055ba9f72). Positive Δχ² below means the published clock fits worse than the TESS clock. Depth is free and nonnegative. Each site gets its own linear baseline and a 0.5 ppt noise term shared within 30-minute blocks.
@@ -67,7 +69,7 @@ The full predictive score includes the log determinant, which accounts for forec
 
 ## Provisional observing windows
 
-These are **midpoints only**, in BTJD, followed by the union of each of six updated fits’ local ±2 standard errors. These ranges have no guaranteed coverage. Add half the duration on each side, plus baseline, and convert BJD TDB for the observing site. The listed durations are from Wang & Liu.
+These are **midpoints only**, in BTJD (BJD TDB minus 2,457,000). The wider range spans the local ±2 standard errors of all six updated fits and has no guaranteed coverage. For each site convert the barycentric time to local observing time, allow half the transit duration on both sides and add baseline. Wang & Liu supply the durations. The December 2026 row preserves an elapsed forecast for comparison with any later data release.
 
 | Date | Published center | Range of updated centers | Wider planning range | Duration |
 |---|---:|---:|---:|---:|

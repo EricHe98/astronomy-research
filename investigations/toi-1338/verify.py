@@ -70,6 +70,65 @@ def measurements(ref, test):
     assert len(residuals) == 7 and 1 < max(abs(np.array(residuals))) < 1.04
 
 
+def edge_offsets(tfe, mid, duration, width=24, span=168):
+    """Separate local half-depth times in minutes relative to published contacts."""
+    from transits import uneclipsed
+
+    t, y, e = tfe[:3]
+    edges = []
+    offsets = np.arange(-108, 109, 2)
+    for sign in (-1, 1):
+        x = (t - mid - sign * duration / 48) * 1440
+        use = (abs(x) < span) & uneclipsed(t)
+        if use.sum() < 8:
+            edges.append(np.nan)
+            continue
+        z = x[use]
+        w = 1 / e[use]
+        b = (y[use] - np.median(y[use])) * w
+        ramp = np.clip(0.5 + sign * (z[:, None] - offsets) / width, 0, 1)
+        slopes = np.broadcast_to(z[:, None], ramp.shape)
+        a = np.stack([np.ones_like(ramp), slopes, ramp], axis=-1) * w[:, None, None]
+        coef = np.linalg.pinv(a.transpose(1, 0, 2)) @ b
+        cost = np.sum((b[:, None] - np.einsum("ijk,jk->ij", a, coef))**2, axis=0)
+        j = np.argmin(np.where(coef[:, 2] > 0, cost, np.inf))
+        # A grid-edge solution is not an observed contact.
+        good = 0 < j < len(offsets) - 1 and coef[j, 2] > 0
+        edges.append(offsets[j] if good else np.nan)
+    return np.array(edges)
+
+
+def contact_test():
+    """Retrospective edge check using no stellar shape, acceleration or common depth."""
+    stamps = np.load("windows.npz")
+    times = np.r_[TABLE[:, 0], PUBLISHED, 4025.5927]
+    durations = np.r_[TABLE[:, 2], 7.84, 7.39, 10, 6.31]
+    earlier = []
+    for i in VALID:
+        stamp = stamps[f"{ALL_SECTORS[i]}_sap"]
+        earlier.append(edge_offsets(stamp, times[i], durations[i], 30 if i == 0 else 24).mean())
+    np.testing.assert_equal(earlier, [-5, 3, -2, 0, -9, 2, -10, 8, -12])
+    print("Earlier half-depth averages minus Table 1 (min)", earlier)
+    for i, (expected, bounds) in enumerate(
+        [((40, 22), (28, 32)), ((76, 38), (56, 60)),
+         ((np.nan, 0), (51, 76)), ((66, 46), (51, 58))], 10
+    ):
+        s = ALL_SECTORS[i]
+        trial = []
+        for key in ("sap", "pdc"):
+            stamp = stamps[f"{s}_{key}"]
+            offset = edge_offsets(stamp, times[i], durations[i])
+            np.testing.assert_equal(offset, (np.nan, 48) if s == 96 and key == "pdc" else expected)
+            trial.extend(
+                edge_offsets(stamp, times[i], durations[i], h, d).mean()
+                for h in (16, 24, 32) for d in (144, 168, 180)
+            )
+        limits = (np.nanmin(trial), np.nanmax(trial))
+        failures = np.isnan(trial).sum()
+        assert limits == bounds and failures == (8 if s == 96 else 0)
+        print(s, "SAP edges, range of averages, lost / 18", expected, limits, failures)
+
+
 def decisions(ref, test):
     fits = [test[str(s)]["fits"] for s in ALL_SECTORS[-4:]]
     y = (np.array([f["sap"]["mid"] for f in fits]) - np.r_[PUBLISHED, 4025.5927]) * 1440
@@ -151,6 +210,7 @@ if __name__ == "__main__":
     ref = load()
     test = load("test.json.gz")
     measurements(ref, test)
+    contact_test()
     decisions(ref, test)
     ground_test(test)
     if opt.orbits:

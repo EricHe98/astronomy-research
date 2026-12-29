@@ -14,7 +14,6 @@ from astropy.io import fits
 from astropy.wcs import WCS
 
 C = Path("../../data/cache/toi")
-C.mkdir(exist_ok=True, parents=True)
 TIC = 260128333
 COORD = (92.1330955, -59.5409853)
 SECTORS = (*range(1, 14), *range(27, 40), *range(61, 70))
@@ -22,6 +21,7 @@ NEW = (87, 88, 89, 90, 93, 94, 95, 96, 97, 98)
 
 
 def fetch(name, url, params=None):
+    C.mkdir(exist_ok=True, parents=True)
     path = C / name
     if not path.exists():
         for j in range(4):
