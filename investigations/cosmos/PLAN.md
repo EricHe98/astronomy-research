@@ -1,0 +1,19 @@
+# Does the light from COSMOS 5921+0638 change at the four image positions?
+
+A foreground galaxy splits the light of a distant source into four views. The bright pair B and C had an unusual brightness ratio in Hubble images. The earlier measurements used different filters at different times, so a change in colour can look like a change in time. Same-filter images years apart can separate these possibilities. A persistent change in one view could flag a small-scale magnification change. Intrinsic variation plus delays, a blended host, and calibration are competing explanations.
+
+## Prior evidence and limits
+
+[Anguita et al. (2009), Tables 3–6](https://arxiv.org/pdf/0907.4145) give the reference lens centre, four relative positions A–D, foreground profile and earlier flux ratios. They already report the anomaly, and discuss microlensing. They estimate delays of hours to days. Neither the lens nor the anomaly is a new identification. Searches by COSMOS 5921+0638, J095921.77+020638.4 and the alternative coordinate label plus JWST, Roman, variability and flux ratio on 2026-12-18 found no published test of the three F115W epochs together. Indexing can lag. Recheck positive results before release.
+
+The [Roman commissioning overview](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/image-mosaics-datasets) describes the first two COSMOS visits. Querying MAST also finds December coverage. The [existing transient search](https://www.wis-tns.org/node/258104) makes an unrestricted search for obvious new sources a lower priority here.
+
+## Split registered from metadata alone
+
+Run `python investigations/cosmos/inventory.py` from the repository root with the pinned environment. The frozen [manifest](inventory.json) contains 30 WFI level-2 exposures with at least six arcseconds of footprint clearance plus six NIRCam mosaic requests. Actual good-pixel coverage remains to be checked. Roman selection uses programs 1049, 1091 and 1095 through December 15 within the 30 arcmin query at (150.21°, 2.28°). The Webb query selects public NIRCam level-3 records at the published position in programs 1727 and 5893 through May 2026.
+
+1. Open only the 2023 and 2025 Webb images and Roman October and November 2026. Anchor registration on the bright foreground centre. Measure local excess above the smooth galaxy at the four fixed HST offsets, testing aperture or model dependence and controls at other azimuths. Inspect registration, sampled PSF, detector masks and the arc. Keep the direction of the primary comparison fixed as C relative to B. Explore 2025 versus 2023 F115W first. F150W and F200W describe morphology only in this stage.
+2. Before opening Webb May 2026 or any Roman December pixels, freeze the measurement, scales, error and recovery tests, any signed prediction and criteria in a separate checkpoint. Use the repeated F115W sequence as the primary temporal test. Require an initial change at least five estimated standard errors from zero, a same-direction offset from 2023 at least three errors in 2026, stability to registration, foreground and PSF alternatives, and negative controls. Test recovery of injected changes. Account for the common reference when interpreting confirmation. F200W tests a different two-epoch interval.
+3. Test Roman F158 repeatability on disjoint visits and detectors. A Roman variability claim requires the same band, a five-error primary change, corroboration in independent exposures, controls and a successful injection test. Cross-filter differences alone never count. An unresolved pair or poor recovery means a sensitivity or feasibility result. Do not convert ring-contaminated excesses to absolute quasar magnifications or infer a microlens from broadband variability alone.
+
+Retain compact summaries and checksums in Git. The cutouts and full query responses are regenerable in the ignored `data/cache/cosmos/` directory.
