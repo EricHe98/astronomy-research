@@ -279,16 +279,69 @@ def annual(gd, tag, band, year):
     ]
 
 
-def harmonic(t, y, dt, ground=None):
+def short_power(t, y, dt, hours=24, shift=0):
+    """Refit all phases independently. The short-window RMS includes noise power."""
+    seg = np.floor(t * 24 / hours - shift)
+    rows = []
+    for k in np.unique(seg):
+        keep = seg == k
+        if keep.sum() < 0.75 * hours * 3600 / dt:
+            continue
+        b = regress(*design(t[keep], y[keep], dt))[0]
+        rows.append([t[keep].mean(), *abs(waves(b[-8:])[:2])**2])
+    rows = np.asarray(rows)
+    block = np.floor(rows[:, 0] / 3)
+
+    def rms(a):
+        return np.sqrt(a[:, 2].sum() / a[:, 1].sum())
+
+    return len(rows), rms(rows), jk([rms(rows[block != k]) for k in np.unique(block)])
+
+
+def symmetry(tess):
+    """S104 phase of 2×beat relative to twice the fundamental, in cycles."""
+    from timing import DAY, ORB, trig
+
+    t, y, dt = series(tess, 104)
+    main = harmonic(t, y, dt, closure=True, days=3)
+    split = np.mean(window(tess, 104))
+    variants = [harmonic(t[k], y[k], dt, closure=True)[0] for k in (t < split, t >= split)]
+    p = tess["pdc"]
+    k = np.isfinite(p)
+    variants.append(harmonic(tess["t104"][k], p[k], dt, closure=True)[0])
+    ft, a, b = tess["ap104"]
+    for flux in (a, b):
+        variants.append(harmonic(ft, flux, tess["pos104"][-1], closure=True)[0])
+
+    # Fixed local frequencies for this sampling-alias check only.
+    x, v = design(t, y, dt)
+    rss = regress(x, v)[1]
+    freq = 2 * (1 / np.sqrt(H[1]**2 + 4 * H[2] * (t.mean() - H[0])) - 1 / ORB)
+    scores = []
+    for f in (freq, DAY / dt - freq):
+        w = center(t, trig((t - t[0]) * f))
+        scores.append(len(v) * (1 - regress(np.column_stack([x, w]), v)[1] / rss))
+    return main, variants, scores
+
+
+def harmonic(t, y, dt, ground=None, *, closure=False, days=1):
     """Add twice the beat to the four-frequency fit, preserving the original estimates."""
     from timing import DAY, ORB, phase, orbit, trig
 
     x, v = design(t, y, dt, ground)
     a = trig(2 * (phase(t, H) - orbit(t))) * np.sinc(2 * dt * (1 / H[1] - 1 / ORB) / DAY)
     a = center(t, a) if ground is None else a / ground["e"][:, None]
-    b, cuts = coef(t, np.column_stack([x, a]), v, n=2)
-    z = complex(*b)
-    return [abs(z), jk(np.linalg.norm(cuts, axis=1)), turn(z)]
+    b, cuts = coef(t, np.column_stack([x, a]), v, n=10, days=days)
+    if closure:
+        def relative(beta):
+            z = waves(beta)
+            return turn(z[..., 4] / z[..., 1]**2)
+
+        d = relative(b)
+        offsets = relative(cuts) - d
+        return d, jk(offsets - np.rint(offsets))
+    z = complex(*b[-2:])
+    return [abs(z), jk(np.linalg.norm(cuts[:, -2:], axis=1)), turn(z)]
 
 
 def seasonal(gd):

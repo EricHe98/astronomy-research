@@ -143,6 +143,12 @@ def report(tess, gd, detail):
         if s not in m.GOOD:
             continue
         fits.append(b)
+        daily = m.short_power(t, y, d)
+        near(daily, {67: [19,.341,.039], 94: [20,1.109,.062], 104: [22,.386,.029]}[s], .001)
+        variants = [m.short_power(t, y, d, h, k)[1] for h in (12, 24, 48) for k in (0, .5)]
+        limits = (min(variants), max(variants))
+        near(limits, {67:[.273,.434], 94:[1.064,1.136], 104:[.374,.422]}[s], .001)
+        print(s, "free daily phase N, beat/spin RMS, deletion SE, window range", daily, limits)
         if detail:
             print("spin and beat alias profiles", *[m.aliases(t, y, d, h) for h in [0, 1]])
             print(
@@ -151,6 +157,11 @@ def report(tess, gd, detail):
                 m.transfer(t, y, d),
             )
             print("map centres, errors, shift SE", m.imfit(tess, s)[1:])
+    phase, variants, scores = m.symmetry(tess)
+    near(phase, [-.2005, .0341], .0001)
+    near(variants, [-.205, -.193, -.202, -.204, -.202], .001)
+    near(scores, [87.581, .335], .001)
+    print("S104 phase closure, halves/PDC/FFIs, 2f and mirror scores", phase, variants, scores)
     print("two-wave timing sensitivity", m.timing_leverage(fits))
     print("Annual baseline coherence", m.long_test(gd))
     t, y, d = series(tess, 94)
@@ -166,6 +177,7 @@ def report(tess, gd, detail):
     near(v[[0, 1, 5]], [0.0377, 0.0935, 0.3194], 0.0001)
     near(tests[0][0], [1.8351, 0.0800, 0.0774], 0.0001)
     near(tests[0][1][-1], .01650, .0001)
+    near([[v[2], e[2]] for v, e in tests[1:]], [[.0856,.0174],[.0572,.0238]], .0001)
     print(
         "ground projected ratio, projected flux, absolute flux contrasts vs pooled, 2023, 2026",
         tests,

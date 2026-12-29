@@ -15,6 +15,8 @@ cmp ledger.csv "$out/ledger.csv"
 
 The optional period-blind AR Sco scans require Astropy and take several minutes. The plot requires Matplotlib. Run the verifier normally with Python assertions enabled. It compares every ledger entry and refuses to replace an existing export. Line endings can differ in a Windows checkout. Compare decoded pixels when fonts and plotting versions match. PNG metadata may differ.
 
+The default run also prints the free daily phase test, window sensitivity, S104 relative harmonic phase and sampling-mirror scores, and separate ground comparisons against 2023 and 2026. See `short_power`, `symmetry` and `harmonic` in [measure.py](measure.py). These retrospective checks leave the original ledger unchanged.
+
 ## Inputs and computation
 
 * `gaia.npz` holds DR4 source and transit IDs, per-CCD flags, times and fluxes after validity screening, including incomplete visits. `timing.py` inverts the quadratic analytically, fits each forecast, rotates phase by visit or observing group and injects pulses. `verify.py --blind` repeats the 3–12 and 100–1,600 cycles/day AR Sco scans. The second fast scan divides out a separate mean for every transit. The optional run also repeats the initial S104 frequency search. No benchmark pulse period goes into either scan.
