@@ -74,18 +74,24 @@ def primary(d, key, speed=None, degree=2, step=6 / 1440, **kw):
     for rev in (0, H):
         for v0 in ([0.16, 0.23] if speed is None else [speed]):
             start = np.array([0.0, v0, 0.012, rev])
-            a = least_squares(
-                cost,
-                start,
-                jac=jac,
-                bounds=(
-                    [-0.28, 0.10, -0.035, rev - 0.16],
-                    [0.28, 0.31, 0.035, rev + 0.16],
-                ),
-                max_nfev=130,
-                ftol=1e-7,
-                xtol=1e-7,
+            bounds = (
+                [-0.28, 0.10, -0.035, rev - 0.16],
+                [0.28, 0.31, 0.035, rev + 0.16],
             )
+            if speed is not None:
+                from occult import fixed_profile
+
+                a = fixed_profile(cost, start, *bounds, [0.05, 0.004, 0.05])
+            else:
+                a = least_squares(
+                    cost,
+                    start,
+                    jac=jac,
+                    bounds=bounds,
+                    max_nfev=130,
+                    ftol=1e-7,
+                    xtol=1e-7,
+                )
             r, bet = calc(a.x)
             p = a.x.copy() + [t0, 0, 0, tr]
             if speed is not None:

@@ -250,8 +250,8 @@ def draw():
         cmodels.append(primary(d["ch3DEFAULT"], "C3", speed=v)[0])
     trace(axs[2], "TESS 2025  /  Pair behind", tmodels, tc, "C")
     trace(axs[3], "CHEOPS 2023  /  Pair in front", cmodels, ev[5, 0], "D")
-    axs[2].set_xlim(-13.5, 13.5)
-    axs[3].set_xlim(-7.4, 28)
+    axs[2].set(xlim=(-13.5, 13.5), ylim=(95.1, 101.5))
+    axs[3].set(xlim=(-7.4, 28), ylim=(62, 104))
     ax = axs[4]
     title(ax, "E", "Gaia velocities over five years")
     for model, c in [(p0, brick), (p, teal)]:

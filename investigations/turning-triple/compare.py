@@ -226,6 +226,11 @@ def stress(d, p, p0):
     for tag, frozen in zip(("turning", "fixed"), CHEOPS_SPEED):
         for case, v in zip(("C3", "C5"), frozen):
             m, _ = primary(d["ch" + case[1] + "DEFAULT"], case, speed=v)
+            expected = {
+                "turning": {"C3": 6.17, "C5": 6.76},
+                "fixed": {"C3": 22.51, "C5": 39.51},
+            }
+            assert abs(m[1] * 1000 - expected[tag][case]) < 0.2
             print(
                 "Updated CHEOPS shape RMS (ppt)",
                 case,

@@ -45,6 +45,10 @@ def sims(rv, sky, n=256):
             r = fit(y, b, data15=c)
             scores.append([z[0] - r[0], r[1][3]])
         s = np.array(scores)
+        if n == 256:
+            assert np.sum(s[:, 0] >= 9) == (4, 244)[j]
+            if j == 0:
+                assert s[:, 0].max() < null[0] - alt[0]
         print(
             ("static", "turn")[j],
             len(s),

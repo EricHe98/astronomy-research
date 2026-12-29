@@ -99,6 +99,48 @@ def arrival(tc, ref):
     return ref + 2 * H * np.rint((tc - ref) / (2 * H))
 
 
+def fixed_profile(residual, start, lower, upper, steps):
+    """Profile a forecast speed over the three active parameters.
+
+    Limb crossings make very short numerical derivatives noisy. Search
+    from several chords with a bounded simplex and no zero Jacobian column.
+    """
+    from scipy.optimize import minimize, OptimizeResult
+
+    which = [0, 2, 3]
+
+    def expand(q):
+        p = start.copy()
+        p[which] = q
+        return p
+
+    def score(q):
+        r = residual(expand(q))
+        return 0.5 * (r @ r)
+
+    fits = []
+    for b in (0.005, 0.016, 0.026):
+        q = start[which].copy()
+        q[1] = b
+        opt = minimize(
+            score,
+            q,
+            method="Nelder-Mead",
+            bounds=list(zip(np.array(lower)[which], np.array(upper)[which])),
+            options=dict(
+                maxiter=650,
+                xatol=1e-7,
+                fatol=1e-8,
+                initial_simplex=np.vstack([q, q + np.diag(steps)]),
+            ),
+        )
+        fits.append(opt)
+    best = min(fits, key=lambda a: a.fun)
+    return OptimizeResult(
+        x=expand(best.x), cost=best.fun, success=best.success, message=best.message
+    )
+
+
 def occultation(
     d,
     center,
@@ -135,15 +177,19 @@ def occultation(
     grid = center + np.arange(-0.14, 0.141, 0.02)
     pp = np.array([[c, speed, impact, 0.0] for c in grid])
     init = pp[np.argmin([np.sum(cost(p) ** 2) for p in pp])]
-    fit = least_squares(
-        cost,
-        init,
-        bounds=([center - 0.25, 0.1, -0.01, -0.04], [center + 0.25, 0.30, 0.04, 0.04]),
-        x_scale="jac",
-        ftol=1e-9,
-        xtol=1e-11,
-        max_nfev=130,
-    )
+    bounds = ([center - 0.25, 0.1, -0.01, -0.04], [center + 0.25, 0.30, 0.04, 0.04])
+    if not free:
+        fit = fixed_profile(cost, init, *bounds, [0.017, 0.004, 0.0025])
+    else:
+        fit = least_squares(
+            cost,
+            init,
+            bounds=bounds,
+            x_scale="jac",
+            ftol=1e-9,
+            xtol=1e-11,
+            max_nfev=130,
+        )
     if not fit.success:
         raise ArithmeticError(fit.message)
     p = expand(fit.x)
