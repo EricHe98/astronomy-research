@@ -5,6 +5,87 @@ import json
 import sys
 from pathlib import Path
 
+
+def offline():
+    """Rebuild the plotted optical bin and the infrared test without the acquisition stack."""
+    import runpy
+
+    import numpy as np
+    import pandas as pd
+    from numpy.testing import assert_allclose as close
+
+    if not __debug__:
+        raise RuntimeError("Run without -O to enable all checks.")
+    doc = json.loads(Path(__file__).with_name("evidence.json").read_text(encoding="utf-8"))
+    survey = doc["survey"]
+    assert survey["usable"] == 16666 and len(survey["flags"]) == 17
+    assert survey["flags"][12]["source_id"] == "3297624010960666624"
+
+    a = {k: np.asarray(v) for k, v in doc["optical"]["profiles"]["main"]["axis"].items()}
+    panel = doc["retrospective"]["spike"]["coadd"]["panel_b"]
+    spike = np.argmin(abs(a["w"] - 8554.605))
+    assert abs(a["w"][spike] - 8554.605) < .01
+    keep = (a["j"] < 3) & (a["v"] >= 240) & (a["v"] < 360)
+    for name in ("full", "dropped"):
+        wt = keep / np.diag(a["cov"])
+        wt /= wt.sum()
+        close([1 + wt @ a["y"], np.sqrt(wt @ a["cov"] @ wt)],
+              [panel[name]["flux"], panel[name]["error"]], rtol=1e-7)
+        keep[spike] = False
+
+    spx = doc["spherex"]
+    images = pd.DataFrame(spx["images"])
+    assert len(images) == 382 and images.file.is_unique
+    b = images[images.status == "ok"].copy()
+    assert len(b) == 369
+    b["season"] = np.searchsorted([61055, 61240], b.mjd)
+    b["channel"] = np.searchsorted([1.12, 1.64, 1.90, 2.15, 2.45, 2.85, 3.27, 3.82, 4.42], b.wl)
+    for (_, frame), ref in zip(b.groupby("channel"), spx["bins"], strict=True):
+        assert len(frame) == ref["n"] and (frame.refs == 0).sum() == ref["unregistered"]
+        w = frame.error**-2
+        mean = w @ frame.flux / w.sum()
+        formal = w.sum()**-.5
+        scatter = formal * np.sqrt(w @ (frame.flux - mean)**2 / (len(frame)-1))
+        noise = max(formal, scatter, np.sqrt(np.mean(np.square(ref["blank"]))), ref["jack"])
+        psf = np.max(abs(mean - np.array(ref["variants"])))
+        close([mean, formal, scatter, np.hypot(noise, psf)],
+              [ref["mean"], ref["formal"], ref["scatter"], ref["total"]], rtol=1e-7)
+
+    # Same sky exposure in D1 and D4, including a pair with differing processing tags.
+    b["stamp"] = b.file.str.replace(r"D[1-6]_spx.*", "", regex=True)
+    blue, red = [b[b.det == k].set_index("stamp") for k in (1, 4)]
+    assert blue.index.is_unique and red.index.is_unique
+    common = blue.index.intersection(red.index)
+    blue, red = blue.loc[common], red.loc[common]
+    assert len(common) == 64 and (blue.mjd == red.mjd).all()
+    assert blue.refs.min() >= 1 and red.refs.min() >= 1
+    assert (blue.season == red.season).all()
+    anchor = [q["star"][5] / q["star"][0] for q in doc["forecast"]]
+    close([min(anchor), max(anchor)], [.18430, .20216], atol=.00001)
+    ratio = .40
+    diff = red.flux - ratio * blue.flux
+    wt = 1 / (red.error**2 + (ratio * blue.error)**2)
+    print("D4 minus 0.40 D1 (µJy), nominal and adverse 20% calibration")
+    estimates = []
+    for k in (None, 0, 1, 2):
+        use = (blue.season == k) if k is not None else np.ones(len(common), dtype=bool)
+        w = wt[use]
+        nominal = np.average(diff[use], weights=w)
+        stressed = np.average(.8*red.flux[use] - 1.2*ratio*blue.flux[use], weights=w)
+        print(k, len(w), round(nominal, 3), round(stressed, 3))
+        estimates.append([nominal, stressed])
+    close(estimates, [[73.541, 38.991], [72.326, 39.565], [79.057, 39.496],
+                      [70.836, 37.510]], atol=.001)
+    print("Formal error of the weighted difference", wt.sum()**-.5)
+    runpy.run_path(str(Path(__file__).with_name("figure.py")))
+    print("PASS: suspect pixel, ten SPHEREx channels, same-exposure colours and figure")
+
+
+if __name__ == "__main__" and "--offline" in sys.argv:
+    offline()
+    sys.exit(0)
+
+
 import gas_models
 import gas_motion
 import gas_sed
