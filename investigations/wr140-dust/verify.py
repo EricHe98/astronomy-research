@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from assess import show, trial
+from detectors import direct
 from inject import artificial, transfer
 from patterns import (
     ANGLE,
@@ -17,8 +18,10 @@ from patterns import (
     data,
     fine,
     frozen,
+    masks,
     match,
     motion,
+    path,
     profiles,
     summary,
 )
@@ -160,6 +163,55 @@ def stress(x, y, f, a, b):
             close(r.mean(0)[:3], [0.65148, 0.07217, -0.03762])
 
 
+def detector_check(x, y):
+    """Retrospective independent traces, per-dither footprints and injected skies."""
+    name = Path("detector.npz")
+    assert (
+        hashlib.sha256(name.read_bytes()).hexdigest()
+        == "329a1b7c8c4c3fee05c0e48f0921ecfa290d18ed4bb60fafcd288a7aa29c10c5"
+    )
+    with np.load(name) as z:
+        q = dict(z)
+    assert len(np.unique(q["names"])) == len(np.unique(q["sha"])) == 24
+    assert q["support"].shape == (2, 12, 3, 7, 201)
+    assert np.all((q["support"] >= 0) & (q["support"] <= 1))
+    for j, v in enumerate((x, y)):
+        tr = path(v, 0.371 * j)[MAIN]
+        close(tr, q["trace"][j])
+        _, meta, stars = data(v, BANDS[0])
+        np.testing.assert_array_equal(masks(tr, meta, stars, 0), q["valid"][j])
+    for minimum, expected in [
+        (1, ([0.72028, 0.12554, 0.59473, 6], [-0.00157, 0.77906], 108, 0.33151)),
+        (2, ([0.73730, 0.12854, 0.60876, 7], [-0.00226, 0.76742], 102, 0.438)),
+    ]:
+        profiles = [direct(q, j, minimum=minimum) for j in (0, 1)]
+        m = match(*profiles)
+        assert np.isfinite(m).all()
+        n = (np.isfinite(profiles[0] + profiles[1]) & USE).sum(1)
+        assert n.min() >= 0.6 * USE.sum() and n[1] == expected[2]
+        close(summary(m), expected[0])
+        close(m[1, 1], expected[3], atol=0.001)
+        close(m[1, 4], 0.386, atol=0.001)
+        print(
+            "detector minimum weight",
+            minimum,
+            "samples",
+            n,
+            "summary",
+            summary(m).round(4),
+            "shell 5 vs 5/8",
+            m[1, [1, 4]],
+        )
+        for i, exp in enumerate(expected[1]):
+            z = match(*[direct(q, j, minimum=minimum, model=i) for j in (0, 1)])
+            close(summary(z)[2], exp)
+            print("detector injection", ("shared", "distinct")[i], summary(z).round(4))
+    for j, k in [(0, 0), (1, 1), (0, 1), (1, 0)]:
+        z = match(direct(q, 0, j), direct(q, 1, k))
+        print("odd/even exposure subsets", j, k, summary(z).round(4))
+        assert np.isfinite(z).all() and summary(z)[3] == 7 and 0.57 < summary(z)[2] < 0.66
+
+
 def simulations(x, y, observed):
     for later, medians, maxima in [
         (None, [0.104, 0.684, 0.489, 0.364, 0.221, 0.057], [0.42507, 0.31854]),
@@ -266,6 +318,7 @@ def main(audit):
         print(kwargs, res["numbers"], res["scores"].round(5))
         close(res["scores"][2], gap)
     stress(x, y, f, a, b)
+    detector_check(x, y)
     if audit:
         simulations(x, y, a["scores"][2])
     print("WR 140 replay passed" + (" with injection audit" if audit else ""))

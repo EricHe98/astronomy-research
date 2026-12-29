@@ -86,6 +86,21 @@ As a retrospective diagnostic, fit the shift between two 2022 shells on 205–21
 
 **Suggestive** against simple rigid rotation. Intervals and alternatives were chosen after seeing these images. Similarity could decay with age, and a repeating pattern on a warped surface could stretch by different amounts on each flank. New epochs can test persistence. Disentangling birth from aging requires comparable-age observations of successive fresh shells or a calibrated 3D transport model.
 
+### Could the repeated 2022 path or the mosaics encode a shell label?
+
+The retrospective 7.7 µm test fits a separate cubic to each visit with the same algorithm. Only the 2023 search centers move out by 0.371″. For each of 12 calibrated, outlier-flagged exposures per visit, transform every ray to detector coordinates with the exposure’s sky solution and retain a bilinear sample only if all contributing pixels are finite with DQ = 0. At each angle, integrate the three radial beams (center and ±0.94″ flanks, σ 0.16″) with separate normalization by surviving exposure weight. The same star/spike masks and angular filter apply. This bypasses mosaic photometry while retaining the mosaic field registration and ridge geometry for each date.
+
+| Minimum integrated weight per beam, in complete exposures | Same / other | Matches | Shell 5, self / shell 8 | Shared / distinct injection advantage |
+|---|---:|---:|---:|---:|
+| 1 | 0.720 / 0.126 | 6/7 | 0.332 / 0.386 | −0.002 / +0.779 |
+| 2 | 0.737 / 0.129 | 7/7 | 0.438 / 0.386 | −0.002 / +0.767 |
+
+At two exposure equivalents the directions shared by both visits fall from 108 to 102 on shell 5 and 117 to 116 on shell 6. All four odd/even exposure combinations recover seven identities at one exposure equivalent, with advantages 0.573–0.651. They reuse the same frames, and the angular filter responds to mask changes. We keep the original six. A miss in a particular shell would be a poor basis for a physical claim.
+
+To isolate extraction artifacts, put seven synthetic knots on each measured ridge in detector coordinates, either at the same angles on every shell or redrawn for each shell and retained across visits. Use a Gaussian envelope centered at 220° (σ 6.5°), knot contrast 25% and σ 0.55°, radial σ 0.26″, an approximate Gaussian beam of σ 1.04 detector pixels, and the real flag footprints. These are two noiseless transfer tests. The different rolls, masks and ridge choices did not turn the repeated pattern into a strong identification signal. The simulations omit diffraction wings and do not settle physical evolution.
+
+We also checked MAST program 1349’s offset fields (observations 1 and 10). Their six image headers put none of the 151 test angles on any of the seven predicted ridges inside their image bounds.
+
 ### Priority check · 28 December 2026 UTC
 
 Names and cross-identifications include WR 140, WR140, HD 193793, V1687 Cyg and Gaia DR3 2081261372633822592 near 305.11657°, +43.85452°. [SIMBAD](https://simbad.harvard.edu/simbad/sim-id?Ident=V%2A+V1687+Cyg) and the [Galactic WR catalogue](https://www.pacrowther.staff.shef.ac.uk/WRcat/details.php?id=412) support the identification. The VizieR positional search of [VSX 12607](https://www.aavso.org/vsx/index.php?view=detail.top&oid=12607) gives period 2,895 d, V = 6.77–6.95. Optical variability and recurrent infrared brightening have a long history. [Monnier et al.](https://arxiv.org/abs/astro-ph/0202315), [Williams et al.](https://arxiv.org/abs/astro-ph/0411440) and [Lau et al. (2023)](https://arxiv.org/abs/2305.14557) already trace condensations, repeat features and earlier dust with Keck and other observatories.

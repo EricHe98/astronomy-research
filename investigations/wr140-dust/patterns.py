@@ -20,14 +20,14 @@ def data(z, band):
     )
 
 
-def path(z):
-    """A single smooth trace per 2022 shell at 7.7 um, no clump information at test."""
+def path(z, step=0.0):
+    """Trace shells in just the supplied epoch. Step sets the radial search centers."""
     cube, _meta, _stars = data(z, BANDS[0])
     y = cube[0]
     hp = gaussian_filter1d(y - gaussian_filter1d(y, 13, axis=0), 6, axis=1)
     traces = []
     for j in SHELLS:
-        c0 = 1.74 + (j - 1) * 2.67
+        c0 = 1.74 + (j - 1) * 2.67 + step
         win = np.flatnonzero(abs(RADIUS - c0) < 0.40 * 2.67)
         peak = RADIUS[win[hp[win].argmax(axis=0)]]
         use = (ANGLE >= 211) & (ANGLE <= 232)
