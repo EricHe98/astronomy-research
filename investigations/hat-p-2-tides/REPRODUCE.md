@@ -27,3 +27,7 @@ Install requests and run `python3 obtain.py` from this directory. This compares 
 To regenerate the packet separately, copy `obtain.py` into an otherwise empty study directory in a disposable clone and run `python3 obtain.py --write`. This refuses to overwrite an existing packet. Raw archive products do not belong in Git.
 
 TESS observations were collected by NASA's Transiting Exoplanet Survey Satellite and processed by the Science Processing Operations Center. Funding for TESS is provided by the NASA Science Mission Directorate. MAST is operated by STScI for NASA. The Hubble WFC3 reductions belong to Jacobs et al., credited above and in the report.
+
+## Recheck the published velocities
+
+The default verifier includes [velocity.py](velocity.py). Run `python3 velocity.py` for just the spectroscopic comparison, or `python3 velocity.py --archive` with requests and network access to compare every [velocities.csv](velocities.csv) entry against the [VizieR copy of de Beurs et al. Table A.4](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/AJ/166/136/table4&-out.all&-out.max=unlimited). All 103 reduced observations retain the printed BJD minus 2450000, radial velocity, quoted error in m/s and instrument label. The program subtracts another 7000 days before using the optical ephemeris. No archive fallback or cache is used for the offline path. See the [velocity model](JOURNAL.md#retrospective-velocity-test).

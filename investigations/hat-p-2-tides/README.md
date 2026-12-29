@@ -4,6 +4,8 @@ A planet about nine times as massive as Jupiter swings close to its star every 5
 
 **Established for the specified waveform.** TESS measures **0.04 ± 0.08 times** the published Hubble pattern, consistent with zero. A deliberately cautious check allowing for uncertain timing, amplitudes and just three observing seasons still puts the upper end below half strength. The 2022 and 2024 data alone reject a full copy. Both waves remain weak even if their peaks can arrive at any time.
 
+**A second test uses the star’s motion.** Earlier work suggested these waves might also explain why the measured speed of the star jitters. We checked 92 published spectra away from transit. Adding the two rhythms did not improve predictions for years left out of the fit. A steady pair has little support in those velocities, even though the instruments clearly see the much larger motion caused by the planet.
+
 **Inconclusive cause.** The telescopes observed different colors **and different dates**. A real wave could have changed, switched on briefly or become nearly invisible at optical wavelengths. Our reanalysis of the Hubble spectra is also sensitive to the detector correction. The result constrains what models of this unusual star must reproduce. It cannot tell whether the planet caused the earlier changes. **Priority unresolved.**
 
 ![Orbit of HAT-P-2 b, strength in each optical season and brightness at both wave periods. TESS stays near zero where the infrared prediction rises or falls by 20–30 parts per million.](tides.png)
@@ -46,6 +48,19 @@ We used all six 120 s SPOC sectors. Of 105,417 pipeline rows, 93,711 have clean 
 The largest error gives an approximate two-sided 95% Student interval **−0.16 to +0.23** for the fixed pattern. The four later sectors give **−0.33 to +0.40**. Treating each year as one block raises the overall upper end to +0.36. Varying the clock, phases and amplitudes across their quoted marginal errors with that three-season penalty gives a largest upper end of **+0.47**. This last range is a sensitivity check without a joint Hubble covariance. None of these limits applies to an arbitrary pulse confined to a few minutes each orbit.
 
 The search recovered two known waves in another star without being given their frequencies. Adding the full signal to six same-detector stars recovered both waves in 768/768 phase trials, versus 0/768 with neither added. Those trials reuse stars. Independent confirmation comes from later optical data and the prediction supplied by a different telescope. Subtracting the comparison-star mean gives +0.015 ± 0.100. The less processed TESS aperture series gives +0.047.
+
+## Do the same rhythms move the star?
+
+[De Wit et al. (2017), §4.2](https://arxiv.org/abs/1702.03797) estimated a surface velocity scale of roughly 60 m/s and suggested pulsations could explain much of the roughly 36 m/s scatter in stellar velocities. We tested **coherence at the two orbital harmonics**, using [de Beurs et al. (2023), Table A.4](https://doi.org/10.3847/1538-3881/acedf1). We let the velocity peaks occur at any phase. This retrospective check uses a different physical observable from the light curves.
+
+| Velocity check | 79 per orbit | 91 per orbit |
+|---|---:|---:|
+| Fitted semiamplitude in 92 of 103 spectra, 2006–2020 | 6.8 m/s | 1.9 m/s |
+| Largest amplitude after dropping any year | 10.5 m/s | 7.7 m/s |
+| Nearby frequency pairs with at least this amplitude | 107/170 | 165/170 |
+| Restrict to 46 spectra in the Spitzer years, 2011–15 | 3.9 m/s | 8.6 m/s |
+
+We fitted the eccentric orbit, slow velocity drift and instrument offsets together with the waves. Adding the waves reduced the residual scatter only from 37.3 to 37.0 m/s. **Predicting each year from the others** gave 44.7 m/s without the waves and 46.5 m/s with them. The spectra span the Spitzer years but end before the Hubble visit. Gas moving toward and away from us on different parts of the star can cancel in a spectrum. These numbers constrain persistent motion averaged across the visible disk. They are neither upper limits on local gas speeds nor a test of sporadic oscillations. [All velocities](velocities.csv) · [Fits and sensitivities](JOURNAL.md#retrospective-velocity-test)
 
 ## Could the waves be hiding?
 

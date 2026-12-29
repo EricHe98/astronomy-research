@@ -77,6 +77,9 @@ def main(audit):
     confirm([r["sigma"][-1], r["scale_pad"]], [0.07575, 0.1947])
     assert r["n_delete"] == 29 and r["denom"] == 170
     confirm(r["rank"], [121, 129])
+    from velocity import check as velocity_check
+
+    velocity_check()
     diag = hst_audit(h)
     confirm(diag[[0, 2, 3, 5, 6, 7]], [192, 42.82, 39.73, 17.46, 0.876, 40.06], 0.01)
     if audit:
