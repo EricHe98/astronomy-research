@@ -47,6 +47,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [HAT-P-2](investigations/hat-p-2-tides/README.md) | Spitzer and Hubble teams reported two waves in step with a giant planet. | **Established** optical constraint. Six TESS sectors give 0.04 ± 0.08 times the predicted Hubble pattern. | Colors and observing dates differ. The cause of the infrared signal remains inconclusive. |
 | [TOI-1338 b](investigations/toi-1338/README.md) | Wang & Liu forecast the crossings. Stockdale and Schwarz reported late ground contacts. | Four TESS centers in 2025 came 34–58 minutes late. Two independent ground sites favor the December timing. | **Probable** forecast offset. The competing planet masses remain unresolved. |
 | [AU Mic](investigations/au-mic-arches/README.md) | Boccaletti et al. discovered moving arches in the dust disk. | **Probable** outward shift of the inner arch by about 5 au in 2017–22 (4.75–5.41 au across detector masks). Two VLT nights support the early track. | The 2023–24 infrared forecasts failed even with all 704 integrations from those two nights. Pattern motion alone cannot show that dust escaped. |
+| [KELT-9 b](investigations/kelt9-chord/README.md) | Stellar spectra traced an outward path in 2014–19. | TESS crossings shortened by about three minutes. Both reserved July 2026 infrared transits favor the planet blocking faster-moving gas. | **Probable** outward shift. Four carbon lines carry much of the new evidence. The exact orbital tilt remains uncertain. |
 
 ### Leads awaiting telescope follow-up
 
