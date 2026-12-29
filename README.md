@@ -52,6 +52,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 | [M87’s jet](investigations/m87-jet/README.md) | Hubble found that D West had nearly stopped moving outward by 2008. | **Established** shift of the light. Hubble puts the peak 0.15–0.17″ farther out than in 2008. Webb resolves two peaks that blend at Hubble’s resolution. | A new stationary patch lighting up farther out fits Webb as well as one moving pattern. |
 | [WR 21a](investigations/wr21a-tides/README.md) | Barbá et al. reported eclipses and eleven oscillation peaks. | A 28-hour wave predicted all four later TESS signs and has support from Gaia and ASAS-SN. The strongest published wave failed the test. | **Probable** 27 waves per orbit. A tidal origin is **suggestive**. |
 | [WD 1054−226](investigations/wd1054/README.md) | Dust repeatedly dims a white dwarf roughly every 23 minutes. | **Established** timing mismatch. The 2026 minimum came 7.8 ± 0.9 minutes early. A revised clock that predicted it missed two ground campaigns by 9–10 minutes. | The shadow pattern probably changes. The motion of the underlying material remains uncertain. |
+| [E0102](investigations/e0102/README.md) | Banovetz et al. used the fastest knots to estimate an upper age of 1,738 years. | **Probable** expansion of 124 automatically selected bright patches by about 3.3% per century. The search did not recover the published fast knots. | No clear lag on the previously slower side. Braking and changing illumination prevent dating the explosion. |
 
 ### Leads awaiting telescope follow-up
 
