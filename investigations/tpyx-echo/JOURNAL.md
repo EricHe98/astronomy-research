@@ -22,3 +22,20 @@ Opportunity screen before opening science data. T Pyx offers six published delay
 6. Freeze the N/S outcome before opening NW and W target spectra. Both western signs must be red and both widths and speeds compatible within two error scales, with independent spatial support for gas and dust associations. No distance claim if the identification is ambiguous, the spatial control ranks are ordinary, or a rival survives reasonable physical or reduction choices. If the full test fails, retain only independently supported narrower observations. Log inconclusive outcomes. Priority remains unresolved.
 
 Proposed figure shows the flash over the old shell, gas profiles with all forecasts on common velocity axes, and the western check. The historical velocities and light echoes were known when this test was designed. Any independence here comes from new cross-predictions and distinct observations.
+
+### Position lock before measuring MUSE
+
+Figure 3 is printed without aperture coordinates. Traced polygons on its right panel at 180 dpi around (1092, 929) with 31.5 pixels per arcsec inferred from the tabulated radii. In the north-up WFC3 drizzles use west and north positive. Align the saturated source by symmetry, suppress the median radial profile and roll-dependent structure, mask spikes. Use the direction of the centroid of positive residuals relative to January–July 2012. Take September for N1/S1 and November–December for N2/S2/NW/W, following the original Figure 1. Retain Table 2 radii. Test aperture shifts even if the best gas line appears elsewhere.
+
+| Patch | Measured radius, arcsec | Excess, 0.001 electrons/s/pixel | Rotations ≥ target / 71 |
+|---|---:|---:|---:|
+| N1 | 4.69 | 2.71 | 0 |
+| S1 | 4.95 | 1.40 | 11 |
+| N2 | 5.34 | 0.82 | 8 |
+| S2 | 5.61 | 0.23 | 20 |
+| NW | 3.98 | 1.10 | 0 |
+| W | 3.32 | 1.97 | 0 |
+
+These overlapping 5° rotations test position specificity on the same ring. All radial centroids agree within 0.22″ but S2 is weak and the south does not provide a strong independent spatial identification. The July 2011 image is overwhelmed by scattered starlight, as Sokoloski et al. report. It fails as a sensitive null. Flux signs alone cannot validate the assignments. Keep all six in the diagnostic test regardless. The light echoes were already identified by the original observers.
+
+ESO metadata and header check. Two Jan 2022 wide-field observations taken eight days apart have different image quality. November 2021 narrow field does not span the full shell. Check its actual illuminated footprint on the southern and western side separately. Use barycentric air wavelengths and velocity positive away. Report the most prominent component of spatially averaged, continuum-subtracted Hβ first. Apply a line-spread matched filter of σ 1.15 Å, estimate noise from both flanks outside ±1,250 km/s, cross-check raw peak and 5007 Å. Use the same finder for calibrators. Count a component above threshold with a genuine local maximum. Keep light-travel forecasts fixed even if a neighboring peak fits better.

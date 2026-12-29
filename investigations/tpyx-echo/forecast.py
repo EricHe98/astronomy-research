@@ -9,6 +9,11 @@ LOW = np.array([8., 5., 5., 3., 1., 5.])
 HIGH = np.array([8., 5., 5., 3., 10., 20.])
 ANGLE = np.array([4.52, 4.99, 5.50, 5.82, 3.99, 3.32])
 D_PC = np.array([2600., 3550., 4800.])
+# West and north offsets in arcsec, never adjusted using gas velocities.
+# Figure 3 mask directional centroids with Table 2 radii retained.
+XY = np.array([[-1.39624, 4.29894], [0.31962, -4.97975],
+               [-1.07420, 5.39408], [0.36936, -5.80827],
+               [1.29144, 3.77522], [3.30040, -0.36025]])
 C_AU_D = 299792458. * 86400 / 149597870700.
 AU_YR = 149597870.7 / (365.25 * 86400)
 
