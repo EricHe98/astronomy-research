@@ -199,8 +199,65 @@ def replay(data):
     return t, o, results, clocks, test
 
 
+def physical_crosschecks(t, o, data):
+    """After the census. Never alter matching or remove a questionable flag."""
+    from scipy.optimize import brentq
+
+    disc = t[t.sed == "disc"]
+    known = disc.benchmark_d.notna()
+    assert known.sum() == (~known).sum() == 9
+    assert disc.with_supp.sum() == 7 and disc.with_supp.equals(disc.inc_supp)
+    assert (disc.loc[~known, "N_RV"] >= 10).sum() == 7
+    print("Disc flags with supplementary fits, benchmark / remaining: 7/9 and 0/9")
+
+    # A fit with M2 -> 0 maximises the space available but cannot produce
+    # the observed K. At sin(i)=1 the mass function sets a lower limit to M2.
+    def lobe(m, p, k, e):
+        f = mass_function(p, k, e)
+        m2 = brentq(lambda x: x**3 / (m + x)**2 - f, 0, 10)
+        q = np.geomspace(0.001, m / m2, 4097)
+        a = 215.032 * (m * (1 + 1 / q) * (p / 365.25)**2)**(1 / 3)
+        x = np.cbrt(q)
+        return max(a * (1 - e) * 0.49 * x**2 / (0.6 * x**2 + np.log1p(x)))
+
+    v = o[o.wd == "P148"].iloc[0]
+    oomen = (115.951, 12.4, 0.0)  # Oomen et al. (2018), SAO 173329
+    sizes = [lobe(0.9, *oomen), lobe(0.9, v.P, v.K, v.e)]
+    # This inverts a consistency relation, not a stellar-mass measurement.
+    required = brentq(lambda m: lobe(m, *oomen) - v.R, 0.9, 10)
+    np.testing.assert_allclose([*sizes, required], [50.21, 31.59, 3.015], atol=0.005)
+    print("V421 CMa max lobe with velocities (Oomen / Gaia), implied M1 at R",
+          sizes, required, v.R)
+
+    # HR 4226. A common fundamental plus its third harmonic is a viable
+    # alternative to two separate clocks. Keep the same errors and daily bins.
+    star = data["stars"]["P041"]
+    tr, rv, err = velocities(star["vel"])
+    tg, mag = np.array(star["g"]).T
+    for time, y, sigma, label in [(tr, rv, err, "RV"), (tg, mag, np.ones_like(mag), "G")]:
+        def residual(periods):
+            x = np.array([2 * np.pi * time / p for p in periods]).T
+            design = np.column_stack([np.ones(len(time)), np.sin(x), np.cos(x)])
+            coef = np.linalg.lstsq(design / sigma[:, None], y / sigma, rcond=None)[0]
+            return np.sum(((y - design @ coef) / sigma)**2), np.hypot(coef[1], coef[-len(periods)])
+
+        models = [[572], [1701], [1701, 572], [1701, 527], [1701, 567]]
+        rss, amps = np.array([residual(ps) for ps in models]).T
+        print("HD 93662", label, models, "weighted residual sums", rss, "first amplitudes", amps)
+        if label == "RV":
+            np.testing.assert_allclose(rss, [33.29, 17.73, 11.45, 11.97, 11.43], atol=0.005)
+            # Minimum circular K for M2 >= 0.08, M1 <= 0.9 and i = 40-51 deg.
+            kmin = ((0.08 * np.sin(np.radians(40)))**3 / 0.98**2
+                    / mass_function(1701, 1, 0))**(1 / 3)
+            np.testing.assert_allclose([amps[1], amps[2], kmin], [0.328, 0.364, 0.930], atol=0.001)
+            print("Conditional stellar K floor, km/s", kmin)
+        else:
+            np.testing.assert_allclose(rss[2:], [0.0050773, 0.0050866, 0.0050607], atol=1e-7)
+
+
 def products(data):
     t, o, r, clocks, tests = replay(data)
+    physical_crosschecks(t, o, data)
     t = t.rename(columns={"G_alias": "G_alias_peak", "RV_alias": "RV_alias_peak"})
     assert t.loc[t.flag & (t.sed == "disc"), "published_hit"].all()
     assert t.permutation_holm.lt(0.05).sum() == 6
