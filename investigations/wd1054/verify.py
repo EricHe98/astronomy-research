@@ -140,6 +140,7 @@ def spacecraft():
 
 
 def ground_checks(rows):
+    from tenerife import check as check_tenerife
     from aliases import beating, campaigns, joint
     from ground import matched
 
@@ -218,6 +219,7 @@ def ground_checks(rows):
         print("matched", n, rs, change, jack)
         assert n == 50
         close([change, jack], [-0.301971, 0.032784], atol=1e-5)
+    check_tenerife(a)
     modes, gap = joint(rows, a)
     close([modes[0, 3], gap], [92.029, 78.107], atol=0.01)
     allrows = rows + campaigns(a)
@@ -249,4 +251,4 @@ def ground_checks(rows):
 if __name__ == "__main__":
     benchmark()
     ground_checks(spacecraft())
-    print("PASS · WD 1054−226 · five TESS sectors, four Sinistro campaigns")
+    print("PASS · WD 1054−226 · five TESS sectors, four Sinistro campaigns, six MuSCAT2 nights")

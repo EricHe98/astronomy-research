@@ -18,7 +18,7 @@ Could a slightly different period fix the forecast? Two revised clocks were almo
 | [Robert et al. 2024, Fig. 3](https://doi.org/10.1093/mnras/stae1859) | Recovered the long period in TESS through sector 63. | The long pattern is still visible in sector 100. The decisive test is when its fast component reaches minimum light. |
 | [Korth et al. 2026, Table 2 and §5](https://doi.org/10.1051/0004-6361/202558102) | TESS through sector 90. Persistent 23.1 min signal, unusual sector 36. January–March 2024 ground fit 1,385.682 ± 0.018 s, coherence time >170 d in that model. | Our reduction of overlapping ground data gives **1,385.679 ± 0.016 s** on the nearest cycle branch. That agreement covers 54 days. The longer record challenges a single forcing phase in the light. |
 
-The contribution is a forecast test through TESS sector 100 and a ground-based test of the competing clocks. The earlier work already established the recurring spacing. **Priority unresolved** for an equivalent timing analysis. See the [search and design record](JOURNAL.md).
+The contribution is a forecast test through TESS sector 100 and a ground-based test of the competing clocks. The earlier work already established the recurring spacing. Our Tenerife comparison reuses Korth’s published observations and overlaps two LCO nights. **Priority unresolved** for an equivalent timing analysis. See the [search and design record](JOURNAL.md).
 
 ## Methods and timing evidence
 
@@ -40,7 +40,9 @@ We fit the strength and timing of a sinusoid, the simplest regular part of the c
 
 **Ground.** Of 8,036 public Las Cumbres Observatory (LCO) Sinistro images, 7,131 yielded usable differential measurements from 36 visits at five sites. We matched proper-motion-corrected Gaia positions, used 6″ diameter apertures and removed separate quadratic trends per visit. Errors take the largest of formal noise, visit and night scatter. All four campaigns have amplitudes above four such errors. None of 32 comparison-star tests reaches 2.16. Changing to 4″ moves phase by <0.006 cycle. These are independent telescopes from TESS, with no simultaneous spacecraft coverage.
 
-**Why the two ground numbers agree.** From January to March 2024 the minimum advanced 0.284 ± 0.038 cycles, or 6.6 ± 0.9 min on the Farihi fold. Using the Korth interval instead leaves only 0.004 cycle between those campaigns. Restricting both months to the same 50 of 65 sections of the long pattern and weighting them equally still gives a 0.302 ± 0.033 cycle advance on the original fold. The quoted local period assumes no extra turn over the gap.
+**A different camera in Tenerife.** We measured the timing again from the white-light points published by [Korth et al., Fig. B.1](https://arxiv.org/abs/2603.07677). In March 2024 the MuSCAT2 minimum missed the clock that worked in 2026 by **7.0 minutes**. Even shifting every plotted time by 159 seconds in the most favourable direction leaves a 4.3-minute miss. The exact agreement with LCO depends on which hours we compare. Across the two simultaneous stretches, both telescopes put the minimum near phase −0.202. Across the full campaigns they differ by 2.3 minutes. This [retrospective check](JOURNAL.md#tenerife-results) supports a real timing problem across instruments. It cannot identify a single moving clump.
+
+**Why the two estimates of the local period agree.** From January to March 2024 the minimum advanced 0.284 ± 0.038 cycles, or 6.6 ± 0.9 min on the Farihi fold. Using the Korth interval instead leaves only 0.004 cycle between those campaigns. Restricting both months to the same 50 of 65 sections of the long pattern and weighting them equally still gives a 0.302 ± 0.033 cycle advance on the original fold. The quoted local period assumes no extra turn over the gap.
 
 ## What could overturn this
 

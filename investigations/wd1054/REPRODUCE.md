@@ -19,6 +19,12 @@ The verifier repeats the period-blind WD 1856 test, noise injections, through-ti
 * `sinistro.npz` preserves one row per LCO frame, keyed by numeric archive ID with instrument, site, observing date, duration in seconds, mid-exposure BJD TDB − 2459000, status and flux/error pairs (6″ then 4″, counts) for the Gaia IDs in `sources`, target first. Missing measurements are NaN. `ground.reduce` returns time, fractional loss, error, duration, visit and season indices and the exact input row number. `sha` hashes the ordered binary SHA-256 digests of the original FITS headers and catalog bytes (headers alone for unsolved frames without CAT).
 * `clock.py` measures per-cycle coefficients. `predict.py` implements the signed test and the fixed-amplitude search. `ground.py` performs ensemble photometry and the matched-coverage test. `aliases.py` profiles changing amplitudes and competing clocks. `verify.py` prints the failed tests as well.
 
+## Independent Tenerife check
+
+Run `python3 tenerife.py` offline for the six published MuSCAT2 series alone with the Sinistro comparison. The default verifier includes it. [Korth et al. Fig. B.1](https://arxiv.org/pdf/2603.07677v1#page=14) supplies the white-light measurements. To verify the extraction separately, install Requests and pypdf (tested with 7.4.2) and run `python3 tenerife.py --source`. It checks the v1 PDF digest and regenerates the summaries in memory. The original plot and individual measurements are not redistributed.
+
+`tenerife.npz` contains only derived statistics. In panel order, `info` gives count, first and last BJD − 2459000, bin spacing in seconds and fractional noise. `normal` stores the 3 × 3 cross-products of the weighted, detrended cosine, sine and light loss per night and clock (four quadratic fits in `aliases.RIVALS` order and the first clock with linear trends). `overlap` gives each shared night’s matched count, ten residual sums of squares (Tenerife, Sinistro target, eight controls) and nine cross-products with Tenerife. See [the clock and calibration tests](JOURNAL.md#tenerife-results). For an archive refresh run `--source` after regenerating `sinistro.npz`.
+
 ## Optional public archive rebuild
 
 This overwrites local derived arrays. Use a disposable worktree. Install Pandas and Requests too. Allow several GB of local cache for LCO, which requires thousands of HTTP ranges. The download uses five workers and keeps temporary URLs out of Git. No credentials needed.
