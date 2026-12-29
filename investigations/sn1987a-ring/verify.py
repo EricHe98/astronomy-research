@@ -152,8 +152,9 @@ def pointing(obs, full):
             continue
         trials = []
         for o in (a, b):
+            # Include the center and the 50/100 mas directions from the original reduction.
             trials.append(
-                [
+                [totals(o)[0, 6], *o["shift"][:, 0, 6]] + [
                     extract_red(o, shift=radius * np.array([np.cos(t), np.sin(t)]))[0]
                     for radius in [0.15, 0.20]
                     for t in np.arange(8) * np.pi / 4
