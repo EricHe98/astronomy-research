@@ -8,7 +8,7 @@ import numpy as np
 from align import X, Y, match, stats
 from calibrate import RATES, forecast
 from profiles import BOX, Compare, blur, displacement, peak
-from rivals import duel
+from rivals import alternatives, direct, duel
 
 with open("visits.csv", encoding="utf8") as f:
     rows = list(csv.DictReader(f))
@@ -291,6 +291,42 @@ def diagnostics(stress):
         )
 
 
+def distinct_sites():
+    """Test repositioning vs a fixed downstream site using Hubble shapes only."""
+    for width in (0.065, 0.080):
+        for keys in [("06v", "17v", 25), ("06v", "17v", 26), ("06i", "16a", 9)]:
+            planes = [image(i, width) for i in keys]
+            times = np.array([2000 + (date(i) - 51544.5) / 365.25 for i in keys])
+            scores = 100 * np.array(
+                [
+                    alternatives(planes, times, image(j, width), years[j])
+                    for j in [*webb, 58]
+                ]
+            )
+            average = scores[:3].mean(axis=0)
+            print(
+                "Stationary, 5.7, 8.5, added site at 2025/26/27 forecast (% loss)",
+                keys,
+                width,
+                average.round(4),
+                "F150W",
+                scores[-1].round(4),
+            )
+            assert np.all(scores[:3, 2] < scores[:3, 0])
+            if width == 0.065 and keys[-1] == 25:
+                print("By Webb visit", scores.round(4))
+                np.testing.assert_allclose(
+                    average, [4.814, 1.400, 0.907, 1.208, 0.912, 0.849], atol=0.001
+                )
+                assert (scores[:3, 4] < scores[:3, 2]).sum() == 2
+    # New pairwise ties, excluding a larger region around the axis for the repeat.
+    result = direct(archive, rows)
+    remote = direct(archive, rows, 5)
+    np.testing.assert_allclose(result[0], [153.65, 147.68, 160.50], atol=0.03)
+    np.testing.assert_allclose(result[-1], [144.09, 122.54, 154.55], atol=0.03)
+    assert np.max(np.abs(result - remote)) < 2.4 and np.min(remote) > 100
+
+
 def run():
     import argparse
 
@@ -353,6 +389,7 @@ def run():
     for ends, blocks, means in bridge():
         assert len(blocks) == 7 and means[:, 0].mean() > 1.8 * means[:, 1].mean()
         assert np.nanmean(means[:, 2]) < 0.015
+    distinct_sites()
     if args.audit:
         sim = test(image("16a"), image("16w"))
         stress = floors(sim)

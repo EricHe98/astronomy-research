@@ -7,6 +7,10 @@ from scipy.spatial import cKDTree
 SCALE = 0.025
 GRID = np.mgrid[-112:113, -52:521] * SCALE
 Y, X = GRID
+# Unregistered, unsubtracted samples for the direct 2008 tie. Keep a full
+# smoothing margin even for the wider PSF trial, plus off-axis sidebands.
+DIRECT = (40, 32, 29, 13, 57, 58, 59, 60)
+PATCH = (abs(Y) < 0.75) & (abs(X - 4) < 0.95)
 
 
 def match(ref, new):

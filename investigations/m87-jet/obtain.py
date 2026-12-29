@@ -186,7 +186,7 @@ def measure(uri):
 
 def pack(records, destination):
     """Reduce the manifest to compact off-axis catalogues and registered cutouts."""
-    from align import X, Y, background, match, stats, tied
+    from align import DIRECT, PATCH, X, Y, background, match, stats, tied
 
     out = {}
     reference = np.load(measure(records[2]["uri"]))
@@ -196,6 +196,10 @@ def pack(records, destination):
         data = np.load(measure(r["uri"]))
         assert r["sha256"] == data["digest"].item(), r["uri"]
         # Preserve the measured compact-source catalogues used for registration.
+        if i in DIRECT:
+            raw = data["roi"][PATCH]
+            assert np.isfinite(raw).all()
+            out[f"native{i}"] = raw
         tab = data["cat"]
         out["c" + key] = tab[(tab[:, 2] > 4) & (tab[:, 3] < 0.094)]
         try:
