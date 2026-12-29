@@ -63,6 +63,15 @@ The small winning χ² reflects generous errors. The difference remains at least
 
 Retrospective checks on 83 visits allow any sky orientation and phase. The envelope encloses the single-period 95% Gaussian fit region under each error model. These four examples cannot exclude all possible planet orbits.
 
+**Could a planet large enough to turn the orbit escape Gaia?** Sometimes. Imagine a planet with a 1,300-day year passing over the poles of the two brown dwarfs. A planet that comes closer for part of each circuit can turn the orbit of the pair with less mass. That makes its pull harder to see on the sky. The score below measures how much worse the sky positions fit when the planet is included. Smaller is better.
+
+| Example producing about the proposed turn | Mass (Jupiters) | Extra Gaia χ² relative to no planet |
+|---|---:|---:|
+| Circular, best of 32 starting configurations | 2.18 | +43.37 |
+| Elongated, eccentricity 0.60, one selected configuration | 1.10 | +1.58 |
+
+The circular examples fit Gaia poorly. The elongated one is hard to distinguish from no planet. Both fit the velocities about equally well. This [retrospective three-body test](JOURNAL.md#two-planets-with-the-same-year) assumes a dark, exactly polar companion. The elongated example falls outside Baycroft’s initially circular models. It still needs a check against the individual eclipse times.
+
 **A different companion would be harder to hide.** [Calissendorff et al.](https://arxiv.org/abs/1906.05871) reported a candidate about four Earth–Sun distances away in projection. If its true separation equaled that projection, a 17.68-Jupiter-mass object on a circular orbit with 10% of the optical light would worsen Gaia’s fit by Δχ² = 74.6, over 31 across the checks. More distance along our line of sight or similar shares of mass and light could hide it. This tests one geometry of a possible contaminant, separate from the planet hypothesis.
 
 [Replay the analysis](REPRODUCE.md) · [All measurements](velocities.csv) · [Frozen predictions](forecast.json) · [Controls, alternatives and citations](JOURNAL.md)

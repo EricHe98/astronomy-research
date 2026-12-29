@@ -18,6 +18,12 @@ The second command includes all the first command's checks. It rebuilds the figu
 
 - [sky.npz](sky.npz) contains the Gaia DR4 transit summaries for AB and the wide C and a 21 × 21 pixel ESO MUSE white-light stamp. Columns for each star are barycentric JD TCB − 2,400,000, scan angle in degrees east of north, along-scan parallax factor, median position and working error (mas), count of accepted AF samples, then the all-valid median and error. Use at least three accepted samples. The sensitivity run also admits visits with only three or more valid AF measurements. [sky.py](sky.py) implements the independent, retrospective companion tests.
 
+[polar.py](polar.py) replays the two selected planet examples from the same velocities and Gaia visits. The default verifier also simulates a massless companion and checks the eclipse anchors, orbit hierarchy and fit scores. To repeat only this retrospective experiment with four times the circular phase sampling and tighter integration tolerances, run
+
+```sh
+python3 -c "from verify import data; from physics import nights; import polar; polar.check(*nights(data()), count=64, tol=2e-12)"
+```
+
 ## Optional public archive replay
 
 Add Astropy 8.0.3 and requests 2.34.2. The offline commands above do not import [archive.py](archive.py). The following commands use the network on a fresh checkout and write only to the ignored repository cache under `data/cache/2m1510/`.
