@@ -463,6 +463,17 @@ def sweep():
         (0.40, 150): 623,
         (0.60, 90): 143,
     }
+    assert inj.both.equals(inj.rec & inj["var"])
+    # inject.py preserves three start times per depth/duration in each
+    # contiguous 15-row block (one real pilot curve). Do not count these
+    # as 900 different stars.
+    shallow = inj.query("depth == 0.15 and dur == 250")
+    assert np.array_equal(shallow.index % 15, np.tile([12, 13, 14], 300))
+    assert shallow[["rec", "var", "both"]].sum().tolist() == [839, 40, 39]
+    per_curve = shallow.both.to_numpy().reshape(-1, 3).sum(axis=1)
+    assert np.bincount(per_curve).tolist() == [272, 19, 7, 2]
+    print("0.15 mag, 250 days: epoch / selection proxy / both", 839, 40, 39,
+          "recoveries per pilot star", np.bincount(per_curve))
     print(inj.groupby(["depth", "dur"]).both.agg(["size", "mean"]))
     ranked = compare()
     assert summary(ranked) == (951, 2, 1352, 3) and ranked[0]["source_id"] == known
