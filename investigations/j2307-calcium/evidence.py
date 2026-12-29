@@ -115,7 +115,7 @@ def bins(r, fit):
                 [v, len(idx), w @ r["y"][idx], np.sqrt(w @ cov @ w)]
                 + [
                     w @ np.asarray(fit[k]["prediction"])[idx]
-                    for k in ("annulus", "single", "triplet", "paschen")
+                    for k in ("annulus", "single", "triplet", "paschen") if fit is not None
                 ]
             )
         out.append(row)

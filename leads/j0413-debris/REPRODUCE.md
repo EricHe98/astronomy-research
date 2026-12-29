@@ -6,10 +6,14 @@ Run from this directory on Python 3.12. The reference run used Windows, Python 3
 
 ```sh
 python -m pip install numpy==2.5.5 scipy==1.18.1 pandas==3.1.2 astropy==8.0.3 matplotlib==3.11.2 requests==2.34.2 pyarrow==26.0.1 astropy-healpix==2.0.1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg
+python evidence.py --offline
 python figure.py
 ```
 
-This redraws [the figure](debris.png) from [the measurements](evidence.json) offline. It requires no external files. Panels A and B use the wide-sideband absorption pixels and the three calcium windows. Panel C uses the updated helium solution and the older-data predictive mean ± one template standard deviation. D uses absolute positions, the reference floors and a separate last-pass diagnostic. E shows unbinned samples and the full-data profiles, with the excluded region shaded. F compares the eight-band fits. The line stack has 120 km/s bins, inverse diagonal variance weights and full propagated covariance. Models are averaged through the same bins. The open symbol in B drops just the 8554.60 Å sample and recomputes the weighted mean and error. Teal rings in C denote the registered three-band test. The open 4.64 µm point relies entirely on raw Level 2 pointing.
+The offline verifier starts from the archived profile pixels and the 382 exposure records in the JSON. It repeats the +300 km/s stack with and without the suspect pixel, reconstructs all ten SPHEREx means, recomputes their total error scales from formal noise, scatter and the archived blank, jackknife and profile diagnostics, and matches simultaneous registered exposures by pointing ID and MJD. It then redraws the figure. This checks the reduced measurements. The original pixels, individual Sloan integrations, PSF fits, atmosphere grids and survey selection require the archive workflow below.
+
+Running `figure.py` alone redraws [the figure](debris.png) from [the measurements](evidence.json) offline. It requires no external files. Panels A and B use the wide-sideband absorption pixels and the three calcium windows. Panel C uses the updated helium solution and the older-data predictive mean ± one template standard deviation. D uses absolute positions, the reference floors and a separate last-pass diagnostic. E shows unbinned samples and the full-data profiles, with the excluded region shaded. F compares the eight-band fits. The line stack has 120 km/s bins, inverse diagonal variance weights and full propagated covariance. Models are averaged through the same bins. The open symbol in B drops just the 8554.60 Å sample and recomputes the weighted mean and error. Teal rings in C denote the registered three-band test. The open 4.64 µm point relies entirely on raw Level 2 pointing.
 
 ## Just the star
 

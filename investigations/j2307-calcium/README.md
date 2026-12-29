@@ -69,6 +69,8 @@ The first two rows overlap. Only the second excludes the Sloan selection nights 
 
 The hydrogen model predicts a fourth line near 8601 Å with a ±2 Å allowance for underlying absorption or emission. Dropping that window cuts the hydrogen gap from 63.89 to 2.08 on the strong nights, and from 34.61 to 0.41 on the two strong non-selection nights. Hα and helium 5877 Å show net absorption on all three. [Numerical details](REPRODUCE.md)
 
+**Could a gap in the detector hide the fourth stripe?** We also measured the three neighboring hydrogen lines without fitting any ring. Use only speeds recorded in all three lines, discarding 13% of the DESI velocity range from **each**. The middle line (Pa14) is weaker than the average of its neighbors by **8.6 ± 2.6 Å in 2010, 8.2 ± 2.1 Å in 2021 and 6.1 ± 2.9 Å in 2022**. So the gap alone cannot explain the missing light. This is evidence against a smooth hydrogen series, conditional on the atmosphere. An unusual pattern of absorption or different line opacities could mimic the deficit. [Replay from native pixels](REPRODUCE.md)
+
 ## What would overturn the interpretation?
 
 1. **Established · recurring broad emission. Probable · calcium identification.** A common sky residual or a misplaced fibre would undermine the identification. Blank sky peaks at 2.56 in 43 usable BOSS fibres and 1.68 in 18 DESI fibres. Some other objects score much higher than J2307 in a single line. None of 444 BOSS or 427 DESI comparisons reaches the target's weakest member on the same detector. The [journal](JOURNAL.md) includes the failed contrast-only control.

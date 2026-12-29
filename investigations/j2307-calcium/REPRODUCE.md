@@ -4,10 +4,17 @@ Run from this directory. The scripts locate the repository automatically. Use Py
 
 ```sh
 python -m pip install numpy==2.5.5 scipy==1.18.1 pandas==3.1.2 astropy==8.0.3 matplotlib==3.11.2 requests==2.34.2 pyarrow==26.0.1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg
+python verify.py
+python verify.py --profiles
 python figure.py
 ```
 
-That redraws [the figure](calcium.png) from [evidence.json](evidence.json) without network access. Bin values are fractional excesses. Add one to obtain relative flux. Order, units, model names and quantiles are in the file. Times are observing MJDs from the releases, with DESI 59481.276 rounded down. Compare epochs only. There is no phase connection.
+The first verifier checks the digest of [six native-pixel extracts](windows.npz), repeats continuum fitting, fixed scores, equivalent widths, the common-coverage hydrogen test, the observed figure bins and the arithmetic of the archived model comparisons. The slower `--profiles` option reruns the main six-family fits at their recorded final Sobol depths and checks all four plotted model curves in every bin. Neither needs a network or a prior cache. Both redraw the figure. The sample search, control fibres, wavelength alignment and additional model grids still require the archive workflow below.
+
+Each NPZ member is named for its visit in JSON. Rows are vacuum wavelength (Å), archive flux, inverse variance and integer mask stored losslessly in float64. Columns keep the native sampling in 7650–9500 Å and within 55 Å of Ca K, helium 5877 and Hα. Do not interpolate across the omitted wavelength spans. After fetching the originals with `gas_source.py`, use `python verify.py --archive` to check the six source FITS digests and regenerate the arrays in memory. The exact slicing is in `verify.cutouts`.
+
+Running `figure.py` alone redraws [the figure](calcium.png) from [evidence.json](evidence.json) without network access. Bin values are fractional excesses. Add one to obtain relative flux. Order, units, model names and quantiles are in the file. Times are observing MJDs from the releases, with DESI 59481.276 rounded down. Compare epochs only. There is no phase connection.
 
 ## Replay just this star
 
