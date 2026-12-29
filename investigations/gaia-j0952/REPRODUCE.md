@@ -1,5 +1,24 @@
 # Reproduce J0952−3827
 
+## Quick offline check
+
+From the public repository root, use Python 3.12 and NumPy. Only the optional chart requires Matplotlib. Choose a new output path for it.
+
+```sh
+python3 investigations/gaia-j0952/verify.py
+cd investigations/gaia-j0952
+python3 verify.py --figure /tmp/j0952-check.png
+```
+
+Keep assertions enabled. The default path uses only NumPy and the standard library. The optional figure shows the Gaia timing residuals and 80 La Silla frames. It is separate from the illustrated report. [CI](../../.github/workflows/j0952.yml) runs both working directories with Python network sockets blocked.
+
+* [The verifier](verify.py) authenticates the prediction and every [reduced array](readings.npz), including its name, little-endian dtype and shape. The Gaia arrays give seconds TDB from JD 2459000.5, unclipped fractional loss, uncertainty, zero-based visit index and detector. The 223 BP/RP rows add campaign and band labels. The La Silla arrays give Gaia identifiers and median-normalized fluxes and errors for 193 stars × 80 frames. The two delay vectors store the difference in seconds between the barycentric and CTIO UTC clocks, each measured from MJD 59000 in its respective time scale.
+* It refits the 14 dip centers, recomputes all four clipped and raw Gaussian costs, checks every possible endpoint cycle count from 120 to 10,800 s, and backcasts the 2010 event. No steady solution fits all centers within 15 s. Short aliases enter at 20 s. It also reproduces the failed color check, the comparison-star floor, the 23 catalog and 31 forced DECam measurements, April 2023 leverage, conditional gravitational-wave and eclipse scales, and the 44 frozen, joint and rival predictions.
+* The starting points are reduced data and previously chosen visits, clock solutions and rival parameters. This does not rediscover the sample, repeat the full alias likelihood integration or search for third bodies. Site delays come from the archive pipeline. Recomputing the 44 conversions checks their application without independently deriving Earth's orbit. The 2023 color comparison uses the stored blue-star summary.
+* After the full archive workflow below, use `python3 verify.py --archive` to re-extract the Gaia readings, comparison curves and site delays and compare them numerically, or `python3 verify.py --export /tmp/j0952-rows.npz` to regenerate the bundle. These paths require the archive dependencies and original WFI frames. Archive regeneration may differ in the least significant digits across library versions. The digest guards the distributed values.
+
+## Full archive setup
+
 Run from this directory in a clean Python 3.12 environment with internet access. Public requests need no keys. Use `python -m pip install -r requirements.txt` and set `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1. Keep Python assertions enabled. Versions are those used in the analysis. A fresh checkout is the safest way to rule out old intermediate results.
 
 ## Rebuild the candidate
@@ -99,7 +118,7 @@ Allow hours for the calculations and possibly days for fresh archive transfers. 
 
 ## Provenance
 
-- All downloads and intermediate tables stay in `data/cache/gaia-j0952/` from the repository root, ignored by Git. No raw photometry, images or spectra are versioned. The generated products in this directory are the figure and evidence. The other two data files are fixed inputs.
+- Downloads and intermediate tables stay in the ignored `data/cache/gaia-j0952/` directory. The fixed prediction and source list are inputs. The tracked derived products are the report figure, `evidence.json` and the reduced arrays in `readings.npz`. Original archive photometry, images and spectra stay outside Git.
 - SHA-256 with LF line endings for `prediction.json` is `e07a7c775055fc88c6dafe5e8511d0b65eee984e79cea23b9f3c6d2f8bad47e4`. For `sources.csv` it is `48c0fa422c8c4873eaf30ae6d85444da17721f74b0a7ab8ac70cb7b7e36493b2`.
 - [ESA Gaia and DPAC](https://gea.esac.esa.int/archive/) provide DR4 epoch measurements, windows, source properties and [error coefficients](https://www.cosmos.esa.int/web/gaia/dr4-coefficients-for-photometric-error-renormalization). [NOIRLab Astro Data Lab](https://datalab.noirlab.edu/data/nsc) serves NSC DR2 photometry from DECam at the Víctor M. Blanco telescope. [ANU SkyMapper](https://skymapper.anu.edu.au/) provides its separate southern survey.
 - The TESS check uses NASA mission data from [MAST](https://archive.stsci.edu/missions-and-data/tess), [flight response functions](https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0004/) and [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). The scripts contain the queries, spacecraft identifier, cube names and checks on time conventions.
