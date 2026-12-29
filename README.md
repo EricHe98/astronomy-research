@@ -43,6 +43,7 @@ January offers the clearest timing test. At least an hour of exposures lasting 1
 |---|---|---|
 | [J0657−0504 · MGAB-V1222](leads/j0657-reflection/README.md) | Hydrogen emission moves from red to blue near maximum light. Both clear nights sampled the same half of a possible 6.24-hour orbit. | Spectra on both flanks of two consecutive brightness maxima, 187 minutes apart, could show whether the velocity repeats or reverses. At the peaks the velocity approaches zero relative to the system. |
 | [J0413+0721](leads/j0413-debris/README.md) | The infrared excess is established. The proposed gas ring rests on calcium emission from one night. | Repeat the red calcium triplet and blue Ca K absorption together. Sharper infrared images could separate a neighbour. |
+| [HD 49798](leads/hd49798-lens/README.md) | **Suggestive** brightening when the X-ray pulsar should cross in front of the hot star. Both TESS pairs brighten, but the reserved and combined measurements miss the strength thresholds. | Independent, multicolor observations of repeated crossings could separate light bending from rotating bright regions or a neighbor. |
 
 ### Negative results and retired studies
 
