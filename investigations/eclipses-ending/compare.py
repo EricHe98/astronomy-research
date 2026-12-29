@@ -2,7 +2,7 @@
 
 import numpy as np
 from scipy.optimize import minimize_scalar
-from profiles import fit, pulse, mad
+from profiles import fit, pulse
 from injections import physical
 
 TARGET = 5731312
@@ -82,24 +82,3 @@ def output(fits):
             (scores[1:] - scores[0]).round(2),
         )
     return vals
-
-
-if __name__ == "__main__":
-    from profiles import windows
-    from obtain import keys, CACHE
-    import sys
-
-    r = np.load(CACHE / f"orbit{TARGET}.npy")
-    p = np.load(CACHE / f"coef{TARGET}.npy")
-    records = []
-    for stage in sys.argv[1:]:
-        for k, m, s in keys(stage):
-            if k != TARGET or m == "K":
-                continue
-            for j, c, d, w, x, y, dt, ok, *_ in windows(k, s, r, p):
-                if ok and not j:
-                    b = r[abs(r[:, 0] - c).argmin(), 2]
-                    records.append((s, c, b, w, x, y, dt))
-    base, ratio, fits = fixed_tests(records)
-    print("Frozen early width and multiplier", base, ratio)
-    output(fits)

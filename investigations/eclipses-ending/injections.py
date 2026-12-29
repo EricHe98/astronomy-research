@@ -1,8 +1,9 @@
 """Injections of a limb-darkened disc, disjoint phases and sector diagnostics."""
 
-from profiles import *
-from obtain import keys
-from scipy.optimize import brentq
+from profiles import fit, SPAN, covered, shift
+import numpy as np
+
+
 from numpy.polynomial.legendre import leggauss
 
 
@@ -101,24 +102,3 @@ def stats(v):
                 3,
             ),
         )
-
-
-if __name__ == "__main__":
-    import sys
-
-    allv = []
-    for k, m, s in keys(sys.argv[1]):
-        if m == "K" or k != 5731312:
-            continue
-        orbit = np.load(CACHE / f"orbit{k}.npy")
-        coef = np.load(CACHE / f"coef{k}.npy")
-        z = extract(k, s)
-        if z is None:
-            continue
-        records = list(background(z, orbit, coef, k))
-        v = trials(records, s)
-        print("sector", s, flush=True)
-        stats(v)
-        allv.append(v)
-    print("pooled")
-    stats(np.concatenate(allv))

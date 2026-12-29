@@ -5,7 +5,6 @@ import numpy as np
 from scipy.optimize import least_squares
 from calibrate import shift
 from extract import extract
-from obtain import CACHE
 
 # Nominal full duration for setting cutout size, not fitted width.
 SPAN = {6964043: 4.5, 5653126: 16.0, 5731312: 2.2, 8023317: 10.5}
@@ -126,16 +125,3 @@ def windows(k, s, orbit, coef, phase_h=0):
             xy,
             sky[u],
         )
-
-
-if __name__ == "__main__":
-    from obtain import keys
-
-    for k, m, s in keys("early"):
-        if m == "K":
-            continue
-        orbit = np.load(CACHE / f"orbit{k}.npy")
-        coef = np.load(CACHE / f"coef{k}.npy")
-        for j, c, d, w, x, y, dt, ok, *_ in windows(k, s, orbit, coef):
-            r = fit(x, y[:, 0], dt, k) if ok else None
-            print(k, s, j, round(c, 2), round(d, 1), np.round(r, 2) if ok else "gap")

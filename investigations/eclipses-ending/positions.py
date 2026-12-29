@@ -70,10 +70,12 @@ def controls():
     return g.sort_values(["distance", "source_id"]).iloc[:120]
 
 
-def get(ids,kind="EPOCH_ASTROMETRY"):
+def get(ids, kind="EPOCH_ASTROMETRY"):
     CACHE.mkdir(exist_ok=True, parents=True)
     fn = CACHE / (
-        ("astro" if kind=="EPOCH_ASTROMETRY" else kind) + hashlib.sha256(",".join(ids).encode()).hexdigest()[:20] + ".bin"
+        ("astro" if kind == "EPOCH_ASTROMETRY" else kind)
+        + hashlib.sha256(",".join(ids).encode()).hexdigest()[:20]
+        + ".bin"
     )
     for i in range(5):
         try:
@@ -132,15 +134,3 @@ def comparison():
             list(ex.map(get, [ids[i : i + 6] for i in range(0, len(ids), 6)])),
             ignore_index=True,
         )
-
-
-if __name__ == "__main__":
-    import sys
-
-    if sys.argv[1] == "field":
-        print(controls().iloc[[0, -1]])
-        print("Control transits", len(comparison()))
-    if sys.argv[1] == "bench":
-        print("Benchmark transits", len(get([BENCH])))
-    if sys.argv[1] == "targets":
-        print(get(list(IDS.values())).groupby("source_id").size())

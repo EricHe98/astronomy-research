@@ -89,8 +89,10 @@ def overlap(d, a, b):
     )
 
 
-def predict(k, end=62500, rtol=3e-11, sample=None, geometry=False):
+def predict(k, end=62500, rtol=3e-11, sample=None, geometry=False, mass_ratio=None):
     epoch, inner, outer, q, Q, radii, kep, tess, ar, pc = SYSTEMS[k]
+    if mass_ratio is not None:
+        q = mass_ratio
     g = (2 * np.pi / inner[0]) ** 2
     a = (1 + Q) ** (1 / 3) * (outer[0] / inner[0]) ** (2 / 3)
     r, v = state(epoch, inner, 1)
@@ -129,12 +131,14 @@ def predict(k, end=62500, rtol=3e-11, sample=None, geometry=False):
         # sample supplied on the Kepler-corrected clock. Invert the outer
         # light time before projecting the primary and the centre of light.
         assert min(sample) >= epoch and max(sample) <= end
-        obs=sample
+        obs = sample
         for _ in range(3):
-            row=sol.sol(obs)
-            obs=sample+row[5]*Q/(1+Q)*ar/a*695700/299792.458/86400
-        scale=ar/a*695700/86400
-        return np.c_[-mb*row[8]*scale,-Q/(1+Q)*row[11]*scale,row[:2].T,row[3:5].T]
+            row = sol.sol(obs)
+            obs = sample + row[5] * Q / (1 + Q) * ar / a * 695700 / 299792.458 / 86400
+        scale = ar / a * 695700 / 86400
+        return np.c_[
+            -mb * row[8] * scale, -Q / (1 + Q) * row[11] * scale, row[:2].T, row[3:5].T
+        ]
     out = []
     for t, y in zip(sol.t_events[0], sol.y_events[0]):
         # Observer at negative z. Add outer-orbit light travel time.
@@ -147,8 +151,19 @@ def predict(k, end=62500, rtol=3e-11, sample=None, geometry=False):
         width = 48 * np.sqrt(max(0, sum(radii) ** 2 - d * d)) / np.hypot(*y[6:8])
         if geometry:
             # Radial distance, projected speed and inner tilt at conjunction.
-            ang=np.cross(y[:3],y[6:9])
-            out.append((t,j,d/sum(radii),depth,width,np.linalg.norm(y[:3]),np.linalg.norm(y[6:8]),ang[2]/np.linalg.norm(ang)))
+            ang = np.cross(y[:3], y[6:9])
+            out.append(
+                (
+                    t,
+                    j,
+                    d / sum(radii),
+                    depth,
+                    width,
+                    np.linalg.norm(y[:3]),
+                    np.linalg.norm(y[6:8]),
+                    ang[2] / np.linalg.norm(ang),
+                )
+            )
         else:
             out.append((t, j, d / sum(radii), depth, width))
     return np.array(out)
@@ -157,21 +172,3 @@ def predict(k, end=62500, rtol=3e-11, sample=None, geometry=False):
 def axis(k):
     *_, Q, radii, kep, tess, ar, pc = SYSTEMS[k]
     return 1000 * ar * 695700 / 149597870.7 / pc * abs(Q / (1 + Q) - kep[2])
-
-
-if __name__ == "__main__":
-    for k in SYSTEMS:
-        print(k, axis(k), flush=True)
-        rows = predict(k)
-        for mid in (55300, 58700, 59400, 59800, 60350, 60530, 61250, 62000):
-            print(
-                mid,
-                *[
-                    np.round(np.median(r, axis=0)[2:], 3)
-                    for r in [
-                        rows[(abs(rows[:, 0] - mid) < 45) & (rows[:, 1] == j)]
-                        for j in (0, 1)
-                    ]
-                ]
-            )
-        print("last", rows[rows[:, 3] > 0][-1], flush=True)

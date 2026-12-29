@@ -1,11 +1,10 @@
 """Historical dataset benchmark. The period finder sees times and fluxes only."""
 
-from pathlib import Path
 import numpy as np
 from astropy.io import fits
 from astropy.timeseries import BoxLeastSquares
 from scipy.ndimage import median_filter
-from obtain import keys, path, POS, CACHE
+from obtain import keys, path
 
 
 def kepler(k):
@@ -92,11 +91,3 @@ def shift(t, k, coef):
     from dynamics import SYSTEMS
 
     return np.polyval(coef, (t - SYSTEMS[k][0]) / 365.25) / 24
-
-
-if __name__ == "__main__":
-    for k in POS:
-        raw = kepler(k)
-        result = blind(*raw[:, :2].T)
-        print(k, len(raw), result.round(5), flush=True)
-        np.save(CACHE / f"bls{k}", result)

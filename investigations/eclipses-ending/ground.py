@@ -66,14 +66,3 @@ def audit(data, orb, coef, delta=0):
         e = max(err[i], np.median(abs(mag[bg] - b)) * 1.4826)
         result.append([int(mjd[i]), t[i], lag[i], 1000 * (mag[i] - b), 1000 * e, b])
     return use.sum(), np.array(result)
-
-
-if __name__ == "__main__":
-    d = sample(phot())
-    r = np.load(CACHE / f"orbit{K}.npy")
-    p = np.load(CACHE / f"coef{K}.npy")
-    print(len(d))
-    for delta in (0, -15, 15):
-        n, v = audit(d, r, p, delta)
-        print(delta, n, len(v))
-        print(v.round(3) if delta == 0 else v[v[:, 1] > 60555].round(2))

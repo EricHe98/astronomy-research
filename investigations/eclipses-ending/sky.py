@@ -192,10 +192,3 @@ def diagnose(a, k):
         ),
     )
     print("floor .15", test(a, k, floor=0.15)[[1, 4, 10]].round(3))
-
-
-if __name__ == "__main__":
-    from positions import get, BENCH
-
-    a = transit(get([BENCH]))
-    print(len(a), benchmark(a))
