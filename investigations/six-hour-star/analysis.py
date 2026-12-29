@@ -30,3 +30,23 @@ def timing(z,how='common',dt=0,floor=180,full=False):
  gain=2*l@spans-(spans**2).sum(axis=0)
  if not full:return np.r_[len(l),r[0],sd[0],r[1],sd[1],l@l,gain[:5]]
  return t,s,y,sig,B,q,d,spans,l
+
+def scrambled(z,n=10000,seed=5980,how='common',size=2,floor=180):
+ t,s,y,sig,B,Q,d,X,l=timing(z,how=how,floor=floor,full=True)
+ obs=2*l@X-(X**2).sum(axis=0)
+ rng=np.random.default_rng(seed)
+ L=np.empty((n,len(t)))
+ g=campaign(s)
+ for j in np.unique(g):
+  k=np.where(g==j)[0];a=len(k);b=-(-a//size)
+  V=np.argsort(rng.random((n,b)),axis=1)
+  ii=(size*V[:,:,None]+np.arange(size)).reshape(n,-1)
+  ii=ii[ii<a].reshape(n,-1)
+  # random block boundary
+  L[:,k]=l[k[(ii+rng.integers(a,size=(n,1)))%a]]
+ gains=2*L@X-(X**2).sum(axis=0)
+ recovery=[]
+ for axis in range(X.shape[1]):
+  gain=gains+2*X[:,axis]@X
+  recovery.append([np.mean(gain.argmax(axis=1)==axis),np.mean((gain.argmax(axis=1)==axis)&(gain[:,axis]>np.quantile(gains.max(axis=1),.99)))])
+ return obs,np.sum(gains.max(axis=1)>=obs[0]),np.quantile(gains.max(axis=1),[.95,.99]),np.array(recovery)
