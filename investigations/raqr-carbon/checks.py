@@ -179,6 +179,28 @@ def transverse(arr, k, side=28, core=17):
     return np.array([u.sum(), frac(u), frac(sky)]), u, sky
 
 
+def extra_light(d, k, high_ratio):
+    """Minimum core fraction of an added source if the 2024 scene is unchanged.
+
+    In any late core the old scene contributes at most its own best core.
+    No registration is assumed. Use matched 57-row boxes and calibrated ratios,
+    not raw ratios, because the redder detector response changed between visits.
+    """
+    g = d["monitor"]
+    psf = g[g[:, 1] == (1921 if k == 1 else 2410), 4:]
+    rows = []
+    for width in (13, 17, 21):
+        best = max(np.convolve(r, np.ones(width), "valid").max() / r.sum() for r in psf)
+        for fp in (1, 4):
+            keys = [f"{yr}n{k}{fp}" for yr in (24, 26)]
+            a, b = [nuv(d[key], k)[0][0] for key in keys]
+            old, new = [transverse(d[key + "sky"], k, core=width)[0][1] for key in keys]
+            ratios = np.array([b / a, high_ratio])
+            needed = (ratios * new - old) / (ratios - 1)
+            rows.append([width, fp, best, *needed])
+    return np.array(rows)
+
+
 def projection(img, meta, angle=94.86, radius=1.25, positive=True):
     from scipy.signal import find_peaks
 

@@ -12,6 +12,7 @@ from checks import (
     acq,
     aperture,
     carbon_control,
+    extra_light,
     grouped,
     nulls,
     nuv,
@@ -216,6 +217,14 @@ def near(d):
         )
         assert fraction[0, 1] < fraction[1, 0] and wide[0] > 2
         assert nulls(d, k)[2] > 1
+        mix = extra_light(d, k, wide[1])
+        print("width, position, point standard max, extra-light minima at nominal/high ratio")
+        print(mix.round(5))
+        expected = ([[.8204, .8125], [.8315, .8212]], [[.9056, .8839], [.9002, .8779]])
+        np.testing.assert_allclose(mix[2:4, 3:], expected[k - 1], atol=.0001)
+        if k == 2:
+            assert np.all(mix[2:4, 4] > mix[2:4, 2])
+            assert np.all(mix[[0, 1, 4, 5], 4] < mix[[0, 1, 4, 5], 2])
         for fp in [1, 4]:
             x, y = [d[f"{yr}n{k}{fp}sky"] for yr in [24, 26]]
             for w in [28, 45]:

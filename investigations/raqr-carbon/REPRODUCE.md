@@ -11,7 +11,7 @@ python3 figure.py
 git diff --check
 ```
 
-The default replay rebuilds the ledger in memory and checks it against disk, runs the COS recoveries and checks the forecast failures, imaging, spatial predictions, calibration stars and spectral alternatives. The audit also runs the historical IUE injections, GHRS comparison and WFC3 strip tests. The figure reads only the reduced arrays. Compare decoded pixels across renderers. Use `python3 verify.py --write --audit` only to intentionally replace the table.
+The default replay rebuilds the ledger in memory and checks it against disk, runs the COS recoveries and checks the forecast failures, imaging, spatial predictions, calibration stars and spectral alternatives. The extra-light table gives the strip width, focal position, maximum point-standard fraction and minimum required added-light fraction at the measured and upper-envelope flux ratios. The audit also runs the historical IUE injections, GHRS comparison and WFC3 strip tests. The figure reads only the reduced arrays. Compare decoded pixels across renderers. Use `python3 verify.py --write --audit` only to intentionally replace the table.
 
 ## From public products
 

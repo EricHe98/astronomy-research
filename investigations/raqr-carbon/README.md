@@ -42,6 +42,8 @@ A second check counts photons without flux calibration. With a wider extraction 
 
 For the spatial test we subtracted the adjacent wavelength bands row by row, then measured the largest fraction in 17 adjacent rows within the usual 57-row height. The [prediction](https://github.com/EricHe98/astronomy-research/commit/59627ea) was an increase of at least five percentage points in **each** grating and focal position. The four increases were **8.3, 9.4, 14.2 and 13.1 points**. The neighboring continuum also gained 7–11 points. These are four checks of two visits. The two dimensions share photons. The acquisition images are separate exposures on the same telescope.
 
+**Could one new bright spot explain it all?** Leave the old nebula unchanged and add light in the most favorable place. At 1909 Å at least 82–83% of that extra light must land in 17 rows. The point standard reaches 86%, so this check allows a compact addition. At 2326 Å the added light needs at least 90–91% there, above the standard’s 87.5%. This hints at a change in the surrounding nebula too. But the gap shrinks to 0.3–0.9 percentage points at the largest allowed brightening, and disappears for other core sizes at that limit. A point standard at a different wavelength cannot settle so small a discrepancy.
+
 ## What could overturn this?
 
 1. **Different light entering the aperture** is the strongest objection. Guide telemetry puts the near-UV pointings 0.16″ apart. Both acquisitions succeeded, the brightening extends across wider extractions and the acquisition images brighten on both sides of the centering maneuver. A knot crossing the aperture edge could still change the mixture. Matched, spatially resolved spectra could show whether the same patch of gas changed.
