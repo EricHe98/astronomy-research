@@ -385,3 +385,11 @@ def save_light(name):
     rows,out=photometry(name)
     np.savez_compressed(ROOT/(name+'.npz'),t=np.rint(out[:,0]*1.e7).astype(np.int64),ppm=out[:,1].astype(np.int32),id=out[:,2].astype(np.int16))
     return rows
+
+def ground():
+    url="https://asassn-v3.ifa.hawaii.edu/v3/stars/"
+    p=download(C/"asas.csv",url+"35358540/lc",dict(band="all",cols="lean",rows="all",aperture="default",format="csv"),b"# ")
+    assert '"star_id":35358540' in p.read_text(encoding="utf8")
+    d=pd.read_csv(p,comment="#")
+    assert d.bjd.is_unique
+    return d

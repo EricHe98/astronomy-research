@@ -1,0 +1,2 @@
+solution_id,source_id,m1,m1_lower,m1_upper,m2_lower,m2_upper,fluxratio_lower,fluxratio_upper,combination_method,m1_ref,flag,lowmass_candidate_hrd_proba
+4329405996008407073,2128318232616057856,1.1637808,0.9975397,1.255461,0.0979492,1.4997243,0.0,1.0,ORBITAL_M1,IsocLum_A0map_MHphot,M,0.0

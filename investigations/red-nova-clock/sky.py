@@ -96,12 +96,13 @@ def grid(light,p,co,n=101,na=180):
     k=np.repeat(factor(ci,light,p,co),na)
     return np.stack([np.ones_like(c),k*np.sin(r),k*np.cos(r),k*c*np.cos(r),-k*c*np.sin(r)]),c,r
 
-def score(d,p=P,co=C,light=.05,n=101,na=180,extra=None,weights=None):
+def score(d,p=P,co=C,light=.05,n=101,na=180,extra=None,weights=None,el=None):
     plate5=plate(d)
     x=plate5[:,:4]
     if extra is not None:x=np.column_stack((x,extra))
     y=d.al.to_numpy()
-    A=np.column_stack((d.par,*basis(d,p,co)))
+    if el is not None:p,co=bconfig(el)
+    A=np.column_stack((d.par,*(basis(d,p,co) if el is None else eccentric(d,el))))
     w=np.ones(len(d)) if weights is None else np.sqrt(weights)
     x=x*w[:,None]
     A0=remove(x,A*w[:,None])
@@ -147,3 +148,19 @@ def quiet_test(d,light=.05):
 
 def quiet_field():
     return np.stack([quiet_test(visits(d)) for _,d in load("controls").groupby("source_id")])
+
+B25=(12057.,1164.,.32,204.,55401.)
+def eccentric(d,el=B25):
+    p,R,e,w,peri=el
+    m=(d.mjd.to_numpy()-peri)*2*np.pi/p
+    E=m.copy()
+    for _ in range(12):
+        E-=(E-e*np.sin(E)-m)/(1-e*np.cos(E))
+    x=np.cos(E)-e
+    y=np.sqrt(1-e*e)*np.sin(E)
+    w=np.deg2rad(w)
+    a=x*np.cos(w)-y*np.sin(w)
+    b=x*np.sin(w)+y*np.cos(w)
+    return a[:,None]*vectors(d),b[:,None]*vectors(d)
+def bconfig(el=B25):
+    return el[0],np.array([0,0,0,el[1]*.00465046726096*LIGHT,0])
