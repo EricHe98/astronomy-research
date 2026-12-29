@@ -24,6 +24,8 @@ ASAS-SN and the [AAVSO Variable Star Index (VSX)](https://www.aavso.org/vsx/inde
 
 **The blue exception matters.** The blue detector saw 92 ± 12% of normal light 20.8 s after the predicted centre, about **6.3σ** above the six-to-one shadow model and 3.0σ above the equal-radius fit. In a helium-accreting binary a hot spot where the stream hits the disc could reappear before the white dwarf. A brief disc flare or a detector error could instead affect just one reading. The exposures were sequential. Simultaneous colours would test whether excess blue light returns at the same phase or appears sporadically.
 
+**Can the blue light simply return earlier?** We gave the blue light its own eclipse time and depth. It fits best about 20 seconds early. But even then the six-to-one model misses badly (χ² 14.3 for four readings and two fitted quantities). Removing the single most discrepant point cuts the gain from shifting the clock from 34.0 to 1.9. The other detectors tell a different story. Sky Mapper and the red detector together give χ² 6.3 for the larger shadow versus 51.2 for equal radii. The blue readings alone favor equal radii, 23.4 versus 52.9. **Neither shape predicts all three detectors well.** These [retrospective comparisons](JOURNAL.md#does-the-blue-source-have-a-different-clock) share visits with the original measurement.
+
 ## Prior work and measurements
 
 The target is WDJ195655.26−482040.29, Gaia DR4 **6670750931346599936** at 299.230125°, −48.344549°. [Search record and limitations](JOURNAL.md) · [Reproduce the analysis](REPRODUCE.md)

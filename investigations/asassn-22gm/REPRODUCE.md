@@ -5,12 +5,15 @@ Use a clean checkout, Python 3.12 (tested with 3.12.14), and a fresh virtual env
 ```sh
 python -m pip install -r investigations/asassn-22gm/requirements.txt
 python investigations/asassn-22gm/replay.py --offline
+python investigations/asassn-22gm/figure.py  # also redraws directly with zero cache
 # Full archive replay, with network access
 python investigations/asassn-22gm/replay.py
 python investigations/asassn-22gm/replay.py --verify-only
 ```
 
-The offline command reads only [the reduced evidence](evidence.json) and the installed libraries. It checks the original forecast digest, integrates the eclipse at four exposure lengths, reconstructs the sector stack and deletion error, tests the competing clocks and blue discrepancy, recomputes both four-line scores and draws [the figure](eclipse.png). It does not re-extract pixels or verify any missing archival coverage. The ASAS-SN dates, ZTF query and ATLAS access limit are recorded in the [journal](JOURNAL.md#retrospective-history-and-priority-check--26-december-2026-utc).
+The offline command reads only [the reduced evidence](evidence.json) and the installed libraries. It checks the original forecast digest, integrates the eclipse at four exposure lengths, reconstructs the sector stack and deletion error, tests the competing clocks, recomputes the 15 stored geometric costs from the 41 accepted measurements, compares predictions at the other three detectors, profiles a separate blue clock, recomputes both four-line scores and draws [the figure](eclipse.png). It does not re-extract pixels or verify any missing archival coverage. The ASAS-SN dates, ZTF query and ATLAS access limit are recorded in the [journal](JOURNAL.md#retrospective-history-and-priority-check--26-december-2026-utc).
+
+The offline commands only require NumPy, SciPy, pandas, Matplotlib, Astropy and Requests. Beautiful Soup is needed for the archive extraction. Compare the rendered pixels across systems because PNG compression can change the file digest.
 
 No credentials or other project code are needed for the eclipse and spectral replay. The main command fetches public data, prints diagnostics, writes the figure beside the scripts and runs the checks. It caches inputs and intermediate tables only under the ignored `data/cache/wd-fast/j1956/` directory. Allow at least 2 GB of working space. The `--verify-only` command checks a completed cache. Use `--export` to regenerate the reduced evidence and repeat the offline checks from that cache. A failed archive request is a coverage failure. Resume with the same command. Use a fresh checkout to compare against a new archive version. Keep the original cache for comparison.
 

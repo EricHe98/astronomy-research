@@ -19,8 +19,6 @@ from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data/cache/wd-fast/j1956"
-if "--offline" not in sys.argv:
-    CACHE.mkdir(exist_ok=True, parents=True)
 
 
 def load_forecast():
@@ -44,6 +42,7 @@ VISITS = [
 
 
 def gaia():
+    CACHE.mkdir(exist_ok=True, parents=True)
     dest = CACHE / "ccd.csv.gz"
     if not dest.is_file():
         args = dict(

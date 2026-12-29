@@ -19,7 +19,7 @@ def verify():
     import pandas as pd
 
     from calibration import TEST
-    from geometry import P, area, curve
+    from geometry import area, curve
     from neighbour import neighbor
     from clock_scores import compare
     from rivals import load_data
@@ -37,6 +37,7 @@ def verify():
     d = pd.read_csv(CACHE / "control_draws.csv")
     assert d.groupby("low").flag.sum().tolist() == [29, 33, 24, 21]
     m = json.loads((CACHE / "forecast.json").read_text())
+    P = m["period"]
     assert m["n"] == [0, 1668, 37297, 51533]
     assert abs(m["period"] - 2488.464605) < 0.00001
     for exp in (4.42, 200, 600, 1800):
@@ -124,6 +125,66 @@ def export():
                                  indent=2)+"\n", encoding="utf-8", newline="\n")
 
 
+def colors(data):
+    """Recompute the shadow costs and challenge their predictions at other detectors."""
+    import numpy as np
+    from geometry import curve
+
+    t, y, e, _ = np.asarray(data["af"])
+    rows = data["auxiliary"]
+    grid = data["geometry"]
+    period = data["clock"]["period"]
+    assert len(rows) == 13 and all(r["use"] for r in rows)
+
+    def model(r, x, duration=4.42, frac=None):
+        return curve(x-r["shift"], r["r1"], r["r2"], r["b"],
+                     r["frac"] if frac is None else frac, r["limb"], duration,
+                     period=period)
+
+    scores, costs = [], []
+    for r in grid:
+        res = (y-model(r, t))/np.hypot(e, r["floor"])
+        costs.append(2.5*np.log1p(res**2/4).sum())
+        band = []
+        for name in ("sm", "rp", "bp"):
+            m = [a for a in rows if a["band"] == name]
+            x, z, se = np.array([[a["dt"], a["y"], a["err"]] for a in m]).T
+            pred = model(r, x, 2.85 if name == "sm" else 4.42)
+            if np.isclose(r["ratio"], 6):
+                np.testing.assert_allclose(pred, [a["pred"] for a in m], atol=1e-6)
+            band.append(np.sum(((z-pred)/se)**2))
+        scores.append(band)
+    np.testing.assert_allclose(costs, [r["cost"] for r in grid], atol=1e-6)
+    ratio = np.array([r["ratio"] for r in grid])
+    i, j = [np.flatnonzero(np.isclose(ratio, k)).item() for k in (1, 6)]
+    vals = np.array(scores)
+    print("AF cost for equal and sixfold shadow", costs[i], costs[j])
+    print("Sky Mapper, red and blue forecast costs", vals[[i, j]])
+    print("minimum total auxiliary cost and ratio", vals.sum(1).min(), ratio[vals.sum(1).argmin()])
+    np.testing.assert_allclose([costs[i], costs[j]], [71.021, 20.433], atol=.001)
+    np.testing.assert_allclose(vals[[i, j]], [[38.8,12.4,23.4], [3.4,2.9,52.9]], atol=.055)
+    assert np.isclose(ratio[vals.sum(1).argmin()], 1.5)
+
+    # Give the sixfold geometry its own blue clock and eclipsed-light fraction.
+    # Do not use the blue values to refit the primary clock or to exclude points.
+    shift = np.arange(-1000, 1001)/10
+    bp = [a for a in rows if a["band"] == "bp"]
+    x, z, se = np.array([[a["dt"], a["y"], a["err"]] for a in bp]).T
+    unit = 1-model(grid[j], (x[None, :]-shift[:, None]).ravel(), frac=1.).reshape(-1, len(x))
+    for omit in (False, True):
+        keep = np.ones(len(x), dtype=bool)
+        if omit:
+            keep[np.argmax(abs(z-model(grid[j], x))/se)] = False
+        w, flux = unit[:, keep]/se[keep], (1-z[keep])/se[keep]
+        beta = np.clip(w@flux/np.maximum(1e-12, (w*w).sum(1)), 0, 1)
+        cost = ((w*beta[:, None]-flux)**2).sum(1)
+        k = cost.argmin()
+        print("blue sensitivity, omit largest residual", omit, shift[k], beta[k], cost[k])
+        expected = [-14.6, 9.735, 11.587] if omit else [-20.2, 14.299, 48.255]
+        np.testing.assert_allclose([shift[k], cost[k], cost[1000]], expected, atol=.005)
+        assert beta[k] == 1
+
+
 def offline():
     """Replay the reduced measurements. No archive or private cache is consulted."""
     import hashlib
@@ -170,6 +231,7 @@ def offline():
     for k, gain in spectra["models"]["held_out_delta_chi2"].items():
         np.testing.assert_allclose(gain, sum(spectra["shapes"][k]["transfer"]))
     assert all(r["max_joint_sn"] < 2 for r in spectra["balmer"].values())
+    colors(data)
     render(data)
     print("Verified forecast, TESS stacks, discrepant BP, both helium scores and figure.")
 

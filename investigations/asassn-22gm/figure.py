@@ -6,11 +6,8 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from geometry import M, curve, dataset
-from neighbour import neighbor
-from rivals import load_data, wave
-from timing import CACHE, DAY, phase
-from validation import FORECAST, joined, statistics
+from geometry import curve
+from timing import phase
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -36,6 +33,11 @@ def style(ax):
 
 
 def bins():
+    # Only the archive exporter needs the extraction code and its cache.
+    from rivals import load_data, wave
+    from timing import CACHE, DAY
+    from validation import FORECAST, joined, statistics
+
     v = load_data()
     m = FORECAST
     old = pd.read_csv(CACHE / "offsets.csv").query("clock=='VSX'").nlargest(1, "z").iloc[0]
@@ -185,7 +187,8 @@ def render(record):
     f = f[(f.limb == 0.35) & (f.floor == 0.03) & (f.omit == -1) & ~f.offset]
 
     def track(r):
-        return curve(tx - r["shift"], r.r1, r.r2, r.b, r.frac, r.limb)
+        return curve(tx - r["shift"], r.r1, r.r2, r.b, r.frac, r.limb,
+                     period=record["clock"]["period"])
 
     z = np.array([track(r) for _, r in f[f.ratio > 1.99].iterrows()])
     ax.axvspan(6.1, 33.1, color="#f1f4f6", zorder=0)
@@ -211,7 +214,7 @@ def render(record):
         )
     n = np.asarray(record["neighbor"], dtype=float)
     ax.scatter(
-        phase(n[:, 0].ravel(), M),
+        phase(n[:, 0].ravel(), record["clock"]),
         n[:, 1].ravel(),
         s=12,
         marker="x",
