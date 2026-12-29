@@ -222,7 +222,9 @@ def main():
     title(ax, "D    The seven recent nights")
     x = np.where(s >= 2023)[0]
     dates = [
-        (datetime(1858, 11, 17) + timedelta(days=int(n[i]) + 1)).strftime("%d %b\n%Y")
+        (datetime(1858, 11, 17) + timedelta(days=int(n[i]) + 1)).strftime(
+            "%d %b*\n%Y" if n[i] == 60794 else "%d %b\n%Y"
+        )
         for i in x
     ]
     for val, col, ls in [(avg[0], BLUE, "-"), (mid, INK, "--"), (avg[1], TEAL, ":")]:
@@ -239,7 +241,7 @@ def main():
     ax.text(
         0.03,
         0.93,
-        "Equal spacing by night",
+        "Equal spacing by night    *29 Apr observing night",
         transform=ax.transAxes,
         fontsize=9,
         color=TEXT,

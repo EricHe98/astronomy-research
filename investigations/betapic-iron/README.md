@@ -8,7 +8,7 @@ The distinction matters for models of how a young planetary system supplies gas.
 
 ![The iron absorption measured over two decades, two spectral lines, the seven later nights and independent UVES checks](iron.png)
 
-*Higher means more light removed. A shows HARPS seasons and separate UVES measurements, horizontally offset for legibility. B and C compare the actual profiles on different vertical scales. Dotted boundaries enclose the fixed integration window. D labels each night by the UTC midnight it contains. Error bars can cross the halfway line even where the central measurements fall below it. E shows why four exposures on a single night can be misleading.*
+*Higher means more light removed. A shows HARPS seasons and separate UVES measurements, horizontally offset for legibility. B and C compare the actual profiles on different vertical scales. Dotted boundaries enclose the fixed integration window. D labels each night by the UTC midnight it contains. The starred 30 April point is the 29 April 2025 observing night in the Hubble study below. Error bars can cross the halfway line even where the central measurements fall below it. E shows why four exposures on a single night can be misleading.*
 
 ## What the data add
 
@@ -17,14 +17,15 @@ The distinction matters for models of how a young planetary system supplies gas.
 | [Welsh & Montgomery 2016](https://doi.org/10.1088/1538-3873/128/964/064201) and [Kiefer et al. 2019](https://arxiv.org/abs/1810.10421), §3.1 and Table 4 | Ground-level Fe I fell about 30%. One-component log₁₀ column fell from 12.38–12.43 to 12.215–12.258 in cm⁻². | The same archive gives a 33% decrease in line area and illustrative log columns 12.42 and 12.23. This is calibration on overlapping data. |
 | Kiefer et al., 2016–17 | A rise to 12.328 ± 0.015, with an explicit request for later monitoring | Fitting 2016–19 together gives 12.23 in our model. The 2024–25 endpoint gives 12.18. Different sampling and profile fits preclude a direct comparison of formal errors. |
 | [Vidal-Madjar et al. 2017](https://arxiv.org/abs/1709.08170) and [Hoeijmakers et al.](https://arxiv.org/abs/2505.21625) | Multiple iron populations and variable calcium and sodium absorption, including a long-lived blue component in 2017–18 | We test a fixed iron window with a second ground line, three excited lines and separate calcium controls. The endpoint extends beyond that HARPS study. |
+| [Vrignaud & Lecavelier des Etangs 2026](https://doi.org/10.1051/0004-6361/202557819), Tables 1 and B.1 | Hubble and the same 27 HARPS exposures on 29–30 April 2025 revealed three slow exocomets. No neutral iron was detected **in those comets**. The outer disk had an Fe II column of (2.2 ± 0.2) × 10¹⁴ cm⁻². | We measure 4.15 and 0.84 mÅ at the disk velocity that night. Our test follows the neutral lines across seasons. |
 
-The contribution is the later measurement against a published prediction. **Priority unresolved.** The [journal](JOURNAL.md) records search coverage, unavailable services and the decisions made before each release of data.
+These observations answer the monitoring question raised by Kiefer et al. for seven later nights. **Priority unresolved.** The [journal](JOURNAL.md) records search coverage, unavailable services and the decisions made before each release of data.
 
 ## Methods and measurements
 
 An equivalent width is the width of a completely black strip that would remove the same amount of light. Here it is measured in thousandths of an ångström (mÅ). We used 968 [HARPS](https://doi.eso.org/10.18727/archive/33) spectra on all 206 available nights in the frozen sample. Earlier high-cadence runs contribute at most four long exposures per night, 743 of 9,055 spectra and 11.9% of integration time. This sacrifices precision to preserve every night at manageable archive cost. The endpoint uses **all 225** spectra. A further 72 earlier spectra only test sampling.
 
-We interpolated onto a 1 km/s barycentric grid, divided by a local quadratic fit at 7–20 km/s on both sides and integrated within 5 km/s of +20.2 km/s. We took the median per night, mean per July–June season and equal weight per season. A Gaussian on a local quadratic is a second estimator. The two share photons. Season ranges below use start years, except the last row which gives actual calendar coverage.
+We interpolated onto a 1 km/s barycentric grid, divided by a local quadratic fit at 7–20 km/s on both sides and integrated within 5 km/s of +20.2 km/s. We took the median per night, mean per July–June season and equal weight per season. Direct integration is primary. Our fixed-width Gaussian fit on the same photons overestimates a narrow test line by 8% at the late width and 2% at the early width. This can make recovery look stronger. Season ranges below use start years, except the last row which gives actual calendar coverage.
 
 | HARPS interval | Nights / seasons | Fe I 3859.911 Å (mÅ) | Fe I 3824.443 Å (mÅ) | Model ground column (10¹² cm⁻²) |
 |---|---:|---:|---:|---:|
@@ -33,7 +34,7 @@ We interpolated onto a 1 km/s barycentric grid, divided by a local quadratic fit
 | 2016–19, bridge | 66 / 4 | 4.43 ± 0.17 | 1.07 ± 0.13 | 1.70 ± 0.07 |
 | Jan 2024–Oct 2025 | 7 / 3 | 3.97 ± 0.39 | 0.94 ± 0.27 | 1.51 ± 0.15 |
 
-The [design](https://github.com/EricHe98/astronomy-research/commit/a933d3739a12fb0a2c4056b71f270c2c3e4e70cf) required a recovery above half the loss and a rise over the low by two block errors. Both failed. The endpoint was **1.40 ± 0.43 mÅ below halfway** and 0.35 ± 0.53 below the low. The latter does not establish a further fall. The recovered fraction was −0.17 ± 0.27 by first-order propagation. A fitted line gives −0.04. Dropping any one season gives −0.40 to −0.06 for direct integration. No inference about a period follows.
+In our recorded commit sequence, the [design](https://github.com/EricHe98/astronomy-research/commit/a933d3739a12fb0a2c4056b71f270c2c3e4e70cf) required a recovery above half the loss and a rise over the low by two block errors. Both failed. The endpoint was **1.40 ± 0.43 mÅ below halfway** and 0.35 ± 0.53 below the low. The latter does not establish a further fall. The recovered fraction was −0.17 ± 0.27 by first-order propagation. A fitted line gives −0.04. Dropping any one season gives −0.40 to −0.06 for direct integration. No inference about a period follows.
 
 **Uncertainty.** Use the largest of the between-season standard error, pooled scatter of nights within seasons propagated through the actual counts, and dispersion over ten offset windows. For the main line also impose at least 0.74 mÅ per independent night from the paired observations below. Propagate separate eras in quadrature and check against the actual scatter of offset contrasts. The early-to-late differences are 2.46 ± 0.42 and 0.74 ± 0.29 mÅ. These are empirical error scales with three late seasons. Continuum, width and profile choices are reported separately. The estimated deficit relative to halfway spans 1.04–1.48 mÅ across those choices.
 
@@ -61,7 +62,7 @@ That last width requires a kinetic temperature at most 77 K, or at most 131 K ov
 
 1. **Sparse dates.** The 2024 and 2025 night means were 3.40 and 4.59 mÅ. The difference ranks first among 35 ways to assign four nights to the group with deeper absorption. The split was noticed afterwards. [Mirror recoating and an optics cleaning](https://www.eso.org/sci/facilities/lasilla/instruments/harps/news.html) fell in April 2025. Uniform throughput cancels in normalization, but a profile change need not. Repeated high values on a stable instrument would make a rebound persuasive.
 2. **Resolution and sampling.** The drop was already present before the [2015 fibre change](https://www.eso.org/sci/facilities/lasilla/instruments/harps/news/harps_upgrade_2015.html). Artificially broadening later profiles changes the endpoint by under 0.02 mÅ. On six overlapping nights, HARPS minus [UVES](https://doi.eso.org/10.18727/archive/50) averaged +1.02 mÅ initially and +0.09 with 12 reserved HARPS spectra per night (scatter 0.74). UVES also saw weak absorption in 2022, 3.89 mÅ on three nights. Neither UVES nor [FEROS](https://doi.eso.org/10.18727/archive/24) observed the seven final nights in this sample.
-3. **Passing comets.** Removing the most active quarter of nights by either of two calcium-wing measures leaves 3.82–3.90 mÅ. Narrow or slow gas can still blend with the disk. Neutral calcium is too noisy to separate ionization from supply. Simultaneous neutral and ionized iron would test that distinction.
+3. **Passing comets.** Removing the most active quarter of nights by either of two calcium-wing measures leaves 3.82–3.90 mÅ. Narrow or slow gas can still blend with the disk. Neutral calcium is too noisy to separate ionization from supply. The April comet at +2.5 km/s falls inside our window. Dropping that whole night leaves **3.81 and 0.97 mÅ** on six nights, still 1.56 ± 0.51 mÅ below halfway for the stronger line. The published ionized iron and our neutral absorption need not trace the same gas. Their ratio alone cannot measure the ionized fraction.
 
 [Replay and provenance](REPRODUCE.md) · [Research record](JOURNAL.md)
 
@@ -69,6 +70,6 @@ That last width requires a kinetic temperature at most 77 K, or at most 131 K ov
 
 1. For F. Kiefer and the IAP exocomet group, compare the new dates with the original component-by-component fits.
 2. For H. J. Hoeijmakers and colleagues, test the same dates against velocity-resolved calcium and sodium.
-3. Obtain several independent nights per season in both ground lines, plus excited Fe I and unsaturated Fe II.
+3. With T. Vrignaud and A. Lecavelier des Etangs, fit the April 2025 Hubble and HARPS lines by velocity component. Repeat on several quiet nights.
 4. Bridge the 2026 HARPS detector change with simultaneous UVES spectra or another stable high-resolution spectrograph.
-5. Sustained return toward 6.4 mÅ would support recovery. Opposing Fe I and Fe II changes would favor ionization.
+5. Sustained return toward 6.4 mÅ would support recovery. Opposing Fe I and Fe II changes in the same gas would favor ionization.

@@ -320,6 +320,20 @@ def sensitivity(d):
     return dif, errors, floor
 
 
+def april(d):
+    """Retrospective removal of the complete Vrignaud & Lecavelier des Etangs night."""
+    mask = d["night"] == 60794
+    assert mask.sum() == 27 and (d["stage"][mask] == "late").all()
+    np.testing.assert_allclose(d["t_exptime"][mask], 300, atol=0.01)
+    areas = m.measure(d["flux"].astype(float))
+    night = np.median(areas[mask, :2], axis=0)
+    other = m.pick(d, ~mask)
+    endpoint = m.eras(other, areas[~mask])[-1, :2]
+    print("April 29 Fe I and six-night endpoint (mA)", night, endpoint)
+    diff, err, _ = sensitivity(other)
+    return [*night, *endpoint, diff[1, 0], err[1, 0]]
+
+
 def recent(d):
     """Post-inspection calendar-year split, exact conditional rank only."""
     from itertools import combinations
@@ -371,6 +385,15 @@ def width_check(d):
         "Mean profile, depth, centroid relative to 20.2 and width",
         np.array([m.profile(x[0]) for x in p]).round(3),
     )
+    # Equal Gaussian areas on a flat continuum, same grid and continuum fits as the data.
+    # Isolate sensitivity to observed width, without assigning the change to the fibre.
+    widths = np.array([1.32, 1.19])[:, None, None]
+    lines = 1 - (0.2 / widths) * np.exp(-0.5 * (m.V / widths) ** 2)
+    direct = m.measure(lines)[:, 0]
+    ratio = m.matched(lines)[:, 0] / direct
+    print("Equal-area widths, direct mA and matched/direct", direct, ratio)
+    assert np.ptp(direct) < 0.002
+    np.testing.assert_allclose(ratio, [1.0153, 1.0819], atol=0.0001)
     for sig in (0.0, 0.55, 0.85):
         mask = d["pipeline"] == "HARPS_3.8"
         trial = y.copy()
