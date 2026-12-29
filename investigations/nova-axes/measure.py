@@ -294,3 +294,53 @@ def line_check(a):
     floor = max(abs(stress(t, o, a[k][:, 3])[0]) for k in ["injectA", "injectB"])
     total = np.linalg.norm([max(u[3:10:3]), floor, u[0] - stress(t, o, a["header"][:, 3])[0]])
     return nulls, pred, total
+
+
+def transfer(a):
+    """Retrospective prediction of all seven trough shapes across instruments."""
+    from scipy.ndimage import gaussian_filter1d
+    from tracers import CVEL, VV, shape_coordinates
+
+    ledger, _, _, red, _, t, obs = target(a)
+    subset = [r for r in ledger if not r[4]]
+    when = red[:, 0]
+    # One template contribution per UVES night, even on multiple-exposure nights.
+    dates = np.array([r[2] for r in subset]) // 1
+    np.testing.assert_array_equal(np.unique(dates), when // 1)
+    y = np.array([np.median(a["cores"][dates == j], axis=0) for j in np.unique(dates)])
+    res = np.array([r[5] for r in json.loads(a["metadata"].item())["aras"]])
+    blur = np.sqrt((CVEL/res)**2 - 7**2) / (2.355 * 2)  # 2 km/s samples
+    grid = abs(VV + 40) <= 45
+    u = VV[grid]
+    sin = np.sin(TAU*cycle(when))
+    cache = {width: gaussian_filter1d(y, width, axis=-1) for width in np.unique(blur)}
+
+    def prediction(epoch, profiles, train):
+        diff = sin - np.sin(TAU * cycle(epoch))
+        models = []
+        for k in [0, 20]:
+            shifted = np.array([[np.interp(u + k*dv, VV, line) for line in night]
+                                for night, dv in zip(profiles[train], diff[train])])
+            z = np.median(shape_coordinates(shifted), axis=0)
+            models.append(z / np.linalg.norm(z, axis=-1, keepdims=True))
+        return np.stack(models, axis=1)  # line, hypothesis, coefficient
+
+    internal = np.array([prediction(date, y, season(when) != season(date)) for date in when])
+    external = np.array([prediction(date, cache[g], np.ones(len(y), bool))
+                         for date, g in zip(t, blur)])
+    # 1 - cosine of smooth profiles. Counts of pixels are never trial counts.
+    def loss(model, features):
+        return 1 - np.sum(model * features[:, :, None, :], axis=-1)
+
+    scores = [loss(internal, shape_coordinates(y[:, :, grid]))]
+    scores.extend(loss(external, f) for f in a["shape_aras"])
+    print("Shape loss, stationary and moving, per wavelength in REST order")
+    for label, score in zip(["UVES seasons", "ARAS terrestrial", "ARAS header"], scores):
+        print(label, score.mean(0).round(4))
+    for grouping in [season(t), obs]:
+        for g in np.unique(grouping):
+            ok = grouping != g
+            d = scores[1][ok].mean(0)
+            print("ARAS shape loss without", g, d[:, 0].round(3), d[:, 1].round(3))
+            assert d[2, 0] < d[2, 1] and d[4, 0] > d[4, 1]
+    return np.array([z.mean(0) for z in scores])

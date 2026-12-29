@@ -274,17 +274,20 @@ def build():
     print("VLT complete", flush=True)
     log, records, air = aras.reduce_aras(ledger)
     manifest["aras"] = log
+    shape = []
     a["air"] = air
     subset = [[None, None, r[2], "VLT"] for r in ledger if not r[4]]
     for key, corr in [
         ("ARAS", air[:, 0] - air[:, 1]),
         ("header", air[:, 0] - np.array([float(r[6]) for r in log])),
     ]:
+        shape.append(tracers.compressed_shapes(records, corr))
         v, h = aras.velocity(records, corr)
         a[key] = aras.summarize(log, v, h)[2]
         if key == "ARAS":
             a["individual"] = v
             a["local"] = aras.local(records, corr)
+    a["shape_aras"] = np.stack(shape)
     for j, (v, h) in enumerate(aras.resolution(ledger, records, log)):
         # Use the OTHER template only when injecting an ordinary giant.
         if j:

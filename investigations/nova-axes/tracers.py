@@ -143,3 +143,23 @@ def region(ledger):
             y = np.interp(g, w, f)
             nights.setdefault(int(date), []).append(y / np.median(y))
     return np.array([g, np.median([np.median(s, axis=0) for s in nights.values()], axis=0)])
+
+
+def shape_coordinates(y):
+    """Smooth line-shape coefficients. Ignore continuum, slope and depth."""
+    x = np.linspace(-1, 1, y.shape[-1])
+    q, r = np.linalg.qr(np.polynomial.legendre.legvander(x, 7))
+    # Orient the basis deterministically, independent of the QR implementation.
+    z = y @ (q * np.sign(np.diag(r)))[:, 2:]
+    return z / np.linalg.norm(z, axis=-1, keepdims=True)
+
+
+def compressed_shapes(records, corrections):
+    """Record six numbers per ARAS line, not spectra."""
+    grid = np.array(REST)[:, None] * (1 + VV[abs(VV + 40) <= 45] / CVEL)
+    out = []
+    for (wave, f, _), dv in zip(records, corrections, strict=True):
+        z = np.interp(grid, wave * (1 + dv / CVEL), f, left=np.nan, right=np.nan)
+        assert np.isfinite(z).all()
+        out.append(shape_coordinates(z))
+    return np.stack(out)

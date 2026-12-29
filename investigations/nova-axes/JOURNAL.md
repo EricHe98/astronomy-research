@@ -86,6 +86,22 @@ Broadening UVES to R = 10,000 leaves +19.79. Passing two ordinary giant spectra 
 
 The broader ESO cone also contains 12 X-shooter arm products on three 2013 dates, all at positive giant velocity phase. Their 5184 and red lines are on different arms, and they lack the opposite quadrature needed for a common-arm differential test. They were outside the UVES and ARAS samples. No data from the proposed future observations enter this analysis.
 
+### Testing the whole profile
+
+A minimum could jump between two adjacent lines as their strengths change. We therefore tested a different quantity retrospectively. At each wavelength, align the 35 UVES night profiles assuming either a stationary feature or a 20 km/s sine at Brandi’s phase. Predict each omitted season from the others. Then use all UVES nights to predict each later ARAS spectrum at its actual phase and nominal resolving power, with no adjustment of velocity zero or amplitude. The spectral score is one minus the cosine similarity between six shape coefficients. A perfect match scores zero. A lower mean score wins. It has no direct significance or χ² interpretation.
+
+| Region (Å) | UVES stationary / moving | ARAS stationary / moving |
+|---|---:|---:|
+| 5167 | 0.033 / 0.411 | 0.258 / 0.736 |
+| 5173 | 0.050 / 0.490 | 0.282 / 0.711 |
+| 5184 | 0.036 / 0.281 | 0.186 / 0.450 |
+| 6162 | 0.557 / 0.074 | 0.665 / 0.493 |
+| 6439 | 0.765 / 0.063 | 0.601 / 0.265 |
+| 6494 | 1.117 / 0.141 | 1.145 / 0.654 |
+| 6718 | 0.425 / 0.073 | 0.630 / 0.480 |
+
+The same choices win with ARAS header corrections. Omitting 2020 weakens the 5184 preference to 0.065 / 0.114 and 6439 to 0.430 / 0.337. The 6162 comparison reverses then and on deleting observer LES. No individual velocity is rescued at 6494 Å. The seven regions share dates, blue blends and potential calibration errors. The four UVES season groups have 11, 9, 14 and one night. The ARAS series had already been inspected before choosing this test. A rigid shift test cannot distinguish stationary absorption from changing stellar absorption plus emission filling its sides.
+
 **What could overturn this?** A deep minimum can jump between a moving line and a second component. Emission filling one side of a line, a photospheric blend and absorption in slow circumstellar gas are all viable. A stationary interstellar component also requires a physical line identification. Existing [high-resolution work](https://arxiv.org/abs/1610.00914) discusses circumstellar sodium. Our measurement makes no assignment of the Mg-region absorber to that gas. Time-dependent modeling could remove the velocity contrast for individual *stellar* components while still reproducing our measured troughs. Simultaneous optical and infrared velocities at the two quadratures would then test the mass interpretation directly.
 
 ### Original orientation test

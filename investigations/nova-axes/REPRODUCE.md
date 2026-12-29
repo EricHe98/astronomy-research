@@ -35,7 +35,10 @@ with np.load("evidence.npz", allow_pickle=False) as a:
 | `DK94`, `FJHS00`, `CASLEO`, `wings`, `cF` | Date and median velocity per date from Brandi et al. Table 1. Five CASLEO rows contain only wings. |
 | `RS`, `T`, `V` | Gaia transit date, then RS Oph velocity, formal local error, peak score, scale, cross-fitted self, blue, red and line-inclusive velocities. T CrB has cross-fitted and catalogue velocities. V3890 has the four correlation outputs. |
 | `scan*`, `field0–23`, `nss` | Sorted Gaia transit summaries from `reduce_scan` and the DR4 orbit comparison. Columns are time, position angle, parallax factor, along-scan median, error and accepted count, analogous values for all finite CCDs, blend flag, G flux, BP−RP, gate, field of view, color factor, RP flux. Zero denotes missing photometry. |
+| `shape_aras` | Shape summaries of the 42 ARAS spectra for both wavelength corrections (terrestrial then header), seven windows in `tracers.REST` order, six coefficients each. No original ARAS spectrum is distributed. |
 | `region` | Barycentric wavelengths and the equal-night median of 5160–5220 Å UVES spectra, each divided by its local median. The vertical markers are rest wavelengths. |
+
+The retrospective shape test uses the 45 samples from −84 to +4 km/s in 2 km/s steps. On that grid, orthonormalize Legendre polynomials through degree seven by QR with positive diagonal. Drop the constant and linear coefficients and normalize the six left over to unit length. For each comparison shift each UVES night by the difference in predicted velocity between that night and the test date, using linear interpolation. Take the median of the normalized coefficient vectors and normalize again. Smooth UVES to each ARAS resolution before resampling, assuming Gaussian profiles of FWHM 7 km/s and c/R. Each observation counts once in the mean cosine loss. The verifier also prints each omission. Neither the interpolation nor the six fitted shape coefficients provide independent velocity samples.
 
 ## Archive rebuild
 

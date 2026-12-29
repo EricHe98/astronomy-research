@@ -23,6 +23,7 @@ from measure import (
     stress,
     target,
     trials,
+    transfer,
 )
 from motion import (
     BH3,
@@ -40,7 +41,7 @@ from motion import (
 from numpy.testing import assert_allclose
 from uves import compare, depth, nightly
 
-DIGEST = "a9e9edd6581f401f4a3c711d979e5716dcb9c943a9e11ee863406ef39f619de7"
+DIGEST = "4c123e6321bfe14a507d76640d82c757363bb9f211dd31130691ccdf6eb0a679"
 
 
 def rows(a, path):
@@ -137,6 +138,12 @@ def check(a, details=False):
     assert_allclose(
         report(np.c_[red[:, 0], matched(red, core)[:, 3]])[[5, 8]], [18.904, 1.276], atol=0.002
     )
+    scores = transfer(a)
+    assert a["shape_aras"].shape == (2, 42, 7, 6)
+    assert_allclose(np.linalg.norm(a["shape_aras"], axis=-1), 1, atol=1e-7)
+    assert (scores[:, :3, 0] < scores[:, :3, 1]).all()
+    assert (scores[:, 3:, 0] > scores[:, 3:, 1]).all()
+    assert_allclose(scores[1, [2, 4]], [[0.1862, 0.4497], [0.6005, 0.2655]], atol=0.0001)
     for k in ["ARAS", "header", "injectA", "injectB"]:
         v = a[k]
         b, e, omit, c = paired(t, o, v)
