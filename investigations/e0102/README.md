@@ -2,7 +2,7 @@
 
 In the Small Magellanic Cloud, about 202,000 light-years away, Hubble caught the glowing wreckage of an exploded star spreading apart. We used the 2003 and 2013 pictures to predict where the bright patches would appear in August 2025. We could follow **124 of 127** through that last visit. They moved much less than expected if the whole shell were keeping pace with the fastest knots in an earlier study.
 
-**Established** — the patches move outward. **Probable** — this sample expands by about **3.3 ± 0.3% of its radius per century** at today's rate. Across 22 years the typical patch moved just under two camera pixels. A separate pair of cameras looking specifically at oxygen found a similar rate.
+**Established** — the patches move outward. **Probable** — this sample expands by about **3.3 ± 0.3% of its radius per century** at today's rate. Across 22 years the typical patch moved just under two camera pixels. A separate pair of cameras looking specifically at oxygen found a similar rate. We also stretched the 2003 image until its fine structure lined up with 2025. Even after masking the 129 selected peaks, the best stretch was **about 0.74% in 22 years**.
 
 **Inconclusive** — our original question was whether one side still falls behind. We couldn't reproduce that pattern even in the older images. Nor can we date the explosion. At today's pace these features would take roughly **3,000 years** to get this far. If the gas has slowed, the explosion could have been much more recent. A shock can also light up a succession of different parcels of gas.
 
@@ -17,7 +17,7 @@ The practical consequence is for reconstructions of the explosion. A single spee
 | Source | Earlier finding | This test |
 |---|---|---|
 | [Finkelstein et al. 2006](https://doi.org/10.1086/500570), 12 regions in 1995 and 2003 | 2,054 ± 584 yr after revising the centre. The initial geometry gave 2,123 ± 644 yr. | Imposing their revised centre gives 0.326 per thousand years, close to the free fit of 0.330. |
-| [Banovetz et al. 2021](https://doi.org/10.3847/1538-4357/abe2a7), ACS 2003–13 | 96 knots gave 1,948 ± 395 yr. Of 45 selected for the centre, the fastest 22 above 8 mas/yr gave an upper age estimate of 1,738 ± 175 yr, assuming least braking. Motions were smaller at position angles about 90°–230°. | Early **mean** 4.21 mas/yr for 127 automatic peaks. No such lag here. Even the 22 fastest of ours in 2003–13 give 0.349 per thousand years in 2013–25. These are different selections. |
+| [Banovetz et al. 2021](https://doi.org/10.3847/1538-4357/abe2a7), ACS 2003–13 | 96 knots gave 1,948 ± 395 yr. Of 45 selected for the centre, the fastest 22 above 8 mas/yr gave an upper age estimate of 1,738 ± 175 yr, assuming least braking. Motions were smaller at position angles about 90°–230°. | Early **mean** 4.21 mas/yr for 127 automatic peaks. No such lag here. Even the 22 fastest of ours in 2003–13 give 0.349 per thousand years in 2013–25. Applying their published radius and direction cuts to our automatic sample leaves 101 early matches, none above 8 mas/yr. These are different selections. |
 | [Xi et al. 2019](https://doi.org/10.3847/1538-4357/ab09ea), Chandra 1999–2016 | The outer blast wave expands at 0.025 ± 0.006%/yr. Models give ~1,700 yr for uniform surroundings or ~2,600 yr in a stellar wind. | The oxygen patterns inside it give 0.0330 ± 0.0027%/yr. Different tracers can slow by different amounts. Both ages remain possible. |
 | [Suherli et al. 2026](https://doi.org/10.3847/1538-4357/ae7d1e), MUSE | Multiple gas phases in a cavity around a candidate compact object. | The vector field fits poorly if forced to diverge from that object's **present** location. A moving remnant need not be at its birth site. |
 
@@ -39,6 +39,10 @@ Fit both velocity components as expansion rate times position plus, when allowed
 **Primary · Inconclusive directional lag.** A lag would give a positive outside-minus-inside difference. The mean of sector medians of radial speed divided by radius gave −0.013 ± 0.043 early and −0.032 ± 0.035 later, per thousand years. There were 69 inside and 55 outside in the last comparison. The two-rate gain was just 0.021 ± 0.045. Neither the sign nor the size passed. The early centre shift made the forecast worse too.
 
 **Secondary · Probable slower expansion.** We added this test after the early discrepancy and locked it before opening 2025. The early free-centre prediction improves on the two short clocks by 4.83 ± 0.46 and 3.01 ± 0.40. Both gains exceed three spatial errors even for the early faster half alone and for radii above 10″. The comparison imposes uniform expansion at each stated age. None of the earlier authors required every bright patch to obey that assumption. In particular, the 2,600-year line illustrates constant speed, not Xi's hydrodynamic prediction.
+
+### Does choosing particular knots set the answer?
+
+We tried matching the whole pattern of bright filaments without following individual knots. In 16 areas with enough light, **all 16** matched 2025 better at 3.3% per century than at either faster rate. Excluding everything within 1″ of every initial peak leaves nine usable areas. Eight still prefer the slower scale to each faster one. The best fit in both samples is 3.4% per century. But let in pixels with more continuum light, which can include nearly stationary stars, and the off-peak fit falls to 1.1%. This [retrospective comparison](JOURNAL.md#stretching-the-images-without-matching-knots) tests the choice of features. It shares Hubble's images and says little about fainter, blended gas.
 
 ## Physical scale and error budget
 

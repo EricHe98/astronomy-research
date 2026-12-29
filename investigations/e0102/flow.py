@@ -104,6 +104,93 @@ def jk(d, fun=summarize):
     return fun(d), np.maximum(*stats)
 
 
+def dilation(images, initial, cont, p):
+    """Compare scaled images directly without identifying or matching any knot."""
+    from scipy import ndimage as nd
+
+    from track import R
+
+    yy, xx = np.mgrid[-R : R + 1, -R : R + 1]
+    radius = np.hypot(xx, yy)
+    # Selection and masks use only 2003 light. Require finite coverage for all
+    # trial dilations and smoothing kernels, the same on every comparison.
+    light = nd.gaussian_filter(np.nan_to_num(initial), 1.1)
+    stars = nd.gaussian_filter(np.nan_to_num(cont + 0.001), 1.1)
+    veto = (stars > 0.026) | (nd.gaussian_filter(stars, 2.8) > 0.026)
+    good = (radius > 120) & (radius < 440) & (light > 0.025)
+    good &= nd.distance_transform_edt(~veto) >= 14
+    good &= nd.distance_transform_edt(np.isfinite(images).all(axis=0)) > 22
+    good &= np.isfinite(cont)
+    distant = np.ones(light.shape, bool)
+    distant[p[:, 1] + R, p[:, 0] + R] = False
+    far = nd.distance_transform_edt(distant)[good] > 20
+    color = (light > 6 * np.maximum(0.003, stars))[good]
+    pts = np.array([yy[good], xx[good]])
+    tags = ((np.degrees(np.arctan2(-pts[1], pts[0])) % 360) // 20).astype(int)
+    # A minimum count gives spatial support, not a count of independent trials.
+    sels = [color, color & far, far]
+
+    def texture(img):
+        v = np.nan_to_num(img)
+        return nd.gaussian_filter(v, 1.1) - nd.gaussian_filter(v, 3)
+
+    fields = [texture(x) for x in images]
+    rates = np.r_[np.arange(-80, 81) / 100, 1000 / 1948, 1000 / 1738]
+    fixed = [int(np.flatnonzero(rates == v)[0]) for v in (0.0, 0.33)]
+    rows = []
+    for first, last, dt in [(0, 1, T1), (1, 2, T2), (0, 2, T1 + T2)]:
+        source = fields[first][good]
+        coeff = nd.spline_filter(fields[last])
+        # Each row stores the same angular pixels sampled at one trial radius.
+        all_flux = np.array(
+            [
+                nd.map_coordinates(
+                    coeff, R + pts * (1 + dt * q / 1000), order=3, prefilter=False
+                )
+                for q in rates
+            ]
+        )
+        for label, mask in zip(
+            ["line", "off-peak line", "off-peak no color"], sels, strict=True
+        ):
+            curves = []
+            pixels = 0
+            for i in range(18):
+                keep = mask & (tags == i)
+                if keep.sum() < 75:
+                    continue
+                pixels += keep.sum()
+                x = source[keep]
+                y = all_flux[:, keep]
+                x = x - x.mean()
+                y = y - y.mean(axis=1, keepdims=True)
+                curves.append((y @ x) / (np.linalg.norm(y, axis=1) * np.linalg.norm(x)))
+            corr = np.column_stack(curves)
+            score = corr.mean(axis=1)
+            ix = score.argmax()
+            omitted = rates[(corr.sum(axis=1, keepdims=True) - corr).argmax(axis=0)]
+            wins = (corr[fixed[1]] > corr[-2:]).sum(axis=1)
+            row = [
+                pixels,
+                len(curves),
+                rates[ix],
+                omitted.min(),
+                omitted.max(),
+                *score[[*fixed, -2, -1]],
+                *wins,
+            ]
+            print(
+                "Global dilation",
+                first,
+                last,
+                label,
+                "pixels/sectors, best, leave-one range, correlations and wins",
+                np.round(row, 4),
+            )
+            rows.append(row)
+    return np.array(rows)
+
+
 def examine(d, lab):
     stat, se = jk(d)
     v = fit(d)

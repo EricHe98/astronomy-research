@@ -166,6 +166,22 @@ def holes(cube):
     return cube
 
 
+def export_maps(a, b, z, c):
+    """Keep the older 300-unit grids exactly recoverable for fixed comparisons."""
+    trimmed = {}
+    for tag, img in zip(
+        ["first", "middle", "last", "continuum"], [a, b, z, c], strict=True
+    ):
+        data = img[R - 462 : R + 463, R - 462 : R + 463].astype(float)
+        # Use odd 3x finer codes on the initial map to recover subpixel-scale
+        # peak choices. Rounding these codes / 3 restores the original grid.
+        scale = 900 if tag == "first" else 300
+        q = np.rint(scale * np.arcsinh(data / 0.03))
+        assert np.nanmax(np.abs(q)) < 32768
+        trimmed[tag] = np.where(np.isfinite(data), q, -32768).astype("<i2")
+    np.savez_compressed("fields.npz", **trimmed)
+
+
 def offline_export():
     from flow import TP
     from single import pairs
@@ -188,15 +204,7 @@ def offline_export():
         }
     )
     cat.to_csv("positions.csv", index=False, float_format="%.9g")
-    # Store only the registered portion needed for translation measurements and overview.
-    # Quantize more finely than the sky noise. Keep missing values distinct from zero.
-    trimmed = {}
-    for tag, img in zip(["first", "middle", "last"], [a, b, z], strict=True):
-        data = img[R - 462 : R + 463, R - 462 : R + 463].astype(float)
-        trimmed[tag] = np.where(
-            np.isfinite(data), np.rint(300 * np.arcsinh(data / 0.03)), -32768
-        ).astype("<i2")
-    np.savez_compressed("fields.npz", **trimmed)
+    export_maps(a, b, z, c)
     rows = []
     for t, m in [("13", b), ("25", z)]:
         q = test_stars(t, m)

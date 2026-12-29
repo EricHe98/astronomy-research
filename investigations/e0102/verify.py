@@ -11,6 +11,7 @@ from flow import (
     TP,
     center,
     compare,
+    dilation,
     examine,
     fit,
     jk,
@@ -22,17 +23,21 @@ from flow import (
     vec,
 )
 from reserve import earlier, test
-from track import R, cut, info, motion
+from track import R, cut, info, motion, pick
 
 
-def maps():
+def maps(selection=False):
     with np.load("fields.npz") as f:
-        for k in ("first", "middle", "last"):
+        for k in ("first", "continuum") if selection else ("first", "middle", "last"):
             c = f[k]
             assert c.shape == (925, 925)
             q = np.full((2 * R + 1, 2 * R + 1), np.nan)
+            v = c.astype(float)
+            if k == "first" and not selection:
+                v = np.rint(v / 3)
+            scale = 900 if selection and k == "first" else 300
             q[R - 462 : R + 463, R - 462 : R + 463] = np.where(
-                c == -32768, np.nan, 0.03 * np.sinh(c.astype(float) / 300)
+                c == -32768, np.nan, 0.03 * np.sinh(v / scale)
             )
             yield q
 
@@ -40,7 +45,10 @@ def maps():
 def data(verbose=False):
     a, b, c = maps()
     cat = pd.read_csv("positions.csv")
-    p = cat.loc[cat["sample"] == "peak", ["x", "y"]].values
+    p = pick(*maps(selection=True))
+    np.testing.assert_array_equal(
+        p, cat.loc[cat["sample"] == "peak", ["x", "y"]].values
+    )
     x, y, z = [cut(f, p) for f in (a, b, c)]
     old, _ok, models = earlier(p, x, y)
     late, total, use, fast = test(p, x, y, z, verbose)
@@ -391,6 +399,38 @@ def audit(cat, p, images, old, late, total, use, fast, models):
     assert a["pass"].min() >= 120
     assert (pd.read_csv("archive.csv").sha.str.len() == 64).all()
     close(total.loc[use, "speed"].median(), 4.127, 0.005)
+    # Reproduce only the numerical geometry in Banovetz et al. sections 2-3.
+    # This cannot recover their handpicked trajectories or the 22 fastest knots.
+    x = loc(old) - SITES["Finkelstein"]
+    r = np.linalg.norm(x, axis=1)
+    cosine = np.sum(x * vec(old), axis=1) / (r * old.speed)
+    similar = quality(old) & (r > 8) & (cosine >= np.cos(np.deg2rad(20)))
+    print(
+        "Published geometry only",
+        similar.sum(),
+        old.speed[similar].mean(),
+        old.speed[similar].max(),
+        (similar & use).sum(),
+        fit(late[similar & use])[0],
+    )
+    assert similar.sum() == 101 and (similar & use).sum() == 100
+    close(
+        [
+            old.speed[similar].mean(),
+            old.speed[similar].max(),
+            fit(late[similar & use])[0],
+        ],
+        [4.471, 6.849, 0.3258],
+    )
+    # Retrospective selection stress on pixels, independently of motion matching.
+    result = dilation(images, *maps(selection=True), p)
+    close(result[:, 2], [0.34, 0.32, 0.12, 0.33, 0.34, 0.11, 0.34, 0.34, 0.11])
+    close(result[6:8, :2], [[24970, 16], [1873, 9]])
+    close(
+        result[6:8, 5:9],
+        [[0.6303, 0.9071, 0.8182, 0.7521], [0.4833, 0.7278, 0.6460, 0.5899]],
+    )
+    close(result[6:8, 9:], [[16, 16], [8, 8]])
     print(
         "PASS · 127 forecasts, 124 returns. Slower pattern scale replicated. Directional lag unresolved."
     )
