@@ -72,7 +72,7 @@ def geometry(n,kind):
 """Relative motion of the binary and planet in Jacobi coordinates."""
 from scipy.integrate import solve_ivp
 
-def predictions(n,mult=1.,relativity=True,rtol=2.e-11,outer=None,end=10600.):
+def predictions(n,mult=1.,relativity=True,rtol=2.e-13,outer=None,end=10600.):
  """Apparent stellar conjunctions. Index by eclipse type and binary cycle."""
  s=STAR[n]
  m=sum(s.m)
