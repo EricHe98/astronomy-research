@@ -138,3 +138,38 @@ def train_trials(m,N=2048):
     recovered=(obs>3*floor)
   result.append((strength,*recovered.sum(0),np.sum(recovered[:,0]&(gains[0]>gains[1])&(gains[0]>gains[2]))))
  return floor,result
+def stategroups(m,cut=.90,lo=.50,clock='cubic',delay=LIGHT):
+ x=design(m,clock,delay);g=m['cycle'][m['bin']]
+ q=m['ex']; bot,top=np.quantile(q,[lo,cut])
+ masks=[q<=bot,q>=top]
+ sets=[]
+ for mask in masks:
+  k=mask[m['bin']]
+  u=stats(x[k],m['r'][k],g[k])
+  sets.append(np.pad(u,((0,len(np.unique(g))-len(u)),(0,0),(0,0))))
+ return np.stack(sets)
+def nulls(s,u,seed=99166,N=8192):
+ rng=np.random.default_rng(seed)
+ # Under equal pulse vectors fit one common template. Flip whole-cycle scores about it.
+ a=fit(s.sum(axis=(0,1)))[0] if len(s)==2 else np.zeros(4)
+ score=s[:,:,:-1,-1]-s[:,:,:-1,:-1]@a
+ z=rng.choice([-1.,1.],(N,s.shape[1]))
+ draws=np.array([np.linalg.solve(ss.sum(0)[:-1,:-1],(z@rr).T).T for ss,rr in zip(s,score)])
+ return projection(draws[-1]-draws[0] if len(s)==2 else draws[0],u)
+def compare(train,test):
+ (a0,_),(a0jk,_),_=campaign(train)
+ u=vectors(a0); udel=np.array([vectors(row) for row in a0jk])
+ for m in [train,test]:
+  (a,gain),(aj,v),s=campaign(m)
+  def err(c,j):
+   block=jack(projection(j,u))
+   return np.hypot(block,jack(projection(c,udel))) if m is test else block
+  print('clock',a,projection(a,u),err(a,aj),(nulls(s[None],u)>=projection(a,u)).sum(0))
+  ss=stategroups(m);tot=ss.sum(1)
+  coef=fit(tot)[0]; j=fit(tot[:,None]-ss)[0]
+  da=coef[1]-coef[0]; dj=j[1]-j[0]
+  print('states',projection(coef,u),'diff',projection(da,u),err(da,dj),'cross',projection(da,u[:,::-1]*[-1,1]),'rank', (abs(nulls(ss,u))>=abs(projection(da,u))).sum(0))
+  print('state delta span',np.percentile(projection(dj,u),[0,100],axis=0))
+  for label,delay in [('mirror',LIGHT),('cubic',0),('cubic',-LIGHT)]:
+   (_,ref),(_,jr),_=campaign(m,label,delay)
+   print('gain vs',label,delay,gain-ref,'±',jack(v-jr))
