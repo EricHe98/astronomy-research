@@ -474,6 +474,8 @@ def shadow_sample():
             sel.transit_id.nunique(),
             flush=True,
         )
+        if mp != 174567:
+            out[f"good_{mp}"] = ((sel.al_pos_info == 2) & (sel.astrometric_outcome_ccd == 1)).to_numpy()
         if mp == 174567:
             out["quality"] = np.stack(
                 [

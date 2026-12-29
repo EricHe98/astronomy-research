@@ -99,9 +99,13 @@ def signal(x, B, light, width):
     return x * (light * np.exp(-0.5 * (x / width) ** 2) - B)
 
 
-def load(n, path="scans.csv"):
+def load(n, path="scans.csv", *, clean=True):
     a = np.genfromtxt(path, delimiter=",", names=True, dtype=None, encoding="utf8")
-    return a[(a["mp"] == n) & (a["n"] >= 3)]
+    a = a[(a["mp"] == n) & (a["n"] >= 3)]
+    if clean:
+        a = a[a["nclean"] >= 3].copy()
+        a["al_orbit_residual"] = a["clean"]
+    return a
 
 
 def setup(a, n, phase):

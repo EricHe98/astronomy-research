@@ -18,6 +18,10 @@ SCENARIOS = {174567: (0.11, 0.16), 120347: (0.044, 0.10), 90482: (0.16,)}
 
 
 def split(a):
+    # Retain the original labels even if a quality cut removes whole visits.
+    if a["mp"][0] == 120347 and len(a) < 24:
+        original = load(120347,clean=False)
+        return np.isin(a["transit_id"],original["transit_id"][split(original)])
     block = group(a["jd"])
     return block < (block[-1] + 1) * 2 // 3
 
@@ -103,7 +107,7 @@ def mock(d, n, rng, runs):
 
 def injection(path="scans.csv", runs=128):
     rng = np.random.default_rng(87217)
-    data = [load(num, path) for num in CONTROLS]
+    data = [load(num, path, clean=False) for num in CONTROLS]
     print(
         "controls",
         [

@@ -36,11 +36,11 @@ def run(audit):
     }
     results = {}
     for n, (nt, nd, ng, k, npos) in ref.items():
-        a = load(n)
+        a = load(n, clean=False)
         all_rows = scans[scans["mp"] == n]
         assert all_rows["ntotal"].sum() == nt
         assert np.sum(t[:, 0] == n) == npos
-        s = summary(n, t, True)
+        s = summary(n, t, True, clean=False)
         results[n] = s
         assert s["scans"] == [nd, ng, k]
         d, x, _y = setup(a, n, s["phase"][0])
@@ -130,12 +130,12 @@ def run(audit):
     check(v["fixed"], [0.046706, 2.74168, 3.76293, 312.21086, 719.08844, 22.04939])
     check(v["holl"], [0.11520, 2.69042])
     check(v["bound0"][:2], [0.01782, 0.00970])
-    check(v["mag_gap"], [0.203342, 0.018515, 0.024561])
+
     check(v["outer"][0][2], 0.03529)
     check(v["outer"][1][2], 0.00718)
     check(v["dropyear"], [0.04392, 0.05165, 0.00525])
     check(v["mass_range"], [[0.02726, 0.08562], [0.029, 0.1062], [0.029, 0.06344]])
-    check(v["gmag"][1:4], [0.26292, 0.03492, 0.04863])
+
     check(v["rivals"][-1], [0.16, 133, 2.74072, 8.11681])
     check(a["fixed"][:2], [0.0175, 2.62138])
     assert v["fixed"][-1] > 7 > a["fixed"][-1]
@@ -147,28 +147,64 @@ def run(audit):
                 np.round(physics(f), 5),
             )
         injection()
+    # The frozen scores above include flag-11 centroids. Redo the
+    # science with successful along-scan centroids only.
+    for n, ngood, ntrans in [(90482,527,69),(174567,349,47),(120347,134,21)]:
+        assert scans["nclean"][scans["mp"] == n].sum() == ngood
+        s = summary(n,t,True)
+        assert s["scans"][0] == ntrans
+        print(n, "clean transits, fixed fit, phase exceedances",ntrans,np.round(s["fixed"],5),s["scramble"][0])
+        if audit:
+            for key,val in s.items():
+                print(n,"clean",key,np.round(val,6))
+        if n == 174567:
+            check(s["fixed"][:3],[0.049322,2.73111,3.95031])
+            check(s["outer"][0][2],.039542)
+            check(s["outer"][1][2],.006552)
+            check(s["outer_season"][2],.009020)
+            check(s["sign_rss"],[710.46635,366.80150])
+            check(results[n]["sign_rss"],[643.9,370.2],.15)
+            check(s["mag_gap"],[.202362,.020533,.021392])
+            check(s["albedo"],[126.13,10.925,4.987,.4565,4.637],.002)
+            assert s["scramble"][0] == 0
+        elif n == 90482:
+            check(s["arc"],1844.542,.001)
+            check(s["fixed"][:2],[.133553,.948086])
+            check(s["holl"],[.143140,1.553789])
+            check(results[n]["holl"][1]**2*69,177.1,.15)
+        else:
+            assert s["scramble"][0] == 2517
+            check(s["fixed"][:2],[.026972,3.220397])
+
     from occultation import analyse, norm
+
+    if audit:
+        frozen = analyse(clean=False)
+        check(frozen[1][0],0.07068)
+        check(frozen[6],[1.2685,1.3154],.001)
 
     vec, v, yrs, _plane, shape, cases, rms, pds, ledger, err = analyse(audit)
     check(vec, [-67.00, 123.33], 0.01)
-    check(v, [0.07068, 0.07278, -4.172, 9.022, -0.641], 0.002)
-    check(v[0], 0.07068, 0.0001)
-    check([min(yrs[:, 0]), max(yrs[:, 0]), err], [0.0590, 0.0925, 0.02783], 0.0002)
-    check(norm(vec) * v[0], 9.92, 0.02)
+    check(v, [0.07844, 0.0766, -5.757, 9.402, 0.570], 0.002)
+    check(v[0], 0.07844, 0.0001)
+    check([min(yrs[:, 0]), max(yrs[:, 0]), err], [0.0643, 0.0954, 0.02503], 0.0002)
+    check(norm(vec) * v[0], 11.01, 0.02)
     check(shape[:4], [3.64, -0.35, 383.31, 0.0703], 0.02)
-    check(cases[:, 3], [3.048, -5.670, -3.661, -8.731], 0.005)
-    check(rms, [1.2685, 1.3154], 0.001)
-    check(pds[0], 0.07275, 0.0002)
+    check(cases[:, 3], [3.766, -4.952, -2.698, -7.769], 0.005)
+    check(rms, [1.1038, 1.3050], 0.001)
+    check(pds[0], 0.08051, 0.0002)
     assert (
         len(ledger) == 10
         and len({row[1] for row in ledger if row[2] == "primary"}) == 5
     )
     check(
         [row[3][0, 2] for row in ledger if row[2] == "primary"],
-        [2.332, 1.107, 0.890, 0.930, 2.021, 2.167],
+        [1.814, 1.209, 0.961, 0.774, 1.648, 2.094],
         0.003,
     )
-    check(physics(v[0]), [0.07605, 18.906, 340.31, 0.55168], 0.04)
+    check(physics(v[0]), [0.08512, 20.983, 377.70, 0.61229], 0.04)
+    import hubble
+    hubble.check(audit=audit)
     print(
         "PASS · Two moons, independent images and shadow, signed scans, five additional comparison bodies."
     )

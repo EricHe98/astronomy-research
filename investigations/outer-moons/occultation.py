@@ -251,8 +251,7 @@ def fit_scans(data, mp, cc, archive=False, quality=0, absolute=False):
     order = np.unique(ids)
     mask = np.ones(len(ts), bool)
     if quality:
-        assert mp == 174567
-        mask = cc["quality"][:quality].all(0)
+        mask = (cc["quality"][:quality].all(0) if mp == 174567 else cc[f"good_{mp}"])
     good = np.array([np.sum((ids == i) & mask) >= 3 for i in order])
     sel = [(ids == i) & mask for i in order[good]]
 
@@ -262,7 +261,7 @@ def fit_scans(data, mp, cc, archive=False, quality=0, absolute=False):
 
     if mp == 174567 and quality == 0 and not absolute:
         assert np.max(abs(r)) < 0.1 and np.max(abs(au)) < 0.03
-        assert np.max(abs(med(y) - load(mp)["al_orbit_residual"])) < 0.02
+        assert np.max(abs(med(y) - load(mp, clean=False)["al_orbit_residual"])) < 0.02
     return orbit, med(design), med(y), good, med(ts), med(pa)
 
 
@@ -315,7 +314,7 @@ def predict_center(D, F, c, observed, terms, vec, keep):
     return np.r_[along, w @ v / (w @ vec), v, transverse], H
 
 
-def controls(data, cc, ph, vec, own):
+def controls(data, cc, ph, vec, own, quality):
     """Absolute apparent positions at PDS virtual stations. Stars already include parallax."""
     import csv
 
@@ -328,7 +327,7 @@ def controls(data, cc, ph, vec, own):
         row = events[i]
         mp = int(row["mp"])
         if mp not in cache:
-            cache[mp] = own if mp == 174567 else fit_scans(data, mp, cc)
+            cache[mp] = own if mp == 174567 else fit_scans(data, mp, cc, quality=quality)
         orb, D, y, _good, ts, pa = cache[mp]
         assert len(ts) >= 12 and len(set(((ts - 2451544.5) / 365.25).astype(int))) >= 3
         te = cc["time"][ix]
@@ -477,7 +476,7 @@ def challenge(a, data, cc, c, D, F, y, ph, x, vec, v, H, predict, original):
     for mask in (t < 0, abs(t) > 182.625, abs(t) > 365.25):
         print("Date cut", sum(mask), predict(b, mask).round(5))
     te = float(data["te"])
-    for q, archive in [(1, False), (2, False), (0, True)]:
+    for q, archive in [(0, False), (2, False), (1, True)]:
         orb, d, z, valid, _, _ = fit_scans(data, 174567, cc, archive=archive, quality=q)
         earth = data["ev"].copy()
         if archive:
@@ -566,7 +565,7 @@ def challenge(a, data, cc, c, D, F, y, ph, x, vec, v, H, predict, original):
         )
 
 
-def analyse(audit=False):
+def analyse(audit=False, *, clean=True):
     with np.load("occultation.npz", allow_pickle=False) as f:
         data = dict(f)
     a = load(174567)
@@ -574,7 +573,7 @@ def analyse(audit=False):
     vec, x = track(a, ph)
     with np.load("comparison.npz", allow_pickle=False) as f:
         cc = dict(f)
-    own = fit_scans(data, 174567, cc)
+    own = fit_scans(data, 174567, cc, quality=int(clean))
     orbit, D, y = own[:3]
     te = float(data["te"])
     c, F = compare(orbit, te, data["ev"], star_at_event(data), LIMB)
@@ -624,7 +623,7 @@ def analyse(audit=False):
         case = c + F @ delta - vec * mass
         cases.append([mass, *case, case @ vec / norm(vec)])
     print("Fixed-response errors B, east and north, parallel", np.array(cases).round(4))
-    rms, pds, ledger = controls(data, cc, ph, vec, own)
+    rms, pds, ledger = controls(data, cc, ph, vec, own, int(clean))
     direct = np.hypot(max(err[0], dates[0]), max(0.5, rms[0]) / norm(vec))
     final = np.hypot(max(err[0], dates[0]), max(2.0, *rms) / norm(vec))
     print("B with empirical and PDS sensitivity errors", v[0], direct, final)

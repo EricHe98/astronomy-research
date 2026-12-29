@@ -77,8 +77,20 @@ def outer(D, x, y, block, edge=105):
     return -v[-3:], jack(jj), np.bincount(j, minlength=3)
 
 
+def reduced_mag(a):
+    # Gaia is near L2. Approximate its heliocentric vector by Earth's
+    # for this flux check only (<0.001 mag error at these distances).
+    from erfa import epv00
+    from motion import geometry
+    sun_to_earth = epv00(2451545., a["jd"]-2451545.)[0]["p"]
+    axes = geometry(np.c_[a["ra"],a["dec"]])
+    los = np.cross(axes[:,0],axes[:,1])
+    r = np.linalg.norm(sun_to_earth + a["delta"][:,None]*los,axis=1)
+    return a["g_mag"] - 5*np.log10(a["delta"]*r/45**2)
+
+
 def gap(a, x):
-    m = a["g_mag"] - 5 * np.log10(a["delta"] / 45)
+    m = reduced_mag(a)
     assert np.isfinite(m).all()
 
     def difference(u):
@@ -92,7 +104,7 @@ def gap(a, x):
 
 def gmag(a, x):
     # G repeats across CCDs. Use one observation per transit. Include phase, sky distance.
-    m = a["g_mag"] - 5 * np.log10(a["delta"] / 45)
+    m = reduced_mag(a)
     ok = np.isfinite(m)
     Q = np.column_stack([np.ones(len(m)), a["phase_angle"]])
     u = 1 - np.exp(-0.5 * (x / 55) ** 2)
@@ -144,8 +156,8 @@ def exact_geometry_trial(D, x, y, b, block, seed):
     )
 
 
-def summary(n, table, full=False):
-    a = load(n)
+def summary(n, table, full=False, *, clean=True):
+    a = load(n, clean=clean)
     ph, chi = refine(table, n)
     D, x, y = setup(a, n, ph)
     b = beta(n)
@@ -197,6 +209,21 @@ def summary(n, table, full=False):
         j = score.argmin()
         result["rivals"].append([q, widths[j], np.sqrt(score[j]), np.sqrt(score[35])])
     result.update(extra(a, D, x, y, b, blocks, u))
+    # The mass-free null permits arbitrary nonnegative moonward shifts
+    # per separation bin. It is stronger than imposing one fixed light law.
+    from scipy.optimize import nnls
+    L = np.eye(3)[np.digitize(abs(x), [55,105])] * x[:,None]
+    Z = residual(D,L)
+    result["sign_rss"] = [nnls(Z,y0)[1]**2, residual(Z,y0) @ residual(Z,y0)]
+    result["arc"] = np.ptp(a["jd"])
+    if n == 174567:
+        edge = np.mean(abs(x)[abs(x)>=105])
+        radius = 370 * 206264806.247 / (149597870.7*np.median(a["delta"]))
+        # Surface brightness redistribution on a uniform circular disk.
+        # A two-tone hemisphere has mean x = 4R/(3pi). A crescent can do
+        # more, so do not turn the hemisphere into an absolute constraint.
+        shift = edge * result["outer"][0][-1]
+        result["albedo"] = [edge,radius,shift,shift/radius,4*radius/(3*np.pi)]
     if full:
         result["scramble"] = shift_null(a, n, ph)
     return result

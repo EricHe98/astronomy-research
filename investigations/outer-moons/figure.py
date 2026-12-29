@@ -85,7 +85,7 @@ def plots(ax, c, n, t):
     B, rms, errors = estimate(D, x, y, b)
     u = split(a)
     corrected = np.sign(x) * (errors + signal(x, B, b, 55))
-    scatter = np.maximum(rms, a["scatter"] / np.sqrt(a["n"]))
+    scatter = np.maximum(rms, a["scatter"] / np.sqrt(a["nclean"]))
     for use, color, m in [(u, blue, "o"), (~u, red, "D")]:
         ax.errorbar(
             abs(x[use]),
@@ -353,9 +353,9 @@ def shadow():
     b.scatter(*v[2:4], s=72, color=teal, edgecolor="white", zorder=6)
     for j, (value, label, at, col) in enumerate(
         [
-            (cases[0, 0], "4.7%", (13, 4.4), red),
+            (cases[0, 0], f"{100 * cases[0,0]:.1f}%", (13, 4.4), red),
             (v[0], f"{100 * v[0]:.1f}%  fit", (13, 10.7), teal),
-            (cases[1, 0], "11.5%", (13, 16.2), red),
+            (cases[1, 0], f"{100 * cases[1,0]:.1f}%", (13, 16.2), red),
             (cases[3, 0], "13.8%", (13, 20.9), red),
         ]
     ):
