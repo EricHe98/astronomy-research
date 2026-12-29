@@ -204,7 +204,7 @@ def run(a):
         assert len(db["ref_ids"]) == 16 and len(x) == 117 and len(j) == 25 and len(set(days)) == 8
         np.testing.assert_allclose(
             [*sz, cap, pc[0, 0, 1], pc[1, 0, 1]],
-            [65.0634, 59.4093, 55.9124, 15.1612, 0.71359, 0.83795],
+            [65.0547, 59.3486, 55.7895, 15.1612, 0.71359, 0.83795],
             atol=0.0001,
         )
         assert 60 < geo[0] < 63 and 105 < geo[1] < 109
@@ -254,6 +254,51 @@ def run(a):
         assert abs(np.max(abs(skew)) - 0.04) < 0.015
         assert db["ref"].shape == (1960, 13)
         assert len(db["hst"]) == 54 and len(db["band"]) == 111
+        from alternatives import aperture_limits, certificate, critical_date, speed_checks
+
+        # Independent time alignment and matching count after the transit-ID join.
+        ref, plate = db["ref"], db["ref_ast"]
+        for star, date, _, field, *_ in ref:
+            assert (
+                np.sum(
+                    (plate[:, 0] == star)
+                    & (plate[:, 8] == field)
+                    & (abs(plate[:, 1] - date) < 1.0e-7)
+                )
+                == 1
+            )
+        matches = sum(
+            np.sum(
+                (abs(ref[:, 1] - x[k, 0]) <= 1) & (ref[:, 2] == row[1]) & (ref[:, 3] == x[k, 17])
+            )
+            for row, k in zip(db["images"], j, strict=True)
+        )
+        assert matches == 312
+        c = critical_date(db, x)
+        assert (len(c), len(np.unique(c[:, 1])), sum(c[:, 2] >= 1), sum(c[:, 2] == 2)) == (
+            22,
+            8,
+            11,
+            3,
+        )
+        np.testing.assert_allclose([min(c[:, 4]), max(c[:, 4])], [-0.09328, 0.10032], atol=1.0e-5)
+        print("Critical group reference range (mas)", c[:, 4].min(), c[:, 4].max())
+        assert abs(certificate(x) - 15.006366) < 0.00001
+        print(
+            "Orbital-only test at 1.4 kpc. Four non-AGIS crossings drive this bound. AGIS-only is 0.775 solar, see --details. Full sample:",
+            certificate(x),
+        )
+        if a.details:
+            speed_checks(db, x)
+            caps = aperture_limits(
+                db["pc_pixels"], db["hst"], db["band"], np.percentile(x[:, 11], 10)
+            )
+            print("Hubble point-light limits: radius, separation, caps at 25/45/65/85 mas", caps)
+            np.testing.assert_allclose(
+                caps[:, 3],
+                [13.825, 15.961, 20.298, 20.469, 8.973, 14.781, 17.065, 23.088, 26.130, 20.802],
+                atol=0.002,
+            )
         if a.figure:
             from chart import plot
 

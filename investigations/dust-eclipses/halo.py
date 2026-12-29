@@ -554,10 +554,10 @@ def skew_test(x, w, c, coef, vis, days, cap):
         max(a[:, 11]) - 2.5 * np.log10(frac),
         rho * frac / max(rel) * 1000,
     )
-    print("191 mas phases", medians(pair(191.25, axis, norm / 191.25)[1], days))
+    print("191 mas phases", medians(pair(191., axis, norm / 191.)[1], days))
     print("width/phase best separate", grid[np.argmin(scores[:, :4], axis=0)])
     rivals = [
-        pair(191.25, axis, norm / 191.25),
+        pair(191., axis, norm / 191.),
         pair(best, axis, norm / best),
         pair(rho, pa, frac / max(rel)),
     ]

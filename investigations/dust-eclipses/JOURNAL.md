@@ -64,7 +64,7 @@ Sky Mapper (SM) has extreme errors, including a −359 mas difference from the m
 
 ### A degeneracy the width alone leaves open
 
-The day-median third Fourier component is 0.904 of the local point-source reference. At that one frequency alone, an ideal pair 191 mas apart gives a plausible if poorer fit (weighted discrepancy 11.94 versus 7.05 for a constant width, eight groups). This separation is outside the small-offset regime in which the Gaia centroid necessarily follows the first moment. A spatially separated secondary should also skew the broad profile, with the sign reversing as Gaia scans in the opposite direction. Before measuring that skew, use the translation-invariant phase of F₂² F₄* relative to the empirical point-source template. Compare to the exact two-source prediction with its fixed astrometric direction and flux-separation product, then relax those constraints. Use the same stars and exact same CCD selection as for broadening. These diagnostics from the same windows are correlated. Do not turn them into a joint discovery probability.
+At the time of the following test design, the day-median third Fourier component was 0.904 of the local point-source reference. At that one frequency alone, an ideal pair 191 mas apart gives a plausible if poorer fit (weighted discrepancy 11.94 versus 7.05 for a constant width, eight groups, before the reference-time correction below). This separation is outside the small-offset regime in which the Gaia centroid necessarily follows the first moment. A spatially separated secondary should also skew the broad profile, with the sign reversing as Gaia scans in the opposite direction. Before measuring that skew, use the translation-invariant phase of F₂² F₄* relative to the empirical point-source template. Compare to the exact two-source prediction with its fixed astrometric direction and flux-separation product, then relax those constraints. Use the same stars and exact same CCD selection as for broadening. These diagnostics from the same windows are correlated. Do not turn them into a joint discovery probability.
 
 ## Evidence and failure modes · 27 December 2026
 
@@ -89,19 +89,61 @@ The [ledger](ledger.csv) gives 38 shallow or sparsely sampled cases, one insuffi
 
 ### How a companion could fool the measurement
 
-A static pair with projected separation d along a scan and secondary light fraction f has complex visibility (1 − f) + f exp(−2πi d / L) at spatial period L. The exact prediction for the third Fourier amplitude alone favours 191.25 mas under the fixed first-moment constraint, but this predicts phase excursions of +0.159 and −0.237 rad in groups 5 and 6 where the data give +0.016 and −0.023. All three amplitudes and the phase are extracted from the same windows. For a descriptive joint comparison we take the mean squared amplitude error across the three frequencies divided by 0.03² plus squared phase error divided by 0.02², weighting each day equally. The comparison stars have only 0.0045 rad scatter about their local phase medians. These weights are scale choices, not a likelihood. The empirical symmetric reference has three free contrasts and zero skew.
+**Correction on 29 December.** The control profiles used an approximate spacecraft date on a scale about half a day earlier than the target. Joining the 1,960 profiles directly to astrometry by source and transit moves their dates forward 0.497–0.505 days. Of 307 original target–control pairings, 25 drop out and 30 enter, giving 312. The day-median contrast moves from 0.904389 to 0.904575. The corrected width-only score is 11.81 against 7.05 for constant width. The target positions and photometry do not change.
+
+A static pair with projected separation d along a scan and secondary light fraction f has complex visibility (1 − f) + f exp(−2πi d / L) at spatial period L. The exact prediction for the third Fourier amplitude alone favours 191.0 mas under the fixed first-moment constraint, but this predicts phase excursions of +0.160 and −0.237 rad in groups 5 and 6 where the data give +0.016 and −0.023. All three amplitudes and the phase are extracted from the same windows. For a descriptive joint comparison we take the mean squared amplitude error across the three frequencies divided by 0.03² plus squared phase error divided by 0.02², weighting each day equally. The comparison stars have only 0.0045 rad scatter about their local phase medians. These weights are scale choices, not a likelihood. The empirical symmetric reference has three free contrasts and zero skew.
 
 | Image model | Descriptive cost, lower fits better |
 |---|---:|
-| Symmetric broadened source | 1.91 |
-| Static pair with direction and flux × separation fixed by astrometry | 4.70 |
+| Symmetric broadened source | 1.93 |
+| Static pair with direction and flux × separation fixed by astrometry | 4.71 |
 | Pair free in separation, angle and brightness | 1.92 |
-| Free pair with Hubble flux ceiling relaxed by 0.5 mag | 2.59 |
-| Free pair with nominal ceiling | 4.12 |
+| Free pair with Hubble flux ceiling relaxed by 0.5 mag | 2.60 |
+| Free pair with nominal ceiling | 4.13 |
 
-The free fit gives 61.5 mas at 107° and half of the faintest G light. It implies a first-moment coefficient 36.6 µas, versus 19.1 µas from Gaia. A fitted point-spread centroid can depart from a literal first moment for a resolved or asymmetric profile. Marquart’s faint templates are calibrated for 2D windows. Applying them to already collapsed 1D windows is an extrapolation. Local controls use the same class. The class-specific relative contrasts are 0.898 and 0.882. The Gaia image test supports extension without uniquely reconstructing its shape.
+The free fit gives 61.5 mas at 107° and half of the faintest G light. It implies a first-moment coefficient 36.6 µas, versus 19.1 µas from Gaia. A fitted point-spread centroid can depart from a literal first moment for a resolved or asymmetric profile. Marquart’s faint templates are calibrated for 2D windows. Applying them to already collapsed 1D windows is an extrapolation. Local controls use the same class. The class-specific relative contrasts are 0.899 and 0.881. The Gaia image test supports extension without uniquely reconstructing its shape.
 
 Hubble PC frames show why the flux check matters. A source that shines steadily at G = 14.26 would be about 2.3 times brighter than the 2009 estimate for the **entire** central source under the most permissive blackbody colour. Under the same spectrum and persistence assumptions the 73.8 mas minimum applies equally to a steady scattering clump. The comparison relies on one star, with 7/16 s target exposures versus 120/160 s in the reference frames. A companion may have been covered by the same dust. The continuum calculation neglects emission lines, assumes persistence, uses a G passband proxy and has aperture and calibration uncertainty. It is a stress test, not a universal limit. Within this uncertainty a fixed neighbour alone has difficulty explaining the data. A companion inside a changing halo is viable.
+
+### Could a companion pull the star that far?
+
+This is a retrospective speed test. Any bound two-body orbit, including one seen at an angle, has a maximum possible displacement over a given time. On the fastest parabolic transfer, the time contains the factor s^(3/2) − (s−c)^(3/2), at least c^(3/2) for semiperimeter s and chord c. See [Izzo, equations 18–21](https://arxiv.org/abs/1403.2705). For the primary’s own displacement in mas, distance D in kpc and time in years this gives
+
+$$
+|\Delta x| \le L |\Delta t|^{2/3}, \qquad
+\frac{D^3 L^3}{18\pi^2} = \frac{M_2^3}{(M_1+M_2)^2}.
+$$
+
+The expression on the right is an effective mass in solar units. We give each crossing its own two sky coordinates. Allow the ordinary position, proper motion, parallax and calibration terms to float. Give every gate its own offset. Permit any error up to the larger of 2 mas and three working errors at every crossing, even if all errors conspire. Minimize L over constraints on each pair along eight sky axes. Projecting onto a few axes only loosens the bound. This is a necessary condition for pure stellar motion. It does not apply to the position of a mixture of changing light sources.
+
+| Data or calibration change | Minimum effective mass at 1.4 kpc, solar units |
+|---|---:|
+| All 117 crossings | 15.01 |
+| Only Gaia solution readings, 113 crossings | 0.77 |
+| Remove the four crossings of 5–6 November 2015 together | 0.78 |
+| Remove only crossing 26, numbering from zero | 14.83 |
+| Remove G ≥ 13.45 | 4.35 |
+| Allow at least 3 mas everywhere | 5.22 |
+| Add gate and image class by field, class-dependent colour, G and inverse flux | 6.31 |
+| Also fit separate row offsets for the faint profiles | 3.05 |
+
+The distance scaling is cubic. At 1 kpc the last bound is 1.11. In that most flexible calibration, adding an eastward sky response still cuts χ² from 973 to 101 and gives 7.4 mas east near G = 12.85. **Which explanation is at risk depends on the quality selection.** Gaia did not use any of the 35 available astrometric readings from those four crossings in its global solution. None of the four crossings has a multiple-peak or blend flag. Non-use does not tell us the reason. Fitting the reference stars outside ±1 day gives corrected residuals of −0.093 to +0.100 mas on 22 same-gate, same-field scans within 0.002 days across eight stars. Eleven also match window class and three match row, all three on one star. A shared pointing jump is unlikely. The accepted-only eastward response remains about 7 mas, while the speed argument weakens sharply.
+
+We also applied the same bound after seeing R CrB to [GJ 164 AB](https://arxiv.org/abs/0809.0895), [Wolf 1062](https://arxiv.org/abs/astro-ph/0012045) and [Gaia BH1](https://arxiv.org/abs/2209.06833). The first gives 0.000414 against an expected effective mass of 0.00541 in 101 unflagged crossings. Wolf 1062 gives 0.0000035 against 0.0217, with flags on 19 of 20 usable crossings. Gaia BH1 gives zero against 8.0 in 67 crossings. Passing this loose speed test provides little positive evidence for a companion.
+
+### How much steady light could Hubble have missed?
+
+The two short 2009 images test a persistent point source directly. Give it every positive count near each trial position in a 1.5 or 2.5 pixel aperture, the lowest reference-star encircled fraction at that radius in each band, and three times a counting and sky allowance. Maximize independently in each band within 20° of east, adding 45 mas registration freedom plus 19.4 mas for the full parabolic chord of a 2-solar-mass pair over 7.5 years at 1.4 kpc. Use the same photosphere in both bands. This deliberately generous envelope is conditional on the spectral family, centering and point-spread function. It is not a simultaneous probability limit.
+
+| Separation | Maximum separation × bright-state flux fraction in µas, 1.5 pixel / 2.5 pixel |
+|---|---:|
+| 61.5 mas | 13.8 / 14.8 |
+| 71 mas | 16.0 / 17.1 |
+| 100 mas | 20.3 / 23.1 |
+| 120 mas | 20.5 / 26.1 |
+| 191 mas | 9.0 / 20.8 |
+
+The unconstrained 61.5 mas fit needs 36.6 µas. A half-magnitude systematic allowance multiplies both caps by 1.58. That still strains this close free pair but lets the 71 mas pair supply the 19.1 µas from astrometry. At 191 mas, increasing the centering allowance to 85 mas raises the smaller-aperture limit to 21.4 µas. Intermediate separations are viable on flux alone. Hubble did not verify the direction during the later fade. This check says nothing about sources which were themselves hidden in 2009.
 
 ### History and priority
 

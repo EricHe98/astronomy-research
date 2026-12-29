@@ -266,6 +266,7 @@ def rebuild(destination):
                     n_common=int(ast.transit_id.isin(phot.transit_id).sum()),
                 )
                 store[sid] = z
+    from alternatives import control_data, tiles
     from hubble import observations, passbands
     from profiles import shape_data, sky_mapper
 
@@ -282,4 +283,5 @@ def rebuild(destination):
         **shape_data(target, a, store[target], folder),
     )
     store["ref_ast"] = field_astrometry(store["ref_ids"])
+    store.update(control_data(), pc_pixels=tiles(folder))
     np.savez_compressed(destination, index=json.dumps(groups, allow_nan=False), **store)

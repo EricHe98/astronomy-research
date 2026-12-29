@@ -163,7 +163,7 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
             [0.23, 0.07, -0.23],
             ["x", "^", "s"],
             [CLAY, GRAY, "#aa710b"],
-            ["191 mas", "70.75 mas locked", "61.5 mas free"],
+            ["191 mas", "71 mas locked", "61.5 mas free"],
         ):
             q.plot(
                 loc + offset,
@@ -207,7 +207,7 @@ def plot(path, x, forecasts_data, j, vis, near, center, pc, sig, days, skew, alt
             capsize=4,
             ms=5,
         )
-    c.text(0.75, 0.61, "× 191 mas    △ 70.75 locked    □ 61.5 free", fontsize=8.8, color=CLAY)
+    c.text(0.75, 0.61, "× 191 mas    △ 71 locked    □ 61.5 free", fontsize=8.8, color=CLAY)
     d.set(xlim=(0.4, 9.6), ylim=(-0.31, 0.27))
     d.legend(
         loc="upper left", ncol=2, frameon=False, fontsize=8.7, handletextpad=0.2, columnspacing=0.6

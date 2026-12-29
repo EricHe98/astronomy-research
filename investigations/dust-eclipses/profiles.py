@@ -117,7 +117,13 @@ and phot_g_mean_mag between 11.85 and 13.65 and bp_rp between 1.2 and 2.45 and r
     ids = t.source_id.tolist()
     assert len(ids) == 16
     records = []
+    # Reference and target epochs must both be barycentric JD(TCB) - 2400000.
+    # Use the actual astrometric times instead of a transit-ID approximation.
     for i in range(0, len(ids), 4):
+        if i % 8 == 0:
+            epochs = data(ids[i : i + 8]).set_index(
+                ["source_id", "transit_id"], verify_integrity=True
+            )
         df = data(ids[i : i + 4], "EPOCH_IMAGE")
         for row in df.itertuples():
             if row.g_class not in (1, 2):
@@ -126,8 +132,16 @@ and phot_g_mean_mag between 11.85 and 13.65 and bp_rp between 1.2 and 2.45 and r
             zz = pr.transit(row, t.iloc[j].bp_rp)
             if zz is None:
                 continue
-            sec = ((int(row.transit_id) >> 17) & 0x3FFFFFFFFFF) * 0.0002048
-            date = 56863.4375 + sec / 86400 - 1078.3795 / 4
+            record = epochs.loc[(row.source_id, row.transit_id)]
+            date = (
+                55197.5
+                + (
+                    np.nanmedian(vector(record.obs_time_tcb))
+                    + record.obs_time_bary_corr
+                )
+                / 86400e9
+            )
+            assert np.isfinite(date)
             records.append(
                 [
                     j,
