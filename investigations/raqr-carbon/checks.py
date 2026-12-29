@@ -4,7 +4,77 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 
 from legacy import CIV, C
-from spectra import metrics, weights
+from spectra import PAIRS, metrics, weights
+
+
+def line_context(d):
+    """Retrospective. C and O share G160M. Individual ions may have different centering."""
+    from legacy import WINDOWS
+
+    total, ew = [], []
+    for yr in ("24", "25"):
+        sums, widths = [], []
+        for key in ("C", "O", "N", "Si"):
+            spec = d[yr + key]
+            flux = metrics(spec, key)[0][:2].sum()
+            sums.append(flux)
+            # Quote flux / local fitted background at the doublet midpoint.
+            wave = spec[0]
+            base = np.interp(PAIRS[key][0].mean(), wave, weights(spec, key)[1])
+            widths.append(flux / base)
+        w, y = d[yr + "He"]
+        x = w - 1640.42
+        m = (abs(x) > 2.5) & (abs(x) < 4.5)
+        coef = np.polyfit(x[m], y[m], 1)
+        samples = (y - np.polyval(coef, x)) * np.gradient(w)
+        he = [samples[abs(x) < h].sum() for h in (1, 1.5, 2)]
+        print("He II region", yr, "flux at three widths", np.round(he, 3))
+        total.append([*sums, he[1]])
+        ew.append([*widths, he[1] / coef[1]])
+
+    def grid(k, year):
+        return np.array(
+            [
+                metrics(d[year + k], k, shift=s, window=w, continuum=c)[0][:2].sum()
+                for w in WINDOWS
+                for c in ("linear", "outer", "flat")
+                for s in range(-60, 61, 10)
+            ]
+        )
+
+    ca, cb, oa, ob = [grid(k, y) for k in "CO" for y in ("24", "25")]
+    common = ob / oa / (cb / ca)
+    adverse = ob.min() / oa.max() / (cb.max() / ca.min())
+    return np.array(total), np.array(ew), [common.min(), adverse]
+
+
+def near_context(d):
+    """Emission widths and a C III] doublet overlap diagnostic, not a density fit."""
+    widths, contrasts = [], []
+    for k in [1, 2]:
+        for year in ("24", "26"):
+            rows, tests = [], []
+            for fp in ("", "1", "4"):
+                cut = d[year + "n" + str(k) + fp]
+                for edge in (0, -0.5, 0.5, 1):
+                    for constant in (False, True):
+                        a, profile = nuv(cut, k, edge, constant)
+                        rows.append(a[0] / a[2])
+                if k == 1:
+                    # Same width and 2.051 Å doublet separation around the strongest 0.6 Å.
+                    a, profile = nuv(cut, k)
+                    wave = cut[0]
+                    flux = profile * np.gradient(wave)
+                    for half in (0.3, 0.2, 0.4, 0.5, 0.6):
+                        blue, red = [
+                            flux[abs(wave - a[4] + delta) < half].sum()
+                            for delta in (2.051, 0)
+                        ]
+                        tests.append(blue / red)
+            widths.append([rows[0], min(rows), max(rows)])
+            if k == 1:
+                contrasts.append([tests[0], min(tests), max(tests)])
+    return np.array(widths), np.array(contrasts)
 
 
 def nuv(spec, k, edge=0, constant=False, counts=False):

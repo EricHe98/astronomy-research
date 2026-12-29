@@ -199,6 +199,37 @@ def standards():
     return np.array(rows)
 
 
+def continuum(seg, setting):
+    """Fixed, common wavelength support. Retain 1 Å medians for offline quantiles."""
+    import numpy as np
+
+    bounds = {
+        "6": {"FUVA": (1611, 1788), "FUVB": (1419, 1598)},
+        "1": {"NUVA": (1793, 1834), "NUVB": (1896, 1936), "NUVC": (2001, 2040)},
+        "2": {"NUVA": (2212, 2250), "NUVB": (2309, 2346), "NUVC": (2407, 2443)},
+    }[setting]
+    assert len(seg.data) == len(bounds)
+    cuts = {}
+    for row in seg.data:
+        name = row["SEGMENT"]
+        lo, hi = bounds[name]
+        x, y = row["WAVELENGTH"], row["FLUX"].astype(float) * 1e14
+        good = ((row["DQ"] & seg.header["SDQFLAGS"]) == 0) & (row["DQ_WGT"] > 0)
+        good &= np.isfinite(y) & (x >= lo) & (x < hi)
+        bins = np.arange(lo, hi)
+        label = np.floor(x[good]).astype(int)
+        values = y[good]
+        cnt = np.array([(label == b).sum() for b in bins])
+        assert np.all(cnt > 5)
+        med = np.array([np.median(values[label == b]) for b in bins])
+        cuts["cont" + setting + name[-1]] = np.vstack([bins, med, cnt])
+        if name == "FUVA":
+            use = good & (abs(x - 1640.42) < 5)
+            assert np.max(np.diff(x[use])) < 0.025
+            cuts["He"] = np.vstack([x[use], y[use]])
+    return cuts
+
+
 def load_all():
     import json
 
@@ -242,7 +273,8 @@ def load_all():
         assert seg.header["SDQFLAGS"] == 152
         t = seg.data[1]
         assert t["SEGMENT"] == "NUVB"
-        k = 1908 if n.startswith(("24n1", "26n1")) else 2326
+        k = {"n1": 1908, "n2": 2326}[n[2:4]]
+        assert t["WAVELENGTH"].min() < k - 10 < k + 10 < t["WAVELENGTH"].max()
         m = abs(t["WAVELENGTH"] - k) < 10
         pack[n] = np.array(
             [
@@ -265,11 +297,16 @@ def load_all():
                 a, b = h[0].header, h[1].header
                 assert (
                     a["PROPOSID"] == 17451
+                    and a["APERTURE"] == "PSA"
+                    and abs(b["ORIENTAT"] - 94.87) < 0.02
                     and a["ASN_ID"].lower() == fn[:9]
                     and a["FILENAME"].lower() == fn
                 )
                 log[fn] = {
                     "source": a["ROOTNAME"],
+                    "aperture": a["APERTURE"],
+                    "orientat": b["ORIENTAT"],
+                    "target_deg": [a["RA_TARG"], a["DEC_TARG"]],
                     "quality": a["QUALITY"],
                     "flag": b["EXPFLAG"],
                     "utc": b["DATE-OBS"],
@@ -283,6 +320,9 @@ def load_all():
                     assert b["EXPTIME"] == 0
                     continue
                 g = fn[7]
+                if g in "126" and fn.endswith("_x1dsum.fits"):
+                    for key, z in continuum(h[1], g).items():
+                        pack[yr + key] = z
                 if g in "12":
                     nuv(yr + "n" + g, h[1])
                 if g not in "56":

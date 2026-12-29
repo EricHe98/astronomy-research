@@ -150,6 +150,14 @@ def complex_panel(ax, d, k):
         fontsize=11,
     )
     ax.text(0.03, 0.806, "in 0.60 Å", color=MUTED, transform=ax.transAxes, fontsize=9)
+    ax.text(
+        0.03,
+        0.706,
+        f"EW {v[0] / v[2]:.1f} → {u[0] / u[2]:.1f} Å",
+        transform=ax.transAxes,
+        color=MUTED,
+        fontsize=9,
+    )
 
 
 def far_panel(ax, d, yr):
@@ -203,7 +211,7 @@ def main():
     fig.text(
         0.078,
         0.916,
-        "Two carbon features brightened and sharpened between 2024 and 2026. Scaling the old spectra misses the peaks.",
+        "The UV continuum roughly doubled. The 1909 Å feature grew faster, and both carbon peaks sharpened.",
         fontsize=12.2,
     )
     fig.text(

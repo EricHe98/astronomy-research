@@ -13,6 +13,8 @@ from checks import (
     aperture,
     carbon_control,
     extra_light,
+    line_context,
+    near_context,
     grouped,
     nulls,
     nuv,
@@ -161,6 +163,58 @@ def far(d, log):
     assert log["lf7852060_x1dsum4.fits"]["source"] == "lf7852vfq"
 
 
+def context(d, log):
+    """Recover pointing, continuum, line strengths and their principal sensitivities."""
+    for k, t in log.items():
+        if k.startswith("lf78") and "_x1dsum" in k:
+            assert t["aperture"] == "PSA" and abs(t["orientat"] - 94.87) < 0.02
+    for a, b, value in [
+        ("lf7801010", "lf7852010", 0.0925),
+        ("lf7801020", "lf7852020", 0.0929),
+        ("lf7801060", "lf7851060", 0.4431),
+    ]:
+        start, end = [log[n + "_x1dsum.fits"] for n in (a, b)]
+        move = (np.array(end["target_deg"]) - start["target_deg"]) * 3600
+        move[0] *= np.cos(np.deg2rad(15.285))
+        residual = np.linalg.norm(offset(log, a, b)[0] - move)
+        delta = end["orientat"] - start["orientat"]
+        assert abs(delta) < 0.021
+        print(
+            a, b, "roll difference, commanded motion, residual", delta, move, residual
+        )
+        np.testing.assert_allclose(residual, value, atol=0.0001)
+    for name, expected in zip(
+        ("6A", "6B", "1A", "1B", "1C", "2A", "2B", "2C"),
+        (2.078, 2.133, 2.245, 1.965, 2.071, 2.048, 2.086, 1.999),
+        strict=True,
+    ):
+        later = "25" if name.startswith("6") else "26"
+        a, b = [d[y + "cont" + name] for y in ("24", later)]
+        assert np.array_equal(a[0], b[0]) and np.all(np.diff(a[0]) == 1)
+        assert np.all(a[2] > 5) and np.all(b[2] > 5)
+        p = [np.percentile(row[1], [25, 35, 50]) for row in (a, b)]
+        ratios = p[1] / p[0]
+        print("stripe", name, "25/35/50 percentile changes", ratios)
+        np.testing.assert_allclose(ratios[1], expected, atol=0.0006)
+    f, ew, tests = line_context(d)
+    print("C IV, O III], N V, Si IV, He II flux and widths", f.round(3), ew.round(2))
+    print("O/C contrast minima, common and independent reductions", tests)
+    np.testing.assert_allclose(
+        f,
+        [
+            [237.151, 42.851, 31.687, 43.315, 32.562],
+            [452.004, 206.339, 30.619, 100.271, 107.324],
+        ],
+        atol=0.001,
+    )
+    np.testing.assert_allclose(tests, [2.056, 0.820], atol=0.0006)
+    w, c = near_context(d)
+    print("Near UV effective widths and shifted windows, nominal/min/max", w, c)
+    np.testing.assert_allclose(w[:, 0], [39.46, 57.52, 68.28, 72.40], atol=0.005)
+    np.testing.assert_allclose(c[:, 0], [0.114, 0.067], atol=0.001)
+    assert w[0, 2] < w[1, 1] and c[0, 1] > c[1, 2]
+
+
 def near(d):
     for wave in (1921, 2410):
         a = d["monitor"]
@@ -218,10 +272,15 @@ def near(d):
         assert fraction[0, 1] < fraction[1, 0] and wide[0] > 2
         assert nulls(d, k)[2] > 1
         mix = extra_light(d, k, wide[1])
-        print("width, position, point standard max, extra-light minima at nominal/high ratio")
+        print(
+            "width, position, point standard max, extra-light minima at nominal/high ratio"
+        )
         print(mix.round(5))
-        expected = ([[.8204, .8125], [.8315, .8212]], [[.9056, .8839], [.9002, .8779]])
-        np.testing.assert_allclose(mix[2:4, 3:], expected[k - 1], atol=.0001)
+        expected = (
+            [[0.8204, 0.8125], [0.8315, 0.8212]],
+            [[0.9056, 0.8839], [0.9002, 0.8779]],
+        )
+        np.testing.assert_allclose(mix[2:4, 3:], expected[k - 1], atol=0.0001)
         if k == 2:
             assert np.all(mix[2:4, 4] > mix[2:4, 2])
             assert np.all(mix[[0, 1, 4, 5], 4] < mix[[0, 1, 4, 5], 2])
@@ -323,6 +382,7 @@ def main():
         assert Path("ledger.csv").read_text() == value
         far(d, log)
         near(d)
+        context(d, log)
         if opt.audit:
             historical(d, log)
     print(
