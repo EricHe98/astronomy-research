@@ -100,13 +100,14 @@ def variants(obs,r,p,search):
             rows.append([k,kw.get('rs',RS),a,b,*x])
             yield name,rows[-1]
 def extra(obs,r,p,short,search):
-    from reference import clock
+    from reference import clock,free_shape
     for name,data in [
         ("fast",clock(r,p,short=short)),
         ("red",clock(r,p,limb=(.25,.20))),
         ("blue",clock(r,p,limb=(.45,.34))),
         ("early",obs[obs[:,2]<=10]),
         ("late",obs[obs[:,2]>=7]),
+        ("free",free_shape(r,p)[1]),
     ]:
         for k,start in enumerate(search[:2,5:]):
             x,a,b,n,o=fit(start,data,steps=100)
@@ -121,7 +122,29 @@ def masses(obs,search):
             x,a,b,n,o=basefit(y,obs,fixed=True,steps=130)
             yield [k,mass,n,o,a,b,*x]
 
-def build_grid(search,alt,mass):
+
+def prediction_draws(obs,alt,n=256):
+    """Local, conditional orbit sensitivity. Propagate all thirteen elements together."""
+    rng=np.random.default_rng(491)
+    result=[]
+    for row in alt[0]:
+        p=row[4:]
+        scale=np.array([.001,2.e-7,1.e-6,.0001,.0002,.0002,.001,4.e-7,1.e-6,.0001,.0001,.0002,.0002])
+        jac=np.stack([(objective(p+m,obs)-objective(p-m,obs))/2 for m in np.diag(scale)],axis=1)
+        q,s,h=np.linalg.svd(jac,full_matrices=False)
+        assert s.min()>1.e-10
+        diff=(rng.normal(size=(n,len(p)))/s)@h*scale
+        draws=[]
+        for x in p+diff:
+            a=fast(x,h=.50,span=6900)
+            c=a[a[:,0]==1][167:175]
+            assert len(c)==8
+            d=48*np.sqrt(np.maximum(((1+K[1])*RS)**2-c[:,2]**2,0))/c[:,3]
+            draws.append(np.column_stack((c[:,1],d)))
+        result.append(draws)
+    return np.array(result)
+
+def build_grid(search,alt,mass,obs):
     orbits=[]
     for pair in alt:
         both=[]
@@ -130,7 +153,7 @@ def build_grid(search,alt,mass):
             # Save sky chords at the same epochs across alternatives.
             both.append(np.vstack([q[q[:,0]==j][:n] for j,n in enumerate([375,187])]))
         orbits.append(both)
-    np.savez_compressed("orbits.npz",search=search,variants=alt,mass=mass,sky=orbits)
+    np.savez_compressed("orbits.npz",search=search,variants=alt,mass=mass,sky=orbits,draws=prediction_draws(obs,alt))
 
 if __name__=="__main__":
     from reference import clock
@@ -140,4 +163,4 @@ if __name__=="__main__":
     search=run_search(obs)
     alt=np.array([v for name,v in [*variants(obs,r,p,search),*extra(obs,r,p,sc,search)]]).reshape(-1,2,17)
     mass=np.array(list(masses(obs,search)))
-    build_grid(search,alt,mass)
+    build_grid(search,alt,mass,obs)

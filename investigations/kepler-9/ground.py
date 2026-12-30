@@ -80,3 +80,17 @@ def sign_test(raw,preds,blocks,seed=440,draws=4096):
                 sums[idx]+=np.minimum(0,trial)**2
         totals.append(sums[:,:,1]-sums[:,:,0])
     return np.array(totals)
+
+def nanshan(w,q,rs,sites=(0,1)):
+    """Wang Fig. 2 sensitivity. Profile a common time shift about plot zero."""
+    raw={}
+    pred=[]
+    for j in sites:
+        t,y=w[w[:,0]==j,1:].T
+        rms=np.median(abs(np.diff(y)))/.954
+        raw[f"9b_{j}"]=np.column_stack([t/24+2450000,y,np.full_like(t,rms),np.ones_like(t)])
+    for model,r in zip(q,rs):
+        b=model[model[:,0]==0]
+        _,d,impact=transit(b[np.argmin(abs(b[:,1]-7633.19))],0,r)
+        pred.append({k:(0,d,impact) for k in raw})
+    return np.vstack([night(raw,pred,order=i,limb=(.37,.28),groups=[list(raw)]) for i in (0,1,2)])

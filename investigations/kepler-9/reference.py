@@ -63,3 +63,21 @@ def clock(rows,points,geometry="chord",order=1,short=None,limb=KEPLER):
         mid,dur,sm,sd,depth,rms=one(x,y,exp,int(j),limb,geometry,order)
         data.append([j,e,q,t+mid/24,dur,sm,sd,depth,rms])
     return np.array(data)
+
+def free_shape(rows,points):
+    """Independent common impact by planet, with every midtime, width and depth free."""
+    from scipy.optimize import minimize_scalar
+    parts=[]
+    params=[]
+    for j in (0,1):
+        subset=rows.copy()
+        subset[subset[:,0]!=j,4]=0
+        n=subset[subset[:,4]>0,5]
+        def residual(impact):
+            data=clock(subset,points,float(impact))
+            return np.sum((n-5)*data[:,8]**2)
+        fit=minimize_scalar(residual,method="bounded",bounds=(0.,.94),options={"xatol":2.e-5})
+        assert fit.success
+        params.append(fit.x)
+        parts.append(clock(subset,points,float(fit.x)))
+    return np.array(params),np.vstack(parts)

@@ -29,12 +29,11 @@ def ground():
     assert len(data)==13
     np.savez_compressed(CACHE/"ground.npz",**data)
 
-def short():
+def short(rows):
     r=requests.get(LC,timeout=45)
     r.raise_for_status()
     names=sorted(set(re.findall(r'kplr003323887-\d+_slc.fits',r.text)))
     assert len(names)==32
-    rows=np.load("kepler.npz")["events"]
     def take(name):
         with fits.open(get("https://stpubdata.s3.amazonaws.com/kepler/public/lightcurves/0033/003323887/"+name,name)) as h:
             assert h[0].header["KEPLERID"]==3323887 and h[1].header["BJDREFI"]==2454833
@@ -66,14 +65,31 @@ def bins(sc):
         if n:out.extend(a[:5*n].reshape(n,5,3).mean(axis=1))
     return np.array(out)
 
+
+def wang():
+    """Reconstruct only the upper panel's plotted markers. No absolute times."""
+    from pypdf import PdfReader
+    page=PdfReader(get("https://arxiv.org/pdf/1712.06297v1","wang-v1.pdf","pdf")).pages[3]
+    raw=page["/Resources"]["/XObject"]["/Im2"].get_data().decode("latin1")
+    sections=raw.split("64.8 100.8 345.6 158.4 re W n ")[1:3]
+    out=[]
+    for j,part in enumerate(sections):
+        text=part.split("Q")[0]
+        xy=np.array(re.findall(r"1 0 0 1 ([-.\d]+) ([-.\d]+) cm /P\d Do",text),float).cumsum(axis=0)
+        assert len(xy)==text.count("Do")==[247,538][j]
+        hours=(xy[:,0]-264.1846153846)/(345.6/10.4)
+        mag=(180-xy[:,1])/2640
+        out.extend(sorted(zip(np.full(len(xy),j),hours,10**(-.4*mag))))
+    return np.array(out)
+
 def reduce():
     from reference import benchmark,cut
     from tess import collect
     arr=np.load(CACHE/"kepler.npy")
     rows=benchmark(arr)
-    np.savez_compressed("kepler.npz",events=rows,points=cut(arr,rows),short=bins(short()))
+    np.savez_compressed("kepler.npz",events=rows,points=cut(arr,rows),short=bins(short(rows)))
     data=dict(np.load(CACHE/"ground.npz"))
-    np.savez_compressed("external.npz",tess=collect(),**{k:a[:,np.any(np.isfinite(a),axis=0)] for k,a in data.items()})
+    np.savez_compressed("external.npz",tess=collect(),wang=wang(),**{k:a[:,np.any(np.isfinite(a),axis=0)] for k,a in data.items()})
 
 if __name__=="__main__":
     from obtain import paper,kepler
