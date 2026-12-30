@@ -280,3 +280,47 @@ if __name__ == "__main__":
 
     for part in sys.argv[1:]:
         fetch(part)
+
+
+def light():
+    p = data([TARGET], "EPOCH_PHOTOMETRY")
+    p[
+        ["transit_id", "g_obs_time", "g_mag", "bp_mag", "rp_mag", "transit_proc_flags"]
+    ].sort_values("g_obs_time").to_csv(
+        ROOT / "light.csv", index=False, float_format="%.10g", lineterminator="\n"
+    )
+
+
+TABLES = [
+    "nss_two_body_orbit",
+    "nss_two_body_orbit_supp",
+    "nss_masses",
+    "nss_masses_supp",
+    "nss_acceleration_astro",
+    "nss_acceleration_astro_supp",
+    "nss_multiple_orbits",
+    "rvs_two_body_orbit",
+    "nss_non_linear_spectro",
+]
+
+
+def catalog():
+    # Snapshot of the tables used for prior comparisons, including supplementary.
+    rows = []
+    for table in ["gaia_source"] + TABLES:
+        fields = (
+            "source_id,phot_g_mean_mag,bp_rp,ruwe,parallax,parallax_error,tentative_parallax_bias,astrometric_params"
+            if table == "gaia_source"
+            else "*"
+        )
+        q = f"SELECT {fields} FROM gaiadr4.{table} WHERE source_id IN ({','.join(IDS.values())})"
+        a = tap(q, cache("catalog", q, ".csv"))
+        if table == "gaia_source":
+            assert set(a.source_id) == set(IDS.values())
+        if len(a):
+            rows.append(a.copy().assign(table=table))
+    prior = pd.concat(rows, ignore_index=True)
+    keep = "table source_id solution_type tentative_parallax_bias astrometric_params phot_g_mean_mag bp_rp ruwe parallax parallax_error period period_error inclination inclination_error pos_ascending_node pos_ascending_node_error eccentricity eccentricity_error semi_major_axis semi_major_axis_error m1 m2_lower m2_upper fluxratio_lower fluxratio_upper significance gof".split()
+    prior[keep].sort_values(["source_id", "table"]).to_csv(
+        ROOT / "gaia.csv", index=False, float_format="%.10g", lineterminator="\n"
+    )

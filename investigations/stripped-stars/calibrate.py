@@ -104,6 +104,32 @@ def train():
     return z
 
 
+def perturb(a, gen, n):
+    b = gen.normal(size=(n, 4))
+    # ±5 d scatter in epoch is deliberately larger than Table 5.
+    org = O[TARGET][1:]
+    z = np.column_stack(
+        [
+            model(
+                a,
+                els=(
+                    org[0] + 0.05 * p,
+                    org[1] + 5 * t,
+                    0.0,
+                    org[3],
+                    org[4] + 0.5 * i,
+                    org[5] + 0.5 * o,
+                    90.0,
+                ),
+            )
+            for p, t, i, o in b
+        ]
+    )
+    beta = gen.uniform(0, 0.03, n)
+    signal = (0.12 / 1.12 - beta) * org[3]
+    return z, signal
+
+
 def inject(n=32, seed=290071):
     # Add displaced and slightly perturbed orbits to observed field light centroids,
     # preserving each star's true astrophysical residuals, covariance and gaps.
@@ -121,28 +147,7 @@ def inject(n=32, seed=290071):
         den = h @ h
         y = w * a.al.values
         alpha0 = h @ y / den
-        b = gen.normal(size=(n, 4))
-        # ±5 d scatter in epoch is deliberately larger than Table 5.
-        org = O[TARGET][1:]
-        z = np.column_stack(
-            [
-                model(
-                    a,
-                    els=(
-                        org[0] + 0.05 * p,
-                        org[1] + 5 * t,
-                        0.0,
-                        org[3],
-                        org[4] + 0.5 * i,
-                        org[5] + 0.5 * o,
-                        90.0,
-                    ),
-                )
-                for p, t, i, o in b
-            ]
-        )
-        beta = gen.uniform(0, 0.03, n)
-        signal = (0.12 / 1.12 - beta) * org[3]
+        z, signal = perturb(a, gen, n)
         recovery = h @ (z * w[:, None]) / den
         parshift = h @ (y + 0.5 * X[:, 4]) / den
         assert abs(alpha0 - parshift) < 1.0e-6
