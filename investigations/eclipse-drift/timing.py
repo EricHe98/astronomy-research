@@ -60,3 +60,58 @@ def shape_fit(v,dt,start=None,limit=350):
     res=least_squares(fun,start,bounds=([-limit,260,5,0],[limit,2400,850,1.5]),x_scale='jac',loss='soft_l1',f_scale=2)
     assert res.success
     return res.x,np.sqrt(np.diag(np.linalg.pinv(res.jac.T@res.jac))),res.cost
+
+def fixed(v,dt,shape,seed,side=0,scale=2):
+    x,n,y,e=v
+    ok=(abs(x-seed)<1400)
+    if side:ok&=(x-seed)*side>0
+    x,y,e=x[ok],y[ok],e[ok]
+    def fun(p):
+        return (y-p[1]*profile(x-p[0],dt,*shape))/e
+    res=least_squares(fun,[seed,max(.005,np.median(y[abs(x-seed)<shape[0]*.375]))],loss='soft_l1',f_scale=scale,x_scale='jac',bounds=([seed-200,0],[seed+200,1.5]))
+    assert res.success
+    return *res.x, np.sqrt(np.linalg.inv(res.jac.T@res.jac)[0,0])
+def start(name):
+    epoch,p=EPH[name[:2]]
+    shift=-285 if name.startswith('DE') else 0
+    return (epoch+shift/DAY,p),shift
+def reference(data,train):
+    results={}
+    for name in train:
+        if name.endswith('f'): continue
+        v=windows(data[name],start(name)[0])
+        results[name]=shape_fit(v,120)[0]
+    return {s:np.median([x[1:3] for k,x in results.items() if k.startswith(s)],axis=0) for s in ('DE','RR')}
+def measure(a,name,shape):
+    ep,offset=start(name)
+    dt=20 if name.endswith('f') else (200 if name.endswith('q') else 120)
+    v=windows(a,ep)
+    seed=shape_fit(v,dt)[0]
+    t,depth,formal=fixed(v,dt,shape,seed[0])
+    edges=np.array([fixed(v,dt,shape,t,j)[0] for j in (-1,1)])
+    epochs=np.unique(v[1])
+    red=[seed[0],fixed(v,dt,shape,t,scale=.9)[0]]
+    for options in [dict(degree=1),dict(radius=2600),dict(radius=3860),dict(pdc=True)]:
+        red.append(fixed(windows(a,ep,**options),dt,shape,t)[0])
+    # Consecutive blocks in time. Half-sector split also uses actual largest gap.
+    def jack(groups):
+        labels=np.unique(groups)
+        est=np.array([fixed(v[:,groups!=j],dt,shape,t)[0] for j in labels])
+        return np.sqrt((len(est)-1)*np.var(est))
+    blocks=jack(np.floor((v[1]-min(epochs))*ep[1]/4))
+    mid=epochs[np.argmax(np.diff(epochs))] if max(np.diff(epochs))>1 else np.median(epochs)
+    if min(np.mean(epochs<=mid),np.mean(epochs>mid))<.25:mid=np.median(epochs)
+    half=jack(v[1]>mid)
+    floor=np.interp(1/depth,[10,25,100],[1,2,6]) if depth>=.01 else .06/depth
+    errors=np.array([formal,floor,blocks,half,max(abs(np.array(red)-t)),max(abs(edges-t))])
+    # Effective cycle from exposures sampling the slopes, independent of their residuals.
+    slopes=(profile(v[0]-t+1,dt,*shape)-profile(v[0]-t-1,dt,*shape))/v[3]
+    cycle=np.average(v[1],weights=slopes**2)
+    return dict(epoch=cycle,time=t+offset,err=max(errors),depth=depth,edges=edges+offset,
+            variants=np.array(red)+offset,errors=errors,n=len(epochs),width=seed[1],ing=seed[2])
+def batch(data,keys,shapes):
+    out={}
+    for k in keys:
+        r=out[k]=measure(data[k],k,shapes[k[:2]])
+        print(k,r['n'],round(r['epoch'],2),round(r['time'],2),round(r['err'],2),'edges',np.round(r['edges'],2),'errors',np.round(r['errors'],2))
+    return out
