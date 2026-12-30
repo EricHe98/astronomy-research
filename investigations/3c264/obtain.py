@@ -61,7 +61,7 @@ def roster(reserve=False):
     else:
         for ch, b in zip("ubi", ["f225w", "f475w", "f814w"]):
             mosaic("26" + ch, "17781_02_wfc3_uvis", b, "iffa02")
-        mosaic("26v", "17919_05_acs_wfc", "f606w", "jfk205")
+        mosaic("26v", "17919_05_acs_wfc", "f606w", "jfk205", "drz")
         for pol in ("0", "60", "120"):
             mosaic("26p" + pol, "17781_01_acs_wfc", "f606w-pol" + pol + "v", "jffa01")
         for ch, b in [("r", "f070w"), ("l", "f444w")]:
