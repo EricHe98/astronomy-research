@@ -39,3 +39,16 @@ All 64 qualify (5,563 of 6,091 crossings). Without injections one exceeds Δχ²
 **Independence disclosure.** An identifier query of VizieR during literature checks also returned the I/311 Hipparcos summary including coordinates, proper motion and parallax. That catalogue entry was visible. No individual Hipparcos scans, reconstructed sky offsets or comparisons against the forecasts have been examined. The old published anomalies are known. This rules out calling the exercise fully blind.
 
 **Precheck on the timing input.** Compare the normalized TESS sector 22 and 49 SAP waveforms with 12 harmonics after removing Liška's quadratic pulsation phase, deleting four-cycle blocks for errors. Test PDCSAP, harmonic order and both timing models. Around MJD 58910 and 59650 model 2 predicts roughly 352 seconds of extra delay. This tests a change in arrival time independently of Gaia and Hipparcos. It cannot measure inclination.
+
+## Gaia-only forecast · before accessing the Hipparcos scans or TESS light curves
+
+In our recorded commit sequence the calibration is [538a48e](https://github.com/EricHe98/astronomy-research/commit/538a48e7ac44ae571e71a4bf58f92bf309f554dd). Of 93 TU UMa Gaia crossings, 91 qualify. The 0.25 mas floor gives 12.43 for straight motion and 6.80 for the Liška model 2 fit, a gain of **5.63**. This **fails** both the 9 and 13.40 screens. The two senses are nearly tied at the edge-on boundary. The fixed 1.98 solar mass dark solution costs 37.67 at best. Distinguish support for a specific published orbit from rejection of a heavy companion under its timing assumptions. A smaller 0.10 mas floor gives a gain of 31.06. This retrospective change cannot pass the original screen. Gaia DR4 already lists a JerkColour acceleration for the star, so the curvature itself is not new.
+
+| Timing model 2 · secondary in solar masses | Predicted 1991.25 east, north minus straight Gaia (mas), i ≤ 90° | Same for i ≥ 90° |
+|---|---|---|
+| Free, best overall in first column | +14.23, −0.52 | +14.22, −0.07 |
+| 0.55 | +15.56, −14.82 | +17.95, +11.51 |
+| 1.40 | +14.45, −34.91 | +32.89, +21.34 |
+| 1.98 | +12.54, −41.81 | +39.43, +23.82 |
+
+The primary forecast is 14.24 mas at 88.3° inclination, with 0.70 and 4.59 mas half-year jackknife scales in east and north. Full grid in [prediction.csv](prediction.csv). Compare the Hipparcos-2 measurements after subtracting the same five-term Gaia straight track. Project each forecast through the actual Hipparcos scans onto a position and two proper motions, including any parallax difference. Score the position residual by its two-coordinate Mahalanobis distance. Combine the leave-semester covariance, Hipparcos formal errors × 1.3, 1 mas frame offset and the 2.91 mas within-sense calibration term per axis. Report the score before adding that last term too. Accept only positive scan errors and check sensitivity to the frame tie. Use a simultaneous two-mission fit for parameter estimation only after scoring.
