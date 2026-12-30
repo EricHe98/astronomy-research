@@ -119,4 +119,52 @@ def reduce(d):
         scale="tcb",
     ).tdb.mjd
     out["g"] = np.nanmedian(np.where(v, a, np.nan)[good], axis=1)
+    flags = np.stack([array(s) for s in d.phot_ccd_proc_flags])[:, 1:10]
+    ok = v & (flags == 0)
+    out["n_strict"] = ok[good].sum(1)
+    out["strict"] = np.array(
+        [
+            np.median(row[keep]) if keep.any() else np.nan
+            for row, keep in zip(a[good], ok[good])
+        ]
+    )
     return out
+
+
+def export():
+    from astropy.time import Time
+
+    ids = query().source_id.tolist()
+    assert ids[0] == TARGET and len(ids) == 29
+    curves = [reduce(gaia([TARGET], True))]
+    for i in range(1, len(ids), 4):
+        curves.append(reduce(gaia(ids[i : i + 4], True)))
+    d = pd.concat(curves, ignore_index=True)
+    aux = gaia([TARGET]).copy()
+    for b in ["bp", "rp"]:
+        keep = aux[b + "_obs_time"].notna()
+        aux.loc[keep, "t_" + b] = Time(
+            55197 + aux.loc[keep, b + "_obs_time"].values, format="mjd", scale="tcb"
+        ).tdb.mjd
+        aux[b] = aux[b + "_flux"]
+    tmp = aux.rename(
+        columns={"source_id": "id", "transit_id": "visit", "g_flux": "avg"}
+    )
+    data = d.merge(
+        tmp[["id", "visit", "avg", "t_bp", "bp", "t_rp", "rp"]],
+        on=["id", "visit"],
+        how="left",
+        validate="one_to_one",
+    )
+    data.sort_values(["id", "t_g"]).to_csv(
+        ROOT / "gaia.csv.gz",
+        index=False,
+        float_format="%.12g",
+        lineterminator="\n",
+        compression={"method": "gzip", "mtime": 0},
+    )
+    print(len(data), data.id.nunique(), len(data[data.id == TARGET]))
+
+
+if __name__ == "__main__":
+    export()

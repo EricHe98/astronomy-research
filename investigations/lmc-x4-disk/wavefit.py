@@ -1,6 +1,19 @@
 """Local nuisance fits and common traveling waves. Time in reduced BJD."""
 
-from clock import ROOT, np, TWOPI, slow, orbit, blind_period
+from clock import (
+    ROOT,
+    np,
+    TWOPI,
+    slow,
+    orbit,
+    blind_period,
+    BLOCKS,
+    CAMPAIGN,
+    phase,
+    wrap,
+    xray,
+    block,
+)
 
 
 def load(name="early"):
@@ -97,9 +110,6 @@ def periodscan(series, n=361):
     xx, ww, xw, xy, wy = np.array(ans).sum(axis=0).transpose(1, 0, 2)
     a = (ww * xy**2 - 2 * xw * xy * wy + xx * wy**2) / (xx * ww - xw * xw)
     return 1 / freq, a.reshape((2, 2, -1))
-
-
-from clock import BLOCKS, CAMPAIGN, phase, wrap, xray, swift, block
 
 
 def vec(z):

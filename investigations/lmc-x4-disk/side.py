@@ -121,3 +121,84 @@ def effects(rows):
     return np.c_[
         abs(v).min(1), abs(v).max(1), np.max(abs(phase(v)), axis=1) * 1.40836 * 12
     ]
+
+
+def physics(data, x, angle=59.3, width=0.045):
+    """Illustrative shapes. No unique inversion of disk geometry."""
+    train = []
+    held = []
+    for s, (t, f, c) in data.items():
+        o = orbit(t)
+        q = slow(t) - x[block(s)]
+        xi = np.arccos(-np.sin(np.deg2rad(angle)) * np.cos(TWOPI * o))
+        vis = (np.sin(xi) + (np.pi - xi) * np.cos(xi)) / np.pi
+        Z = trig(q)
+        cap = trig(o + q) * vis[:, None]
+        da = Z * np.exp(-0.5 * (wrap(o) / width) ** 2)[:, None]
+        db = Z * np.exp(-0.5 * (wrap(o - 0.5) / width) ** 2)[:, None]
+        D = trig(o[:, None] * [1, 2, 1, 2] + q[:, None] * [1, 1, -1, -1])
+        # Fit the unresolved slow wave in the nuisance subspace for every model.
+        U = np.c_[nuisance(t, c), Z, trig(o[:, None] * np.arange(1, 7))]
+        fit = np.linalg.lstsq(np.c_[U, D], f[:, 0], rcond=None)[0]
+        A = np.hypot(*fit[-18:-16])
+        a = subtract(proj(U), np.c_[cap, da, db, Z * vis[:, None], D, f[:, 0] / A])
+        (train if s < 61 else held).append(a)
+    a = np.vstack(train)
+    parts = {
+        "steady": [],
+        "heated face": [6, 7],
+        "moving illumination": [0, 1],
+        "changing eclipses": [2, 3, 4, 5],
+        "moving plus fixed": [0, 1, 6, 7],
+        "both": [0, 1, 2, 3, 4, 5],
+        "four waves": list(range(8, 16)),
+    }
+    tests = {}
+    for label, use in parts.items():
+        p = np.linalg.lstsq(a[:, use], a[:, -1], rcond=None)[0]
+        tests[label] = np.array(
+            [np.mean((m[:, -1] - m[:, use] @ p) ** 2) for m in held]
+        )
+    return tests
+
+
+def block_errors(rows):
+    """Jackknife the two optical hands by sector, before the plotting floor."""
+    from wavefit import dial
+
+    def h(index):
+        return dial(solve(np.vstack([np.c_[rows[s][1], rows[s][2]] for s in index])))
+
+    bounds = []
+    for j in range(13):
+        ids = [s for s in rows if block(s) == j]
+        out = [wrap(h([k for k in ids if k != s]) - h(ids)) for s in ids]
+        bounds.append(np.std(out, axis=0) * np.sqrt(len(out) - 1))
+    return np.array(bounds)
+
+
+def drift(co, x):
+    from wavefit import BLOCKS, dial
+
+    t = np.array([0.5 * (a + b) for _, _, a, b in BLOCKS])
+    u = proj(np.c_[np.ones(len(t)), t - t.mean()])
+    dx = subtract(u, x)
+    dy = subtract(u, dial(co).mean(1))
+    return (dx @ dy) / (dx @ dx)
+
+
+def negatives(data, x):
+    """Four sideband amplitudes in unnormalized detector units at each field aperture."""
+    cols = []
+    for s, (t, y, c) in data.items():
+        from wavefit import sides
+
+        _, r, u = prep(t, y, c)
+        cols.append(
+            np.c_[
+                subtract(u, sides(t, slow(t) - x[block(s)])),
+                r[:, [0] + list(range(3, 15))],
+            ]
+        )
+    k = np.vstack(cols)
+    return column(np.linalg.lstsq(k[:, :8], k[:, 8:], rcond=None)[0]).T

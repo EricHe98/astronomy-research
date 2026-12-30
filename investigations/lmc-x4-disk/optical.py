@@ -48,7 +48,16 @@ def fit(t, f, norb=6, nslow=3, extended=False, log=False, binwidth=30, flips=327
         [np.linalg.lstsq(z[ids != k], y[ids != k], rcond=None)[0] for k in range(m)]
     )
     norm = np.hypot(h[3], h[4])
+    # The difference of the cosines is the coefficient of
+    # the sine × sine term that makes the two quadratures trade places.
+    q = h[i] - h[i + 4]
     return dict(
+        turn=q,
+        dt=sig(jack[:, i] - jack[:, i + 4]),
+        eff=2 * q / norm,
+        de=sig(2 * (jack[:, i] - jack[:, i + 4]) / np.hypot(jack[:, 3], jack[:, 4])),
+        du1=sig(jack[:, i]),
+        du2=sig(jack[:, i + 2]),
         n=len(y),
         blocks=m,
         main=norm,

@@ -24,7 +24,7 @@ def calibrate(data, x, n=256, seed=407):
     acc = np.zeros((8, 8))
     blank = np.zeros((8, 13))
     rhs = np.zeros((8, n * 3))
-    # independent slow offsets and orientations in every simulated campaign
+    # One random slow-phase offset per trial, shared across its sectors.
     trial = rng.uniform(-0.5, 0.5, n)
     for s, (t, y, c) in data.items():
         b, noise, u = prep(t, y, c)

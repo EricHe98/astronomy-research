@@ -99,3 +99,61 @@ def monitor(name, orbital=False):
                     raise
                 time.sleep(2 * (1 + n))
     return p
+
+
+def download(star):
+    C.mkdir(parents=True, exist_ok=True)
+    p = C / ("asas-" + str(star) + ".csv")
+    if not p.exists():
+        url = f"https://asassn-v3.ifa.hawaii.edu/v3/stars/{star}/lc"
+        for n in range(4):
+            try:
+                r = requests.get(
+                    url,
+                    params=dict(
+                        band="all",
+                        cols="lean",
+                        rows="all",
+                        aperture="default",
+                        format="csv",
+                    ),
+                    timeout=120,
+                )
+                r.raise_for_status()
+                assert '"star_id":' + str(star) in r.text[:4000]
+                p.write_bytes(r.content)
+                break
+            except Exception:
+                if n == 3:
+                    raise
+                time.sleep(3 * (n + 1))
+    return p
+
+
+def saveground():
+    from clock import ROOT
+    import pandas as pd
+    import hashlib
+
+    f = download(92868135)
+    d = pd.read_csv(f, comment="#")
+    print(len(d), d.bjd.min(), d.bjd.max(), hashlib.sha256(f.read_bytes()).hexdigest())
+    d.loc[:, ["bjd", "camera", "band", "quality", "flux", "flux_err"]].sort_values(
+        "bjd"
+    ).to_csv(
+        ROOT / "ground.csv.gz",
+        index=False,
+        lineterminator="\n",
+        float_format="%.15g",
+        compression={"method": "gzip", "mtime": 0},
+    )
+
+
+def neighbor_checks():
+    from ground import nights, ground_fit
+    import pandas as pd
+
+    # Four G<16 V3 counterparts within 31 arcsec apart from LMC X-4.
+    for star in (92868118, 92868123, 92868134, 92868120):
+        g = pd.read_csv(download(star), comment="#")
+        print(star, ground_fit(nights(g)))
