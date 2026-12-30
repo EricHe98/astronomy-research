@@ -38,7 +38,7 @@ January 5 tests the 18-day alternative. January 14 distinguishes the 8.4-day sol
 
 ### Read the lines without naming the stars
 
-When two similar stars move in opposite directions, their combined absorption lines broaden while the middle barely moves. We fit the **unsigned** separation of two shifted copies of a common profile to [all 23 Gaia spectra](spectra.csv). The reference is the median of the nine single-template visits, excluding the current visit. We omit the three strong calcium cores and fit a shift, depth and sloping continuum. The 0.3–43.4 km/s separations are width proxies. The single-template velocities scatter by just 0.82 km/s.
+When two similar stars move in opposite directions, their combined absorption lines broaden while the middle barely moves. We fit the **unsigned** separation of two shifted copies of a common profile to [all 23 Gaia spectra](spectra.csv). The reference is the median of the nine single-template visits, excluding the current visit. We omit the three strong calcium cores and fit a shift, depth and sloping continuum. Separations range from unresolved to 43.4 km/s and are width proxies. The single-template velocities scatter by just 0.82 km/s.
 
 Squared separation repeats roughly twice per orbit. Searching 0.005–2.2 cycles/day gives an 8.4-day width cycle. We fit the absolute Kepler velocity difference to the individual visits. The line search was exploratory. We had seen the Gaia solution and classifications. Grouping nearby visits into 19 observing days, **2/1,024** permutations reach the strongest sinusoid anywhere in that scan. This measures the frequency search conditional on the statistic. It does not cover the choice of statistic or the later eccentric fits.
 
