@@ -87,6 +87,13 @@ def masses(d, h):
     f = Fit(d, h)
     results = f.search()
     best = results[0]
+    from tilt import start
+
+    duplicate = list(best)
+    duplicate[1] = best[1].copy()
+    duplicate[1][2] += 1
+    np.testing.assert_allclose(start(duplicate), start(best), atol=1e-12)
+    assert abs(start(best)[2]) <= 0.5
     u = pd.read_csv(ROOT / "hip.csv")
     v = spectra(d).dropna(subset=["bend"])
     assert len(u) == 76 and len(v) == 22

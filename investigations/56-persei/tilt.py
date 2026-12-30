@@ -14,7 +14,10 @@ def start(sol, sign=1):
     theta = np.arctan2(h[1, 0] - h[0, 1], h[0, 0] + h[1, 1])
     axis = np.linalg.svd(h)[0][:, 0]
     tilt = axis * sign * np.radians(180 - q[6])
-    return np.r_[p[:3], b[4], q[5], theta, tilt, p[3]]
+    # The sky search permits multiple numerical copies of each cycle.
+    # Seed the narrower physical profile at the nearest periastron.
+    phase = p[2] - np.rint(p[2])
+    return np.r_[p[:2], phase, b[4], q[5], theta, tilt, p[3]]
 
 
 def orient(z):
