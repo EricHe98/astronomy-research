@@ -61,3 +61,20 @@ def get(star):
     print(star, len(rows), len(set(r[-1] for r in rows)), flush=True)
     with ThreadPoolExecutor(4) as pool:
         return list(pool.map(download, rows))
+
+
+def kitt_peak():
+    """Read Hinkle et al. (2009) Table 1, including their printed O-C for a sign check."""
+    from pypdf import PdfReader
+
+    p = fetch("0811.0631.pdf", "https://arxiv.org/pdf/0811.0631", b"%PDF")
+    book = PdfReader(p)
+    out = []
+    for page in book.pages[33:37]:
+        for ln in page.extract_text().replace("−", "-").replace(",", "").splitlines():
+            if re.match(r"^\d{5}\.\d", ln):
+                out.append(ln.split()[:3])
+    assert len(out) == 106
+    (C / "infrared.csv").write_text(
+        "hjd,rv,oc\n" + "".join(",".join(line) + "\n" for line in out), encoding="utf8"
+    )
