@@ -157,3 +157,81 @@ if __name__ == "__main__":
 
     for gr in sys.argv[1:]:
         raw(gr)
+
+
+# Compact replay inputs. Retain only high-passed spectra, not FITS products.
+def package():
+    from lines import TARGET
+
+    a, b = zip(*(pixels(TARGET, s) for s in ("fit", "reserve")))
+    m, b = np.concatenate(a), np.concatenate(b)
+    x, y, w = b.transpose(2, 0, 1, 3)
+    origin = np.floor(x.min(axis=(0, 2)))[None, :, None]
+    # Delta encode the logarithmic wavelength solution to 1 m/s.
+    dx = np.rint((x - origin) * 1000).astype("i4")
+    slope = np.rint(np.mean(np.diff(dx, axis=2), axis=2)).astype("i4")
+    step = np.diff(dx, axis=2) - slope[:, :, None]
+    assert np.max(abs(step)) < 32768
+    np.savez_compressed(
+        "science",
+        m=m,
+        origin=origin,
+        x0=dx[:, :, 0],
+        slope=slope,
+        dx=step.astype("i2"),
+        y=y.astype("f4"),
+        w=w.astype("f4"),
+    )
+    temperatures = [
+        (3700, 4.5),
+        (3900, 4.5),
+        (4200, 4.5),
+        (4500, 4.5),
+        (4800, 4.5),
+        (5200, 4.5),
+        (5500, 4.5),
+        (5800, 4.5),
+        (6200, 4),
+        (6600, 4),
+        (7000, 4),
+        (7400, 4),
+    ]
+    a = np.floor(x.min()) - 930
+    z = np.arange(a, np.ceil(x.max()) + 931)
+    data = {}
+    for t, g in temperatures:
+        wave, flux = surface(t, g)
+        data[str(t)] = gaussian_filter1d(np.interp(z, wave, flux), 5.7).astype("f4")
+    np.savez_compressed("models", start=a, **data)
+
+
+@lru_cache(None)
+def small():
+    with np.load("science.npz") as d:
+        x = (
+            d["origin"]
+            + np.cumsum(
+                np.concatenate(
+                    [d["x0"][:, :, None], d["dx"] + d["slope"][:, :, None]], axis=-1
+                ),
+                axis=2,
+            )
+            / 1000
+        )
+        return d["m"], np.stack([x, d["y"], d["w"]], axis=2)
+
+
+@lru_cache(24)
+def smooth(t, spin):
+    with np.load("models.npz") as d:
+        y = d[str(t)].astype(float)
+        z = np.arange(len(y)) + d["start"]
+    y = fftconvolve(y, rotation(np.arange(-75, 76), spin), mode="same")
+    return z, y / gaussian_filter1d(y, 85) - 1
+
+
+def library(log, t, g, spin):
+    assert g == (4 if t >= 6200 else 4.5)
+    x, y = smooth(t, spin)
+    assert log[0] >= x[0] + 400 and log[-1] <= x[-1] - 400
+    return np.interp(log, x, y)

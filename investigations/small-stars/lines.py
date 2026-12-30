@@ -2,23 +2,23 @@
 
 import numpy as np
 from scipy.signal import correlate
-from extract import template, correlation
+from extract import template, correlation, library
 from orbit import primary, projected, search, shuffled
 from obtain import stars
 
 TARGET = 6449358
 
 
-def bank(x, tempspin, margin=240):
+def bank(x, tempspin, margin=240, replay=False):
     grid = np.arange(np.floor(x[0]), np.ceil(x[-1]) + 1)
     pad = np.arange(grid[0] - margin, grid[-1] + margin + 1)
     t, g, spin = tempspin
-    z = template(pad, t, g, spin)
+    z = (library if replay else template)(pad, t, g, spin)
     return pad, z
 
 
-def line(x, v, params):
-    grid, t = bank(x, params)
+def line(x, v, params, replay=False):
+    grid, t = bank(x, params, replay=replay)
     return np.interp(x - v, grid, t)
 
 
@@ -32,6 +32,8 @@ def residual(
     stationary=(5200, 4.5, 6),
     cold=(3900, 4.5, 6),
     extra=None,
+    replay=False,
+    mask=True,
 ):
     # Profile the primary and contaminant with local velocity and width freedom.
     # A second response channel is used to propagate injections through this fit.
@@ -44,9 +46,9 @@ def residual(
     ]:
         if par is None:
             continue
-        wave, temp = bank(x, par)
+        wave, temp = bank(x, par, replay=replay)
         base.extend([np.interp(x - vel - d, wave, temp) for d in (0, -step, step)])
-        base.append(line(x, vel, other))
+        base.append(line(x, vel, other, replay=replay))
     valid = w > 0
     s = np.sqrt(w[valid])
     A = np.array(base).T[valid] * s[:, None]
@@ -56,7 +58,7 @@ def residual(
     X = np.zeros_like(Y) if extra is None else extra[valid] * s
     Y -= U @ (U.T @ Y)
     X -= U @ (U.T @ X)
-    grid, t = bank(x, cold)
+    grid, t = bank(x, cold, replay=replay)
     z = x[valid] - grid[240]
     j = z.astype(int)
     f = z - j
@@ -82,6 +84,8 @@ def residual(
     # Suppress velocities a resolution element or two from either bright line.
     v = np.arange(-240, 241)
     away = (np.abs(v - va) > 26) & (np.abs(v - vc) > 26)
+    if not mask:
+        away = np.ones_like(away)
     return np.array([dot(Y), np.maximum(power, 0.0), dot(X)]) * away
 
 

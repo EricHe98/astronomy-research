@@ -36,6 +36,7 @@ def run(results, frac=0.4, low=20):
         u = projected(a[:, 0], s.loc[k])
         fits = np.array([twolines(a[:, 5:], u, f) for f in (1, 0, frac)])
         ref = amps(*mass, s.loc[k])
+        assert np.all(abs(fits[-1, 1:3] - ref) <= np.maximum(5, 0.08 * ref))
         print(
             k,
             ref.round(1),
@@ -51,6 +52,9 @@ def run(results, frac=0.4, low=20):
             r = search(z, t[3], u, kt)
             null = shuffled(z, t[3], u, k=kt, n=1999, seed=450 + j)
             rec.append([r[0], r[1], sum(null[1:] >= null[0] - 1e-8)])
+        assert rec[0][2] >= 20 and all(
+            abs(v[0] - t[2]) <= 2 and v[2] < 20 for v in rec[1:]
+        )
         print(j, t[2], np.array(rec).round(1).ravel(), flush=True)
 
 
@@ -69,13 +73,13 @@ def build_field(blend=False):
 
 
 def field(d):
+    counts = np.zeros(3, int)
     for j in range(1, 9):
         t, u, p = [d[f"{key}{j}"].astype(float) for key in "tup"]
         res = []
         for f in (0, 0.015, 0.03):
             z = np.array([p[0] + f * p[2], p[1]])
-            if z.ndim == 3:
-                z = z[:, None]
+
             full = z.sum(1)
             a = full[:, :17]
             b = full[:, 17:]
@@ -98,7 +102,21 @@ def field(d):
                     sum(reserve >= reserve[0] - 1e-8),
                 ]
             )
-        print(j, t.round(1), np.array(res).round(2).ravel(), flush=True)
+        ks, score, n, positive, s, r, rank = np.array(res).T
+        ok = (
+            (n < 20)
+            & (positive >= 2)
+            & (rank <= 403)
+            & (s > np.maximum(0, r))
+            & (score > 0)
+        )
+        ok[1:] &= abs(ks[1:] - t[2]) <= 5
+        counts += ok
+        print(
+            j, "true", t[2], "found", ks, "exceed", n, "reserve rank", rank, "pass", ok
+        )
+    print("pass counts", counts)
+    return list(counts)
 
 
 if __name__ == "__main__":
