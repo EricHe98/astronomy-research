@@ -44,3 +44,13 @@ Freeze the exploratory clock at P = 16.804489 d, e = 0.276672, periastron at MJD
 
 - MELCHIORS lists HERMES spectrum 452186 of HIP 20591. Also look for other public high-resolution spectra. Evaluate the **absolute line separation** at the header time with no adjustment of the Gaia clock. Seek two metal-line systems in independent wavelength ranges. Report closeness of rivals and admit a non-decision if the expected separation is small, the timing extrapolation uncertain or line blending comparable. The sign of the velocity difference can change with component labeling. Check the system velocity and a possible fast rotator.
 - Inspect all five available TESS SPOC 120 s sectors (19, 43, 44, 59, 86). Prefer SAP flux with quality zero, independent quadratic trends per spacecraft orbit and 30 min bins. At these nearly face-on inclinations, eccentricity 0.737 in 6.4 d should give a strong periastron tide. Compare to the much smaller effect expected at 16.8 d. Use the fixed shape [1 − 3 sin²i sin²(ν+ω)]/(r/a)³ at the two periods with inclinations from projected masses and 2.4 solar masses total. Compare phase shifts, orbit-block scatter, a broad period scan and PDCSAP. Look for repetition across 19/43/44 and independently 59/86. Keep the first and later sectors separate. A non-detection cannot by itself validate a rival. Flux dilution and an unrelated pulsator can fool this check. No new data used to tune the locked spectroscopic clocks.
+
+
+The newer Mercator TAP inventory within 43 arcsec includes a second observation. At the listed times the four frozen solutions above predict absolute separations in km/s as follows, before examining either spectrum.
+
+| HERMES | 16.80 d | DR4 6.40 d | refined 6.40 d | 18.18 d |
+|---|---:|---:|---:|---:|
+| 452186, MJD 56335 | 0.43 | 23.12 | 24.52 | 10.79 |
+| 584982, MJD 56904 | 16.01 | 22.65 | 25.03 | 25.98 |
+
+The strongest contrast is in 2013. The sign of differential broadening from 2013 to 2014 also tests the two leading alternatives. Use a public slow-rotator or solar spectrum, allowing for rotational broadening, and compare the two nights directly. Check multiple optical wavelength blocks. Account for the possibility that both nights are unresolved.
