@@ -2,8 +2,7 @@
 
 import numpy as np
 from spectra import CK, common, template, prepare, rotation, ccf, V
-from tracks import VEL, peak, fit, signal
-from scipy.ndimage import gaussian_filter1d
+from tracks import VEL, peak, signal
 from scipy.signal import fftconvolve
 
 BANDS = {
@@ -23,7 +22,7 @@ def compress(x, y, ew, pw, t, spin, ir, model=True, va=None):
     # bright star's velocity, line depth and width vary in each exposure.
     lsf = 5.7 if ir else 1.35
     fac = np.sqrt(pw)
-    bank = makebank(x, t, spin, lsf, g=3.5 if t == 6200 else 4.5) * fac
+    bank = makebank(x, t, spin, lsf, g={6200: 3.5, 3300: 5.0}.get(t, 4.5)) * fac
     data = y * fac
     if model:
         if va is None:
