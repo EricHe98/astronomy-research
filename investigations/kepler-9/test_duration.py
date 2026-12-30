@@ -47,6 +47,10 @@ def implant(x, dt, e, changed, n, rng):
     ) + rng.normal(0, 0.008, n)
     u, v = rng.uniform(0.18, 0.38, n), rng.uniform(0.15, 0.32, n)
     scale = rng.uniform(0.75, 1.10, n)
+    return occultation(x, dt, mid, k, b, u, v, scale, dur)
+
+
+def occultation(x, dt, mid, k, b, u, v, scale, dur):
     grid = np.linspace(0, 1, 181)
     a, w = np.polynomial.legendre.leggauss(20)
     # Slice the planet in strips parallel to the local stellar limb, integrating
