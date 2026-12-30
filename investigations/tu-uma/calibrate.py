@@ -1,4 +1,4 @@
-"""Day-group tests for 23-year orbits in real RR Lyrae fields."""
+"""Orbit injections in real Gaia and Hipparcos RR Lyrae fields."""
 
 import numpy as np
 import pandas as pd
@@ -143,3 +143,61 @@ def standards():
 if __name__ == "__main__":
     standards()
     print_tests(trials())
+
+
+def two_missions():
+    from forecast import fit_at
+
+    h = pd.read_csv(ROOT / "matched-hip.csv.gz", dtype={"source_id": str})
+    h = h[h.accepted]
+    rows = []
+    for j, (sid, d) in enumerate(read("controls").groupby("source_id")):
+        u = h[h.source_id == sid]
+        if len(u) < 15:
+            continue
+        b = straight(d)
+
+        def base(t):
+            return t.assign(al=t.al.to_numpy() - plate(t) @ b + 1.592 * t.par.values)
+
+        x, y = base(d), base(u)
+        m = Orbit(x, y)
+        fit = m.fit()
+        row = [
+            sid,
+            int(u.hip.iloc[0]),
+            len(x),
+            len(y),
+            m.zero[0] - fit[0],
+            m.describe(fit)[5],
+        ]
+        for mass in [0.368, 1.98]:
+            for sign in [1, -1]:
+                n = (j * 0.61803399 % 1) * 2 * np.pi
+                i = np.arcsin(sini(mass))
+                if sign < 0:
+                    i = np.pi - i
+
+                def inject(t):
+                    return t.assign(al=t.al.values + 1.592 * parvector(t, L2, i, n))
+
+                a = Orbit(inject(x), inject(y))
+                f = a.fit()
+                row.extend(
+                    [
+                        a.describe(f)[5],
+                        fit_at(a, mass)[0] - f[0],
+                        fit_at(a, 1.4)[0] - f[0],
+                    ]
+                )
+        rows.append(row)
+    return pd.DataFrame(
+        rows,
+        columns=["source_id", "hip", "n", "nh", "gain", "mass"]
+        + [
+            p + s + "_" + c
+            for p in ["low", "high"]
+            for s in ["p", "n"]
+            for c in ["mass", "delta", "heavy"]
+        ],
+    )

@@ -252,11 +252,54 @@ def controls():
     group("controls", ref.source_id.tolist())
 
 
+def additional():
+    phot = data([TARGET], "EPOCH_PHOTOMETRY")
+    assert (phot.g_n_obs >= 3).all() and (phot.g_flux > 0).all()
+    out = phot[["transit_id"]].copy()
+    out["relative"] = phot.g_flux / phot.g_flux.mean()
+    out["bprp"] = phot.bp_mag - phot.rp_mag
+    out["time"] = phot.g_obs_time + 55197.0
+    rv = data([TARGET], "EPOCH_PARAMETERS_RVS_SINGLE")
+    assert rv.rv_validity_flag.all()
+    rv = rv[
+        ["transit_id", "obs_time_rv", "radial_velocity", "radial_velocity_error"]
+    ].copy()
+    rv["rv_time"] = rv.obs_time_rv + 55197.0
+    both = out.merge(
+        rv.drop(columns="obs_time_rv"), on="transit_id", how="outer", validate="1:1"
+    )
+    assert len(both) == len(out)
+    both.to_csv(
+        ROOT / "variability.csv", index=False, float_format="%.13g", lineterminator="\n"
+    )
+    q = (
+        "select source_id,parallax,parallax_error,pmra,pmdec,ruwe,ipd_frac_multi_peak,phot_g_mean_mag,bp_rp,radial_velocity,radial_velocity_error from gaiadr4.gaia_source where source_id="
+        + TARGET
+    )
+    print(tap(q, cache("meta", q, ".csv")).to_string(index=False))
+    for key in [
+        "nss_two_body_orbit",
+        "nss_two_body_orbit_supp",
+        "nss_acceleration_astro",
+        "nss_acceleration_astro_supp",
+        "nss_non_linear_spectro",
+        "nss_multiple_orbits",
+        "nss_masses",
+    ]:
+        q = "select * from gaiadr4." + key + " where source_id=" + TARGET
+        o = tap(q, cache(key, q, ".csv"))
+        print(key, len(o))
+        if len(o):
+            print(o.dropna(axis=1).drop(columns="correlations").to_string(index=False))
+
+
 if __name__ == "__main__":
     import sys
 
     for s in sys.argv[1:]:
-        if s == "standards":
+        if s == "additional":
+            additional()
+        elif s == "standards":
             group(s, STANDARDS)
         elif s == "controls":
             controls()

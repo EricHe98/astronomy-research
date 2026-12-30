@@ -3,7 +3,7 @@
 import numpy as np, pandas as pd
 from sky import YEAR, ROOT, read, plate, phi, REF
 from motion import L1, L2, Orbit, sini, apparent
-from calibrate import HIP_EPOCH, pos, diff, trials
+from calibrate import HIP_EPOCH, pos, diff
 
 MASS = [None, 0.55, 0.7, 1.2, 1.4, 1.98]
 
@@ -11,7 +11,10 @@ MASS = [None, 0.55, 0.7, 1.2, 1.4, 1.98]
 def fit_at(model, mass=None, m1=0.60, hemi=0):
     if mass is None:
         return model.fit(hemi=hemi)
-    return model.fit(np.arcsin(sini(mass, m1, model.orbit)), hemi)
+    s = sini(mass, m1, model.orbit)
+    if s > 1 + 1e-10:
+        raise ValueError("Below timing mass function minimum")
+    return model.fit(np.arcsin(min(s, 1.0)), hemi)
 
 
 def blocks(d, span=YEAR / 2):

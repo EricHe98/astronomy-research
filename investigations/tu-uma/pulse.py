@@ -1,9 +1,8 @@
 """Timing from like-for-like pulsation waveforms in TESS, independent of astrometry."""
 
-from pathlib import Path
 import numpy as np
 import pandas as pd
-from motion import functions, L1, L2
+from motion import functions, L2
 from sky import ROOT
 
 STEMS = {
