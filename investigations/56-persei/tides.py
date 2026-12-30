@@ -103,5 +103,47 @@ def score(q, p, flux="sap", order=2, shift=0):
     )
 
 
-if __name__ == "__main__":
-    download()
+def photometric(p, R=1.4, m=2.4, alpha=1.3, dilution=0.944):
+    a = (m * (p[0] / 365.25) ** 2) ** (1 / 3) * 215.032
+    sini = (1.036149e-7 * p[4] ** 3 * p[0] * (1 - p[1] ** 2) ** 1.5 / m) ** (1 / 3)
+    scale = 1e6 * 2 * alpha / 3 * (R / a) ** 3 * dilution
+    g = tide(np.linspace(57754.0, 57754.0 + p[0], 2000), p, m)
+    return np.array(
+        [a, a * (1 - p[1]), np.degrees(np.arcsin(sini)), scale, scale * np.ptp(g)]
+    )
+
+
+def sweep(q, p, flux="sap"):
+    out = []
+    for _, t, y, B in blocks(q, flux):
+        t0 = t[:, None] - np.arange(100) * p[0] / 100.0
+        x = tide(t0.flatten(), p).reshape(t0.shape)
+        data = np.c_[y, x]
+        y, *cols = (data - B @ np.linalg.lstsq(B, data, rcond=None)[0]).T
+        z = np.array(cols)
+        out.append(np.stack([z @ y, np.sum(z * z, axis=1)]))
+    a, b = np.sum(out, axis=0)
+    diff = np.array(out)
+    drops = (a[0] - diff[:, 0, 0]) / (b[0] - diff[:, 1, 0])
+    return np.array(
+        [
+            a[0] / b[0],
+            np.min(drops),
+            np.max(drops),
+            np.max(abs(a / b)),
+            np.count_nonzero(abs(a / b) >= abs(a[0] / b[0])),
+        ]
+    )
+
+
+def scan(q, flux):
+    from astropy.timeseries import LombScargle
+
+    b = blocks(q, flux)
+    y = np.concatenate(
+        [y - B @ np.linalg.lstsq(B, y, rcond=None)[0] for k, t, y, B in b]
+    )
+    t = np.concatenate([t for k, t, y, B in b])
+    f = np.arange(0.02, 8, 0.00005)
+    a = LombScargle(t, y).power(f, method="fast")
+    return 1 / f[np.argmax(a)], a.max()

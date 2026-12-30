@@ -12,9 +12,15 @@ YEAR = 365.25
 
 
 def read(name, mode="al"):
-    d = pd.read_csv(
-        ROOT / (name + ".csv.gz"), dtype={"source_id": str, "transit_id": str}
-    )
+    if name in ("early", "late"):
+        allrows = pd.read_csv(
+            ROOT / "positions.csv", dtype={"source_id": str, "transit_id": str}
+        )
+        d = allrows[allrows.partition == name].copy()
+    else:
+        d = pd.read_csv(
+            ROOT / (name + ".csv.gz"), dtype={"source_id": str, "transit_id": str}
+        )
     n = dict(al="n", agis_al="agis", all_al="finite")[mode]
     a = d[(d[n] >= 3) & d[mode].notna()].copy()
     a["al"] = a[mode]
@@ -172,8 +178,3 @@ def field():
         (out.full > out.null.max()).sum(),
     )
     return out
-
-
-if __name__ == "__main__":
-    standards()
-    field()

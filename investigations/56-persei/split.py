@@ -6,7 +6,7 @@ def prepare():
     from obtain import data, TARGET, vector
 
     s = data([TARGET], "EPOCH_SPECTRUM_RVS").set_index("transit_id")
-    w = pd.read_csv(ROOT / "spectra.csv.gz", dtype={"transit_id": str})
+    w = pd.read_csv(ROOT / "spectra.csv", dtype={"transit_id": str})
     s = s.loc[w.transit_id]
     f = np.stack(s.flux.map(vector))
     e = np.stack(s.flux_error.map(vector))

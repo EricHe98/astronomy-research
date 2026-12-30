@@ -242,7 +242,7 @@ def compress(d, split="all"):
 
 def write(df, name):
     df.to_csv(
-        ROOT / (name + ".csv.gz"),
+        ROOT / (str(name) + ".csv.gz"),
         index=False,
         float_format="%.12g",
         lineterminator="\n",

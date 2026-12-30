@@ -86,6 +86,5 @@ if __name__ == "__main__":
     a = lock()
     print(a["orbit"]["free"], a["baselines"])
     print("field maximum", controls(a).max())
-    (ROOT / "prediction.json").write_text(
-        json.dumps(a, indent=2, allow_nan=False) + "\n"
-    )
+    # Print the recomputation only. Never rewrite the original prediction.
+    print(json.dumps(a, indent=2, allow_nan=False))

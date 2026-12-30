@@ -6,7 +6,7 @@ from calibrate import REF, YEAR, xy, read, scan
 
 
 def fetch(which):
-    from obtain import data, write, BENCH, TARGET
+    from obtain import data, write, BENCH, TARGET, C
 
     s = data(BENCH if which == "standards" else [TARGET], "EPOCH_PARAMETERS_RVS_SINGLE")
     q = s["obs_time_rv"].values
@@ -22,7 +22,7 @@ def fetch(which):
         s[
             "source_id transit_id mjd rv_validity_flag radial_velocity radial_velocity_error rv_assumed_sb2 outlier_status".split()
         ],
-        "rv-" + which,
+        C / "rv-target" if which == "target" else "rv-" + which,
     )
 
 
@@ -44,9 +44,11 @@ def component(t, p, los, plx):
 
 def get(tag):
     from calibrate import ROOT
+    from obtain import C
 
     a = pd.read_csv(
-        ROOT / ("rv-" + tag + ".csv.gz"), dtype={"source_id": str, "transit_id": str}
+        (C if tag == "target" else ROOT) / ("rv-" + tag + ".csv.gz"),
+        dtype={"source_id": str, "transit_id": str},
     )
     return a[
         a.rv_validity_flag & a.radial_velocity.notna() & a.radial_velocity_error.gt(0)
@@ -77,6 +79,19 @@ def check():
         mag = np.linalg.lstsq(
             np.c_[np.ones(len(v)), pred], v.radial_velocity.values, rcond=None
         )[0]
+        X = plate(d)
+        rr = d.al.values - X @ np.linalg.lstsq(X, d.al.values, rcond=None)[0]
+        ix = d.set_index("transit_id").assign(bend=rr).reindex(v.transit_id)
+        rv = v.radial_velocity.values - pred * np.sign(mag[1])
+        for j in [ix.bend]:
+            mask = j.notna()
+            z = np.polyfit(j[mask], rv[mask], 1)
+            print(
+                mask.sum(),
+                z.round(3),
+                np.corrcoef(j[mask], rv[mask])[1, 0].round(3),
+                np.std(rv[mask] - np.polyval(z, j[mask])).round(4),
+            )
         print(
             sid,
             len(v),
@@ -92,14 +107,6 @@ def check():
                 3,
             ),
         )
-
-
-if __name__ == "__main__":
-    import sys
-
-    fetch(sys.argv[1])
-    if sys.argv[1] == "standards":
-        check()
 
 
 def full():
@@ -130,13 +137,13 @@ def full():
     ).all()
     v = pd.concat([d, single[d.columns[:4]]], ignore_index=True).sort_values("mjd")
     assert not v.transit_id.duplicated().any() and len(v) == 23
-    write(v, "spectra")
+    return v
 
 
 def spectra(d):
     from calibrate import ROOT, plate
 
-    v = pd.read_csv(ROOT / "spectra.csv.gz", dtype={"transit_id": str})
+    v = pd.read_csv(ROOT / "spectra.csv", dtype={"transit_id": str})
     x = plate(d)
     y = d.al.values
     # Free nuisance for slitless spectra. Use observed minus best straight track.
