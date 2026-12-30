@@ -2,11 +2,10 @@
 
 from pathlib import Path
 import numpy as np
-import hashlib, io, time, warnings
+import json, io, time, warnings
 from astropy.io import fits
 from astropy.wcs import WCS
 from astropy.coordinates import SkyCoord
-from concurrent.futures import ThreadPoolExecutor
 
 CACHE = Path("../../data/cache/3c264")
 CORE = SkyCoord("11 45 05.00904503 +19 36 22.7409909", unit=("hourangle", "deg"))
@@ -103,7 +102,7 @@ def get(uri, start, n):
     return path.read_bytes()
 
 
-def section(uri):
+def section(uri, width=2.1):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         with fits.open(io.BytesIO(get(uri, 0, 288000))) as h:
@@ -118,7 +117,7 @@ def section(uri):
             )
             pp = w.pixel_scale_matrix * 3600
             scl = np.sqrt(abs(np.linalg.det(pp)))
-            m = int(2.1 / scl) + 1
+            m = int(width / scl) + 1
             i, j = np.rint([x, y]).astype(int)
             assert m <= j < a["NAXIS2"] - m and m <= i < cols - m
             raw = get(uri, offset + (j - m) * 4 * cols, 4 * cols * (2 * m + 1))
@@ -128,15 +127,84 @@ def section(uri):
             return im.astype(float), np.array([x - i + m, y - j + m]), pp, head
 
 
-def grab(pair):
-    name, uri = pair
-    im, c, mat, h = section(uri)
-    print(name, im.shape, c.round(2), mat.round(4).ravel(), h, flush=True)
-    return name, im, c, mat, h
+def weight(uri):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with fits.open(io.BytesIO(get(uri, 0, 288000))) as h:
+            a = h["SCI"].header
+            w = WCS(a)
+            x, y = w.all_world2pix([[CORE.ra.deg, CORE.dec.deg]], 0)[0]
+            info = h["SCI"].fileinfo()
+            start = info["datLoc"] + info["datSpan"]
+            wh = fits.Header.fromstring(get(uri, start, 28800), sep="")
+            assert wh["EXTNAME"] == "WHT" and wh["BITPIX"] == -32
+            i, j = np.rint([x, y]).astype(int)
+            n = wh["NAXIS1"]
+            m = int(1.2 / np.sqrt(abs(np.linalg.det(w.pixel_scale_matrix * 3600)))) + 1
+            buf = get(
+                uri, start + len(wh.tostring()) + (j - m) * 4 * n, (2 * m + 1) * n * 4
+            )
+            return (
+                np.frombuffer(buf, ">f4")
+                .reshape(-1, n)[:, i - m : i + m + 1]
+                .astype(float)
+            )
+
+
+def pack():
+    from detector import native, inputs
+    from field import control_rows, field_stamps, pictor
+    from apertures import fields
+
+    manifest = {}
+    arrays = {}
+    for k, uri in {**roster(), **roster(True)}.items():
+        im, c, m, h = section(uri)
+        arrays[k] = im.astype("f")
+        manifest[k] = [uri, c.tolist(), m.tolist(), h]
+        if k[:2] in ["14", "15", "16", "18", "19", "26"] and k not in [
+            "18u",
+            "18b",
+            "18i",
+        ]:
+            arrays["w" + k] = weight(uri).astype("f")
+    for k, uri in inputs().items():
+        im, dq, m, h = native(uri)
+        arrays[k] = im.astype("f")
+        arrays["dq" + k] = dq.astype("u2")
+        manifest[k] = [uri, None, m.tolist(), h]
+    for k, a in fields().items():
+        arrays["comp" + k] = a
+    ps, xy, out, pa, c = control_rows()
+    z, offsets, matches, roll = field_stamps()
+    manifest["control"] = pictor()
+    arrays.update(
+        ps=ps,
+        xy=xy,
+        out=out,
+        rolls=pa,
+        nfield=c,
+        picture=z,
+        offsets=offsets,
+        matches=matches,
+        controlroll=roll,
+    )
+    arrays["manifest"] = np.frombuffer(json.dumps(manifest).encode(), dtype=np.uint8)
+    target = Path(__file__).with_name("jet.npz")
+    if not target.exists():
+        np.savez_compressed(target, **arrays)
+        return
+    with np.load(target, allow_pickle=False) as ref:
+        assert set(ref.files) == set(arrays)
+        for key, val in arrays.items():
+            if val.dtype.kind == "f":
+                np.testing.assert_allclose(
+                    val, ref[key], rtol=1.0e-6, atol=1.0e-7, err_msg=key
+                )
+            else:
+                np.testing.assert_array_equal(val, ref[key], err_msg=key)
+    print("Archive replay matches all reference arrays")
 
 
 if __name__ == "__main__":
-    import sys
-
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(grab, roster("reserve" in sys.argv).items()))
+    pack()
