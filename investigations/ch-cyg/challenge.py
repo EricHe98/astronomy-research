@@ -1,8 +1,10 @@
 """Sensitivity to surface noise, alternative geometry and other bright giants."""
 
+import numpy as np
+import pandas as pd
+from scipy.linalg import solve_triangular
+from velocities import LONG, SHORT, CIRC, remove, season
 from sky import (
-    np,
-    pd,
     read,
     plate,
     profile,
@@ -12,12 +14,7 @@ from sky import (
     proj,
     fields,
     plates,
-    solve_triangular,
     relative,
-    season,
-    remove,
-    SHORT,
-    CIRC,
 )
 from scipy.optimize import minimize
 from scipy.optimize import brentq
@@ -61,6 +58,10 @@ def control():
             sum(s[:, i] > 0.5),
             sum(s[:, i + 1] > 0.5),
         )
+    scaled = 1 + s[:, [3, 5]] * y[2] / s[:, 2, None]
+    print(
+        "RMS-scaled minima", scaled.min(0), "noisier than target", sum(s[:, 2] > y[2])
+    )
     return s
 
 
@@ -74,7 +75,7 @@ def properties(mode, pi=4.64):
     rate = B * pi / a
     gap = 4.37 / pi
     print(
-        "f, a1, mas, min mtot at measured orbit, M1, giant R",
+        "f, a1, mas, total mass at measured orbit, M1, giant R",
         np.round([f, B, B * pi, mass, mass * (1 - rate), gap, gap * 215.03], 4),
     )
     for M in [1.5, 2, 3]:
@@ -89,6 +90,8 @@ def properties(mode, pi=4.64):
             np.round([M, m2, r * pi, roche, m2 / (m2 + M)], 3),
         )
 
+    return f, B * pi, mass, gap
+
 
 def sensitivity(d, m):
     A = plates(d)
@@ -97,6 +100,9 @@ def sensitivity(d, m):
     r = d[d.nagis >= 3].copy()
     r["al"] = r.agis_al
     tests = [(key, d, H) for key, H in A.items()] + [("AGIS", r, plate(r))]
+    u = d[d.nsupp >= 3].copy()
+    u["al"] = u.supp_al
+    tests.append(("supp flags", u, plate(u)))
     for col in ("bp_mag", "rp_mag"):
         e = d[d[col].notna()]
         tests.append(
@@ -262,3 +268,188 @@ def envelope(d, m):
                 2,
             ),
         )
+
+
+def hipcheck():
+    d = pd.read_csv("hip.csv")
+    d["theta"] = np.rad2deg(np.arctan2(d.east, d.north))
+    d["t"] = 51545.0 + 365.25 * (d.age - 8.75)
+    p = d[["east", "north"]].values
+    H = np.column_stack((p, p * d.age.values[:, None], d.par.values))
+    w = 1 / np.hypot(d.err.to_numpy(), 0.7)
+    y = d.res.values * w
+    print(
+        "HIP",
+        len(d),
+        len(d.rev.unique()),
+        "revolutions, normal check",
+        np.round(
+            np.linalg.lstsq(H / d.err.values[:, None], d.res / d.err, rcond=None)[0], 4
+        ),
+    )
+    out = []
+    for A in (H, np.column_stack((H, p * d.age.values[:, None] ** 2))):
+        a = w[:, None] * A
+        for m in (SHORT, CIRC):
+            for q in (track(d, m), alternative(d, m)):
+                z = 4.64 * q * w
+
+                def get(k):
+                    r, x = remove(a[k], np.column_stack((y[k], z[k]))).T
+                    return [
+                        r @ r,
+                        (r - x) @ (r - x),
+                        r @ x / (x @ x),
+                        1 / np.linalg.norm(x),
+                    ]
+
+                val = get(np.ones(len(z), bool))
+                s = np.array([get(d.rev.values != v)[2] for v in d.rev.unique()])
+                out.append(
+                    [*val, np.std(s) * np.sqrt(len(s) - 1), np.min(s), np.max(s)]
+                )
+    print("HIP baseline and orbit, scale, error, rev JK and range", np.round(out, 3))
+    return np.asarray(out)
+
+
+def trials(d, ns=8192):
+    """Conditional on each specified covariance. No refitting the jitter in the trials."""
+    H = plate(d)
+    rng = np.random.default_rng(9873)
+    b, L = profile(d, H, SHORT, 0)
+    n = len(d)
+    u = rng.normal(size=(n, ns))
+    stats = []
+    for m in (SHORT, CIRC):
+        f, V = profile(d, H, m, 1)
+        X = solve_triangular(V, H, lower=True)
+        q = solve_triangular(V, track(d, m), lower=True)
+        A = np.column_stack((X, q))
+        pinv = np.linalg.pinv(A)
+        y = solve_triangular(V, d.al.to_numpy(), lower=True)
+
+        def coeff(raw):
+            z = pinv @ raw
+            return z[-1] / z[4]
+
+        s = coeff(y)
+        planted = coeff(u + (X[:, 4] + q)[:, None] * f[5])
+        blank = coeff(u + X[:, 4, None] * f[5])
+        print(
+            "fixed full-noise experiment",
+            round(s, 3),
+            sum(planted <= s),
+            sum(planted > 0.5),
+            sum(blank > 0.5),
+            "of",
+            ns,
+        )
+        stats.append([s, sum(planted <= s), sum(planted > 0.5), sum(blank > 0.5)])
+    # A deliberately broad search extending beyond both printed binaries.
+    B = solve_triangular(L, H, lower=True)
+    P = np.linalg.qr(np.delete(B, 4, axis=1))[0]
+
+    def residual(Y):
+        return Y - P @ (P.T @ Y)
+
+    a = residual(B[:, 4])
+    D = np.column_stack(
+        (solve_triangular(L, d.al.to_numpy(), lower=True), u + a[:, None] * b[5])
+    )
+    base = (a @ D) ** 2 / (a @ a)
+    best = np.full(ns + 1, -np.inf)
+    for m in (SHORT, CIRC):
+        ang = np.radians(np.arange(0, 360, 4))
+        for inc in np.arange(25, 156, 2.5):
+            q = np.column_stack((alternative(d, m, inc, 0), alternative(d, m, inc, 90)))
+            q = solve_triangular(L, q, lower=True)
+            h = a[:, None] + residual(q) @ np.stack((np.cos(ang), np.sin(ang)))
+            v = (h.T @ D) ** 2 / np.sum(h * h, axis=0)[:, None] - base
+            best = np.maximum(best, np.max(v, axis=0))
+    print(
+        "free-orientation grid, fixed null noise", best[0], sum(best[1:] >= best[0]), ns
+    )
+    return np.array(stats), best
+
+
+def accretion(d):
+    """Post-hoc light-shift alternative at the changing wide-binary separation."""
+    e = d.dropna(subset=["bp_mag", "rp_mag"]).copy()
+    H = plate(e)
+    f = 10 ** (-0.4 * (e.bp_mag - e.rp_mag).values)
+    f = f / np.mean(f) - 1
+    # 39.6 mas relative semimajor axis from speckle plus the spectroscopic model.
+    wide = 39.6 * np.sum(
+        proj(e) * np.column_stack(relative(e.t.values, LONG, 90, 24)), axis=1
+    )
+    G = np.column_stack((H, f * wide))
+    a = profile(e, H, SHORT, 0)[0][0]
+    b, L = profile(e, G, SHORT, 0)
+    v, r, U = fit(e, G, SHORT, 0, L, True)
+    print(
+        "blue proxy alone",
+        len(e),
+        b[0] - a,
+        v[-1],
+        np.sqrt(U[-1, -1]),
+        np.ptp(f * v[-1]),
+    )
+    for m in (SHORT, CIRC):
+        for B in (H, G):
+            z = B.copy()
+            z[:, 4] += alternative(e, m)
+            print(
+                m[0],
+                len(B.T),
+                "edge & printed vs smooth",
+                profile(e, z, m, 0)[0][0] - a,
+                profile(e, B, m, 1)[0][0] - a,
+            )
+
+
+def visual(m, parallax=4.64):
+    """Retrospective diagnostic. No published joint error ellipse in polar coordinates."""
+    dates = np.array([53122.9, 53529.0, 53855.2])
+    sep = np.array([7, 8, 6])
+    pa = np.array([188, 356, 211])
+
+    def cost(x, detail=False):
+        inc, node, mass = x
+        P, T, K, e, w = m
+        f = (K * P * 86400 * np.sqrt(1 - e * e) / (2 * np.pi * 149597870.7)) ** 3 / (
+            P / 365.25
+        ) ** 2
+        m2 = brentq(
+            lambda r: (r * np.sin(np.radians(inc))) ** 3 / (mass + r) ** 2 - f,
+            0.001,
+            10,
+        )
+        axis = parallax * ((mass + m2) * (P / 365.25) ** 2) ** (1 / 3)
+        east, north = relative(dates, m, inc, node)
+        rho = axis * np.hypot(east, north)
+        angle = np.rad2deg(np.arctan2(east, north)) % 360
+        off = (angle - pa + 180) % 360 - 180
+        r = (rho - sep) / np.where(rho > sep, [3, 3, 2], [2, 2, 1])
+        z = off / np.where(off > 0, [37, 4, 37], [26, 4, 42])
+        if detail:
+            return np.r_[rho, angle]
+        return r @ r + z @ z
+
+    sols = []
+    for start in ([90, 0, 2], [130, -10, 2], [75, 10, 2]):
+        s = minimize(cost, start, bounds=[(25, 155), (-90, 90), (1.5, 3)])
+        if s.success:
+            sols.append(s)
+    sol = min(sols, key=lambda h: h.fun)
+    inc, node, M = sol.x
+    d = read()
+    H = plate(d)
+    ref = profile(d, H, m, 0)[0][0]
+    G = H.copy()
+    G[:, 4] += alternative(d, m, inc, node)
+    change = profile(d, G, m, 0)[0][0] - ref
+    print(
+        "visual with mass, PA, Gaia change",
+        np.round(np.r_[sol.fun, sol.x, cost(sol.x, True), change], 3),
+    )
+    return sol.x, change

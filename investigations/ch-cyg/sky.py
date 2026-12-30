@@ -1,5 +1,8 @@
 import numpy as np
-from velocities import LONG, CIRC, SHORT, wave
+import pandas as pd
+from scipy.linalg import solve_triangular, cholesky
+from scipy.optimize import minimize
+from velocities import LONG, remove
 
 
 def relative(t, model, inc, node):
@@ -13,10 +16,6 @@ def relative(t, model, inc, node):
     X = x * np.cos(w) - y * np.sin(w)
     Y = (x * np.sin(w) + y * np.cos(w)) * np.cos(i)
     return X * np.sin(O) + Y * np.cos(O), X * np.cos(O) - Y * np.sin(O)
-
-
-import pandas as pd
-from velocities import remove, season
 
 
 def read():
@@ -49,29 +48,6 @@ def reflex(t, m):
 
 def track(d, m):
     return np.sum(proj(d) * reflex(d.t.values, m), axis=1)
-
-
-def testsky(d, A, m, floor=0.7):
-    w = 1 / np.hypot(floor, d.err.to_numpy())
-    y = d.al.to_numpy() * w
-    H = A * w[:, None]
-    q = track(d, m) * w
-    J = H.copy()
-    J[:, 4] += q
-
-    def fit(V):
-        b = np.linalg.lstsq(V, y, rcond=None)[0]
-        r = y - V @ b
-        return r @ r, b
-
-    c0, b0 = fit(H)
-    c1, b1 = fit(J)
-    c2, b2 = fit(np.column_stack((H, q)))
-    return np.array([len(y), c0, c1, c2, b0[4], b1[4], b2[-1] / b2[4]])
-
-
-from scipy.linalg import solve_triangular, cholesky
-from scipy.optimize import minimize
 
 
 def decor(d, params):
@@ -115,6 +91,15 @@ def profile(d, H, m, scale):
         method="L-BFGS-B",
         bounds=np.log([[0.01, 3], [0.01, 4], [0.5, 1500]]),
     )
+    if not z.success:
+        z = minimize(
+            opt,
+            z.x,
+            method="Powell",
+            bounds=np.log([[0.01, 3], [0.01, 4], [0.5, 1500]]),
+            options=dict(xtol=1e-7, ftol=1e-9),
+        )
+    assert z.success and np.isfinite(z.fun)
     val, L, cost = opt(z.x, True)
     b, r, V = fit(d, H, m, scale, L, True)
     if scale is None:

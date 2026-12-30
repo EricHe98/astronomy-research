@@ -122,5 +122,7 @@ def bench(star, folder=Path(".")):
         "rms",
         round(np.mean((response - v) ** 2) ** 0.5, 4),
     )
-    print("blocks, null and recovered (gain >= 9)", simulations(t, A, r, pred))
+    rates = simulations(t, A, r, pred)
+    print("blocks, null and recovered (gain >= 9)", rates)
+    assert rates == ({"egand": (8, 0, 4096), "tcrb": (9, 8, 3719)}[star])
     return fit

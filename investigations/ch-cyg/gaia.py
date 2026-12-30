@@ -1,4 +1,5 @@
-from obtain import requests, C
+from obtain import C
+import requests
 import io, zipfile
 import pandas as pd
 
@@ -61,6 +62,12 @@ def compress(s):
         valid = np.isfinite(y + e + t + theta + a.parallax_factor_al) & (e > 0)
         valid[0] = False
         use = valid & ((f % 16) == 0)
+        # Public part of Gaia DR4 NSS supplementary AstroFlagFilter, section 11.1.3.4.
+        k = np.arange(10)
+        allowed = np.isin(f, [0, 8192]) | (
+            (g == 4) & (((k == 1) & np.isin(f, [9024, 9040])) | ((k >= 2) & (f == 832)))
+        )
+        supp = valid & allowed
         agis = np.array(
             [
                 z.strip().lower() == "true"
@@ -73,6 +80,8 @@ def compress(s):
             n=use.sum(),
             nvalid=valid.sum(),
             nagis=agis.sum(),
+            nsupp=supp.sum(),
+            supp_al=np.median(y[supp]) if supp.any() else np.nan,
             blend=a.multipeak or a.blended,
             mag=a.g_mag,
             par=a.parallax_factor_al,
@@ -212,3 +221,80 @@ def matches():
         lineterminator="\n",
     )
     print(len(led), led.groupby("source_id").n.size().describe())
+
+
+def hipparcos(path=None):
+    import zipfile, hashlib
+
+    if path is None:
+        path = C / "hip.zip"
+        if not path.exists():
+            u = "https://www.cosmos.esa.int/documents/532822/6470227/ResRec_JavaTool_2014.zip/a58ad12e-cffb-f959-0ed5-2ae26899f61a?t=1631109433177&download=true"
+            with requests.get(u, stream=True, timeout=(30, 300)) as r:
+                r.raise_for_status()
+                with path.open("wb") as f:
+                    for piece in r.iter_content(524288):
+                        f.write(piece)
+    with path.open("rb") as f:
+        assert (
+            hashlib.file_digest(f, "sha256").hexdigest()
+            == "db850403b396ebfa493a5f457530edfac2c2fab33ad2c8795eb70c0e5a828b59"
+        )
+    with zipfile.ZipFile(path) as z:
+        a = z.read("ResRec_JavaTool_2014/H095/H095413.d").decode().splitlines()
+    assert a[6].split()[1:6] == ["95413", "95098", "99", "1", "5"]
+    h = pd.read_csv(
+        io.StringIO("\n".join(a[13:])),
+        sep=r"\s+",
+        names="rev age par east north res err".split(),
+    )
+    assert len(h) == 99 and (h.err > 0).all()
+    h.to_csv("hip.csv", index=False, lineterminator="\n")
+
+
+def rebuild():
+    """Replay the online extraction in a temporary folder, comparing to the committed tables."""
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from contextlib import chdir
+    import shutil
+    from obtain import get, kitt_peak
+    from extract import solve
+
+    root = Path(__file__).resolve().parent
+    with TemporaryDirectory() as tmp, chdir(tmp):
+        for star in ["egand", "tcrb", "chcyg"]:
+            get(star)
+            solve(star)
+            shutil.copy(C / (star + ".csv"), star + ".csv")
+        kitt_peak()
+        shutil.copy(C / "infrared.csv", "infrared.csv")
+        prepare()
+        matches()
+        hipparcos()
+        for name in [
+            "egand.csv",
+            "tcrb.csv",
+            "chcyg.csv",
+            "infrared.csv",
+            "standard.csv",
+            "visits.csv",
+            "comparison.csv.gz",
+            "hip.csv",
+        ]:
+
+            def table(path):
+                a = pd.read_csv(path, dtype={"source_id": str, "transit_id": str})
+                if "transit_id" in a:
+                    a = a.sort_values("transit_id").reset_index(drop=True)
+                return a
+
+            a, b = table(root / name), table(name)
+            pd.testing.assert_frame_equal(
+                a, b, check_exact=False, atol=1e-6, rtol=1e-11
+            )
+            print("matched", name, len(a))
+
+
+if __name__ == "__main__":
+    rebuild()

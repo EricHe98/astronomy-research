@@ -30,8 +30,9 @@ def irfit():
     assert np.max(abs(model(p) + g.oc - v)) < 0.02
 
     def fit(k):
-        z = least_squares(lambda a: (model(a) - v)[k], p, x_scale="jac", max_nfev=250).x
-        return z
+        z = least_squares(lambda a: (model(a) - v)[k], p, x_scale="jac", max_nfev=250)
+        assert z.success
+        return z.x
 
     z = fit(t > 0)
     years = season(t)
@@ -45,7 +46,7 @@ def irfit():
     return z, jk
 
 
-def stats(t, y, A, pred, year=None):
+def stats(t, y, A, pred):
     r, q = remove(A, np.column_stack((y, pred))).T
     scale = r @ q / (q @ q)
     return np.array(
@@ -138,3 +139,70 @@ def review(d):
         stats(t, y - wave(t, *p[:5]), A, wave(t, *p[5:10])),
         res.std(0) * np.sqrt(len(jk) - 1),
     )
+
+
+def stellar():
+    df = pd.read_csv("visits.csv", dtype={"transit_id": str})
+    g = df[
+        df.radial_velocity.notna()
+        & (df.rv_validity_flag == True)
+        & (df.radial_velocity_error > 0)
+    ]
+    assert len(g) == 21
+    return (
+        g.obs_time_rv.values + 55197.5,
+        g.radial_velocity.values,
+        g.radial_velocity_error.values,
+    )
+
+
+def rvs():
+    t, y, err = stellar()
+    A = np.ones((len(t), 1))
+    z = y - wave(t, *LONG)
+    print("RVS, raw spread and typical error", len(y), np.std(y), np.median(err))
+    summary = []
+    for m in (SHORT, CIRC):
+        a, s, j = segment(t, y, A, m)
+        lag, rms = phase(t, y, A, m)
+        p = short(t) if m == SHORT else wave(t, *CIRC)
+        w = 1 / np.hypot(err, 1.5)
+        weighted = stats(t, w * z, A * w[:, None], w * p)
+        other = stats(t, z, np.column_stack((A, t - t.mean())), p)
+        print("RVS fixed, delete-year scatter", np.round(a, 4), np.round(s, 4))
+        print(
+            "lag and RMS",
+            round(lag, 4),
+            round(rms, 4),
+            "weighted, extra slope scales",
+            weighted[2],
+            other[2],
+        )
+        summary.append([*a, lag, rms])
+    return np.array(summary)
+
+
+def rvuncertainty():
+    z, jk = irfit()
+    x = nights("chcyg")
+    t, y, _ = stellar()
+    for a, v, B in [
+        (x.hjd.values, x.rv.values, offsets(x.obs.values)),
+        (t, y, np.ones((len(t), 1))),
+    ]:
+        for m in (SHORT, CIRC):
+            years = season(a)
+
+            def lag(k):
+                return phase(a[k], v[k], B[k], m)[0]
+
+            full = lag(a > 0)
+            blocks = np.array([lag(years != h) for h in np.unique(years)])
+            se = np.std((blocks - full + 0.5) % 1 - 0.5) * np.sqrt(len(blocks) - 1)
+            print("wave, phase, year scatter", m[0], round(full, 3), round(se, 3))
+        scale = np.array(
+            [stats(a, v - wave(a, *p[:5]), B, wave(a, *p[5:10]))[2] for p in jk]
+        )
+        print(
+            "scale historical orbit uncertainty", np.std(scale) * np.sqrt(len(jk) - 1)
+        )
