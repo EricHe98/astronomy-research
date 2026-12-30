@@ -1,4 +1,4 @@
-"""Jacobi orbital elements to barycentric states. Units AU, day, solar mass."""
+"""Jacobi orbital elements to astrocentric states. Units AU, day, solar mass."""
 import numpy as np
 from scipy.integrate import solve_ivp
 
@@ -7,7 +7,7 @@ STAR=1.034
 EARTH=1/332946.0487
 MODES=np.loadtxt("modes.csv",delimiter=",",skiprows=1)[:,1:-1]
 
-def state(p,jac=True,sign=-1,mass=EARTH):
+def state(p,jac=True,sign=1,mass=EARTH):
     mb,pb,eb,ib,wb,Mb,mc,pc,ec,ic,n,wc,Mc=p
     m=np.array([STAR,mb*mass,mc*mass])
     def ellipse(period,e,i,node,w,M,mu):
@@ -47,7 +47,9 @@ def event(j):
 
 def trajectory(p,span=1510,**kw):
     m,s=state(p,**kw)
-    res=solve_ivp(deriv,[0,span],s.ravel(),args=(m,),method="DOP853",events=[event(0),event(1)],rtol=3.e-12,atol=3.e-14)
+    start=solve_ivp(deriv,[0,-.75],s.ravel(),args=(m,),method="DOP853",rtol=3.e-12,atol=3.e-14)
+    res=solve_ivp(deriv,[-.75,span],start.y[:,-1],args=(m,),method="DOP853",events=[event(0),event(1)],rtol=3.e-12,atol=3.e-14)
+    assert res.success and start.success
     for j in range(2):
         a=res.y_events[j].reshape(-1,2,6)[:,j]
         ok=a[:,2]>0

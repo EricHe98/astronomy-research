@@ -44,8 +44,7 @@ def getpred(p,obs,rs=RS,h=.62,span=1460):
         out[m]=np.column_stack([time,t14,r/rs])
     return out
 
-from pathlib import Path
-cache=Path('../../data/cache/kepler-9')
+
 
 def objective(p,obs,shape=True,tfloor=1.0,dfloor=4.0,rs=RS,h=.62):
     time,dur,impact=getpred(p,obs,rs=rs,h=h).T
@@ -75,3 +74,70 @@ def basefit(p0,obs,fixed=True,**kw):
     q=np.array([1,5,7,12])
     x=fit(p0,obs,which=q,steps=8,shape=False)[0]
     return fit(x,obs,which=np.arange(int(fixed),13),**kw)
+def run_search(obs):
+    rows=[]
+    for i,p in enumerate(MODES):
+        f,a,b,n,o=basefit(p,obs,fixed=False,steps=180)
+        rows.append([i+1,n,o,a,b,*f])
+    return np.array(rows)
+
+def variants(obs,r,p,search):
+    from reference import clock
+    exemplars=search[:2,5:]
+    rows=[]
+    for name,kw,data in [
+        ("primary",{},obs),
+        ("stretch",{},clock(r,p,"stretch")),
+        ("quadratic",{},clock(r,p,order=2)),
+        ("low_r",dict(rs=.93*RS/.97),obs),
+        ("high_r",dict(rs=1.01*RS/.97),obs),
+        ("wide",dict(tfloor=2.,dfloor=8.),obs),
+        ("formal",dict(tfloor=0.,dfloor=0.),obs),
+        ("fine",dict(h=.32),obs),
+        *[(f"Q{i}",{},obs[obs[:,2]!=i]) for i in range(1,18)]]:
+        for k,start in enumerate(exemplars):
+            x,a,b,n,o=fit(start,data,steps=80,**kw)
+            rows.append([k,kw.get('rs',RS),a,b,*x])
+            yield name,rows[-1]
+def extra(obs,r,p,short,search):
+    from reference import clock
+    for name,data in [
+        ("fast",clock(r,p,short=short)),
+        ("red",clock(r,p,limb=(.25,.20))),
+        ("blue",clock(r,p,limb=(.45,.34))),
+        ("early",obs[obs[:,2]<=10]),
+        ("late",obs[obs[:,2]>=7]),
+    ]:
+        for k,start in enumerate(search[:2,5:]):
+            x,a,b,n,o=fit(start,data,steps=100)
+            yield name,[k,RS,a,b,*x]
+
+def masses(obs,search):
+    for k,start in enumerate(search[:2,5:]):
+        for mass in (31.58,36.,39.,42.,44.,46.,47.11):
+            y=start.copy()
+            y[0]=mass
+            y[6]*=mass/start[0]
+            x,a,b,n,o=basefit(y,obs,fixed=True,steps=130)
+            yield [k,mass,n,o,a,b,*x]
+
+def build_grid(search,alt,mass):
+    orbits=[]
+    for pair in alt:
+        both=[]
+        for k,row in enumerate(pair):
+            q=fast(row[4:],span=7300,h=.32)
+            # Save sky chords at the same epochs across alternatives.
+            both.append(np.vstack([q[q[:,0]==j][:n] for j,n in enumerate([375,187])]))
+        orbits.append(both)
+    np.savez_compressed("orbits.npz",search=search,variants=alt,mass=mass,sky=orbits)
+
+if __name__=="__main__":
+    from reference import clock
+    data=np.load("kepler.npz")
+    r,p,sc=[data[k] for k in ("events","points","short")]
+    obs=clock(r,p)
+    search=run_search(obs)
+    alt=np.array([v for name,v in [*variants(obs,r,p,search),*extra(obs,r,p,sc,search)]]).reshape(-1,2,17)
+    mass=np.array(list(masses(obs,search)))
+    build_grid(search,alt,mass)

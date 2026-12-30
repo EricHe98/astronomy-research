@@ -1,4 +1,7 @@
-from obtain import *
+from obtain import CACHE,kepler,get,LC
+import numpy as np, requests, re
+from concurrent.futures import ThreadPoolExecutor
+from astropy.io import fits
 def initial_conditions():
     from pypdf import PdfReader
     pdf=PdfReader(get("https://arxiv.org/pdf/2604.09268v2","jin.pdf","pdf"))
@@ -25,3 +28,59 @@ def ground():
         a=data[name];print(name,a.shape, a[0,0]-2450000,round(np.ptp(a[:,0])*24,1),np.nanmedian(a[:,1:3],axis=0))
     assert len(data)==13
     np.savez_compressed(CACHE/"ground.npz",**data)
+
+def short():
+    r=requests.get(LC,timeout=45)
+    r.raise_for_status()
+    names=sorted(set(re.findall(r'kplr003323887-\d+_slc.fits',r.text)))
+    assert len(names)==32
+    rows=np.load("kepler.npz")["events"]
+    def take(name):
+        with fits.open(get("https://stpubdata.s3.amazonaws.com/kepler/public/lightcurves/0033/003323887/"+name,name)) as h:
+            assert h[0].header["KEPLERID"]==3323887 and h[1].header["BJDREFI"]==2454833
+            t=h[1].data["TIME"]+4833
+            y=h[1].data["PDCSAP_FLUX"]
+            keep=np.isfinite(t+y)&(h[1].data["SAP_QUALITY"]==0)
+            return t[keep],y[keep]
+    with ThreadPoolExecutor(3) as pool:
+        curves=list(pool.map(take,names))
+    out=[]
+    for i,(j,e,q,t0,ok,_) in enumerate(rows):
+        if not ok: continue
+        for t,y in curves:
+            x=24*(t-t0)
+            pick=abs(x)<9
+            for other in rows[(rows[:,0]!=j)&(abs(rows[:,3]-t0)<.6),3]:
+                pick&=abs(t-other)*24>3
+            if not all((pick&(x*s>3.5)).sum()>=60 and (pick&(abs(x-2.2*s)<1)).sum()>=60 for s in [-1,1]):continue
+            xx=x[pick]
+            yy=(y[pick].astype(float)/np.median(y[pick])-1)*1000
+            out.extend(zip(np.full(len(xx),i),xx,yy))
+    return np.array(out)
+
+def bins(sc):
+    out=[]
+    breaks=(np.diff(sc[:,0])!=0)|(abs(np.diff(sc[:,1])-29.4244/1800)>.00005)
+    for a in np.split(sc,1+np.nonzero(breaks)[0]):
+        n=len(a)//5
+        if n:out.extend(a[:5*n].reshape(n,5,3).mean(axis=1))
+    return np.array(out)
+
+def reduce():
+    from reference import benchmark,cut
+    from tess import collect
+    arr=np.load(CACHE/"kepler.npy")
+    rows=benchmark(arr)
+    np.savez_compressed("kepler.npz",events=rows,points=cut(arr,rows),short=bins(short()))
+    data=dict(np.load(CACHE/"ground.npz"))
+    np.savez_compressed("external.npz",tess=collect(),**{k:a[:,np.any(np.isfinite(a),axis=0)] for k,a in data.items()})
+
+if __name__=="__main__":
+    from obtain import paper,kepler
+    from tess import fetch
+    paper()
+    initial_conditions()
+    kepler()
+    ground()
+    fetch()
+    reduce()
