@@ -16,9 +16,8 @@ PROJ = K * P * DAY / (2 * np.pi * AU)
 
 
 def get(name, col="al"):
-    d = pd.read_csv(
-        ROOT / (name + ".csv.gz"), dtype={"source_id": str, "transit_id": str}
-    )
+    d = pd.read_csv(ROOT / "scans.csv.gz", dtype={"source_id": str, "transit_id": str})
+    d = d[d["sample"] == name]
     n = {"al": "n", "agis_al": "agis", "all_al": "finite"}[col]
     ok = (d[n] >= 3) & d[col].notna()
     a = d.loc[ok].copy()
@@ -177,7 +176,7 @@ def field():
 if __name__ == "__main__":
     std = get("standard")
     print("standard", len(std), blind(std), flush=True)
-    if (ROOT / "field.csv.gz").exists():
+    if (ROOT / "scans.csv.gz").exists():
         d = field()
         print(d.to_string(index=False))
         print(d.iloc[:, -4:].sum())

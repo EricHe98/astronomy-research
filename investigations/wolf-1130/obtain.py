@@ -187,8 +187,9 @@ def compress(d):
 
 
 def write(df, name):
+    C.mkdir(exist_ok=True, parents=True)
     df.to_csv(
-        ROOT / (str(name) + ".csv.gz"),
+        (ROOT if name == "scans" else C) / (str(name) + ".csv.gz"),
         index=False,
         float_format="%.16g",
         lineterminator="\n",
