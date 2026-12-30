@@ -12,6 +12,15 @@ PA = np.arange(5.0, 360, 10)
 DIR = np.abs((PA - 15 + 90) % 180 - 90)
 R = np.arange(4, 21.01, 0.02)
 EPOCH = {"02": 52563.057, "16": 57676.1227}
+EPOCH.update(
+    {
+        "14": 56917.338594,
+        "24": 60671.087245,
+        "09": 55048.339961,
+        "hr": 52618.860717,
+        "short": 55048.337484,
+    }
+)
 ORIGIN = np.array([-1.9, -4.05])
 PM = np.array([13.0, 5.8])
 
@@ -20,7 +29,7 @@ def epoch(k):
     return (EPOCH[k] - EPOCH["02"]) / 365.25
 
 
-def prep(k, pm=PM, origin=ORIGIN, analyzer=None):
+def prep(k, pm=PM, origin=ORIGIN, analyzer=None, mask=True, dilate=False):
     from register import C, FAMILIES, refs
     import warnings
 
@@ -28,6 +37,8 @@ def prep(k, pm=PM, origin=ORIGIN, analyzer=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         im = np.nanmean(arrays, axis=0) if analyzer is None else arrays[analyzer]
+    if not mask:
+        return im, origin + 0.001 * pm * epoch(k)
     d = refs()
     d = d[d.r < 28]
     t = (EPOCH[k] - 57388.5) / 365.25
@@ -38,6 +49,10 @@ def prep(k, pm=PM, origin=ORIGIN, analyzer=None):
         if u + n < 0 or v + n < 0 or u - n >= 1261 or v - n >= 1261:
             continue
         im[max(v - n, 0) : v + n + 1, max(u - n, 0) : u + n + 1] = np.nan
+    if dilate:
+        from scipy.ndimage import binary_dilation
+
+        im[binary_dilation(~np.isfinite(im), iterations=5)] = np.nan
     return im, origin + 0.001 * pm * epoch(k)
 
 

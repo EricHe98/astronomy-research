@@ -16,6 +16,16 @@ FAMILIES = {
 }
 
 
+FAMILIES.update(
+    {
+        "14": ["jc9d01010"],
+        "24": [f"jfit020{i}0" for i in (1, 2, 3)],
+        "09": ["ib1m01021", "ib1m01011"],
+        "hr": ["j8di81011", "j8di81041", "j8di81051"],
+    }
+)
+
+
 def fetch(product):
     p = C / (
         product + ("_drc.fits" if product.startswith(("j8gh", "jc9d")) else "_drz.fits")
