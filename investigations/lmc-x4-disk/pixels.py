@@ -221,7 +221,7 @@ def images(secs, name):
         B = np.linalg.lstsq(X, pix.reshape(len(t), -1), rcond=None)[0][-20:].reshape(
             20, 13, 13
         )
-        images.append(np.stack([-B[2], B[12], -B[14]]))
+        images.append(np.stack([-B[2], B[12], -B[14], -B[18]]))
     np.savez_compressed(
         ROOT / (name + "-maps.npz"),
         images=np.array(images, "f4"),
