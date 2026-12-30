@@ -41,3 +41,7 @@ Fit the old peaks with a 3″ shape allowance and the two geometric prescription
 Estimate displacements by cross-correlating the full profiles smoothed with σ = 2.5″, reference window ±45″, allowed lags ±42″ with parabolic interpolation. Subtract a constant from |transverse| > 60″. Use 512 draws for count noise plus 2″ per strip for changing structure and a common 1″ shift per pair. Check whether visit residuals demand more. Use the smallest moving score over all 16 forecasts. These are comparative scores, not calibrated tail probabilities.
 
 From each old image generate 256 pairs per condition, changing background, gap, blur, pointing and strip normalization. With zero shift, best-fitting direct-cone motion and a 60-year retarded sweep injected in turn, every simulation favours the correct family by ≥9. Median absolute offset errors 0.61–0.69″. This favorable test shares the early structure with the fitted models. Among real exposures, even the 2012 versus 2014 comparisons (not zero time) give offsets below 1.3″. The orthogonal test comes next.
+
+## First result recorded before reading the reserve
+
+Over 9.9626 years A gives (+1.02, +0.46, +1.11, −0.39, +0.31, −0.30, −0.14)″. All seven strips qualify. Nominal cost 0.57 for no movement and 164.72 for the best moving prediction. **Prediction for B** remains the old registered comparison with no new clipping or adjustment. If the persistent shape is real, it should again beat every turning prescription by at least 9. The individual one-arcsecond apparent movements need not repeat.
