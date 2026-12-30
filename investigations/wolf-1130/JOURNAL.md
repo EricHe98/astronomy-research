@@ -32,3 +32,15 @@ Searching by alias GJ 781 uncovered [O’Brien et al. 2026, Tables 1 and 3](http
 | LHS 1817 | 0.30992678 | 0.27 | [Winters et al.](https://arxiv.org/abs/2004.11225), 125.33 km/s. Compare their 0.64 vs 1.03 solar mass interpretations. |
 
 A cloud of cool starspots can shift a centroid by at most the visible stellar radius. Determine what light or RV error would be needed to overturn the result. Report assumptions on visible masses and the effects of imperfectly dark companions. G 203-47 may need eccentricity. Do not silently rescale a short-period mass to force agreement with the published interpretation.
+
+## Retrospective extension · lock before Sector 73
+
+The four sky fits and individual RV comparisons are open. The uncorrected Wolf 1130 solution is recorded in a7dbcd2. The [Luo note](https://doi.org/10.5281/zenodo.25779078) reports the same broad Wolf 1130 conclusion from the same Gaia file. We claim no priority for that. I then fit El-Badry et al.’s field correction, allowed light using O’Brien et al. and Montréal DA colors, and compared all available two-minute TESS sectors of Wolf 1130 and LHS 1817. No sector was reserved in this part.
+
+For LHS 1817, measure the angle atan2(sine, cosine) at **twice** the orbital frequency, relative to a cosine peaking at the velocity extrema. In S19/20 and S59/60 the sector-mean vectors give 2.70° and 21.22°. The shift is seen on target pixels. Those pairs give two competing forecasts, with no phase adjustment on new data.
+
+- A fixed wave at the published Winters period anchored in S19/20 predicts 2.70°. Constant tidal distortion at the RV phase would give 0°.
+- A slightly longer period that explains both seasons by constant drift predicts 27.2° at MJD 60290, with slope 18.518° / 1095.10 d from 2.701° at MJD 58841.24. This would require adding 0.195 s to the 7.44 h period, 4.7 published period errors. Gaia by itself does not exclude this correction at our working floor.
+- A changing waveform has no specific phase forecast. An additional state would undermine a mass based entirely on a steady tidal amplitude. It would not identify the varying component or show tides are absent.
+
+MAST coverage metadata list Sector 73 in addition to the four short-cadence sectors. Before fetching those pixels, use the median good time for the forecast. Request a 13 × 13 TESSCut, use the nearest WCS pixel to the proper-motion-corrected star and a fixed 1.8 pixel radius, subtract the per-cadence median outside 4 pixels. Same 2-day blocks, require ≥1.15 d span and ≥450 good 200 s cadences, same clipping and harmonics as the short data. Use the angle of the mean coefficient vector. Require ≥4 blocks, same sign of cosine in both time halves and compatible phase within 6° across 1.1, 1.8 and 2.5 pixel radii. Use the largest of 3° (between-sector and extraction allowance), block standard error, aperture spread and half the split-half difference. A miss by >3 such scales challenges a forecast, a tie or quality failure is inconclusive. Check where the variable light falls. The period-error model ignores spot evolution. This is a new prospective diagnostic within a retrospective investigation.
