@@ -27,3 +27,20 @@ Fresh check, with the final method on eight fields with all 25 nights. From 240 
 Lock the pixel projection in lines.py. Per band and visit remove the weighted span of a constant, A (6200 K with shifts 0 and ±7 km/s, plus 6600 K) and C (5200 K with shifts 0 and ±4, plus 4500 K). Mask predictions within 26 km/s of either. Rank the residual template dot product divided by the square root of its residual power, summed before division, at K = 20 through 180 km/s by ones. No free phase, width or B velocity zero. Use 9,999 discovery permutations and all 40,320 reserve permutations including ties. Compare fixed K, its negative and zero on reserve. A stationary track masked throughout has no power and scores zero. Also check unmasked stationary and free-velocity alternatives before interpretation. Use the same plate split even if it costs a detection.
 
 [Niraula et al.](https://arxiv.org/abs/2203.07312) also measured a large twice-orbital brightness wave. After testing the velocities, check the amplitude scale for tides and beaming against this separate observable.
+
+## Plate 7441 forecast
+
+In the 17 spectra the peak is at K_B = 113 km/s, with score 39.40 (a filter output, not Gaussian sigmas), 0 of 9,999 discovery reassignments as high, fitted line scale 0.0293, detector scores 17.39, 31.81 and 15.58, and independent plate optima 112, 113 and 115. Freeze the full-precision parameters in fit.npz (γ = −12.467906, K_A = 48.741160, C = −10 km/s), K_B = 113, expected sign positive. No reserve visits present in the study cache. From the catalog midpoints the predictions in km/s in manifest order are
+
+| BJD TDB − 2450000 | A | B |
+|---:|---:|---:|
+|6812.7463|9.65|−63.75|
+|6814.7554|10.29|−65.22|
+|6815.7854|−41.42|54.65|
+|6816.7664|−60.79|99.56|
+|6817.7625|−29.42|26.84|
+|6818.7645|20.15|−88.10|
+|6819.7626|34.78|−122.00|
+|6820.7566|−0.82|−39.48|
+
+Evaluate the above function at the actual header midpoints. The last prediction is close to the mask. Report also the score improvement over zero for the fixed discovery line amplitude (2a times dot product minus a² times power). Free K on these eight is diagnostic only.
