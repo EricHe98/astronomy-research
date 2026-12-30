@@ -77,6 +77,8 @@ def reduce(obs):
 
 
 def grids(rec):
+    if "count" in rec:
+        return rec["count"].astype("i4"), rec["expo"] * rec["meta"][2]
     p = rec["phot"]
     count = np.histogramdd(p, bins=[u, v, [1000, 3000, 7000]])[0].astype("i4")
     return count, rec["expo"] * rec["meta"][2]

@@ -6,11 +6,11 @@ import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 import requests
-import numpy as np
 from astropy.io import fits
 
 CACHE = Path("../../data/cache/lighthouse")
 SETS = {
+    "edge": (2754, 3720),
     "control": (20207, 20208, 22080),
     "old": (12420, 13787, 16007, 16517, 16518, 17422, 17421),
     "discovery": (28520, 28519, 28352, 30570, 30571, 30572, 30573),

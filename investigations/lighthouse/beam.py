@@ -13,7 +13,7 @@ def beam(
 ):
     # tau is time between observed launch and observed position (in years).
     # n1 increases sky inclination and n2 increases PA. n3 is toward the observer.
-    p, i, a = np.deg2rad([axis - ANGLE, inc, cone])
+    p, i, a = map(np.deg2rad, [axis - ANGLE, inc, cone])
     speed = C * beta / (dist * 1000) * 206264.806
     ci, si, ca, sa, cp, sp = (
         np.cos(i),
