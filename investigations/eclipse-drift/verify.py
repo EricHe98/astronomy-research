@@ -12,6 +12,7 @@ from contrasts import (
     ground_test,
     sensitivities,
     table,
+    compare104,
 )
 from astrometry import geometry, scan, read, audit
 
@@ -120,6 +121,7 @@ if __name__ == "__main__":
         print("timing denominator", star, retained, eligible)
     stress(data, r, shape)
     historical()
+    compare104(r)
     d = table()
     np.testing.assert_allclose(
         d[d.paper == "BAV96"].time, [86.96, -350.59, -363.25], atol=0.015

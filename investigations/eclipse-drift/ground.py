@@ -106,6 +106,21 @@ def bav(base):
     )
 
 
+def tug():
+    # Şimşir et al. 2026, Table 1 (doi:10.55064/tjaa.1937418), BJD TDB.
+    dates = np.array([2460111.397245, 2460333.522177, 2460438.394018])
+    e = np.rint((dates - 2457000 - EPH["DE"][0]) / EPH["DE"][1]).astype(int)
+    return pd.DataFrame(
+        dict(
+            star="DE",
+            paper="TUG26",
+            epoch=e,
+            bjd=dates,
+            err_s=DAY * 1.0e-6 * np.array([44, 75, 34]),
+        )
+    )
+
+
 def build():
     import requests
     from pypdf import PdfReader
@@ -121,12 +136,12 @@ def build():
         (base / (tag + ".txt")).write_text(
             "\n".join(p.extract_text() for p in PdfReader(f).pages), encoding="utf8"
         )
-    return pd.concat([ground(base), bav(base)], ignore_index=True), red_track(f)
+    return pd.concat([ground(base), bav(base), tug()], ignore_index=True), red_track(f)
 
 
 if __name__ == "__main__":
     d, track = build()
-    assert list(d.groupby(["star", "paper"]).size()) == [3, 29, 17, 16, 4]
+    assert list(d.groupby(["star", "paper"]).size()) == [3, 29, 17, 3, 16, 4]
     d.to_csv(Path(__file__).with_name("ground.csv"), index=False, float_format="%.9f")
     np.savetxt(
         Path(__file__).with_name("trend.csv"),

@@ -273,3 +273,36 @@ def sensitivities(star, r):
     err = np.linalg.norm(bend(ep) * np.hypot(1.5, s))
     print("independent clock + QLP stress (ms)", star, round(err, 3))
     return err
+
+
+def earlier104(ep):
+    # Existing measurement of the same photons, held at the cycles used here.
+    # https://github.com/EricHe98/astronomy-research/blob/2616902460b4ee11d142ea30b1247f877aa27bce/investigations/de-cvn/README.md
+    c = bend(ep)
+    a = c @ [-230.7, -287.6, -356.2]
+    b = c @ [-235.0, -293.4, -364.7]
+    s = np.linalg.norm(c * np.array([4.3, 5.9, 8.4]))
+    return a, b, s
+
+
+def compare104(r):
+    ep = np.array([r[k]["epoch"] for k in ["DE16", "DE49", "DE76"]])
+    a, b, s = earlier104(ep)
+    print(
+        "same data #104 primary, curved, propagated scale (ms)", np.round([a, b, s], 3)
+    )
+    np.testing.assert_allclose([a, b, s], [-11.275, -12.017, 6.996], atol=0.01)
+    d = table()
+    tri = d[d.paper == "TUG26"]
+    np.testing.assert_allclose(tri.time, [-342.765, -347.13, -371.485], atol=0.002)
+    print(
+        "TUG vs local S49–S76 slope (s)",
+        np.round(
+            tri.time.values
+            - np.polyval(
+                np.polyfit(ep[1:], [r[k]["time"] for k in ["DE49", "DE76"]], 1),
+                tri.epoch.values,
+            ),
+            2,
+        ),
+    )

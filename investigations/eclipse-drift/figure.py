@@ -3,7 +3,7 @@
 from verify import inputs, run, ROOT
 from timing import EPH, DAY, windows, start, profile
 from forecast import project
-from contrasts import summary, table, envelope
+from contrasts import summary, table, envelope, earlier104, sensitivities
 import numpy as np
 import matplotlib
 
@@ -185,7 +185,7 @@ def times(ax, star, r, ep):
     ax.ticklabel_format(style="plain", axis="x", useOffset=False)
 
 
-def periods(ax, star, ep, slope, err, m):
+def periods(ax, star, ep, slope, err, m, r):
     ranges = envelope(star, ep)
     rows = [("Constant period", None)] + (
         [("Han decay", "decay"), ("Han + planet", "Han"), ("Pulley 2022", "Pulley22")]
@@ -228,7 +228,33 @@ def periods(ax, star, ep, slope, err, m):
         weight="bold",
     )
     ax.set_xlim(-21, 13)
-    ax.set_ylim(4.65, -0.6)
+    if star == "DE":
+        val, _, unc = earlier104(ep)
+        key = "Earlier TESS"
+    else:
+        val, unc = slope, sensitivities(star, r)
+        key = "Clock stress"
+    ax.text(-21.5, 5, key, ha="right", va="center", fontsize=9.5, color=MUTED)
+    ax.errorbar(
+        val,
+        5,
+        xerr=unc,
+        fmt="s",
+        mfc="white",
+        ms=6,
+        color=MUTED,
+        elinewidth=1.6,
+        capsize=4,
+    )
+    ax.text(
+        val + (unc + 1.25) * (1 if val < 0 else -1),
+        5,
+        f"{val:+.1f} ± {unc:.1f}",
+        ha="left" if val < 0 else "right",
+        va="center",
+        color=MUTED,
+    )
+    ax.set_ylim(5.62, -0.6)
     ax.set_yticks([])
     ax.set_xticks([-20, -15, -10, -5, 0, 5, 10])
     ax.grid(axis="x", color=GRID, lw=0.75)
@@ -253,7 +279,7 @@ def main():
     fig.text(
         0.055,
         0.956,
-        "Two eclipse clocks drift in opposite directions",
+        "RR Cae’s eclipses arrived 46 seconds late",
         weight="bold",
         fontsize=22,
     )
@@ -273,7 +299,7 @@ def main():
     fig.text(
         0.055,
         0.919,
-        "The last TESS season in each system was set aside. A constant interval fitted to the earlier eclipses missed both.",
+        "DE CVn, previously measured with these same data, provides a comparison in the opposite direction.",
         fontsize=12,
         color=MUTED,
     )
@@ -287,7 +313,7 @@ def main():
         handles,
         [
             "TESS measurements",
-            "Reserved season and fit",
+            "Late season and fit",
             "Early constant period ± 1 working error",
             "Ground timings",
         ],
@@ -315,11 +341,11 @@ def main():
             "EF"[j],
             name + "   ·   " + ("shorter intervals" if j == 0 else "longer intervals"),
         )
-        periods(ax, star, ep, slope, err, m)
+        periods(ax, star, ep, slope, err, m, r)
     fig.text(
         0.055,
         0.025,
-        "Blue bars span published parameter ranges varied separately. They are sensitivity checks. TESS bars use working errors across seasons.",
+        "Blue bars vary published parameters separately. Open squares reuse the same data with the earlier DE analysis or larger RR timing errors.",
         fontsize=9.5,
         color=MUTED,
     )
