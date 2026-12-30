@@ -145,3 +145,13 @@ def positions(d, mode="library", verbose=False):
             )
         result[k] = (ok, xy, sn, diff, pts, p)
     return result
+
+
+if __name__ == "__main__":
+    from cutouts import available
+
+    q = available("early") + available("reserve")
+    assert len(q) == 260
+    data = pack(q)
+    assert len(visits(data)) == 17
+    np.savez_compressed("hst.npz", **data)
