@@ -110,6 +110,12 @@ def shuffle(packs, u, speed, seed=4406, n=1999, blocks=None):
     for key in np.unique(blocks):
         use = ids[blocks == key]
         orders[1:, use] = np.array([rng.permutation(use) for _ in range(n)])
+    return reassign(packs, u, speed, orders)
+
+
+def reassign(packs, u, speed, orders):
+    n, count = orders.shape[0] - 1, len(u)
+    ids = np.arange(count)
     inverse = orders.argsort(axis=1)
     i, r = interp(GAMMA[:, None] + speed * u[None, :])
     numer = den = 0
@@ -134,5 +140,7 @@ def shuffle(packs, u, speed, seed=4406, n=1999, blocks=None):
             / w.sum()
         )
     scores = np.max(numer / np.sqrt(den), axis=1)
-    assert np.allclose(scores[0], profile(packs, GAMMA[:, None] + speed * u)[0].max())
+    assert np.allclose(
+        scores[0], profile(packs, GAMMA[:, None] + speed * u[orders[0]])[0].max()
+    )
     return scores

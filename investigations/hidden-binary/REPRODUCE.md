@@ -16,6 +16,8 @@ The reference environment used Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1, pandas
 - `controls.npz` holds the two known pairs' one-dimensional correlations and metadata, three standard-star checks, and sufficient statistics for ten same-plate stars (indices 0–9 in ledger order) and WASP-12 (10). The additive arrays `a` are the response of the fitted template to a different injected spectrum, with the same projection operators. They permit replay at any injected strength on that track.
 - `neid.npz` and `apogee.npz` contain the target's three bands for each template. Visits are sorted by BJD. Columns are BJD TDB, barycentric velocity correction in km/s, archived exposure field in seconds, pipeline optical CCF velocity (absent for infrared), median inverse normalized noise and usable grid count. APOGEE EXPTIME is per dither position. `primary` gives the broad line correlations on −240…240 km/s. For each variant and band, `n` is the visit by velocity array of centered template dot products, `g` the packed lower triangle of the template Gram matrix, and `w` the visit weights. The trial velocities are −140…140 km/s in steps of 2. A fixed template at any velocity is exactly degenerate with the stationary spectrum.
 - The `-rivals.npz` files hold the three-component normal equations at the measured track (data, moving cool spectrum, moving hot spectrum), surface-flux ratios and apparent A velocities after subtraction. These test a specified spot contrast. An arbitrary new spot spectrum or a different wavelength mask needs the online path.
+- `opposite.npz` stores the same cross products after subtracting the IR model of B, for a 3,300 K spectrum of C. `sensitivity.npz` stores the real-star refit summaries and the summed pairwise numerator and power grids by infrared band. Rebuilding those cross products and the real-star summaries requires the input spectra.
+- [velocities.csv](velocities.csv) is checked against the outputs. `B_conditional_peak_kms` is a noisy diagnostic, not an independent input RV. For each night, subtract the average of the other nights, restore their modeled moving spectrum from a fit excluding this night, and take the strongest velocity peak from −90 to +44 km/s. A weak epoch can pick an unrelated peak. Panel C/D colors omit the restoration entirely. `omit_K_kms` and `omit_exceed_999` use all other nights. `verify.py --write` intentionally refreshes the table.
 
 ## Rebuild from the archives
 
@@ -31,6 +33,8 @@ python3 -c "from assess import evaluate; evaluate('NEID')"
 python3 obtain.py reserve
 python3 science.py APOGEE
 python3 -c "from rivals import diagnostics; diagnostics('NEID'); diagnostics('APOGEE')"
+python3 -c "from rivals import third; third()"
+python3 sensitivity.py
 python3 verify.py
 python3 figure.py
 ```

@@ -1,5 +1,5 @@
 import numpy as np
-from tracks import fit, signal, peak, profile, shuffle, interp, VEL
+from tracks import fit, signal, peak, profile, shuffle, interp, VEL, reassign
 from scipy.optimize import minimize
 from calibrate import unpack
 from spectra import V, phase
@@ -134,13 +134,14 @@ def validate(m, p, k, count=9999):
     return np.array(res)
 
 
-def compare(m, p, k):
+def compare(m, p, k, infrared=None):
     # Fixed K, nuisance offsets fit separately by era. A shared light ratio.
     u = signal(m[:, 0])
     b = m[:, 0]
-    era = b > (2457000 if len(m) == 11 else 2460676)
+    if infrared is None:
+        infrared = len(m) == 11
+    era = b > (2457000 if infrared else 2460676)
     a = fit(p, u, speed=np.array([k]))
-    from scipy.optimize import minimize
 
     def at(g):
         return profile(p, k * u + np.where(era, g[1], g[0]))
@@ -162,3 +163,110 @@ def leverage(m, p, k):
         trial = shuffle(t, u[idx], k, seed=5801 + j, n=999)
         vals.append([trial[0], sum(trial[1:] >= trial[0]), trial[1:].max()])
     return np.array(vals)
+
+
+def exact(p, u, k, groups):
+    from itertools import permutations
+
+    a, b = [np.flatnonzero(groups == i) for i in [False, True]]
+    aa = np.array(list(permutations(a)))
+    bb = np.array(list(permutations(b)))
+    orders = np.column_stack(
+        (np.repeat(aa, len(bb), axis=0), np.tile(bb, (len(aa), 1)))
+    )
+    assert np.array_equal(orders[0], np.arange(len(u)))
+    z = np.concatenate(
+        [reassign(p, u, k, o) for o in np.array_split(orders, 1 + len(orders) // 2000)]
+    )
+    return len(z), sum(z >= z[0] - 1e-8), np.max(z[1:])
+
+
+def season_tests(m, p, k):
+    u = signal(m[:, 0])
+    yy = m[:, 0] > (2457000 if len(m) == 11 else 2460676)
+    out = []
+    for mask in [~yy, yy]:
+        s = [(n[mask], g, w[mask]) for n, g, w in p]
+        if len(m) == 11:
+            from itertools import permutations
+
+            orders = np.array(list(permutations(range(mask.sum()))))
+            z = reassign(s, u[mask], k, orders)
+        else:
+            z = shuffle(s, u[mask], k, n=9999)
+        out.append(
+            [
+                *fit(s, u[mask]),
+                *fit(s, u[mask], speed=np.array([k]))[1:],
+                int(sum(z >= z[0] - 1e-8)),
+                len(z),
+            ]
+        )
+    return np.array(out)
+
+
+def rotation_rival(m, p):
+    # Same narrow template on a 5.7 d spot clock, with a free phase.
+    # Coarse grid followed by continuous refinement.
+    from tracks import GAMMA
+
+    speed = np.arange(4.0, 37.0, 4.0)
+    b = m[:, 0] - np.min(m[:, 0])
+
+    def u(ph):
+        return -np.sin(2 * np.pi * (ph + b / 5.7))
+
+    trials = []
+    for ph in np.arange(0, 0.5, 1 / 20):
+        v = fit(
+            p, u(ph), speed=np.r_[-speed[::-1], speed], gamma=GAMMA[::2], refine=False
+        )
+        trials.append([v[2], *v[:2], ph])
+
+    def loss(z):
+        return -profile(p, z[0] * u(z[2]) + z[1])[0]
+
+    a = minimize(
+        loss,
+        max(trials)[1:],
+        method="Nelder-Mead",
+        bounds=[(-36, 36), (-60, 60), (None, None)],
+    )
+    assert a.success
+    return np.r_[a.x, -a.fun]
+
+
+def terrestrial(m, p):
+    # A residual at a fixed topocentric wavelength moves with the barycentric correction.
+    from tracks import GAMMA
+
+    return profile(p, m[:, 1] + GAMMA[:, None])[0].max()
+
+
+def offset_test(m, p, k, vel):
+    # Difference of epochs with a single stationary spectrum and scale across
+    # epochs. Use the same A estimator in each deletion.
+    def estimate(keep):
+        data = m[keep]
+        q = [(n[keep], g, w[keep]) for n, g, w in p]
+        label = data[:, 0] > (2457000 if m.shape[0] == 11 else 2460676)
+        b = compare(data, q, k, infrared=m.shape[0] == 11)
+        a = np.array(
+            [
+                np.average(
+                    np.nanmedian(vel[:, keep][:, which], axis=0),
+                    weights=data[which, 4] ** 2,
+                )
+                for which in (~label, label)
+            ]
+        )
+        return np.r_[b[:2], a, np.diff(b[:2] - a)]
+
+    full = estimate(np.ones(len(m), bool))
+    jack = np.array([estimate(np.arange(len(m)) != j) for j in range(len(m))])
+    return (
+        full,
+        jack.std(axis=0) * np.sqrt(len(m) - 1),
+        jack.min(axis=0),
+        jack.max(axis=0),
+    )

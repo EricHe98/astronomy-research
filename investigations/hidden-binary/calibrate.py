@@ -1,6 +1,6 @@
 """Reference stars, null clocks, and faint moving-spectrum injections."""
 
-from spectra import BENCH, catalog, orbit_grid, standards, bench, C, CK
+from spectra import BENCH, catalog, orbit_grid, standards, bench
 from tracks import signal, fit, shuffle
 import numpy as np
 

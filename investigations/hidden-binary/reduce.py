@@ -1,7 +1,7 @@
 """Condense the aligned data without fitting the target orbit."""
 
 import numpy as np
-from spectra import CK, common, template, prepare, rotation, ccf, V
+from spectra import common, template, prepare, rotation, ccf, V
 from tracks import VEL, peak, signal
 from scipy.signal import fftconvolve
 
