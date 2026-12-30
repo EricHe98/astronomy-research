@@ -100,3 +100,50 @@ if __name__ == "__main__":
     fetch(sys.argv[1])
     if sys.argv[1] == "standards":
         check()
+
+
+def full():
+    # The double-line series also gives a single-template alternative.
+    from obtain import data, TARGET, write
+
+    s = data([TARGET], "EPOCH_PARAMETERS_RVS_DOUBLE")
+    single = get("target")
+    t = s.obs_time_rv.values
+    d = pd.DataFrame(
+        dict(
+            transit_id=s.transit_id,
+            mjd=t
+            + 55197
+            - 1.550519768e-8 * (t + 2455197.5 - 2443144.5003725)
+            - 6.55e-5 / 86400,
+            radial_velocity=s.radial_velocity_single,
+            radial_velocity_error=s.radial_velocity_single_error,
+            va=s.radial_velocity_primary,
+            vb=s.radial_velocity_secondary,
+            swapped=s.is_reordered,
+        )
+    )
+    assert (
+        s.rv_single_validity_flag
+        & s.rv_validity_flag_primary
+        & s.rv_validity_flag_secondary
+    ).all()
+    v = pd.concat([d, single[d.columns[:4]]], ignore_index=True).sort_values("mjd")
+    assert not v.transit_id.duplicated().any() and len(v) == 23
+    write(v, "spectra")
+
+
+def spectra(d):
+    from calibrate import ROOT, plate
+
+    v = pd.read_csv(ROOT / "spectra.csv.gz", dtype={"transit_id": str})
+    x = plate(d)
+    y = d.al.values
+    # Free nuisance for slitless spectra. Use observed minus best straight track.
+    v["bend"] = (
+        d.set_index("transit_id")
+        .assign(bend=y - x @ np.linalg.lstsq(x, y, rcond=None)[0])
+        .reindex(v.transit_id)
+        .bend.values
+    )
+    return v
