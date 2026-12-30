@@ -28,6 +28,8 @@ def obs(s):
             sector=s,
             camera=h[0].header["CAMERA"],
             ccd=h[0].header["CCD"],
+            first_col=head["1CRV5P"],
+            first_row=head["2CRV5P"],
             x=x,
             y=y,
             digest=sig,
