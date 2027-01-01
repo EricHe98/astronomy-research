@@ -17,6 +17,14 @@ Keep assertions enabled. The default path uses only NumPy and the standard libra
 * The starting points are reduced data and previously chosen visits, clock solutions and rival parameters. This does not rediscover the sample, repeat the full alias likelihood integration or search for third bodies. Site delays come from the archive pipeline. Recomputing the 44 conversions checks their application without independently deriving Earth's orbit. The 2023 color comparison uses the stored blue-star summary.
 * After the full archive workflow below, use `python3 verify.py --archive` to re-extract the Gaia readings, comparison curves and site delays and compare them numerically, or `python3 verify.py --export /tmp/j0952-rows.npz` to regenerate the bundle. These paths require the archive dependencies and original WFI frames. Archive regeneration may differ in the least significant digits across library versions. The digest guards the distributed values.
 
+### Regenerate Figure 3 offline
+
+From the repository root, run `python3 investigations/gaia-j0952/figure3.py` with NumPy and Matplotlib installed. It overwrites [Figure 3](figures/fig3_rats_2010.png) using [prediction.json](prediction.json) and the `rats.photometry.sky_primary` results in [evidence.json](evidence.json).
+
+Panel A places each point halfway through its UTC exposure. The bands span the actual shutter intervals. For selection and folding, use the archived barycentric midpoints and the frozen Gaia phase law. Averaging the exposure-integrated profile over the shared timing uncertainty predicts more than 8% loss on frames 1, 5, 38, 42, 46, 50, 54, 58, 62 and 66. Panel B averages the model curves over the 80 recorded durations at each offset. Neither curve uses a La Silla fit.
+
+Panel C uses all 80 exposures for each star. Fit a constant, a linear trend and a scale multiplying the timing-averaged dimming by weighted least squares. Divide the scale by the largest of its formal error, residual-inflated error, 960 s block jackknife error and the common comparison-star scatter floor. The script checks the same rule against all 194 archived scores. The offline verifier above independently refits the target and the 193 comparison light curves using the reduced measurements.
+
 ### Regenerate Figure 6 offline
 
 From the repository root, run `python3 investigations/gaia-j0952/figure6.py` with NumPy and Matplotlib installed. This overwrites [Figure 6](figures/fig6_timing_lisa.png). The separate `figure.py` builds the older composite, `eclipses.png`.

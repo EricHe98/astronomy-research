@@ -39,11 +39,11 @@ We adopt this Gaia-only brightness fit as our primary estimate throughout this p
 ### Validating Gaia DR4 estimates against other telescopes
 To make sure this wasn't a measurement artifact, we cross-referenced with 80 photos taken of the same patch of sky by the La Silla telescope in 2010, 4 years before the earliest Gaia DR4 observations. Based on our Gaia model, we predicted 10 of the 80 exposures to have been taken during a dip. 
 
-Figure 3 shows the luminosity for each reading. Indeed, the top eight faintest measurements of J0952 taken by La Silla fell in those ten windows. As a control, we plot the luminosity of nearby stars; none of 193 similarly faint stars in the field experienced nearly as strong a signal during the predicted eclipse periods.
+The eight faintest measurements of J0952 all fell in those ten exposures (Figure 3). We applied the same Gaia prediction to 193 similarly faint stars in the field. None showed as strong a standardized response as J0952.
 
-![Figure 3 — 2010 La Silla RATS 80-exposure recovery](figures/fig3_rats_2010.png)
+![Figure 3 — All eight faintest La Silla measurements fall in the ten exposures selected by Gaia. The deepest dips bracket the predicted eclipse midpoint. J0952 scores 3.90 against a maximum of 2.08 among 193 comparison stars.](figures/fig3_rats_2010.png)
 
-*Figure 3. Brightness measurements from 80 La Silla exposures taken on March 24, 2010. Green bands indicate the ten exposures predicted to overlap an eclipse using Gaia data alone, before measuring the star's brightness.*
+*Figure 3. The Gaia-only model predicts eclipses recorded nearly seven years before its 2017 reference epoch. (A) All 80 RATS/WFI measurements at La Silla on March 24, 2010. Before measuring J0952’s brightness, we selected ten exposures with more than 8% predicted dimming (teal bands). We examined the brightness ranks afterward. (B) The same measurements, as percentages of their median, are folded about the nearest predicted eclipse. The solid curve integrates the Gaia profile over the 29.92 s exposures. The dashed curve also averages over the shared timing uncertainty (25.6 s at 1σ). Both retain the Gaia timing and depth, with uneclipsed light at 100%. (C) Each star’s score is the fitted scale of the timing-averaged dimming divided by its adopted uncertainty. The comparison applies to this field alone.*
 
 Remarkably, extrapolating our Gaia-only model backwards by nearly seven years from its reference epoch predicted the timing of the La Silla eclipse sequence to within 1.5 seconds, well within the observational timing uncertainty. The competing constant-period brightness model predicted the eclipses approximately 153 seconds too early.
 
