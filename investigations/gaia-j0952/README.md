@@ -35,7 +35,6 @@ Using individual sensor readings from Gaia DR4, we discovered that J0952-3827 pe
 From this data, we had to estimate the correct orbital period.
 1. The first thing we ruled out was a steady eclipse interval. This was done by testing every possible whole-number count between Gaia's first and last dip for all constant periods between 2 minutes and 3 hours, giving us 1,289,953 possibilities in total. No steady period landed within 15 seconds of all 14 Gaia dips, presenting strong evidence that the eclipse interval is changing over time.
 2. Allowing for a constant rate of change in the eclipse interval, the best fit to the 1,082 individual Gaia DR4 brightness measurements was an interval of 381.858977 ± 0.000010 seconds, shrinking by 0.234 ± 0.012 milliseconds per year. This was derived using SciPy’s trust-region reflective nonlinear least-squares solver, and leads to a typical timing error of just 1.48 seconds on the observed Gaia data vs. 22.87 seconds for the steady interval of best fit.
-
 ### Validating Gaia DR4 estimates against other telescopes
 To make sure this wasn't a measurement artifact, we cross-referenced with 80 photos taken of the same patch of sky by the La Silla telescope in 2010. Based on the estimated decaying period from the DR4, data, we expect 10 of the 80 exposures to have been taken during a dip. 
 
