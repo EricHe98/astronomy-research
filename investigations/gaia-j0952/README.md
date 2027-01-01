@@ -34,17 +34,20 @@ Using individual sensor readings from Gaia DR4, we discovered that J0952-3827 pe
 
 From this data, we had to estimate the correct orbital period.
 1. The first thing we ruled out was a steady eclipse interval. This was done by testing every possible whole-number count between Gaia's first and last dip for all constant periods between 2 minutes and 3 hours, giving us 1,289,953 possibilities in total. No steady period landed within 15 seconds of all 14 Gaia dips, presenting strong evidence that the eclipse interval is changing over time.
-2. Allowing for a constant rate of change in the eclipse interval, the best fit to the 1,082 individual Gaia DR4 brightness measurements was an interval of 381.858977 ± 0.000010 seconds, shrinking by 0.234 ± 0.012 milliseconds per year. This was derived using SciPy’s trust-region reflective nonlinear least-squares solver, and leads to a typical timing error of just 1.48 seconds on the observed Gaia data vs. 22.87 seconds for the steady interval of best fit.
+2. Allowing for a constant rate of change in the eclipse interval, the best fit to the 1,082 individual Gaia DR4 brightness measurements was an interval of 381.858977 ± 0.000010 seconds, shrinking by 0.234 ± 0.012 milliseconds per year. This was derived using SciPy’s trust-region reflective nonlinear least-squares solver, minimizing the uncertainty-weighted discrepancy between observed brightnesses and a Gaussian eclipse model integrated over each 4.42-second exposure. The resulting model predicts the 14 observed Gaia eclipse midpoints with a weighted RMS timing error of just 1.48 seconds, compared with 22.87 seconds for the best-fitting steady interval using the same cycle counts.
+We adopt this Gaia-only brightness fit as our primary estimate throughout this paper. Appendix C examines how sensitive these results are to the fitting method.
 ### Validating Gaia DR4 estimates against other telescopes
-To make sure this wasn't a measurement artifact, we cross-referenced with 80 photos taken of the same patch of sky by the La Silla telescope in 2010. Based on the estimated decaying period from the DR4, data, we expect 10 of the 80 exposures to have been taken during a dip. 
+To make sure this wasn't a measurement artifact, we cross-referenced with 80 photos taken of the same patch of sky by the La Silla telescope in 2010, 4 years before the earliest Gaia DR4 observations. Based on our Gaia model, we predicted 10 of the 80 exposures to have been taken during a dip. 
 
 Figure 3 shows the luminosity for each reading. Indeed, the top eight faintest measurements of J0952 taken by La Silla fell in those ten windows. As a control, we plot the luminosity of nearby stars; none of 193 similarly faint stars in the field experienced nearly as large a dip. 
 
 ![Figure 3 — 2010 La Silla RATS 80-exposure recovery](figures/fig3_rats_2010.png)
 
-*Figure 3. The 2010 La Silla test. Green bands are the ten exposures flagged from timestamps before measuring the star.*
+*Figure 3. Brightness measurements from 80 La Silla exposures taken on March 24, 2010. Green bands indicate the ten exposures predicted to overlap an eclipse using Gaia data alone, before measuring the star's brightness.
 
-The La Silla images test the Gaia prediction with a different telescope at an earlier epoch, giving us strong corroborating evidence. They also strongly validate the shrinking orbital period. At Gaia's estimated shrinking of 0.23 milliseconds per year, the timing offset vs. the best steady period would accumulate over 9.3 years to a lag of about 153 seconds vs. the dips recorded in the La Silla photos.
+Remarkably, extrapolating our Gaia-only model backwards by nearly seven years from its reference epoch predicted the timing of the La Silla eclipse sequence to within 1.5 seconds, well within the observational timing uncertainty. The competing constant-period model predicted the eclipses approximately 153 seconds too early.
+
+Having completed this independent test, we incorporated the La Silla observations into a separate timing fit, extending our observational baseline to 9.3 years. The resulting eclipse interval shortened by 0.234 milliseconds per year, in close agreement with the original Gaia-only estimate of 0.233 milliseconds per year.
 
 We also cross-referenced with the following other datasets:
 1. 31 DECam photos from February 2017 to May 2026 were also analyzed. However, they were taken over long (40s-90s) exposures, meaning the 17-second dips can only drop luminosity by a few percent. Two DECam exposures support the expected drops, with a third seeing a larger-than-expected drop, but due to the faintness of the effect we have not cited this as strong corroborating evidence.
@@ -84,21 +87,22 @@ Distance still limits every LISA statement. The parallax carries a 20% error, an
 
 We haven't measured those masses. That's why the next observation matters more than another round of archival analysis.
 
-One hour of fast southern photometry in January to March 2027 would cover nine or ten dips. Odd and even depths and colours may reveal two different stars. January is especially useful, because the specific triple we built predicts a dip 122 seconds after the frozen Gaia forecast (125 seconds after the joint forecast), while the clocks nearly coincide in March (Figure 7, Table 3). Spectroscopy goes further. Orbital speeds of hundreds of kilometres per second will say outright whether the stars repeat every 382 or 764 seconds, and a classification spectrum should expose accretion if it's there.
+For future observations, we can improve our timing predictions by incorporating the 2010 La Silla observation alongside the 14 Gaia eclipse midpoints. The longer observational baseline reduces the uncertainty in our January 2027 eclipse prediction from ±81 seconds to ±25 seconds at 95% confidence.
+
+One hour of high-speed photometry between January and March 2027 would cover nine or ten eclipses. Differences in depth or colour between alternating eclipses could reveal the presence of two distinct stars.
+
+January is particularly valuable because the third-body model described in Figure 5 predicts an eclipse approximately 125 seconds later than our updated Gaia + La Silla model. By February, this difference falls to 60 seconds, and by March the two predictions nearly coincide (Figure 7, Table 3).
+
+Spectroscopy could independently establish whether the orbital period is 382 or 764 seconds and help identify any ongoing accretion.
 
 ![Figure 7a — Wide DSS2 field and April 2023 DECam zoom](figures/fig7a_decam_wide.png)
 
 ![Figure 7b — 2027–2028 ephemeris separation](figures/fig7b_2027_ephemeris.png)
-
-*Figure 7. Finding chart and observing test. The wide DSS2 field locates the April 2023 DECam inset; the lower panel shows why January 2027 matters.*
+_Figure 7. Finding chart and proposed observational test. The upper panel identifies J0952−3827 in the DSS2 and DECam images. The lower panel shows how the competing timing predictions diverge in January 2027 and converge by March.
 
 ## Conclusion
 
-J0952−3827 fades by about 40% every 381.86 seconds. The dips and the curvature in their timing across 2010–2019 are established. A 12.73-minute double white dwarf is the leading hypothesis. Its chirp mass and merger time depend on attributing the entire drift to gravitational radiation.
-
-January 2027 is the practical deadline that matters. The joint clock and the triple differ there by about two minutes, which fast photometry resolves easily. Waiting until March throws that separation away, although eclipse shape and spectra would still be worth having. We therefore present the archival case now, with observing windows attached, rather than holding it for a perfect dataset.
-
-The method may matter as much as the object. Gaia's detector-level readings contain minute-scale eclipsers that visit averages erase, and old high-cadence surveys can test them across decades. J0952 now needs a telescope, not another archive.
+January 2027 offers a particularly valuable opportunity to distinguish between the proposed binary and third-body models. Their predicted eclipse times differ by approximately 125 seconds, substantially exceeding the ±25-second uncertainty in our updated binary prediction. By March 2027, their predicted eclipse times nearly coincide, although eclipse profiles and spectroscopy could still distinguish between the two interpretations.
 
 ### Table 1. Datasets
 
@@ -128,15 +132,14 @@ The reference epoch, eclipse interval and its derivative are obtained from the G
 | 12.73-min example | ~16,000 K pair. Chirp mass 0.442 ± 0.013 M☉ assuming two dips per orbit and decay entirely from gravitational radiation |
 <a id="a-test-with-a-fast-camera"></a>
 ### Table 3. Observing windows at Cerro Tololo
+We recommend using the updated Gaia + La Silla model to schedule observations. The uncertainties below represent 95% prediction intervals. Positive offsets indicate that the third-body model predicts a later eclipse. Appendix F provides the original Gaia-only predictions and additional timing details.
 
-The joint clock combines La Silla and Gaia. The 95% half-widths are rounded up to whole seconds. The last column gives the offset of the specific triple in Figure 5 from the **frozen Gaia** prediction. Relative to the joint centers shown here, the offsets are about +125 s, +60 s and 0 s in January–March 2027 and −30 s in February 2028. [Table E1](#table-e1-ctio-observer-windows) lists both sets of centers.
-
-| UTC date | Frozen 95% | 2010 + Gaia UTC | Joint 95% | 22-yr triple vs frozen |
-| --- | --- | --- | --- | --- |
-| 2027 Jan 15 | ±81 s | 05:01:58.9 | ±25 s | +122 s |
-| 2027 Feb 15 | ±82 s | 04:01:50.6 | ±26 s | +57 s |
-| 2027 Mar 15 | ±84 s | 01:58:09.6 | ±26 s | −2 s |
-| 2028 Feb 15 | ±101 s | 04:01:54.2 | ±31 s | −33 s |
+| UTC date    | Predicted eclipse (UTC) | 95% uncertainty | Third-body model offset |
+| ----------- | ----------------------- | --------------: | ----------------------: |
+| 2027 Jan 15 | 05:01:58.9              |           ±25 s |                  +125 s |
+| 2027 Feb 15 | 04:01:50.6              |           ±26 s |                   +60 s |
+| 2027 Mar 15 | 01:58:09.6              |           ±26 s |                    ~0 s |
+| 2028 Feb 15 | 04:01:54.2              |           ±31 s |                   −30 s |
 
 ## Acknowledgments
 
@@ -224,9 +227,19 @@ To test whether our results depended on fitting the full brightness profile, we 
 
 This yielded an eclipse interval of 381.8589765 seconds and an interval derivative of −7.35 × 10⁻¹² s/s, compared with 381.8589774 seconds and −7.40 × 10⁻¹² s/s from the primary brightness fit. The two interval estimates differ by less than one microsecond.
 
+### Table C2. Comparison of eclipse timing models
+
+|Model|Observations fitted|Interval derivative (10⁻¹² s/s)|Weighted timing RMS|Purpose|
+|---|---|--:|--:|---|
+|Gaia brightness fit|1,082 readings|−7.40|1.48 s|Primary estimate|
+|Gaia quadratic timing fit|14 eclipse midpoints|−7.35|1.46 s|Robustness check|
+|Gaia linear timing fit|14 eclipse midpoints|0 (fixed)|22.87 s|Constant-period comparison|
+|Gaia + La Silla quadratic timing fit|15 epochs|−7.41|1.47 s|Updated observing predictions|
+The first three RMS values are evaluated against the same 14 Gaia eclipse midpoints. The final value includes the additional La Silla epoch, assuming a 5-second absolute timing uncertainty and a 2-second extraction uncertainty for that observation. All midpoint fits retain the cycle counts assigned by the primary model. The Gaia-only fits use the same underlying observations and therefore do not constitute independent detections.
+
 The weighted RMS timing residuals were 1.46 seconds for the quadratic midpoint fit and 1.48 seconds for the primary brightness fit, compared with 22.87 seconds for a constant-period fit. The close agreement indicates that our results are insensitive to the choice between these two fitting methods.
 
-### Table C2. RATS twice-log predictive likelihoods
+### Table C3. RATS twice-log predictive likelihoods
 
 | Family | Reference | 15 s jitter |
 | --- | --- | --- |
@@ -267,15 +280,18 @@ The calibrated-image fit includes observations on 29 April and 1 May 2026. The l
 An equal-mass illustration has 0.51 M☉ stars, radii near 9,600 km, a 126,000 km separation and 1,035 km/s relative speed. Its central eclipse lasts 37 s, against 73 s for the corresponding short-orbit calculation, and the formal merger time is about 610,000 years if the two stars behave as point masses losing energy only to gravitational waves. Conditional detached-model weights favour the long orbit by over 99% with equal priors and 65.5–65.7% under skeptical assumptions. Those aren't probabilities that the star is a binary. A 0.5 M☉ companion at 32 AU can still supply half the apparent drift at 1.51 s weighted RMS. For a 0.6 M☉ magnetic white dwarf whose spin-up came entirely from steady disk torque, 1% of the power in soft X-rays predicts 36 or 92 eROSITA counts in 111 s, depending on dips per turn. We observed zero. The relation of Bohlin et al. (1978) turns E(B−V) = 0.15–0.21 into N_H ≈ 9–12 × 10²⁰ cm⁻², above the archive's 3 × 10²⁰ cm⁻², so absorption weakens the intrinsic limit for very soft sources.
 
 ## Appendix F. Observing Windows and Competing Timing Predictions
+We provide two sets of eclipse predictions. The original Gaia-only model was established before examining the La Silla photometry and is retained for reproducibility. The updated Gaia + La Silla model incorporates the additional 2010 observation to improve predictions for future observers.
+
+The updated model uses a weighted quadratic fit to the 14 Gaia eclipse midpoints and the single La Silla timing epoch. We adopt a 5-second absolute timing uncertainty for La Silla, combined in quadrature with a 2-second extraction uncertainty.
 
 ### Table F1. CTIO observer windows
 
-| Date | Frozen UTC / BJD_TDB | Frozen 1σ / 95% | Joint UTC / BJD_TDB | Joint 1σ / 95% | Steady vs frozen | Triple vs frozen |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2027 Jan 15 | 05:02:01 / 2461420.712781 | ±41 / ±81 s | 05:01:58.9 / 2461420.712750 | 12.6 s / ±25 s | −21 s | +122 s |
-| 2027 Feb 15 | 04:01:53 / 2461451.672339 | ±42 / ±82 s | 04:01:50.6 / 2461451.672308 | 12.8 s / ±26 s | −7 s | +57 s |
-| 2027 Mar 15 | 01:58:12 / 2461479.586767 | ±42 / ±84 s | 01:58:09.6 / 2461479.586735 | 13.0 s / ±26 s | +6 s | −2 s |
-| 2028 Feb 15 | 04:01:57 / 2461816.672376 | ±51 / ±101 s | 04:01:54.2 / 2461816.672339 | 15.4 s / ±31 s | +175 s | −33 s |
+| Date        | Gaia-only UTC / BJD_TDB   | Gaia-only 1σ / 95% | Gaia + La Silla UTC / BJD_TDB | Gaia + La Silla 1σ / 95% | Constant-period model vs Gaia-only | Third-body model vs Gaia-only |
+| ----------- | ------------------------- | ------------------ | ----------------------------- | ------------------------ | ---------------------------------- | ----------------------------- |
+| 2027 Jan 15 | 05:02:01 / 2461420.712781 | ±41 / ±81 s        | 05:01:58.9 / 2461420.712750   | 12.6 s / ±25 s           | −21 s                              | +122 s                        |
+| 2027 Feb 15 | 04:01:53 / 2461451.672339 | ±42 / ±82 s        | 04:01:50.6 / 2461451.672308   | 12.8 s / ±26 s           | −7 s                               | +57 s                         |
+| 2027 Mar 15 | 01:58:12 / 2461479.586767 | ±42 / ±84 s        | 01:58:09.6 / 2461479.586735   | 13.0 s / ±26 s           | +6 s                               | −2 s                          |
+| 2028 Feb 15 | 04:01:57 / 2461816.672376 | ±51 / ±101 s       | 04:01:54.2 / 2461816.672339   | 15.4 s / ±31 s           | +175 s                             | −33 s                         |
 
 The joint February 2027 timing uncertainty (1σ) becomes 9.1 s with a 1 s La Silla clock allowance and 19.6 s with 15 s. January best separates the triple; the steady rival separates more clearly in 2028. Record neighbouring cycles in either case. The repository holds [prediction.json](prediction.json) for the frozen clock, [evidence.json](evidence.json) for figure data and tests, [JOURNAL.md](JOURNAL.md) for the research record, [REPRODUCE.md](REPRODUCE.md) for replay instructions and [eclipses.png](eclipses.png) for the summary figure.
 
