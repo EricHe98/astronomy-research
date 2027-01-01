@@ -1,0 +1,42 @@
+name: J0952 preprint
+
+on:
+  pull_request:
+    paths:
+      - "investigations/gaia-j0952/papers/**"
+      - "investigations/gaia-j0952/figures/**"
+      - ".github/workflows/j0952-preprint.yml"
+  push:
+    branches: [main]
+    paths:
+      - "investigations/gaia-j0952/papers/**"
+      - "investigations/gaia-j0952/figures/**"
+      - ".github/workflows/j0952-preprint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preprint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+        with:
+          persist-credentials: false
+      - name: Install Tectonic 0.17.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o tectonic.tar.gz \
+            https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz
+          echo "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7  tectonic.tar.gz" | sha256sum --check -
+          tar -xzf tectonic.tar.gz tectonic
+      - name: Compile and check the preprint
+        working-directory: investigations/gaia-j0952/papers
+        run: make TECTONIC="$RUNNER_TEMP/tectonic"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: J0952-preprint
+          path: investigations/gaia-j0952/papers/build/main.pdf
+          if-no-files-found: error

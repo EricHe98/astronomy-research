@@ -1,0 +1,407 @@
+\restartappendixnumbering
+\appendix
+
+\section{Prior Work, Catalog Audit, and Quasar Exclusion}\label{app:a}
+
+\textbf{Search sensitivity.} The timing solver received no published period, although the
+eight benchmark identities and morphologies were known at that stage. Only ZTF
+\mbox{J0722$-$1839} cleared the strict eight-dip threshold. Under the broader eight-visit
+rule, the solver recovered the correct clock in 89 of 672 injected systems (13\%). This
+selection favors binaries that Gaia repeatedly caught in eclipse and cannot measure Galactic
+occurrence rates.
+
+\begin{table}[!htbp]
+\centering
+\caption{Prior identifications and searches}
+\label{tab:prior}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}P{.27\linewidth}YY@{}}
+\toprule
+\textbf{Source} &
+  \textbf{Reported} &
+  \textbf{Bearing} \\
+\midrule
+\citealt{GentileFusillo2019} (DR2) &
+  $P_{\rm WD}=0.801$; $27{,}300 \pm 8{,}400$~K; $0.54 \pm 0.46$~$M_{\odot}$ &
+  First white dwarf identification \\
+\citealt{GentileFusillo2021} (EDR3) &
+  $P_{\rm WD}=0.976$; $14{,}380 \pm 3{,}685$~K; $0.28 \pm 0.19$~$M_{\odot}$ &
+  Single-star fit; no period \\
+ESO RATS 084.D-0054(A) &
+  Field B6, 2010 March 24, 80 White exposures &
+  No linked publication found \\
+GALEX \mbox{J095254.2$-$382705} &
+  $19.97 \pm 0.32$ catalog; $19.99 \pm 0.41$ aperture &
+  Hot source; both periods fit \\
+Gaia DR3 I/356/qsocand &
+  $z=2.68$, flag 10 &
+  GALEX would sample 365--485~\AA{} rest-frame, below the 912~\AA{} Lyman edge \\
+Gaia DR4 variability &
+  Class score 0.947; 115.38~min sinusoid &
+  Absent from eclipsing and short-timescale tables \\
+ZTF \mbox{J0722$-$1839} benchmark &
+  Recovered 711.27445~s &
+  Half of 1,422.548655~s, no period supplied \\
+J0651 \citep{Hermes2012,Brown2026} &
+  765.206543~s in the early timing study. Orbital derivative $(-9.20 \pm 0.06) \times 10^{-12}$~s/s from 15~years of velocities &
+  Compare with twice J0952's dip derivative only for the two-eclipse model \\
+\citet{Burdge2026} &
+  arXiv:2612.20959, 1.64 billion time series &
+  J0952 absent from the 88 unequal-minima sources in Table 6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Priority check, 26 December 2026 UTC.} We checked Philip P. Devine's
+\href{https://doi.org/10.5281/zenodo.24904919}{6 December preprint}
+(\href{https://zenodo.org/records/24904920}{version 24904920}). We searched the nine-page
+PDF, LaTeX source and bibliography for \texttt{5432156408416880256}, \texttt{J0952$-$3827}
+with minus-sign variants and the coordinate stem \texttt{095254}, and inspected both
+figures. We also searched all 48 CSV tables in the
+\href{https://doi.org/10.5281/zenodo.24903799}{companion release} for the Gaia ID and name.
+We found no mention of the target.
+
+The positional check covered only the compact-binary and white dwarf transit/dipper tables.
+In those tables, no listed position lay within $10^{\prime\prime}$ of ($148.226079^{\circ}$,
+$-38.451840^{\circ}$). The nearest of 32 compact-binary positions was $30.19^{\circ}$ away.
+The nearest of 56 transit and dipper positions was $19.13^{\circ}$ away. Nine additional
+named binary controls lacked coordinates.
+
+SIMBAD lists the two Gentile Fusillo references. Neither reports this clock.
+\textbf{Priority remains provisional} because unpublished or unindexed analyses could
+overlap.
+
+\FloatBarrier
+
+\section{Datasets}\label{app:b}
+
+We used five archival datasets (Table~\ref{tab:datasets}).
+
+\textbf{Gaia DR4} facilitated the discovery. We screened 3,179 southern variable white dwarf
+candidates for repeated sharp losses inside visits, then checked the original detector
+windows. Only J0952 had at least eight qualifying dips. Gaia also supplied calibrated
+positions, which later let us ask which star was actually fading.
+
+\textbf{La Silla} was our main independent check. The RApid Temporal Survey (RATS) took 80
+unfiltered exposures of this field on one night in March 2010, hoping to catch exactly this
+kind of system. \citet{Barclay2011} describe the earlier survey runs.
+
+\textbf{DECam} supplied 31 usable images from February 2017 to May 2026, including two
+comparison exposures in 2026. The long integrations support the dips but provide limited
+leverage on the change in their spacing.
+
+\textbf{GALEX} measured the ultraviolet light of J0952, providing strong evidence that J0952
+is a hot nearby star, not a distant quasar as an automated Gaia DR3 flag had posited.
+
+\textbf{eROSITA} looked for X-rays and found none, disfavoring an X-ray-bright accreting
+binary.
+
+\section{Gaia Sampling, Timing Uncertainty and the La Silla Test}\label{app:c}
+
+\subsection{Why did Gaia catch only 14 dips in 1,082 measurements?}
+
+Gaia took those readings in \textbf{128 usable visits}, usually eight or nine 4.42-second
+readings in a row. One dip could dim several of them. Nine readings cover about 40~seconds
+of the 381.86-second cycle. With random start times, that gives a full visit a
+\textbf{10.5\% chance} of catching a dip's midpoint ($40 \div 381.86$). That works out to
+about 13.4 visits out of 128, close to the 14 dips seen in the images. The actual spacing
+and gaps matter. A partial dip can pass the checks while a poorly sampled midpoint can fail.
+
+How many \emph{readings} fell within 10~seconds of a fitted midpoint? Uniform sampling
+suggests $1{,}082 \times 20/381.86 \approx 56.7$. The \repofile{evidence.json}{five central
+four-second bins} contain \textbf{62 readings across 18 visits}, of which 14 passed the
+image checks. We fitted the clock to these same Gaia data, so this rough comparison gives
+neither independent confirmation nor a false-alarm probability.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dip-interval derivative error budget}
+\label{tab:budget}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}Yr@{}}
+\toprule
+\textbf{Source} &
+  \textbf{Effect ($10^{-12}$~s/s)} \\
+\midrule
+Local fit curvature &
+  0.12 \\
+Omit each of 56 groups &
+  0.17 \\
+Omit each of 12 half-years &
+  0.36 \\
+Shape or free depths &
+  $-7.40$ to $-7.35$ \\
+Zero flags / ESA errors &
+  $-7.36$ / $-7.40$ \\
+Adopted &
+  0.37 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To test whether our results depended on fitting the full brightness profile, we separately
+fitted a quadratic relationship between eclipse number and the measured midpoints of the 14
+Gaia eclipses, retaining the cycle counts determined from the primary fit.
+
+This yielded an eclipse interval of 381.8589765~seconds and an interval derivative of \mbox{$-7.35 \times 10^{-12}$~s/s}, compared with 381.8589774~seconds and $-7.40 \times 10^{-12}$~s/s from
+the primary brightness fit. The two interval estimates differ by less than one microsecond.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of eclipse timing models}
+\label{tab:timing}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}Y P{.18\linewidth}rrY@{}}
+\toprule
+\textbf{Model} &
+  \textbf{\shortstack[l]{Observations\\fitted}} &
+  \textbf{\shortstack{Interval derivative\\($10^{-12}$~s/s)}} &
+  \textbf{\shortstack{Weighted\\timing RMS}} &
+  \textbf{Purpose} \\
+\midrule
+Gaia brightness fit &
+  1,082 readings &
+  $-7.40$ &
+  1.48~s &
+  Primary estimate \\
+Gaia quadratic timing fit &
+  14 eclipse midpoints &
+  $-7.35$ &
+  1.46~s &
+  Robustness check \\
+Gaia linear timing fit &
+  14 eclipse midpoints &
+  0 (fixed) &
+  22.87~s &
+  Constant-period comparison \\
+Gaia + La Silla quadratic timing fit &
+  15 epochs &
+  $-7.41$ &
+  1.47~s &
+  Updated observing predictions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first three RMS values are evaluated against the same 14 Gaia eclipse midpoints. The
+final value includes the additional La Silla epoch, assuming a 5-second absolute timing
+uncertainty and a 2-second extraction uncertainty for that observation. All midpoint fits
+retain the cycle counts assigned by the primary model. The Gaia-only fits use the same
+underlying observations and therefore do not constitute independent detections.
+
+The weighted RMS timing residuals were 1.46~seconds for the quadratic midpoint fit and
+1.48~seconds for the primary brightness fit, compared with 22.87~seconds for a
+constant-period fit. The close agreement indicates that our results are insensitive to the
+choice between these two fitting methods.
+
+\begin{table}[!htbp]
+\centering
+\caption{RATS twice-log predictive likelihoods}
+\label{tab:likelihoods}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+\textbf{Family} &
+  \textbf{Reference} &
+  \textbf{15~s jitter} \\
+\midrule
+Changing 381.86~s &
+  293.98 &
+  292.76 \\
+Nearby steady &
+  258.81 &
+  262.65 \\
+Changing 1,146~s &
+  84.22 &
+  84.16 \\
+Steady 1,154~s &
+  $-28.12$ &
+  $+3.98$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The changing clock leads by $\Delta=35.17$ without jitter and $\Delta=30.11$ with it. La
+Silla difference imaging puts the missing light $0.09^{\prime\prime}$ from the star. Gaia
+DR4 \texttt{EPOCH\_ASTROMETRY} gives \mbox{$-0.56 \pm 3.05$~mas} east and $-3.21 \pm 3.27$~mas
+north, about $0.003^{\prime\prime}$ in total, which leaves only blends closer than roughly
+11~mas.
+
+\clearpage
+
+\section{DECam Photometry and the April 2023 Exposure}\label{app:d}
+
+\begin{table}[!htbp]
+\centering
+\caption{DECam amplitudes and scores}
+\label{tab:decam}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Subset} &
+  \textbf{Result} \\
+\midrule
+NSC 23 frames &
+  $0.95 \pm 0.19$; 43/32,768 random night shifts as good \\
+Without 15-frame 2018 night &
+  $0.795 \pm 0.319$ ($2.49\sigma$) \\
+31 InstCal frames &
+  $1.13 \pm 0.23$; without 2018, $1.25 \pm 0.62$ ($2.00\sigma$) \\
+Raw counts &
+  $1.05 \pm 0.17$ \\
+Equal-footing scores &
+  55.68 changing vs. 51.34 steady; without 2018, 8.73 vs. 7.80 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The calibrated-image fit includes observations on 29 April and 1 May 2026. The latter
+supplies a red comparison for the April 2023 observation. Frame 1194211 lasted 90~s in $r$
+band. The star gave 88\% of the earlier red average, against 94\% for the changing clock,
+101\% for the steady clock and 93\% for the 1,146~s alternative. One dip of the measured
+shape contains 7.14~s of missing light, so it can remove at most 7.9\% of a 90~s exposure. A
+dip plus the 4.4\% offset seen across three similarly blue comparison stars can explain the
+apparent depth, though the reference levels differ.
+
+\FloatBarrier
+
+\section{White Dwarf Models, Orbital Decay and X-Ray Limits}\label{app:e}
+
+\begin{table}[!htbp]
+\centering
+\caption{Illustrative double white dwarf configurations consistent with the observed
+photometry}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.10}
+\parbox{\linewidth}{\raggedright The following configurations illustrate how two white dwarfs could reproduce the observed
+brightness, colours and eclipse depths of \mbox{J0952$-$3827}. The masses and temperatures
+are model-derived examples, rather than independently measured stellar properties. The
+observed eclipse interval derivative was excluded when fitting these configurations,
+allowing us to compare their predicted orbital evolution with our observations.}\par\medskip
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+\textbf{Quantity} &
+  \textbf{12.73~min} &
+  \textbf{6.36~min} \\
+\midrule
+Masses &
+  $0.54 + 0.59\,M_{\odot}$ &
+  $0.36 + 0.56\,M_{\odot}$ \\
+Temperatures &
+  16,200 / 15,800~K &
+  16,400 / 5,400~K \\
+Visible light &
+  54\% / 46\% &
+  98\% / 2\% \\
+Peak speeds &
+  559 / 514~km/s &
+  765 / 492~km/s \\
+Far-UV magnitude &
+  20.06 &
+  20.05 \\
+Predicted eclipse interval change from gravitational radiation &
+  $-0.28$~ms/yr &
+  $-1.20$~ms/yr \\
+Observed eclipse interval change &
+  $-0.233$~ms/yr &
+  $-0.233$~ms/yr \\
+Predicted / observed shrinkage &
+  $1.20\times$ &
+  $5.15\times$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The illustrative 12.73-minute configuration in Table~\ref{tab:models} predicts an eclipse
+interval shortening of approximately 0.28~milliseconds per year from gravitational radiation
+alone, about 20\% faster than observed. Although this configuration reproduces the
+photometric observations, its component masses would therefore need refinement to reproduce
+the observed orbital evolution under this assumption.
+
+\FloatBarrier
+
+\section{Observing Windows and Competing Timing Predictions}\label{app:f}
+
+We provide two sets of eclipse predictions. The original Gaia-only model was established
+before examining the La Silla photometry and is retained for reproducibility. The updated
+Gaia + La Silla model incorporates the additional 2010 observation to improve predictions
+for future observers.
+
+The updated model uses a weighted quadratic fit to the 14 Gaia eclipse midpoints and the
+single La Silla timing epoch. We adopt a 5-second absolute timing uncertainty for La Silla,
+combined in quadrature with a 2-second extraction uncertainty.
+
+\begin{table}[!htbp]
+\centering
+\caption{CTIO observer windows}
+\label{tab:ctio}
+\fontsize{9}{11}\selectfont
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+\textbf{Date} &
+  \textbf{\shortstack{Gaia-only\\UTC / $\mathrm{BJD}_{\mathrm{TDB}}$}} &
+  \textbf{\shortstack{Gaia-only\\$1\sigma$ / 95\%}} &
+  \textbf{\shortstack{Gaia +\\La Silla\\UTC / $\mathrm{BJD}_{\mathrm{TDB}}$}} &
+  \textbf{\shortstack{Gaia +\\La Silla\\$1\sigma$ / 95\%}} &
+  \textbf{\shortstack{Constant-period\\model vs\\Gaia-only}} &
+  \textbf{\shortstack{Third-body\\model vs\\Gaia-only}} \\
+\midrule
+2027 Jan 15 &
+  \shortstack{05:02:01 /\\2461420.712781} &
+  $\pm 41$ / $\pm 81$~s &
+  \shortstack{05:01:58.9 /\\2461420.712750} &
+  12.6~s / $\pm 25$~s &
+  $-21$~s &
+  $+122$~s \\
+\addlinespace[5pt]
+2027 Feb 15 &
+  \shortstack{04:01:53 /\\2461451.672339} &
+  $\pm 42$ / $\pm 82$~s &
+  \shortstack{04:01:50.6 /\\2461451.672308} &
+  12.8~s / $\pm 26$~s &
+  $-7$~s &
+  $+57$~s \\
+\addlinespace[5pt]
+2027 Mar 15 &
+  \shortstack{01:58:12 /\\2461479.586767} &
+  $\pm 42$ / $\pm 84$~s &
+  \shortstack{01:58:09.6 /\\2461479.586735} &
+  13.0~s / $\pm 26$~s &
+  $+6$~s &
+  $-2$~s \\
+\addlinespace[5pt]
+2028 Feb 15 &
+  \shortstack{04:01:57 /\\2461816.672376} &
+  $\pm 51$ / $\pm 101$~s &
+  \shortstack{04:01:54.2 /\\2461816.672339} &
+  15.4~s / $\pm 31$~s &
+  $+175$~s &
+  $-33$~s \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The joint February 2027 timing uncertainty ($1\sigma$) becomes 9.1~s with a 1~s La Silla
+clock allowance and 19.6~s with 15~s. January best separates the triple; the steady rival
+separates more clearly in 2028. Record neighbouring cycles in either case. The repository
+holds \repofile{prediction.json}{prediction.json} for the frozen clock,
+\repofile{evidence.json}{evidence.json} for figure data and tests,
+\repofile{JOURNAL.md}{JOURNAL.md} for the research record,
+\repofile{REPRODUCE.md}{REPRODUCE.md} for replay instructions and
+\repofile{eclipses.png}{eclipses.png} for the summary figure.
+
+\FloatBarrier
