@@ -25,9 +25,9 @@ Panel A places each point halfway through its UTC exposure. The bands span the a
 
 Panel C uses all 80 exposures for each star. Fit a constant, a linear trend and a scale multiplying the timing-averaged dimming by weighted least squares. Divide the scale by the largest of its formal error, residual-inflated error, 960 s block jackknife error and the common comparison-star scatter floor. The script checks the same rule against all 194 archived scores. The offline verifier above independently refits the target and the 193 comparison light curves using the reduced measurements.
 
-### Regenerate Figure 6 offline
+### Regenerate Figure 4 offline
 
-From the repository root, run `python3 investigations/gaia-j0952/figure6.py` with NumPy and Matplotlib installed. This overwrites [Figure 6](figures/fig6_timing_lisa.png). The separate `figure.py` builds the older composite, `eclipses.png`.
+From the repository root, run `python3 investigations/gaia-j0952/figure4.py` with NumPy and Matplotlib installed. This overwrites [Figure 4](figures/fig4_timing.png). The separate `figure.py` builds the older composite, `eclipses.png`.
 
 The blue curve inverts the phase law in `clock.distances` using only [prediction.json](prediction.json). At assigned cycle *k*, subtract the constant reference time *E + kP* from each observed or predicted arrival. The ±1σ band uses `verify.forecast_error`, which combines the largest projected variance with the squared maximum shift from changing the eclipse shape. It assumes the adopted cycle counts.
 
@@ -35,7 +35,11 @@ The blue curve inverts the phase law in `clock.distances` using only [prediction
 
 The linear midpoint fit predicts the assigned eclipse 418.84 s late. Its nearest eclipse, one cycle earlier, is 36.98 s late. The 153–154 s early prediction in the journal comes from a different constant-period model fitted to brightness.
 
-The repository did not include numerical samples for the LISA sensitivity curve or the two comparison systems. [The lower chart](figures/fig6_lisa.png) preserves the [original Figure 6](https://github.com/EricHe98/astronomy-research/blob/fbbbc18f5d3ea80838c994ea84c2c513cae9d216/investigations/gaia-j0952/figures/fig6_timing_lisa.png) at native resolution with the detectability labels removed and the J0651 label outlined for legibility.
+### Regenerate Figure 7 offline
+
+From the repository root, run `python3 investigations/gaia-j0952/figure7.py` with Matplotlib installed. This overwrites [Figure 7](figures/fig7_lisa.png).
+
+The repository did not include numerical samples for the LISA sensitivity curve or the two comparison systems. The script uses the [archived chart](figures/lisa_panel.png) from the [original Figure 6](https://github.com/EricHe98/astronomy-research/blob/fbbbc18f5d3ea80838c994ea84c2c513cae9d216/investigations/gaia-j0952/figures/fig6_timing_lisa.png) at native resolution. It adds the title and sensitivity annotation and updates the J0651 label while preserving the curve and all three strain markers.
 
 ## Full archive setup
 

@@ -93,7 +93,7 @@ detector reading, and the blue curve is the \textbf{estimated eclipse brightness
 \clearpage
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{../figures/fig2_visit_vs_ccd.png}
+\includegraphics[width=.74\linewidth]{../figures/fig2_visit_vs_ccd.png}
 \caption{Individual 4.42~s readings resolve the dip. Averaging over a visit smears it out.}
 \label{fig:fold}
 \end{figure}
@@ -132,7 +132,7 @@ the field. None showed as strong a standardized response as J0952.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.84\linewidth]{../figures/fig3_rats_2010.png}
+\includegraphics[width=.80\linewidth]{../figures/fig3_rats_2010.png}
 \caption{(A) All 80 La Silla RATS/WFI measurements, expressed as percentages of their
 median. Teal bands mark exposures with more than 8\% predicted dimming, selected before we
 measured J0952's brightness. We examined the brightness ranks afterward. (B) Zero marks the
@@ -144,6 +144,7 @@ divided the fitted scale of the timing-averaged dimming by its adopted uncertain
 comparison applies only to this field.}
 \label{fig:rats}
 \end{figure}
+\FloatBarrier
 
 Gaia measured a brightness drop of approximately 40\%, but each La Silla exposure lasted
 nearly 30~seconds, substantially longer than the 17-second eclipse width at half depth.
@@ -155,7 +156,20 @@ exposure was centered 4.0~seconds before its predicted eclipse midpoint and the 
 
 Remarkably, extrapolating our Gaia-only model backwards by nearly seven years from its
 reference epoch predicted the timing of the La Silla eclipse sequence to within 1.5~seconds,
-well within the observational timing uncertainty.
+well within the observational timing uncertainty (Figure~\ref{fig:timing}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig4_timing.png}
+\caption{Observed minus calculated eclipse times (O$-$C) relative to a
+constant interval fixed at the 2017 reference epoch. We fitted the decreasing interval
+(blue) to 1,082 Gaia brightness measurements alone and the constant interval (dashed) to
+the 14 Gaia midpoints (circles) at their assigned cycle counts. Both weighted RMS errors
+use only those midpoints. White bars show measurement uncertainties. The independent La
+Silla epoch (diamond) arrived 1.5~s early. The shaded band shows the Gaia-only prediction
+uncertainty ($\pm 25.6$~s at $1\sigma$ in 2010).}
+\label{fig:timing}
+\end{figure}
 
 Having completed this independent test, we incorporated the La Silla observations into a
 separate timing fit, extending our observational baseline to 9.3~years. The resulting
@@ -201,7 +215,7 @@ the width of the eclipse at half its maximum depth, making the two measurements 
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.93\linewidth]{../figures/fig4_orbits_12_vs_6.png}
+\includegraphics[width=.93\linewidth]{../figures/fig5_orbits_12_vs_6.png}
 \caption{Two equally bright white dwarfs on a 12.73-minute orbit eclipse twice per orbit
 (top), whereas one hot white dwarf plus a dim cool companion on a 6.36-minute orbit produces
 the same 40\% dips with a nearly invisible $\sim 2$\% secondary eclipse halfway between
@@ -237,7 +251,7 @@ cannot conclusively distinguish between these two explanations.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.98\linewidth]{../figures/fig5_binary_vs_triple.png}
+\includegraphics[width=.98\linewidth]{../figures/fig6_binary_vs_triple.png}
 \caption{Two possible explanations for the observed eclipse timings. Left, two similarly
 bright white dwarfs orbiting every 12.73~minutes. Right, a 6.36-minute binary whose apparent
 orbital decay is modified by the gravitational influence of a distant third star.}
@@ -260,6 +274,8 @@ We found that the source of the missing light was consistent with the normal pos
 \mbox{J0952$-$3827}, with an uncertainty of approximately three milliarcseconds in each
 direction. This strongly disfavours contamination by a neighbouring eclipsing system,
 although an extremely close alignment remains possible.
+
+\FloatBarrier
 
 \subsection{Could the dips be caused by a rotating white dwarf?}
 
@@ -347,22 +363,17 @@ Antenna (LISA) band \citep{Robson2019,Kupfer2024}.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{../figures/fig6_timing_lisa.png}
-\caption{The upper panel shows observed minus calculated eclipse times (O$-$C) relative to a
-constant interval fixed at the 2017 reference epoch. We fitted the decreasing interval
-(blue) to 1,082 Gaia brightness measurements alone and the constant interval (dashed) to
-the 14 Gaia midpoints (circles) at their assigned cycle counts. Both weighted RMS errors
-use only those midpoints. White bars show measurement uncertainties. The independent La
-Silla epoch (diamond) arrived 1.5~s early. The shaded band shows the Gaia-only prediction
-uncertainty ($\pm 25.6$~s at $1\sigma$ in 2010). The lower panel compares estimated strains
-with the projected four-year LISA sensitivity. Under the 12.73-minute binary
-interpretation, J0952 would emit at 2.62~mHz, close to J0651's 2.61~mHz.}
-\label{fig:timing}
+\includegraphics[width=\linewidth]{../figures/fig7_lisa.png}
+\caption{Estimated gravitational-wave strains for J0952, J0651 and ZTF J1539 compared with
+the projected four-year LISA sensitivity. Under the 12.73-minute binary interpretation,
+J0952 would emit at 2.62~mHz, close to J0651's 2.61~mHz.}
+\label{fig:lisa}
 \end{figure}
+\FloatBarrier
 
 A LISA detection would give us another way to estimate the chirp mass by combining the
 gravitational-wave amplitude with the distance from Gaia and the inclination from the
-eclipses. The predicted amplitude in Figure~\ref{fig:timing} remains uncertain. Gaia's
+eclipses. The predicted amplitude in Figure~\ref{fig:lisa} remains uncertain. Gaia's
 parallax has a 20\% relative uncertainty, the mass estimate assumes that gravitational
 radiation drives all the decay, and a nearly edge-on binary produces a weaker signal at
 Earth than the same binary viewed face-on.
@@ -408,8 +419,8 @@ identical.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.93\linewidth]{../figures/fig7a_decam_wide.png}\par
-\includegraphics[width=.93\linewidth]{../figures/fig7b_2027_ephemeris.png}
+\includegraphics[width=.93\linewidth]{../figures/fig8a_decam_wide.png}\par
+\includegraphics[width=.93\linewidth]{../figures/fig8b_2027_ephemeris.png}
 \caption{The upper panel locates \mbox{J0952$-$3827} in the DSS2 and DECam images. The lower
 panel shows when the competing timing predictions are easiest to distinguish.}
 \label{fig:observing}

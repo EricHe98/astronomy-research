@@ -1,4 +1,4 @@
-"""Redraw the Gaia-only timing test in Figure 6 from the offline evidence."""
+"""Redraw the Gaia-only timing test in Figure 4 from the offline evidence."""
 
 import json
 from hashlib import sha256
@@ -7,8 +7,6 @@ import matplotlib as mpl
 import matplotlib.dates as mdates
 import numpy as np
 from matplotlib.figure import Figure
-from matplotlib.image import imread
-from matplotlib.text import Annotation
 
 import verify
 
@@ -134,53 +132,18 @@ def timing(ax, frozen, data):
     ax.spines[["left", "bottom"]].set_color("#8da0b0")
 
 
-def lisa(fig):
-    """Use the archived panel at native resolution, including every curve and marker."""
-    panel = imread(FIGURES / "fig6_lisa.png")
-    if panel.shape[:2] != (652, 1598):
-        raise ValueError("Expected the native 1598 × 652 LISA panel")
-    # The leading 'J0651 (' overlaps the sensitivity curve. Keep it intact
-    # and replace only the trailing text and part of the annotation shaft.
-    # Pixel rows count from the top of the raster, figure pixels from below.
-    panel[193:216, 387:785] = 1
-    panel[216:219, 540:706] = 1  # descenders of the old comma and parenthesis
-    fig.figimage(panel)
-    fig.add_artist(
-        Annotation(
-            "confirmed binary, 12.75 min)", (387, 652 - 213), xycoords="figure pixels",
-            fontsize=10.2, weight="bold", color=NAVY,
-        )
-    )
-    # Keep the sensitivity callout at its original position on the raster.
-    width, height = 1598, 1462  # original composite, in pixels
-    fig.add_artist(
-        Annotation(
-            "Projected four-year LISA sensitivity",
-            (0.41 * width, 0.25 * height), xytext=(0.18 * width, 0.16 * height),
-            xycoords="figure pixels",
-            fontsize=10.5, weight="bold", color=BLUE,
-            arrowprops=dict(arrowstyle="->", lw=1.5, color=BLUE, shrinkB=4),
-        )
-    )
-
-
 def main():
     blob = (verify.HERE / "prediction.json").read_bytes()
     if sha256(blob).hexdigest() != verify.FROZEN:
         raise ValueError("The frozen Gaia prediction has changed")
     data = json.loads((verify.HERE / "evidence.json").read_bytes())
-    fig = Figure(figsize=(9.4, 9.4), dpi=170, facecolor="white")
-    timing(fig.add_axes([0.12, 0.574, 0.85, 0.355]), json.loads(blob), data)
-    lisa(fig)
+    fig = Figure(figsize=(9.4, 4.7), dpi=170, facecolor="white")
+    timing(fig.add_axes([0.12, 0.148, 0.85, 0.71]), json.loads(blob), data)
     fig.text(
-        0.12, 0.953, "Gaia predicts the 2010 eclipse timing to within 1.5 seconds",
+        0.12, 0.906, "Gaia predicts the 2010 eclipse timing to within 1.5 seconds",
         fontsize=16, weight="bold", color=NAVY,
     )
-    fig.text(
-        0.12, 0.43, "J0952 could emit gravitational waves\nat nearly the same frequency as J0651",
-        fontsize=16, weight="bold", color=NAVY, linespacing=1.18,
-    )
-    fig.savefig(FIGURES / "fig6_timing_lisa.png", dpi=170)
+    fig.savefig(FIGURES / "fig4_timing.png")
 
 
 if __name__ == "__main__":

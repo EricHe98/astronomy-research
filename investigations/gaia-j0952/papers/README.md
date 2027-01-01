@@ -36,8 +36,8 @@ overflowing boxes.
   before including `appendices.tex` for Appendices A–F.
 - `references.bib` includes all 14 references, including the two entries
   listed without author–year citations in the text.
-- The seven figures use the original PNGs in [figures](../figures/) directly.
-  Figure 7 combines two images under one caption. The J0651 comparison
+- The eight figures use the original PNGs in [figures](../figures/) directly.
+  Figure 8 combines two images under one caption. The J0651 comparison
   remains unnumbered.
 
 The [J0952 preprint workflow](../../../.github/workflows/j0952-preprint.yml)
