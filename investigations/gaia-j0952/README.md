@@ -6,7 +6,7 @@ Eric He, Independent Researcher. [DOI 10.5281/zenodo.25560838](https://doi.org/1
 
 We believe J0952−3827 may be a strong candidate for a detached white dwarf binary. J0952-3827 loses about 40% of its light for roughly 17 seconds every 6.36 minutes. Using Gaia DR4 observations alone, we measured an eclipse interval of 381.86 seconds, shortening by approximately 0.23 milliseconds per year. Extrapolating this model backwards successfully predicted eclipses in archival observations taken at La Silla in 2010.
 
-At an implied orbital period of 12.73 minutes, J0952-3827 would be just 1.5 seconds shorter than the confirmed binary white dwarf system J0651+2844 (Brown et al, 2011); if we measure the masses of all stars in these two binaries, we could separate tidal heating effects from relativistic effects in understanding the shrinking orbital period.
+If both stars eclipse each other, J0952−3827 would have an orbital period just 1.49 seconds shorter than that of J0651+2844, yet its period would appear to shorten 61% faster. Independent measurements of the stellar masses would let us test how much of this difference gravitational radiation can explain.
 
 We first identified the dips using Gaia DR4’s individual 4.42-second detector readings, and cross-referenced with 80 photographs taken at La Silla in 2010, in which the eight faintest photos fell in the ten eclipse periods predicted by DR4 data. DECam images also support periodic dips. As a result, we can confidently rule out instrumentation artifacts and a steady eclipse interval.
 
@@ -95,32 +95,61 @@ Other explanations, including ordinary stellar pulsations and rotating dark spot
 
 ## Discussion
 
-If the orbit lasts 12.73 minutes, the dominant gravitational-wave frequency is 2.62 mHz, in LISA’s sensitive band (Figure 6). For the sensitivity curve and Galactic comparison binaries, see Robson et al. (2019) and Kupfer et al. (2024). The inferred orbital period would be about 1.5 s shorter than J0651’s. Two dips per orbit imply an apparent orbital derivative of (−14.80 ± 0.74) × 10⁻¹² s/s, twice the measured dip-interval derivative. The implied decay is faster than J0651’s. Interpreting it as intrinsic orbital decay requires ruling out changes in light-travel time.
+### A possible orbital twin of J0651+2844
+
+If both stars in J0952−3827 eclipse each other, they complete an orbit just **1.49 seconds faster** than the stars in J0651+2844. The two orbital periods would differ by less than 0.2%, yet the period of J0952−3827 would appear to shorten **61% faster**.
+
+| Quantity | J0651+2844 | J0952−3827 (two eclipses per orbit) |
+| --- | ---: | ---: |
+| Orbital period | 765.207 s | 763.718 s |
+| Apparent orbital period derivative (10⁻¹² s/s) | −9.20 ± 0.06 | −14.79 ± 0.74 |
+| Annual shortening of the orbital period | 0.290 ± 0.002 ms | 0.467 ± 0.023 ms |
+
+For J0651 we use the orbital period measured by Hermes et al. (2012) and the period derivative measured by Brown, Parmar & Kilic (2026). For J0952 we double the dip interval and its derivative from the Gaia-only fit (Table 2).
+
+How much of the difference can the stellar masses explain? For a circular orbit, the rate at which gravitational radiation shortens the period depends on the orbital period and a combination of the two stellar masses called the *chirp mass*. At equal chirp masses, the small difference in orbital period would make J0952's period shorten only 0.3% faster. A larger chirp mass for J0952 could account for the entire observed difference.
+
+If gravitational radiation drives all of J0952's apparent orbital decay, we infer a chirp mass of **0.442 ± 0.013 M☉**. Two equal masses would then be 0.508 ± 0.015 M☉ each. Other mass combinations give the same chirp mass. Under the same assumptions, treating the stars as point masses gives a merger time of about 610,000 years. Mass transfer could change the evolution of the system before then.
+
+Because we inferred the chirp mass from the timing data, we need independent mass measurements to test the prediction. With those measurements for both binaries, we could calculate how fast each orbit should shrink from gravitational radiation alone. Tides can also draw energy from the orbit as they spin up the stars and heat their interiors (Piro 2011). Once we account for changes in light-travel time, any excess decay could help constrain how strongly tides affect the two systems at nearly the same orbital period.
+
+### A potential gravitational-wave source
+
+The proposed 12.73-minute orbit would produce gravitational waves predominantly at 2.62 mHz, close to J0651's 2.61 mHz and within a sensitive part of the Laser Interferometer Space Antenna (LISA) band (Robson et al. 2019, Kupfer et al. 2024).
 
 ![Figure 6 — 9.3-year O−C timing curve and 4-year LISA sensitivity](figures/fig6_timing_lisa.png)
 
-*Figure 6. Nine years of dip times curve away from any steady clock (top). The candidate sits beside J0651 in LISA's band (bottom).*
+*Figure 6. The upper panel shows how the Gaia and La Silla dip times depart from a constant interval fixed at the 2017 reference epoch. The lower panel compares the estimated gravitational-wave strain of J0952 with known binaries and the projected four-year LISA sensitivity.*
 
-Distance still limits every LISA statement. The parallax carries a 20% error, an eclipsing system is nearly edge-on rather than face-on, and the chirp mass assumes gravitational waves cause all the decay. Figure 6 therefore shows where the candidate sits, not a promised signal-to-noise.
+A LISA detection would give us another way to estimate the chirp mass by combining the gravitational-wave amplitude with the distance from Gaia and the inclination from the eclipses. The predicted amplitude in Figure 6 remains uncertain. Gaia's parallax has a 20% relative uncertainty, the mass estimate assumes that gravitational radiation drives all the decay, and a nearly edge-on binary produces a weaker signal at Earth than the same binary viewed face-on.
 
-We haven't measured those masses. That's why the next observation matters more than another round of archival analysis.
+### Finding eclipses shorter than a Gaia visit
 
-For future observations, we can improve our timing predictions by incorporating the 2010 La Silla observation alongside the 14 Gaia eclipse midpoints. The longer observational baseline reduces the uncertainty in our January 2027 eclipse prediction from ±81 seconds to ±25 seconds at 95% confidence.
+A single Gaia visit spans about 40 seconds, more than twice the width of a J0952 dip at half depth. Averaging a visit dilutes the signal that the individual 4.42-second readings reveal (Figure 2). This makes the individual readings worth searching for other short eclipses. Even under the broader selection criteria, the search recovered the correct period for only 13% of the simulated signals (Appendix A), so the number of candidates we found tells us little about how common such binaries are.
 
-One hour of high-speed photometry between January and March 2027 would cover nine or ten eclipses. Differences in depth or colour between alternating eclipses could reveal the presence of two distinct stars.
+## Conclusion and Future Observations
 
-January is particularly valuable because the third-body model described in Figure 5 predicts an eclipse approximately 125 seconds later than our updated Gaia + La Silla model. By February, this difference falls to 60 seconds, and by March the two predictions nearly coincide (Figure 7, Table 3).
+J0952−3827 loses about 40% of its light for roughly 17 seconds every 381.86 seconds. Gaia alone shows that the interval shortens by 0.233 ± 0.012 milliseconds per year. Extrapolating that fit back to 2010 placed the La Silla eclipse sequence within about 1.5 seconds of its observed timing, extending the observational baseline to 9.3 years.
 
-Spectroscopy could independently establish whether the orbital period is 382 or 764 seconds and help identify any ongoing accretion.
+The central question is whether we see two eclipses per orbit or one. Our leading explanation is a detached pair of similarly bright white dwarfs orbiting every 12.73 minutes. A 6.36-minute binary with a faint companion and a more distant third star can also reproduce the timings.
+
+### High-speed photometry
+
+An hour of observations at a cadence of a few seconds would capture nine or ten dips. Repeated differences in depth, duration or colour between alternating dips would support the 12.73-minute orbit. If the two stars are very similar, their eclipses could still look alike.
+
+For scheduling observations, we combined the 14 Gaia midpoints with the 2010 La Silla epoch. This narrows the 95% prediction interval for January 15, 2027 from ±81 seconds to ±25 seconds. The specific third-body model in Figure 5 predicts a dip **125 seconds later** that day. The gap falls to 60 seconds on February 15 and nearly vanishes on March 15 (Figure 7, Table 3). Observations in January could therefore test this particular third-body model even if the dips look identical.
 
 ![Figure 7a — Wide DSS2 field and April 2023 DECam zoom](figures/fig7a_decam_wide.png)
 
 ![Figure 7b — 2027–2028 ephemeris separation](figures/fig7b_2027_ephemeris.png)
-_Figure 7. Finding chart and proposed observational test. The upper panel identifies J0952−3827 in the DSS2 and DECam images. The lower panel shows how the competing timing predictions diverge in January 2027 and converge by March._
 
-## Conclusion
+*Figure 7. The upper panel locates J0952−3827 in the DSS2 and DECam images. The lower panel shows when the competing timing predictions are easiest to distinguish.*
 
-January 2027 offers a particularly valuable opportunity to distinguish between the proposed binary and third-body models. Their predicted eclipse times differ by approximately 125 seconds, substantially exceeding the ±25-second uncertainty in our updated binary prediction. By March 2027, their predicted eclipse times nearly coincide, although eclipse profiles and spectroscopy could still distinguish between the two interpretations.
+### Time-resolved spectroscopy
+
+The examples in Table E1 predict orbital speeds of several hundred kilometres per second. Tracking the Doppler shifts of the same star's spectral lines over several cycles could establish whether its radial velocity repeats every 382 or 764 seconds. Emission lines could also reveal accreting gas.
+
+If we can measure the velocities of both stars, combining them with the orbital inclination from the eclipse profiles would give us individual masses independent of the timing drift. Those measurements would let us test whether the masses alone explain why J0952's apparent orbital decay is so much faster than J0651's.
 
 ### Table 1. Datasets
 
@@ -147,7 +176,15 @@ The reference epoch, eclipse interval and its derivative are obtained from the G
 | DECam catalogue | 0.95 ± 0.19 of prediction (23 exposures) |
 | GALEX FUV | 19.99 ± 0.41 mag |
 | eROSITA | 0 counts; flux limit 7.4 × 10⁻¹⁴ erg s⁻¹ cm⁻² |
-| 12.73-min example | ~16,000 K pair. Chirp mass 0.442 ± 0.013 M☉ assuming two dips per orbit and decay entirely from gravitational radiation |
+| Inferred orbital period¹ | 763.717955 ± 0.000020 s |
+| Apparent orbital period derivative¹ | (−14.79 ± 0.74) × 10⁻¹² s/s |
+| Inferred chirp mass² | 0.442 ± 0.013 M☉ |
+| Component masses if equal² | 0.508 ± 0.015 M☉ each |
+
+¹ Assumes two eclipses per orbit. We calculated both orbital quantities before rounding the Gaia fit values.
+
+² Additionally assumes a circular orbit and attributes all of the apparent decay to gravitational radiation. The uncertainties reflect the timing fit. Table E1 gives separate examples based on the photometry.
+
 <a id="a-test-with-a-fast-camera"></a>
 ### Table 3. Observing windows at Cerro Tololo
 We recommend using the updated Gaia + La Silla model to schedule observations. The uncertainties below represent 95% prediction intervals. Positive offsets indicate that the third-body model predicts a later eclipse. Appendix F provides the original Gaia-only predictions and additional timing details.
@@ -181,6 +218,7 @@ AI coding agents and large language models assisted with archival data analysis,
 - Gentile Fusillo, N. P., Tremblay, P.-E., Cukanovaite, E., et al. (2021). A catalogue of white dwarfs in Gaia EDR3. *Monthly Notices of the Royal Astronomical Society*, **508**, 3877–3896. [doi:10.1093/mnras/stab2672](https://doi.org/10.1093/mnras/stab2672)
 - Hermes, J. J., Kilic, M., Brown, W. R., et al. (2012). Rapid Orbital Decay in the 12.75-minute Binary White Dwarf J0651+2844. *The Astrophysical Journal Letters*, **757**, L21. [doi:10.1088/2041-8205/757/2/L21](https://doi.org/10.1088/2041-8205/757/2/L21)
 - Kupfer, T., Korol, V., Littenberg, T. B., et al. (2024). LISA Galactic Binaries with Astrometry from Gaia DR3. *The Astrophysical Journal*, **963**, 100. [doi:10.3847/1538-4357/ad2068](https://doi.org/10.3847/1538-4357/ad2068)
+- Piro, A. L. (2011). Tidal Interactions in Merging White Dwarf Binaries. [arXiv:1108.3110](https://arxiv.org/abs/1108.3110)
 - Robson, T., Cornish, N. J., & Liu, C. (2019). The construction and use of LISA sensitivity curves. *Classical and Quantum Gravity*, **36**, 105011. [doi:10.1088/1361-6382/ab1101](https://doi.org/10.1088/1361-6382/ab1101)
 
 <a id="prior-work-and-identification"></a>
