@@ -285,18 +285,20 @@ The calibrated-image fit includes observations on 29 April and 1 May 2026. The l
 
 ## Appendix E. White Dwarf Models, Orbital Decay and X-Ray Limits
 
-### Table E1. Montréal DA+DA examples
+### Table E1. Illustrative double white dwarf configurations consistent with the observed photometry
+The following configurations illustrate how two white dwarfs could reproduce the observed brightness, colours and eclipse depths of J0952−3827. The masses and temperatures are model-derived examples, rather than independently measured stellar properties. The observed eclipse interval derivative was excluded when fitting these configurations, allowing us to compare their predicted orbital evolution with our observations.
 
-| Quantity | 12.73 min | 6.36 min |
-| --- | --- | --- |
-| Masses | 0.54 + 0.59 M☉ | 0.36 + 0.56 M☉ |
-| Temperatures | 16,200 / 15,800 K | 16,400 / 5,400 K |
-| Visible light | 54% / 46% | 98% / 2% |
-| Peak speeds | 559 / 514 km/s | 765 / 492 km/s |
-| Far-UV magnitude | 20.06 | 20.05 |
-| GR dip drift | −0.28 ms/yr | −1.20 ms/yr |
-
-An equal-mass illustration has 0.51 M☉ stars, radii near 9,600 km, a 126,000 km separation and 1,035 km/s relative speed. Its central eclipse lasts 37 s, against 73 s for the corresponding short-orbit calculation, and the formal merger time is about 610,000 years if the two stars behave as point masses losing energy only to gravitational waves. Conditional detached-model weights favour the long orbit by over 99% with equal priors and 65.5–65.7% under skeptical assumptions. Those aren't probabilities that the star is a binary. A 0.5 M☉ companion at 32 AU can still supply half the apparent drift at 1.51 s weighted RMS. For a 0.6 M☉ magnetic white dwarf whose spin-up came entirely from steady disk torque, 1% of the power in soft X-rays predicts 36 or 92 eROSITA counts in 111 s, depending on dips per turn. We observed zero. The relation of Bohlin et al. (1978) turns E(B−V) = 0.15–0.21 into N_H ≈ 9–12 × 10²⁰ cm⁻², above the archive's 3 × 10²⁰ cm⁻², so absorption weakens the intrinsic limit for very soft sources.
+| Quantity                                                       | 12.73 min         | 6.36 min         |
+| -------------------------------------------------------------- | ----------------- | ---------------- |
+| Masses                                                         | 0.54 + 0.59 M☉    | 0.36 + 0.56 M☉   |
+| Temperatures                                                   | 16,200 / 15,800 K | 16,400 / 5,400 K |
+| Visible light                                                  | 54% / 46%         | 98% / 2%         |
+| Peak speeds                                                    | 559 / 514 km/s    | 765 / 492 km/s   |
+| Far-UV magnitude                                               | 20.06             | 20.05            |
+| Predicted eclipse interval change from gravitational radiation | −0.28 ms/yr       | −1.20 ms/yr      |
+| Observed eclipse interval change                               | −0.233 ms/yr      | −0.233 ms/yr     |
+| Predicted / observed shrinkage                                 | 1.20×             | 5.15×            |
+The illustrative 12.73-minute configuration in Table E1 predicts an eclipse interval shortening of approximately 0.28 milliseconds per year from gravitational radiation alone, about 20% faster than observed. Although this configuration reproduces the photometric observations, its component masses would therefore need refinement to reproduce the observed orbital evolution under this assumption.
 
 ## Appendix F. Observing Windows and Competing Timing Predictions
 We provide two sets of eclipse predictions. The original Gaia-only model was established before examining the La Silla photometry and is retained for reproducibility. The updated Gaia + La Silla model incorporates the additional 2010 observation to improve predictions for future observers.
