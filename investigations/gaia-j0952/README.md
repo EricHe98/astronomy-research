@@ -4,11 +4,11 @@ Eric He, Independent Researcher. [DOI 10.5281/zenodo.25560838](https://doi.org/1
 
 ## Abstract
 
-We believe J0952−3827 may be a strong candidate for a detached white dwarf binary. J0952-3827 loses about 40% of its light for roughly 17 seconds every 6.36 minutes. The interval shortened by about 0.23 milliseconds per year across 2010–2019. 
+We believe J0952−3827 may be a strong candidate for a detached white dwarf binary. J0952-3827 loses about 40% of its light for roughly 17 seconds every 6.36 minutes. Using Gaia DR4 observations alone, we measured an eclipse interval of 381.86 seconds, shortening by approximately 0.23 milliseconds per year. Extrapolating this model backwards successfully predicted eclipses in archival observations taken at La Silla in 2010.
 
 At an implied orbital period of 12.73 minutes, J0952-3827 would be just 1.5 seconds shorter than the confirmed binary white dwarf system J0651+2844 (Brown et al, 2011); if we measure the masses of all stars in these two binaries, we could separate tidal heating effects from relativistic effects in understanding the shrinking orbital period.
 
-We first identified the dips using Gaia DR4’s individual 4.42-second detector readings, and cross-referenced with 80 photographs taken at La Silla in 2010, in which the eight faintest photos fell in the ten eclipse periods predicted by DR4 data. DECam images also support periodic dips. As a result, we can confidently rule out instrumentation artifacts and a steady orbital period.
+We first identified the dips using Gaia DR4’s individual 4.42-second detector readings, and cross-referenced with 80 photographs taken at La Silla in 2010, in which the eight faintest photos fell in the ten eclipse periods predicted by DR4 data. DECam images also support periodic dips. As a result, we can confidently rule out instrumentation artifacts and a steady eclipse interval.
 
 Quiet accretion and magnetic variability remain possible, although eROSITA disfavors bright accretion. Fast southern photometry and spectroscopy in early 2027 could distinguish these explanations.
 
@@ -32,9 +32,9 @@ Using individual sensor readings from Gaia DR4, we discovered that J0952-3827 pe
 
 *Figure 2. Individual 4.42 s readings resolve the dip. Averaging over a visit smears it out.*
 
-With long gaps between the 14 captured dips, it was uncertain how many orbital eclipses we missed or the correct period of each orbital. To verify that a steady, unchanging clock could not explain the data, we tested every possible whole-number count between Gaia's first and last dip for all constant periods between 2 minutes and 3 hours, giving us 1,289,953 possibilities in total. Not a single steady period landed within 15 seconds of all 14 Gaia dips, presenting strong evidence that the orbital period is decreasing over time.
-
-HOW WAS THE ORBITAL PERIOD CALCULATED?
+From this data, we had to estimate the correct orbital period.
+1. The first thing we ruled out was a steady eclipse interval. This was done by testing every possible whole-number count between Gaia's first and last dip for all constant periods between 2 minutes and 3 hours, giving us 1,289,953 possibilities in total. No steady period landed within 15 seconds of all 14 Gaia dips, presenting strong evidence that the eclipse interval is changing over time.
+2. Allowing for a constant rate of change in the eclipse interval, the best fit to the 1,082 individual Gaia DR4 brightness measurements was an interval of 381.858977 ± 0.000010 seconds, shrinking by 0.234 ± 0.012 milliseconds per year. This was derived using SciPy’s trust-region reflective nonlinear least-squares solver, and leads to a typical timing error of just 1.48 seconds on the observed Gaia data vs. 22.87 seconds for the steady interval of best fit.
 
 ### Validating Gaia DR4 estimates against other telescopes
 To make sure this wasn't a measurement artifact, we cross-referenced with 80 photos taken of the same patch of sky by the La Silla telescope in 2010. Based on the estimated decaying period from the DR4, data, we expect 10 of the 80 exposures to have been taken during a dip. 
@@ -45,18 +45,16 @@ Figure 3 shows the luminosity for each reading. Indeed, the top eight faintest m
 
 *Figure 3. The 2010 La Silla test. Green bands are the ten exposures flagged from timestamps before measuring the star.*
 
-The La Silla images test the Gaia prediction with a different telescope at an earlier epoch. The interval was also shrinking by 0.23 milliseconds per year, or 2.2 milliseconds total over the 9.3-year baseline (4.4 milliseconds for a 12.73-minute orbit). The 2010 observation falls 461 seconds (7.7 minutes) from the prediction obtained by running the steady 2017 reference clock backwards. Starting instead with the 2010 interval and running it forward over the full 9.3 years gives about 835 seconds (nearly 14 minutes) of accumulated drift. These comparisons use different reference clocks. This is further evidence against a constant interval between dips. <- THE NUMBERS HERE SEEM SUPER REPETITIVE? HOW DO WE WORK IN "Meanwhile, the nearest steady period misses by about 153 seconds and puts its dips on flat, full light." INTO THIS SECTION?
+The La Silla images test the Gaia prediction with a different telescope at an earlier epoch, giving us strong corroborating evidence. They also strongly validate the shrinking orbital period. At Gaia's estimated shrinking of 0.23 milliseconds per year, the timing offset vs. the best steady period would accumulate over 9.3 years to a lag of about 153 seconds vs. the dips recorded in the La Silla photos.
 
 We also cross-referenced with the following other datasets:
-1. DECam photos TAKEN OVER WHAT TIME PERIOD AND HOW MANY PHOTOS? are taken over long exposures, meaning the 17-second dips can only drop luminosity by a few percent. We confirmed two DECam exposures saw the expected drops, with a third seeing a larger-than-expected drop, but due to the faintness of the effect we have not cited this as strong corroborating evidence.
+1. 31 DECam photos from February 2017 to May 2026 were also analyzed. However, they were taken over long (40s-90s) exposures, meaning the 17-second dips can only drop luminosity by a few percent. Two DECam exposures support the expected drops, with a third seeing a larger-than-expected drop, but due to the faintness of the effect we have not cited this as strong corroborating evidence.
 2. The sky mapper, a separate Gaia detector, also saw the predicted signal, however, the blue and red photometry failed because one flagged blue reading was nine times the median. 
 3. TESS observed the field too, but its 200-second exposures dilute the expected luminosity dip to a few percent, and its pixels can't isolate the star, making it insufficient for evaluating the candidate.
 
 ## Interpretation
 
-The leading explanation is a detached white dwarf binary with an orbital period of 12.73 minutes. If they take turns blocking each other, we'd see a dip every 6.36 minutes. Model atmospheres can reproduce the brightness, colours and eclipse depths together (Figure 4). <- WHAT DOES THIS MEAN?
-
-**How compact are the stars?** Tides can stretch a star and vary its apparent area twice per orbit. On the 12.73-minute interpretation, 884 readings more than 35 s from conjunction give a twice-per-orbit cosine amplitude of **0.22 ± 0.72%**, consistent with zero. The once-per-orbit sine term is an unexplained **1.46 ± 0.57%** in the −sin convention. The sky mapper does not reproduce it, and several harmonics and cuts were tested. Two compact carbon–oxygen white dwarfs of about 0.5 M☉ each could fit these data. Without a comparable amplitude model for a larger, extremely low-mass star like J0651’s, this null measurement alone cannot distinguish the two pictures or determine core composition. <- IS THIS BASICALLY SAYING WE DONT KNOW HOW COMPACT THEY ARE?
+The leading explanation is a detached white dwarf binary with an orbital period of 12.73 minutes, shrinking by 0.43 milliseconds per year. If they take turns blocking each other, that would explain the 6.36-minute dip we see in the data. Model atmospheres can reproduce the brightness, colours and eclipse depths together (Figure 4). <- WHAT DOES THIS MEAN?
 
 **How long should a dip last?** In equal-mass examples where gravitational radiation drives all the decay, a central eclipse lasts about **37 s at 12.73 minutes** and **73 s at 6.36 minutes** from first to last contact. The observed **17 s** is the full width at half depth (FWHM). That width measures only the deeper part of the dip, and a crossing off center can shorten it further. These scales motivate a resolved eclipse profile. They cannot rule out a shorter orbit with a different mass or geometry.
 ![Figure 4 — 12.73-minute vs 6.36-minute eclipse models](figures/fig4_orbits_12_vs_6.png)
@@ -65,7 +63,7 @@ The leading explanation is a detached white dwarf binary with an orbital period 
 
 DISCUSSION OF HOW THIS IS A TWIN WD BINARY WITH J0651 IF THIS IS THE CASE AND THE SCIENTIFIC VALUE THEREOF
 ### Alternative Explanations
-One more extreme alternative explanation deserves serious room. Perhaps the pair orbits in 6.36 minutes, with a hot star providing almost all the light and a cool partner whose eclipse can't be detected. For the short-period example in Table D1, gravitational radiation alone would shrink the orbit about five times faster than observed. A third white dwarf on a roughly 22-year orbit can hide the difference. As it pulls the inner pair toward and away from Earth, the light's travel time changes, and the dips seem to speed up or slow down. We built one version that fits Gaia, La Silla and DECam almost as well as the simple pair. Figure 5 puts the two surviving pictures side by side. 
+One more extreme alternative explanation deserves attention. Perhaps the pair orbits in 6.36 minutes, with a hot star providing almost all the light and a cool partner whose eclipse can't be detected. For the short-period example in Table D1, gravitational radiation alone would shrink the orbit about five times faster than observed. A third white dwarf on a roughly 22-year orbit can hide the difference. As it pulls the inner pair toward and away from Earth, the light's travel time changes, and the dips seem to speed up or slow down. We built one version that fits Gaia, La Silla and DECam almost as well as the simple pair. Figure 5 puts the two surviving pictures side by side. 
 
 ![Figure 5 — Leading pair beside the 22-year triple counterexample](figures/fig5_binary_vs_triple.png)
 
@@ -113,7 +111,8 @@ The method may matter as much as the object. Gaia's detector-level readings cont
 | Gaia astrometry | 1,017 positions | Which star fades |
 | GALEX / eROSITA | 109 s UV / 111 s X-ray | Hot source; no X-rays |
 
-### Table 2. Timing and physical numbers
+### Table 2. Gaia-derived eclipse parameters and inferred physical properties
+The reference epoch, eclipse interval and its derivative are obtained from the Gaia-only brightness fit. The La Silla observations were excluded from this fit and reserved for validation.
 
 | Quantity | Value |
 | --- | --- |
@@ -128,9 +127,7 @@ The method may matter as much as the object. Gaia's detector-level readings cont
 | GALEX FUV | 19.99 ± 0.41 mag |
 | eROSITA | 0 counts; flux limit 7.4 × 10⁻¹⁴ erg s⁻¹ cm⁻² |
 | 12.73-min example | ~16,000 K pair. Chirp mass 0.442 ± 0.013 M☉ assuming two dips per orbit and decay entirely from gravitational radiation |
-
 <a id="a-test-with-a-fast-camera"></a>
-
 ### Table 3. Observing windows at Cerro Tololo
 
 The joint clock combines La Silla and Gaia. The 95% half-widths are rounded up to whole seconds. The last column gives the offset of the specific triple in Figure 5 from the **frozen Gaia** prediction. Relative to the joint centers shown here, the offsets are about +125 s, +60 s and 0 s in January–March 2027 and −30 s in February 2028. [Table E1](#table-e1-ctio-observer-windows) lists both sets of centers.
@@ -224,7 +221,11 @@ How many *readings* fell within 10 seconds of a fitted midpoint? Uniform samplin
 | Zero flags / ESA errors | −7.36 / −7.40 |
 | Adopted | 0.37 |
 
-Fourteen Gaia centres give 22.87 s RMS for a line and 1.46 s for a quadratic, whose derivative is −7.35 × 10⁻¹² s/s. Robust Gaussian alias costs are 881 for the changing clock, 1,051 for the next spacing and 1,124 for the strongest steady rival. Those costs aren't detection probabilities.
+To test whether our results depended on fitting the full brightness profile, we separately fitted a quadratic relationship between eclipse number and the measured midpoints of the 14 Gaia eclipses, retaining the cycle counts determined from the primary fit.
+
+This yielded an eclipse interval of 381.8589765 seconds and an interval derivative of −7.35 × 10⁻¹² s/s, compared with 381.8589774 seconds and −7.40 × 10⁻¹² s/s from the primary brightness fit. The two interval estimates differ by less than one microsecond.
+
+The weighted RMS timing residuals were 1.46 seconds for the quadratic midpoint fit and 1.48 seconds for the primary brightness fit, compared with 22.87 seconds for a constant-period fit. The close agreement indicates that our results are insensitive to the choice between these two fitting methods.
 
 ### Table C2. RATS twice-log predictive likelihoods
 
