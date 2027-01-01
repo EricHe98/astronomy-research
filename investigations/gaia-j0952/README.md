@@ -32,9 +32,13 @@ Using individual sensor readings from Gaia DR4, we discovered that J0952-3827 pe
 
 *Figure 2. Individual 4.42 s readings resolve the dip. Averaging over a visit smears it out.*
 
-With long gaps between the 14 captured dips, it was uncertain how many orbital eclipses we missed or the correct period of each orbital. To verify that a steady, unchanging clock could not explain the data, we tested every possible whole-number count between Gaia's first and last dip for all constant periods between 2 minutes and 3 hours, giving us 1,289,953 possibilities in total. Not a single steady period landed within 15 seconds of all 14 Gaia dips, presenting strong evidence that the orbital period is decreasing over time.
+Gaia missed many dips between visits. Could a single, fixed interval explain all 14 dips it caught? We tested every possible whole-number count of intervals between the first and last dip for periods from 2 minutes to 3 hours. Of the 1,289,953 possibilities, none predicted all 14 dips to within 15 seconds.
 
-HOW WAS THE ORBITAL PERIOD CALCULATED?
+To find out how the interval changed, we estimated the midpoint of each dip and picked groups of three well-timed dips far apart in time. For each group, we divided the time from the first dip to the third by each possible whole number of intervals. That gave us a set of possible average intervals. The middle dip helped narrow the list. For each count, we checked how much the interval would have to shorten or lengthen from one dip to the next to put the middle dip where Gaia saw it.
+
+We then compared the 2,339 candidate schedules with all 1,082 Gaia readings. A good match had to explain both when the star dimmed and when it stayed bright. The best fit put successive dips **381.86 seconds (6.36 minutes) apart** at the reference date in Table 2, with the interval shrinking by about **0.23 milliseconds per year**.
+
+If the two white dwarfs take turns eclipsing each other, the first dip has one star in front, the second has the other in front, and the third brings the pair back to the starting position. One full orbit would therefore take **2 × 381.86 seconds = 763.72 seconds (12.73 minutes)**. If only one eclipse is visible per orbit, the orbital period could instead be 6.36 minutes.
 
 ### Validating Gaia DR4 estimates against other telescopes
 To make sure this wasn't a measurement artifact, we cross-referenced with 80 photos taken of the same patch of sky by the La Silla telescope in 2010. Based on the estimated decaying period from the DR4, data, we expect 10 of the 80 exposures to have been taken during a dip. 
