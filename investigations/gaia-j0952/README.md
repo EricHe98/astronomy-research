@@ -6,7 +6,7 @@ Eric He, Independent Researcher. [DOI 10.5281/zenodo.25560838](https://doi.org/1
 
 We believe J0952−3827 may be a strong candidate for a detached white dwarf binary. J0952-3827 loses about 40% of its light for roughly 17 seconds every 6.36 minutes. Using Gaia DR4 observations alone, we measured an eclipse interval of 381.86 seconds, shortening by approximately 0.23 milliseconds per year. Extrapolating this model backwards successfully predicted eclipses in archival observations taken at La Silla in 2010.
 
-If both stars eclipse each other, J0952−3827 would have an orbital period just 1.49 seconds shorter than that of J0651+2844, yet its period would appear to shorten 61% faster. Independent measurements of the stellar masses would let us test how much of this difference gravitational radiation can explain.
+At an implied orbital period of 12.73 minutes, J0952-3827 would be just 1.5 seconds shorter than the confirmed binary white dwarf system J0651+2844 (Brown et al, 2011); if we measure the masses of all stars in these two binaries, we could separate tidal interactions from relativistic effects in understanding the shrinking orbital period.
 
 We first identified the dips using Gaia DR4’s individual 4.42-second detector readings, and cross-referenced with 80 photographs taken at La Silla in 2010, in which the eight faintest photos fell in the ten eclipse periods predicted by DR4 data. DECam images also support periodic dips. As a result, we can confidently rule out instrumentation artifacts and a steady eclipse interval.
 
