@@ -92,33 +92,37 @@ def timing(ax, frozen, data):
     def label(text, xy, position, color, gap=3):
         ax.annotate(
             text, xy, xytext=position, textcoords="axes fraction", color=color,
-            fontsize=10.4, weight="bold", va="center", linespacing=1.21,
+            fontsize=11.2, weight="bold", va="center", linespacing=1.23,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5),
             arrowprops=dict(arrowstyle="->", lw=1.5, color=color, shrinkB=gap),
         )
 
     label(
-        f"Constant eclipse interval\nGaia midpoint fit · {line_rms:.2f} s weighted RMS",
-        (date(-390000, linear(-390000)), linear(-390000)), (0.03, 0.915), OCHRE,
+        f"Constant interval\n{line_rms:.2f} s weighted RMS error",
+        (date(-390000, linear(-390000)), linear(-390000)), (0.035, 0.913), OCHRE,
     )
     target = prediction(-33000, epoch)
     label(
-        f"Decreasing eclipse interval\nGaia brightness fit · {model_rms:.2f} s weighted RMS",
-        (date(-33000, target), target), (0.515, 0.915), BLUE,
+        f"Decreasing interval\n{model_rms:.2f} s weighted RMS error",
+        (date(-33000, target), target), (0.54, 0.913), BLUE,
     )
     direction = "earlier" if lag < 0 else "later"
     label(
-        f"2010 La Silla observation\n{abs(lag):.1f} s {direction} than the Gaia-only prediction",
-        (ground, observed), (0.255, 0.125), TEAL, gap=10,
+        f"La Silla, 2010\nObserved {abs(lag):.1f} s {direction} than predicted",
+        (ground, observed), (0.24, 0.126), TEAL, gap=10,
     )
     ax.legend(
         [gaia, band],
-        ["14 Gaia eclipse midpoints", f"Gaia prediction (±1σ, {uncertainty:.1f} s in 2010)"],
-        loc="center left", bbox_to_anchor=(0.53, 0.46), fontsize=10.6, labelcolor=INK,
+        [
+            f"{len(k)} Gaia eclipse midpoints",
+            f"Gaia-only prediction band (1σ)\n±{uncertainty:.1f} s in 2010",
+        ],
+        loc="center left", bbox_to_anchor=(0.54, 0.45), fontsize=11, labelcolor=INK,
         framealpha=1, edgecolor="none", labelspacing=0.7, handlelength=1.6,
     )
 
     ax.set(
-        xlim=mdates.datestr2num(["2009-09-13", "2020-03-14"]), ylim=(-515, 120),
+        xlim=mdates.datestr2num(["2009-09-13", "2020-03-14"]), ylim=(-515, 145),
         xlabel="Year", ylabel="Observed − calculated\neclipse time (seconds)",
     )
     ax.xaxis.set_major_locator(mdates.YearLocator(2))
@@ -130,30 +134,52 @@ def timing(ax, frozen, data):
     ax.spines[["left", "bottom"]].set_color("#8da0b0")
 
 
+def lisa(fig):
+    """Use the archived panel at native resolution, including every curve and marker."""
+    panel = imread(FIGURES / "fig6_lisa.png")
+    if panel.shape[:2] != (652, 1598):
+        raise ValueError("Expected the native 1598 × 652 LISA panel")
+    # The leading 'J0651 (' overlaps the sensitivity curve. Keep it intact
+    # and replace only the trailing text and part of the annotation shaft.
+    # Pixel rows count from the top of the raster, figure pixels from below.
+    panel[193:216, 387:785] = 1
+    panel[216:219, 540:706] = 1  # descenders of the old comma and parenthesis
+    fig.figimage(panel)
+    fig.add_artist(
+        Annotation(
+            "confirmed binary, 12.75 min)", (387, 652 - 213), xycoords="figure pixels",
+            fontsize=10.2, weight="bold", color=NAVY,
+        )
+    )
+    # Keep the sensitivity callout at its original position on the raster.
+    width, height = 1598, 1462  # original composite, in pixels
+    fig.add_artist(
+        Annotation(
+            "Projected four-year LISA sensitivity",
+            (0.41 * width, 0.25 * height), xytext=(0.18 * width, 0.16 * height),
+            xycoords="figure pixels",
+            fontsize=10.5, weight="bold", color=BLUE,
+            arrowprops=dict(arrowstyle="->", lw=1.5, color=BLUE, shrinkB=4),
+        )
+    )
+
+
 def main():
     blob = (verify.HERE / "prediction.json").read_bytes()
     if sha256(blob).hexdigest() != verify.FROZEN:
         raise ValueError("The frozen Gaia prediction has changed")
     data = json.loads((verify.HERE / "evidence.json").read_bytes())
-    fig = Figure(figsize=(9.4, 8.6), dpi=170, facecolor="white")
-    ax = fig.add_axes([0.12, 0.57, 0.85, 0.36])
-    timing(ax, json.loads(blob), data)
-
-    # Keep the original sensitivity curve and all three strain markers at 1:1.
-    fig.figimage(imread(FIGURES / "fig6_lisa.png"))
-    fig.add_artist(
-        Annotation(
-            "Projected four-year LISA sensitivity",
-            (0.41, 0.25), xytext=(0.18, 0.16), xycoords="figure fraction",
-            fontsize=10.5, weight="bold", color=BLUE,
-            arrowprops=dict(arrowstyle="->", lw=1.5, color=BLUE, shrinkB=4),
-        )
+    fig = Figure(figsize=(9.4, 9.4), dpi=170, facecolor="white")
+    timing(fig.add_axes([0.12, 0.574, 0.85, 0.355]), json.loads(blob), data)
+    lisa(fig)
+    fig.text(
+        0.12, 0.953, "Gaia predicts the 2010 eclipse timing to within 1.5 seconds",
+        fontsize=16, weight="bold", color=NAVY,
     )
-    for y, title in [
-        (0.946, "Testing the Gaia-only eclipse prediction at La Silla"),
-        (0.457, "Gravitational-wave frequency and estimated strain"),
-    ]:
-        fig.text(0.12, y, title, fontsize=14.2, weight="bold", color=NAVY)
+    fig.text(
+        0.12, 0.43, "J0952 could emit gravitational waves\nat nearly the same frequency as J0651",
+        fontsize=16, weight="bold", color=NAVY, linespacing=1.18,
+    )
     fig.savefig(FIGURES / "fig6_timing_lisa.png", dpi=170)
 
 

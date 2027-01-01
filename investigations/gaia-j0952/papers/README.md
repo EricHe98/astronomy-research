@@ -1,7 +1,7 @@
 # Building the J0952−3827 preprint
 
-The [investigation README](../README.md) is the manuscript source. The TeX files
-typeset its text at [9b47256](https://github.com/EricHe98/astronomy-research/commit/9b47256d2ff5be86fa5e5603c72d3123af9b31f6).
+The [investigation README](../README.md) is the manuscript source. The initial
+conversion used [9b47256](https://github.com/EricHe98/astronomy-research/commit/9b47256d2ff5be86fa5e5603c72d3123af9b31f6).
 The operational **External Handoff** stays in the README. Future manuscript
 edits need to be carried over to the TeX files separately.
 

@@ -63,14 +63,14 @@ def responses(record):
 
 
 def style(ax, letter, title):
-    ax.text(0, 1.14, letter, transform=ax.transAxes, color=TEAL, weight="bold", size=13.5)
-    ax.annotate(
-        title, (0, 1.14), xycoords="axes fraction", xytext=(18, 0), textcoords="offset points",
-        annotation_clip=False, color=NAVY, weight="bold", size=13.5,
-    )
+    # Align the headings independently of the space needed for each legend.
+    fig = ax.figure
+    x, y = ax.get_position().x0, 0.90 if letter == "A" else 0.468
+    fig.text(x, y, letter, color=TEAL, weight="bold", size=13, va="top")
+    fig.text(x + 0.027, y, title, color=NAVY, weight="bold", size=13, va="top")
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["bottom", "left"]].set_color(EDGE)
-    ax.tick_params(colors=GREY, labelsize=9.8, length=3, pad=4)
+    ax.tick_params(colors=GREY, labelsize=10, length=3, pad=4)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color=GRID, lw=0.65)
 
@@ -84,73 +84,80 @@ def observations(ax, x, light, err, size):
 
 
 def chronology(ax, rows, selected, light, err):
-    style(ax, "A", "La Silla, 24 March 2010")
+    style(ax, "A", "All eight faintest measurements fall within ten predicted eclipse windows")
     start = mdates.date2num(verify.column(rows, "date").astype("datetime64[ms]"))
     duration = verify.column(rows, "dt") / verify.DAY
     mid = start + duration / 2
-    shade = dict(facecolor=TEAL, alpha=0.24, lw=0)
+    shade = dict(facecolor=TEAL, alpha=0.42, lw=0)
     for left, width in zip(start[selected], duration[selected]):
         ax.axvspan(left, left + width, **shade)
     ax.axhline(100, color=EDGE, lw=1, ls="--")
     dots = observations(ax, mid, light, err, 3.9)
     ax.set(
         xlim=(mid[0] - 110 / verify.DAY, mid[-1] + 110 / verify.DAY),
-        xlabel="Exposure midpoint (UTC)",
+        xlabel="Exposure midpoint on 24 March 2010 (UTC)",
     )
     ax.xaxis.set_major_locator(mdates.MinuteLocator(byminute=range(0, 60, 10)))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     ax.legend(
         [dots, Patch(**shade)],
-        [f"{len(rows)} J0952 measurements", f"{selected.sum()} Gaia-selected exposures"],
-        loc="center right", bbox_to_anchor=(1, 1.16), frameon=False, ncol=2,
-        columnspacing=1.4, handlelength=1.5, handletextpad=0.6, borderaxespad=0,
-    )
-    ax.text(
-        0.266, 0.217, "All eight faintest measurements fell\nwithin the ten predicted exposures.",
-        transform=ax.transAxes, ha="center", va="center", fontsize=10.4, weight="bold",
-        color=TEAL, linespacing=1.3,
+        ["Observed brightness", "Predicted eclipse exposures"],
+        loc="lower left", bbox_to_anchor=(0, 1.04), frameon=False, ncol=2,
+        columnspacing=1.6, handlelength=1.5, handletextpad=0.6, borderaxespad=0, borderpad=0,
     )
 
 
 def folded(ax, phase, light, err, grid, nominal, averaged):
-    style(ax, "B", "Gaia-only eclipse profile")
+    style(ax, "B", "The eclipse matches the\npredicted timing and depth")
     ax.axvline(0, color=GREY, lw=1, ls=":")
-    ax.plot(grid, nominal, color=BLUE, lw=2.1, label="Nominal")
-    ax.plot(grid, averaged, color=TEAL, lw=1.9, ls="--", label="With timing uncertainty")
-    observations(ax, phase, light, err, 3.2)
+    (model,) = ax.plot(grid, nominal, color=BLUE, lw=2.2)
+    (blurred,) = ax.plot(grid, averaged, color=TEAL, lw=2, ls="--")
+    dots = observations(ax, phase, light, err, 3.3)
     ax.set(
         xlim=(grid[0], grid[-1]), xticks=[-180, -90, 0, 90, 180],
-        xlabel="Seconds from predicted mid-eclipse",
+        ylim=(60, 116), xlabel="Seconds from predicted mid-eclipse",
     )
-    ax.legend(
-        loc="center left", bbox_to_anchor=(0, 1.06), frameon=False, ncol=2,
-        columnspacing=1.4, handlelength=2, handletextpad=0.6, borderaxespad=0, borderpad=0,
+    legend = dict(
+        loc="lower left", frameon=False, handlelength=1.6, handletextpad=0.5,
+        borderaxespad=0, borderpad=0,
+    )
+    first = ax.legend(
+        [dots, model], ["La Silla observations", "Gaia prediction"],
+        bbox_to_anchor=(0, 1.115), ncol=2, columnspacing=1.1, **legend,
+    )
+    ax.add_artist(first)
+    ax.legend([blurred], ["Timing-averaged prediction"], bbox_to_anchor=(0, 1.035), **legend)
+    # Compare a centered exposure with the faintest observation. The two
+    # normalizations (uneclipsed flux and observed median) are independent.
+    ax.annotate(
+        f"Predicted maximum dimming: ~{100 - nominal.min():.0f}%\n"
+        f"Observed maximum dimming: {100 - light.min():.1f}%",
+        xy=(0, nominal.min()), xytext=(0, 64.8), ha="center", va="center",
+        weight="bold", size=10.2, color=NAVY, linespacing=1.28,
+        bbox=dict(facecolor="white", edgecolor="none", pad=2),
+        arrowprops=dict(arrowstyle="->", lw=1.4, color=BLUE, shrinkB=11),
     )
 
 
 def histogram(ax, target, controls):
-    style(ax, "C", "Comparison-star test")
-    n = np.count_nonzero(controls >= target)
-    ax.text(
-        0, 1.06, f"{n} of {len(controls)} comparison stars reached J0952’s score.",
-        transform=ax.transAxes, color=INK, va="center", size=9.8,
-    )
+    verify.check(np.count_nonzero(controls >= target), 0, 0)
+    style(ax, "C", f"None of {len(controls)} comparison stars\nshowed as strong a signal")
     bins = np.arange(-2, 4.51, 0.25)
     counts, _, _ = ax.hist(controls, bins=bins, color=INK, edgecolor="white", lw=0.7)
     verify.check(counts.sum(), len(controls), 0)
     ax.axvline(target, color=TEAL, lw=2.3)
     ax.set(
         xlim=(bins[0], bins[-1]), ylim=(0, 40), xticks=range(-2, 5),
-        xlabel="Eclipse scale / adopted uncertainty", ylabel="Number of stars",
+        xlabel="Standardized eclipse signal", ylabel="Number of comparison stars",
     )
     ax.text(
         target - 0.18, 37.8, f"J0952\n{target:.2f}", color=TEAL, weight="bold",
-        ha="right", va="top", fontsize=11.5,
+        ha="right", va="top", fontsize=12.5, backgroundcolor="white",
     )
     last = counts[np.flatnonzero(counts)[-1]]
     ax.annotate(
-        f"Highest control\n{controls.max():.2f}", (controls.max(), last), xytext=(1.2, 13.4),
-        color=INK, size=9.8, weight="bold", ha="left",
+        f"Highest control\n{controls.max():.2f}", (controls.max(), last), xytext=(1.2, 14),
+        color=INK, size=10.5, weight="bold", ha="left", backgroundcolor="white",
         arrowprops=dict(arrowstyle="->", color=INK, lw=1.2, shrinkB=3),
     )
 
@@ -178,17 +185,25 @@ def main():
         f"Below 90% among selections: {sum(light[selected] < 90)} • "
         f"mean selected {light[selected].mean():.3f}%, remaining {light[~selected].mean():.3f}%"
     )
-    for i in np.flatnonzero(np.isin(ids, [46, 50])):
-        print(f"Exposure {ids[i]}: {phase[i]:+.3f} s, {light[i]:.3f}%")
+    print(f"Peak Gaia dimming after exposure averaging: {100 - nominal.min():.4f}%")
+    for i in faintest[:2]:
+        print(
+            f"Exposure {ids[i]}: {phase[i]:+.4f} s, "
+            f"dimming {100 - light[i]:.4f}% ± {err[i]:.3f} percentage points"
+        )
     print(
         f"J0952 {target:.5f} • highest control {controls.max():.5f} • "
         f"{sum(controls >= target)}/{len(controls)} at least as high"
     )
 
-    fig = Figure(figsize=(9.4, 7.9), dpi=200, facecolor="white")
-    chronology(fig.add_axes([0.093, 0.574, 0.878, 0.33]), rows, selected, light, err)
-    folded(fig.add_axes([0.093, 0.095, 0.385, 0.30]), phase, light, err, grid, nominal, averaged)
-    histogram(fig.add_axes([0.586, 0.095, 0.385, 0.30]), target, controls)
+    fig = Figure(figsize=(9.4, 9.4), dpi=200, facecolor="white")
+    fig.text(
+        0.089, 0.974, "Gaia successfully predicts eclipses recorded in 2010",
+        size=19, color=NAVY, weight="bold", va="top",
+    )
+    chronology(fig.add_axes([0.089, 0.569, 0.881, 0.266]), rows, selected, light, err)
+    folded(fig.add_axes([0.089, 0.076, 0.401, 0.278]), phase, light, err, grid, nominal, averaged)
+    histogram(fig.add_axes([0.60, 0.076, 0.37, 0.32]), target, controls)
     fig.savefig(OUTPUT)
 
 
@@ -199,7 +214,7 @@ if __name__ == "__main__":
             "axes.labelsize": 10.7,
             "axes.labelcolor": INK,
             "axes.labelpad": 6,
-            "legend.fontsize": 9.8,
+            "legend.fontsize": 10.1,
             "legend.labelcolor": INK,
             "timezone": "UTC",
         }

@@ -1,4 +1,4 @@
-% Typeset from investigations/gaia-j0952/README.md at 9b47256.
+% Typeset from investigations/gaia-j0952/README.md.
 \documentclass[preprint,longbib]{aastex702}
 \usepackage{booktabs,tabularx}
 \usepackage{placeins}
@@ -106,11 +106,10 @@ possible whole-number count between Gaia's first and last dip for all constant p
 between 2~minutes and 3~hours, giving us 1,289,953 possibilities in total. No steady period
 landed within 15~seconds of all 14 Gaia dips, presenting strong evidence that the eclipse
 interval is changing over time.
-\newpage
 \item Allowing for a constant rate of change in the interval, the best fit to the 1,082
 individual Gaia DR4 brightness measurements was an interval of $381.858977 \pm
 0.000010$~seconds, shrinking by $0.233 \pm 0.012$~milliseconds per year. This was derived
-using SciPy's trust-region reflective nonlinear least-squares solver, minimizing the
+using SciPy's trust-region reflective \mbox{nonlinear} least-squares solver, minimizing the
 uncertainty-weighted discrepancy between observed brightnesses and a Gaussian eclipse model
 integrated over each 4.42-second exposure. The resulting model predicts the 14 observed Gaia
 eclipse midpoints with a weighted RMS timing error of just 1.48~seconds, compared with
@@ -133,24 +132,30 @@ the field. None showed as strong a standardized response as J0952.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.86\linewidth]{../figures/fig3_rats_2010.png}
-\caption{The Gaia-only model predicts eclipses recorded nearly seven years before its 2017
-reference epoch. (A) All 80 RATS/WFI measurements at La Silla on March 24, 2010. Before
-measuring J0952's brightness, we selected ten exposures with more than 8\% predicted dimming
-(teal bands). We examined the brightness ranks afterward. (B) The same measurements, as
-percentages of their median, are folded about the nearest predicted eclipse. The solid curve
-integrates the Gaia profile over the 29.92~s exposures. The dashed curve also averages over
-the shared timing uncertainty (25.6~s at $1\sigma$). Both retain the Gaia timing and depth,
-with uneclipsed light at 100\%. (C) Each star's score is the fitted scale of the
-timing-averaged dimming divided by its adopted uncertainty. The comparison applies to this
-field alone.}
+\includegraphics[width=.84\linewidth]{../figures/fig3_rats_2010.png}
+\caption{(A) All 80 La Silla RATS/WFI measurements, expressed as percentages of their
+median. Teal bands mark exposures with more than 8\% predicted dimming, selected before we
+measured J0952's brightness. We examined the brightness ranks afterward. (B) Zero marks the
+nearest Gaia-only eclipse prediction. Averaging the roughly 40\% eclipse over a 29.92~s
+exposure limits the predicted dimming to about 23\% (solid blue). The dashed teal curve
+also averages over the shared timing uncertainty (25.6~s at $1\sigma$). Both curves set
+uneclipsed light to 100\% and retain the Gaia timing and depth. (C) For each star, we
+divided the fitted scale of the timing-averaged dimming by its adopted uncertainty. This
+comparison applies only to this field.}
 \label{fig:rats}
 \end{figure}
 
+Gaia measured a brightness drop of approximately 40\%, but each La Silla exposure lasted
+nearly 30~seconds, substantially longer than the 17-second eclipse width at half depth.
+Even an exposure centered on an eclipse includes brighter light on either side of the
+minimum, reducing the maximum predicted drop to 22.9\%. The two deepest La Silla
+measurements both showed a 23.2\% drop ($\pm 2.5$ percentage points per exposure). One
+exposure was centered 4.0~seconds before its predicted eclipse midpoint and the other
+3.0~seconds after.
+
 Remarkably, extrapolating our Gaia-only model backwards by nearly seven years from its
 reference epoch predicted the timing of the La Silla eclipse sequence to within 1.5~seconds,
-well within the observational timing uncertainty. The competing constant-period brightness
-model predicted the eclipses approximately 153~seconds too early.
+well within the observational timing uncertainty.
 
 Having completed this independent test, we incorporated the La Silla observations into a
 separate timing fit, extending our observational baseline to 9.3~years. The resulting
@@ -344,14 +349,14 @@ Antenna (LISA) band \citep{Robson2019,Kupfer2024}.
 \centering
 \includegraphics[width=\linewidth]{../figures/fig6_timing_lisa.png}
 \caption{The upper panel shows observed minus calculated eclipse times (O$-$C) relative to a
-constant interval fixed at the 2017 reference epoch. The blue curve uses only 1,082 Gaia
-brightness measurements. The independent 2010 La Silla timing (diamond) falls 1.5~s earlier
-than predicted, within the shaded $\pm 1\sigma$ band ($\pm 25.6$~s in 2010). White bars show
-measurement uncertainties. The dashed line shows the best-fitting constant interval for the
-14 Gaia midpoints (circles) at their assigned cycle counts. Both weighted RMS values use
-only those midpoints. The lower panel compares J0952's estimated strain under the
-12.73-minute binary interpretation with known compact binaries and the projected four-year
-LISA sensitivity.}
+constant interval fixed at the 2017 reference epoch. We fitted the decreasing interval
+(blue) to 1,082 Gaia brightness measurements alone and the constant interval (dashed) to
+the 14 Gaia midpoints (circles) at their assigned cycle counts. Both weighted RMS errors
+use only those midpoints. White bars show measurement uncertainties. The independent La
+Silla epoch (diamond) arrived 1.5~s early. The shaded band shows the Gaia-only prediction
+uncertainty ($\pm 25.6$~s at $1\sigma$ in 2010). The lower panel compares estimated strains
+with the projected four-year LISA sensitivity. Under the 12.73-minute binary
+interpretation, J0952 would emit at 2.62~mHz, close to J0651's 2.61~mHz.}
 \label{fig:timing}
 \end{figure}
 
