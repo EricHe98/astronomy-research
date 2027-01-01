@@ -17,6 +17,18 @@ Keep assertions enabled. The default path uses only NumPy and the standard libra
 * The starting points are reduced data and previously chosen visits, clock solutions and rival parameters. This does not rediscover the sample, repeat the full alias likelihood integration or search for third bodies. Site delays come from the archive pipeline. Recomputing the 44 conversions checks their application without independently deriving Earth's orbit. The 2023 color comparison uses the stored blue-star summary.
 * After the full archive workflow below, use `python3 verify.py --archive` to re-extract the Gaia readings, comparison curves and site delays and compare them numerically, or `python3 verify.py --export /tmp/j0952-rows.npz` to regenerate the bundle. These paths require the archive dependencies and original WFI frames. Archive regeneration may differ in the least significant digits across library versions. The digest guards the distributed values.
 
+### Regenerate Figure 6 offline
+
+From the repository root, run `python3 investigations/gaia-j0952/figure6.py` with NumPy and Matplotlib installed. This overwrites [Figure 6](figures/fig6_timing_lisa.png). The separate `figure.py` builds the older composite, `eclipses.png`.
+
+The blue curve inverts the phase law in `clock.distances` using only [prediction.json](prediction.json). At assigned cycle *k*, subtract the constant reference time *E + kP* from each observed or predicted arrival. The ±1σ band uses `verify.forecast_error`, which combines the largest projected variance with the squared maximum shift from changing the eclipse shape. It assumes the adopted cycle counts.
+
+`verify.centers` fits the dashed line to the 14 Gaia midpoints in [evidence.json](evidence.json). Both RMS values use inverse-variance weights with the 1 s Gaia allowance. The La Silla diamond represents one epoch with 2 s extraction and 5 s clock errors in quadrature. At cycle −570363 the observed O−C is −460.966 s and the Gaia brightness prediction is −459.466 s, a 1.50 s early arrival.
+
+The linear midpoint fit predicts the assigned eclipse 418.84 s late. Its nearest eclipse, one cycle earlier, is 36.98 s late. The 153–154 s early prediction in the journal comes from a different constant-period model fitted to brightness.
+
+The repository did not include numerical samples for the LISA sensitivity curve or the two comparison systems. [The lower chart](figures/fig6_lisa.png) preserves the [original Figure 6](https://github.com/EricHe98/astronomy-research/blob/fbbbc18f5d3ea80838c994ea84c2c513cae9d216/investigations/gaia-j0952/figures/fig6_timing_lisa.png) at native resolution with the detectability labels removed and the J0651 label outlined for legibility.
+
 ## Full archive setup
 
 Run from this directory in a clean Python 3.12 environment with internet access. Public requests need no keys. Use `python -m pip install -r requirements.txt` and set `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1. Keep Python assertions enabled. Versions are those used in the analysis. A fresh checkout is the safest way to rule out old intermediate results.

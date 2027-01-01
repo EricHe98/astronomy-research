@@ -117,9 +117,9 @@ Because we inferred the chirp mass from the timing data, we need independent mas
 
 The proposed 12.73-minute orbit would produce gravitational waves predominantly at 2.62 mHz, close to J0651's 2.61 mHz and within a sensitive part of the Laser Interferometer Space Antenna (LISA) band (Robson et al. 2019, Kupfer et al. 2024).
 
-![Figure 6 — 9.3-year O−C timing curve and 4-year LISA sensitivity](figures/fig6_timing_lisa.png)
+![Figure 6 — The 2010 La Silla eclipses arrived 1.5 s earlier than Gaia alone predicted. The lower panel compares J0952, J0651 and ZTF J1539 with projected LISA sensitivity.](figures/fig6_timing_lisa.png)
 
-*Figure 6. The upper panel shows how the Gaia and La Silla dip times depart from a constant interval fixed at the 2017 reference epoch. The lower panel compares the estimated gravitational-wave strain of J0952 with known binaries and the projected four-year LISA sensitivity.*
+*Figure 6. The upper panel shows observed minus calculated eclipse times (O−C) relative to a constant interval fixed at the 2017 reference epoch. The blue curve uses only 1,082 Gaia brightness measurements. The independent 2010 La Silla timing (diamond) falls 1.5 s earlier than predicted, within the shaded ±1σ band (±25.6 s in 2010). White bars show measurement uncertainties. The dashed line shows the best-fitting constant interval for the 14 Gaia midpoints (circles) at their assigned cycle counts. Both weighted RMS values use only those midpoints. The lower panel compares J0952’s estimated strain under the 12.73-minute binary interpretation with known compact binaries and the projected four-year LISA sensitivity.*
 
 A LISA detection would give us another way to estimate the chirp mass by combining the gravitational-wave amplitude with the distance from Gaia and the inclination from the eclipses. The predicted amplitude in Figure 6 remains uncertain. Gaia's parallax has a 20% relative uncertainty, the mass estimate assumes that gravitational radiation drives all the decay, and a nearly edge-on binary produces a weaker signal at Earth than the same binary viewed face-on.
 
