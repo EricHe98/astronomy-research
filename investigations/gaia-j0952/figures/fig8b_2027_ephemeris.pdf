@@ -1,0 +1,79 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1200 422] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 2840 >>
+stream
+1 J 1 j
+1 1 1 rg 0 0 1200 422 re f
+BT /F2 32 Tf 0.075 0.161 0.251 rg 30 379 Td (The two models differ by about two minutes in January 2027) Tj ET
+0.627 0.843 0.804 rg 31 334 42 18 re f
+BT /F1 21 Tf 0.075 0.161 0.251 rg 85 335 Td (Gaia + La Silla prediction \(95%\)) Tj ET
+0.408 0.271 0.596 RG 0.408 0.271 0.596 rg 1 w 530 353 m 540 343 l 530 333 l 520 343 l 530 353 l b
+BT /F1 21 Tf 0.075 0.161 0.251 rg 554 335 Td (Third-body model) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 220 310 m 220 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 205.09 57 Td (-60) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 340 310 m 340 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 325.09 57 Td (-30) Tj ET
+0 0.475 0.435 RG 0 0.475 0.435 rg 3 w 460 310 m 460 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 454.33 57 Td (0) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 580 310 m 580 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 568.66 57 Td (30) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 700 310 m 700 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 688.66 57 Td (60) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 820 310 m 820 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 808.66 57 Td (90) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 940 310 m 940 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 922.99 57 Td (120) Tj ET
+0.839 0.882 0.922 RG 0.839 0.882 0.922 rg 1.5 w 1060 310 m 1060 87 l S
+BT /F1 21 Tf 0.282 0.384 0.478 rg 1042.99 57 Td (150) Tj ET
+BT /F2 21 Tf 0.075 0.161 0.251 rg 30 275 Td (15 Jan 2027) Tj ET
+0.627 0.843 0.804 rg 360 270 200 24 re f
+0 0.475 0.435 RG 0 0.475 0.435 rg 3 w 460 294 m 460 270 l S
+0.408 0.271 0.596 RG 0.408 0.271 0.596 rg 1 w 960 292 m 970 282 l 960 272 l 950 282 l 960 292 l b
+BT /F2 21 Tf 0.408 0.271 0.596 rg 979 275 Td (+125 s) Tj ET
+BT /F2 21 Tf 0.075 0.161 0.251 rg 30 221 Td (15 Feb 2027) Tj ET
+0.627 0.843 0.804 rg 356 216 208 24 re f
+0 0.475 0.435 RG 0 0.475 0.435 rg 3 w 460 240 m 460 216 l S
+0.408 0.271 0.596 RG 0.408 0.271 0.596 rg 1 w 700 238 m 710 228 l 700 218 l 690 228 l 700 238 l b
+BT /F2 21 Tf 0.408 0.271 0.596 rg 719 221 Td (+60 s) Tj ET
+BT /F2 21 Tf 0.075 0.161 0.251 rg 30 167 Td (15 Mar 2027) Tj ET
+0.627 0.843 0.804 rg 356 162 208 24 re f
+0 0.475 0.435 RG 0 0.475 0.435 rg 3 w 460 186 m 460 162 l S
+0.408 0.271 0.596 RG 0.408 0.271 0.596 rg 1 w 460 184 m 470 174 l 460 164 l 450 174 l 460 184 l b
+BT /F2 21 Tf 0.408 0.271 0.596 rg 479 167 Td (~0 s) Tj ET
+BT /F2 21 Tf 0.075 0.161 0.251 rg 30 113 Td (15 Feb 2028) Tj ET
+0.627 0.843 0.804 rg 336 108 248 24 re f
+0 0.475 0.435 RG 0 0.475 0.435 rg 3 w 460 132 m 460 108 l S
+0.408 0.271 0.596 RG 0.408 0.271 0.596 rg 1 w 340 130 m 350 120 l 340 110 l 330 120 l 340 130 l b
+BT /F2 21 Tf 0.408 0.271 0.596 rg 359 113 Td (-30 s) Tj ET
+BT /F2 22 Tf 0.075 0.161 0.251 rg 417.842 17 Td (Seconds from the Gaia + La Silla prediction) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f
+0000000009 00000 n
+0000000058 00000 n
+0000000115 00000 n
+0000000252 00000 n
+0000000349 00000 n
+0000000451 00000 n
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3342
+%%EOF

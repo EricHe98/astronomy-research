@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="422" viewBox="0 0 1200 422" font-family="Arial,Helvetica,sans-serif">
+<rect x="0" y="0" width="1200" height="422" fill="#ffffff"/>
+<text x="30" y="43" font-size="32" font-weight="700" fill="#132940" text-anchor="start">The two models differ by about two minutes in January 2027</text>
+<rect x="31" y="70" width="42" height="18" fill="#a0d7cd"/>
+<text x="85" y="87" font-size="21" font-weight="400" fill="#132940" text-anchor="start">Gaia + La Silla prediction (95%)</text>
+<path d="M530,69 L540,79 L530,89 L520,79 L530,69" fill="#684598" stroke="#684598" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="554" y="87" font-size="21" font-weight="400" fill="#132940" text-anchor="start">Third-body model</text>
+<path d="M220,112 L220,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="220" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">-60</text>
+<path d="M340,112 L340,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="340" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">-30</text>
+<path d="M460,112 L460,335" fill="none" stroke="#00796f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="460" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">0</text>
+<path d="M580,112 L580,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">30</text>
+<path d="M700,112 L700,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="700" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">60</text>
+<path d="M820,112 L820,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="820" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">90</text>
+<path d="M940,112 L940,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="940" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">120</text>
+<path d="M1060,112 L1060,335" fill="none" stroke="#d6e1eb" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1060" y="365" font-size="21" font-weight="400" fill="#48627a" text-anchor="middle">150</text>
+<text x="30" y="147" font-size="21" font-weight="700" fill="#132940" text-anchor="start">15 Jan 2027</text>
+<rect x="360" y="128" width="200" height="24" fill="#a0d7cd"/>
+<path d="M460,128 L460,152" fill="none" stroke="#00796f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M960,130 L970,140 L960,150 L950,140 L960,130" fill="#684598" stroke="#684598" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="979" y="147" font-size="21" font-weight="700" fill="#684598" text-anchor="start">+125 s</text>
+<text x="30" y="201" font-size="21" font-weight="700" fill="#132940" text-anchor="start">15 Feb 2027</text>
+<rect x="356" y="182" width="208" height="24" fill="#a0d7cd"/>
+<path d="M460,182 L460,206" fill="none" stroke="#00796f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M700,184 L710,194 L700,204 L690,194 L700,184" fill="#684598" stroke="#684598" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="719" y="201" font-size="21" font-weight="700" fill="#684598" text-anchor="start">+60 s</text>
+<text x="30" y="255" font-size="21" font-weight="700" fill="#132940" text-anchor="start">15 Mar 2027</text>
+<rect x="356" y="236" width="208" height="24" fill="#a0d7cd"/>
+<path d="M460,236 L460,260" fill="none" stroke="#00796f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M460,238 L470,248 L460,258 L450,248 L460,238" fill="#684598" stroke="#684598" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="479" y="255" font-size="21" font-weight="700" fill="#684598" text-anchor="start">~0 s</text>
+<text x="30" y="309" font-size="21" font-weight="700" fill="#132940" text-anchor="start">15 Feb 2028</text>
+<rect x="336" y="290" width="248" height="24" fill="#a0d7cd"/>
+<path d="M460,290 L460,314" fill="none" stroke="#00796f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340,292 L350,302 L340,312 L330,302 L340,292" fill="#684598" stroke="#684598" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="359" y="309" font-size="21" font-weight="700" fill="#684598" text-anchor="start">-30 s</text>
+<text x="641" y="405" font-size="22" font-weight="700" fill="#132940" text-anchor="middle">Seconds from the Gaia + La Silla prediction</text>
+</svg>

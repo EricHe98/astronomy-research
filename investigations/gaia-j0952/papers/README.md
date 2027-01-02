@@ -34,9 +34,9 @@ overflowing boxes.
 
 - `main.tex` contains the text through the acknowledgments and calls BibTeX
   before including `appendices.tex` for Appendices A–F.
-- `references.bib` includes all 14 references, including the two entries
+- `references.bib` includes all 14 references, including the entry
   listed without author–year citations in the text.
-- The eight figures use the original PNGs in [figures](../figures/) directly.
+- Figures 5, 6 and 8b use vector PDFs from [figures](../figures/), paired with the README’s SVGs. The remaining images use PNGs.
   Figure 8 combines two images under one caption. The J0651 comparison
   remains unnumbered.
 

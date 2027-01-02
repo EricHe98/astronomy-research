@@ -3,7 +3,7 @@ TECTONIC ?= tectonic
 AAS_URL := https://journals.aas.org/wp-content/uploads/2026/06/aastex702.zip
 AAS_SHA256 := 008ed27b62a3b1689a256a53893df05080cd01b754b206f4833f864cb16fc25f
 BUILD := build
-FIGURES := $(wildcard ../figures/fig*.png)
+FIGURES := $(wildcard ../figures/fig*.png ../figures/fig*.pdf)
 
 .PHONY: all check clean
 .DELETE_ON_ERROR:
