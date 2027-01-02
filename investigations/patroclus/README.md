@@ -2,19 +2,29 @@
 
 ## Abstract
 
-Menoetius probably accounts for **about 40% of the combined mass** of Patroclus and Menoetius, nearly twice the 22% assumed in a [2024 model of their orbit](https://doi.org/10.3847/1538-3881/ad1f6e).
+Patroclus and Menoetius are nearly the same size. Yet the mass split assumed in a [2024 model of their orbit](https://doi.org/10.3847/1538-3881/ad1f6e) would make Patroclus nearly three times as dense as Menoetius. We asked whether the motion of the pair gives us reason to believe their interiors differ so dramatically.
 
-Hubble images show that Menoetius supplies about 44% of the pair’s visible light. If it carried only 22% of the mass, a telescope that sees the pair as a single point should record a large wobble as they orbit. We found very little of that motion in Gaia observations and in measurements from nine ground observatories.
+Hubble images show that Menoetius supplies about 44% of the visible light. If it carried only 22% of the mass, as the model assumed, a telescope that sees the pair as a single point should record a pronounced wobble every 4.28 days. Gaia and nine ground observatories see very little of that motion.
 
-At the brightness ratio measured by Hubble, the ground observations put Menoetius’s mass share at **40–42%**. The two bodies could have the same density. How closely their densities match remains uncertain because we could measure their brightness separately on only four Hubble visits.
+At the brightness ratio measured by Hubble, the ground observations put **Menoetius’s share of the mass at 40–42%**. That would give the two asteroids similar densities. Four Hubble visits give us limited information about how the brightness ratio changes with viewing angle, so the exact density difference remains uncertain.
 
 ## Introduction
 
-Patroclus and Menoetius, two targets of NASA’s Lucy mission, circle each other every 4.28 days. Their orbit tells us how much they weigh together. Dividing that mass between them is harder.
+### How different could two asteroids of nearly the same size be?
 
-The puzzle becomes apparent when we compare their sizes. [Buie et al. (2015)](https://doi.org/10.1088/0004-6256/149/3/113) measured the pair as they passed in front of a star. Their estimated volumes correspond to spheres **113 km and 104 km across**. At equal density, the smaller body would contain 43.8% of the mass. At the 22% share assumed by Brozović et al. (2024), Patroclus would be nearly three times as dense as Menoetius.
+Patroclus and Menoetius are among the asteroids that share Jupiter’s orbit around the Sun. The two may have survived together since [the earliest stages of planet formation](https://doi.org/10.1007/s11214-023-01031-4). That makes them an interesting pair to compare. Did they end up with similar mixtures of material, packed together in much the same way? One clue is how much mass each contains for its size. Measuring the two masses separately is one of [NASA’s science goals for Lucy](https://doi.org/10.3847/PSJ/abf840).
 
-Can we tell these possibilities apart even when a telescope blends the two asteroids into one dot?
+We know how large the asteroids are from watching them block the light of a distant star. [Buie et al. (2015)](https://doi.org/10.1088/0004-6256/149/3/113) estimated volumes equivalent to spheres **113 km and 104 km across**. We also know how fast the two bodies circle each other and how far apart they are. Together, those orbital measurements give us their **combined mass**.
+
+What they leave open is how that mass is divided. We can change the division while keeping the same total mass, orbital period and separation. What changes is how far each asteroid travels around their shared balance point.
+
+### Why test the 22% assumption?
+
+[Brozović et al. (2024)](https://doi.org/10.3847/1538-3881/ad1f6e) set out to predict where Menoetius would be relative to Patroclus and when one would pass in front of the other. They **assumed** that Menoetius carried 22% of the mass. A good fit to the relative positions alone leaves that assumption untested.
+
+[Observers who time the disappearance of stars behind these asteroids](https://iotaoccultations.groups.io/g/main/topic/ukoccultations_occultation/121327240) pointed out that Menoetius accounts for **44% of the pair’s volume**. If it also holds 44% of the mass, the two bodies are equally dense. If it holds only 22%, their estimated densities are 1.47 g/cm³ for Patroclus and 0.53 g/cm³ for Menoetius. Explaining that gap would require a substantial difference in what the bodies are made of, how much empty space they contain, or both.
+
+Choosing between those possibilities on the basis of size alone would mean assuming the very thing we want to learn about their interiors. We looked for an independent test in thousands of archived observations that show the two asteroids as a single dot. **Where that dot appears against the background stars gives us information that the distance between the asteroids alone cannot provide.**
 
 ### Why the dot should wobble
 
@@ -79,9 +89,9 @@ Some early ground measurements may have contributed to the orbit we used to subt
 
 ## Discussion
 
-The distinction matters when the pair passes in front of a star. Changing Menoetius’s mass share from 22% to 43.8% moves the predicted position of **each asteroid by about 150 km** at fixed separation and balance point. This can change which observers expect to see the star disappear behind each body. It says nothing about the accuracy of Lucy’s current navigation solution.
+The mass split also matters to observers planning where to set up their telescopes when the pair passes in front of a star. Changing Menoetius’s mass share from 22% to 43.8% moves the predicted position of **each asteroid by about 150 km** at fixed separation and balance point. This can change which observers expect to see the star disappear behind each body. It says nothing about the accuracy of Lucy’s current navigation solution.
 
-[Occultation observers](https://iotaoccultations.groups.io/g/main/topic/ukoccultations_occultation/121327240) had already pointed out the 44% expectation from the volumes. [Liu et al. (2026)](https://doi.org/10.5194/epsc2026-207) also studied the pair with Gaia. Their accessible abstract gives no numerical mass split, so **priority remains unresolved**. Our contribution is to test the predicted direction and size of the wobble against a separate ground archive.
+[Liu et al. (2026)](https://doi.org/10.5194/epsc2026-207) also studied the pair with Gaia. Their accessible abstract gives no numerical mass split, so **priority remains unresolved**. Our contribution is to test the predicted direction and size of the wobble against a separate ground archive.
 
 ## Conclusion and Future Observations
 
