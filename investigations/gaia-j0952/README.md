@@ -1,6 +1,8 @@
 # J0952−3827: A Candidate 12.73-Minute Orbital Period White Dwarf Eclipsing Binary
 
-Eric He, Independent Researcher. [Original software archive: 10.5281/zenodo.25560838](https://doi.org/10.5281/zenodo.25560838)
+Eric He, Independent Researcher.
+
+**[Preprint on Zenodo (10.5281/zenodo.25894598)](https://doi.org/10.5281/zenodo.25894598)** · [Original software archive: 10.5281/zenodo.25560838](https://doi.org/10.5281/zenodo.25560838)
 
 ## Abstract
 
