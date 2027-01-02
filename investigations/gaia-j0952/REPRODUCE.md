@@ -17,6 +17,30 @@ Keep assertions enabled. The default path uses only NumPy and the standard libra
 * The starting points are reduced data and previously chosen visits, clock solutions and rival parameters. This does not rediscover the sample, repeat the full alias likelihood integration or search for third bodies. Site delays come from the archive pipeline. Recomputing the 44 conversions checks their application without independently deriving Earth's orbit. The 2023 color comparison uses the stored blue-star summary.
 * After the full archive workflow below, use `python3 verify.py --archive` to re-extract the Gaia readings, comparison curves and site delays and compare them numerically, or `python3 verify.py --export /tmp/j0952-rows.npz` to regenerate the bundle. These paths require the archive dependencies and original WFI frames. Archive regeneration may differ in the least significant digits across library versions. The digest guards the distributed values.
 
+### Regenerate Figure 3 offline
+
+From the repository root, run `python3 investigations/gaia-j0952/figure3.py` with NumPy and Matplotlib installed. It overwrites [Figure 3](figures/fig3_rats_2010.png) using [prediction.json](prediction.json) and the `rats.photometry.sky_primary` results in [evidence.json](evidence.json).
+
+Panel A places each point halfway through its UTC exposure. The bands span the actual shutter intervals. For selection and folding, use the archived barycentric midpoints and the frozen Gaia phase law. Averaging the exposure-integrated profile over the shared timing uncertainty predicts more than 8% loss on frames 1, 5, 38, 42, 46, 50, 54, 58, 62 and 66. Panel B averages the model curves over the 80 recorded durations at each offset. Neither curve uses a La Silla fit.
+
+Panel C uses all 80 exposures for each star. Fit a constant, a linear trend and a scale multiplying the timing-averaged dimming by weighted least squares. Divide the scale by the largest of its formal error, residual-inflated error, 960 s block jackknife error and the common comparison-star scatter floor. The script checks the same rule against all 194 archived scores. The offline verifier above independently refits the target and the 193 comparison light curves using the reduced measurements.
+
+### Regenerate Figure 4 offline
+
+From the repository root, run `python3 investigations/gaia-j0952/figure4.py` with NumPy and Matplotlib installed. This overwrites [Figure 4](figures/fig4_timing.png). The separate `figure.py` builds the older composite, `eclipses.png`.
+
+The blue curve inverts the phase law in `clock.distances` using only [prediction.json](prediction.json). At assigned cycle *k*, subtract the constant reference time *E + kP* from each observed or predicted arrival. The ±1σ band uses `verify.forecast_error`, which combines the largest projected variance with the squared maximum shift from changing the eclipse shape. It assumes the adopted cycle counts.
+
+`verify.centers` fits the dashed line to the 14 Gaia midpoints in [evidence.json](evidence.json). Both RMS values use inverse-variance weights with the 1 s Gaia allowance. The La Silla diamond represents one epoch with 2 s extraction and 5 s clock errors in quadrature. At cycle −570363 the observed O−C is −460.966 s and the Gaia brightness prediction is −459.466 s, a 1.50 s early arrival.
+
+The linear midpoint fit predicts the assigned eclipse 418.84 s late. Its nearest eclipse, one cycle earlier, is 36.98 s late. The 153–154 s early prediction in the journal comes from a different constant-period model fitted to brightness.
+
+### Regenerate Figure 7 offline
+
+From the repository root, run `python3 investigations/gaia-j0952/figure7.py` with Matplotlib installed. This overwrites [Figure 7](figures/fig7_lisa.png).
+
+The repository did not include numerical samples for the LISA sensitivity curve or the two comparison systems. The script uses the [archived chart](figures/lisa_panel.png) from the [original Figure 6](https://github.com/EricHe98/astronomy-research/blob/fbbbc18f5d3ea80838c994ea84c2c513cae9d216/investigations/gaia-j0952/figures/fig6_timing_lisa.png) at native resolution. It adds the title and sensitivity annotation and updates the J0651 label while preserving the curve and all three strain markers.
+
 ## Full archive setup
 
 Run from this directory in a clean Python 3.12 environment with internet access. Public requests need no keys. Use `python -m pip install -r requirements.txt` and set `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1. Keep Python assertions enabled. Versions are those used in the analysis. A fresh checkout is the safest way to rule out old intermediate results.
