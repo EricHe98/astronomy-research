@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 type: software
-title: astronomy-research
+title: "astronomy-research — J0952−3827, a candidate 12.73-minute eclipsing double white dwarf binary"
 message: >-
   If you use this software, please cite it and identify the commit or release
   you used. Please also credit the original observations and prior work listed
@@ -11,11 +11,26 @@ authors:
 repository-code: https://github.com/EricHe98/astronomy-research
 license: MIT
 abstract: >-
-  Python software for testing astronomical signals in public telescope
-  observations. The repository includes reproducible analyses of eclipsing
-  binaries, pulsar companions and exoplanet host stars, with measurements,
-  uncertainty estimates and checks against competing explanations.
+  This software includes the analysis of J0952−3827 (Gaia DR3 5432156408416880256).
+  Individual Gaia DR4 detector readings show a roughly 40% drop in brightness
+  lasting about 17 seconds every 381.86 seconds. The interval between dips
+  shortens by 0.233 ± 0.012 milliseconds per year. The eight faintest of 80
+  archival exposures taken at La Silla in 2010 fell within the ten exposures
+  selected using the Gaia prediction before measuring the target's brightness.
+  If the two stars eclipse each other in turn, the implied orbital period is
+  12.73 minutes. A 6.36-minute binary with a distant third star remains possible.
+  The report, timing predictions and reproduction instructions are in
+  investigations/gaia-j0952/. The repository also contains Python analyses of
+  other eclipsing binaries, pulsar companions and exoplanet host stars.
 keywords:
+  - J0952−3827
+  - J0952-3827
+  - "Gaia DR3 5432156408416880256"
+  - Gaia DR4
+  - double white dwarfs
+  - ultracompact binaries
+  - eclipse timing
+  - orbital decay
   - astronomy
   - time-domain astronomy
   - photometry
