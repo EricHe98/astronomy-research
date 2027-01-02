@@ -1,18 +1,97 @@
-# Patroclus and Menoetius · Probable that the smaller asteroid carries about two-fifths of the mass
+# Patroclus and Menoetius — How much mass does the smaller asteroid carry?
 
-NASA’s Lucy spacecraft will visit two asteroids that circle each other every 4.28 days. Hubble can see them separately. Most ground telescopes see one moving dot. **That dot hardly wobbles.** This tells us something about the interiors of two worlds roughly 100 km across.
+## Abstract
 
-Menoetius supplies about **44% of the visible light**. If it carried only **22% of the mass**, as assumed in a published orbit, the light would sit well away from the balance point. Each time the asteroids traded places, the dot would swing to the other side. Gaia and nine ground observatories both see far less motion than that. Even comparing just **217 pairs of nearby nights**, we measure 0.4 ± 2.1% of the change in separation, against a predicted 22.4%.
+Menoetius probably accounts for **about 40% of the combined mass** of Patroclus and Menoetius, nearly twice the 22% assumed in a [2024 model of their orbit](https://doi.org/10.3847/1538-3881/ad1f6e).
 
-**Probable** — Menoetius carries roughly two-fifths of the mass. The simple ground estimates span 40–42% at Hubble’s light split. Allowing 40–49% of the light and two working error scales gives roughly **32–51%**. That range illustrates sensitivity. It has no assigned confidence level. **Inconclusive** — whether the densities are identical or there is a small residual wobble. The biggest uncertainty is how well four resolved Hubble visits describe other viewing angles and filters. Gaia partly separates the pair on wide scans.
+Hubble images show that Menoetius supplies about 44% of the pair’s visible light. If it carried only 22% of the mass, a telescope that sees the pair as a single point should record a large wobble as they orbit. We found very little of that motion in Gaia observations and in measurements from nine ground observatories.
 
-**What this adds.** The volume arithmetic was already flagged publicly, and [Liu et al.](https://doi.org/10.5194/epsc2026-207) already studied this pair with Gaia. Their accessible abstract gives no numerical split. **Priority unresolved.** Here a signed prediction from space is tested on 993 ground site-nights, including 529 after the reference orbit’s data cutoff. Changing the split from 22% to 43.8% shifts the predicted location of each asteroid by about 150 km for a fixed balance point. That matters for interpreting occultations and individual densities. This comparison makes no claim about Lucy’s current navigation solution.
+At the brightness ratio measured by Hubble, the ground observations put Menoetius’s mass share at **40–42%**. The two bodies could have the same density. How closely their densities match remains uncertain because we could measure their brightness separately on only four Hubble visits.
+
+## Introduction
+
+Patroclus and Menoetius, two targets of NASA’s Lucy mission, circle each other every 4.28 days. Their orbit tells us how much they weigh together. Dividing that mass between them is harder.
+
+The puzzle becomes apparent when we compare their sizes. [Buie et al. (2015)](https://doi.org/10.1088/0004-6256/149/3/113) measured the pair as they passed in front of a star. Their estimated volumes correspond to spheres **113 km and 104 km across**. At equal density, the smaller body would contain 43.8% of the mass. At the 22% share assumed by Brozović et al. (2024), Patroclus would be nearly three times as dense as Menoetius.
+
+Can we tell these possibilities apart even when a telescope blends the two asteroids into one dot?
+
+### Why the dot should wobble
+
+The asteroids orbit their common **centre of mass**, the point where they would balance. A telescope that blends their light records a position near the **centre of light**, the average of the two positions weighted by brightness.
+
+Draw a line from Patroclus to Menoetius. Hubble puts the centre of light 44.4% of the way across. If Menoetius carries 22% of the mass, the balance point lies only 22% of the way across. At a separation of about 689 km, those points are **154 km apart**. If the densities are equal, the gap is only **4 km**.
+
+Every 2.14 days the asteroids trade sides. The offset should reverse direction with them. We used the known orbit to predict the direction and size of that offset at each observation, accounting for the angle from which we see the pair.
+
+## Data and Analysis
+
+### Hubble separates the two asteroids
+
+We searched 96 Hubble images for two distinct peaks of light. On four visits we could measure the brightness of each asteroid separately in the same visible-light filter. Menoetius supplied **44.4%, 44.0%, 46.6% and 44.4%** of the total. We used 44.4% as our reference throughout.
+
+### Gaia sees little motion, but sometimes separates the pair
+
+We compared the position Gaia measured on each pass with the direction of the pair along Gaia’s scan. Across 26 passes where the images should overlap substantially, the measured offset was just **0.45 ± 1.60% of the projected separation**, compared with 22.4% predicted by the low-mass model.
+
+Gaia can partly distinguish the asteroids when they appear farther apart. Its reported position can then shift toward the brighter one. To test the result with telescopes that blend the two images more completely, we recorded our predictions before examining the ground measurements.
+
+### Nine ground observatories test the prediction
+
+We combined measurements taken at the same observatory on the same date, giving 993 usable site-nights. We removed slow motion across the sky from both the observations and the predictions. We then measured how much of the remaining motion followed the asteroids around their 4.28-day orbit.
+
+The clearest check uses **217 pairs of nights separated by 0.5 to 3 days** at the same site, with each night used only once. Over such a short interval we can compare the change in position directly. We measured **0.4 ± 2.1%** of the change in projected separation. The 22% mass model predicts **22.4%**.
 
 ![Hubble shows the two asteroids exchanging sides. Gaia and ground observations cluster near the shallow prediction for a 44% companion, far from the steep 22% prediction. Peak-fitting changes the inferred share.](balance.png)
 
-*The Hubble images share one brightness scale. Time runs left to right. In B and C the same smooth orbit terms have been removed from the data and each prediction, so plotted separations can exceed the original selection interval. A milliarcsecond (mas) is 1/1,000 of an arcsecond. B shows median visits with scaled within-visit median absolute deviations. C shows east only, with weighted means in separation bins and the larger of formal or year-block errors. The fit includes both coordinates and all off-scale data. D compares overlapping analyses, with uncertainties from position measurements only. The two reference values in D assume 44.4% light.*
+*Figure 1. Hubble shows the asteroids trading sides (A). In Gaia (B) and ground data (C), the steep dashed line shows the motion expected if Menoetius carries 22% of the mass. The fitted slopes lie much closer to the shallow equal-density prediction. Panel D shows how the inferred mass changes with the measurement method. All estimates there assume 44.4% of the light. [Figure details](#appendix-b-measurements-and-figure-details) explain the axes and error bars.*
 
-## Prior measurements and physical stakes
+## Interpretation
+
+For a telescope that measures the centre of light, the fraction of the separation traced by the wobble is the difference between the light and mass shares. The main ground analysis gives a wobble of 2.7% of the separation. Subtracting that from 44.4% gives **41.7% of the mass** for Menoetius.
+
+| Ground observations used | Inferred mass share at 44.4% light |
+|---|---:|
+| All qualifying nights, weighted by each site’s scatter | 41.7% |
+| Same nights, using a scatter estimate less sensitive to outliers | 40.2% |
+| Same nights, weighted equally | 40.4% |
+| Only observations after the reference orbit’s 2021 data cutoff | 41.7% |
+| Excluding ATLAS, which contributed 806 of the 993 nights | 40.3% |
+| Only the 217 nearby-night pairs | 44.0% |
+
+These checks reuse observations. The **40–42%** estimate describes how the full-sample result changes with weighting. The observations readily distinguish the large predicted wobble from a small one, but they cannot reliably distinguish a small wobble from zero.
+
+## Alternative Explanations
+
+### Could Menoetius have been much fainter?
+
+For a 22% mass share to explain the main ground result, Menoetius would have to supply effectively **about 25% of the light**. All four Hubble measurements are well above that. They cover only a few viewing angles, and the asteroids may show different colours or surface features as they rotate.
+
+We therefore tried light shares from 40% to 49%. Combining those choices with two working error scales on either side of the ground estimates gives **32–51% of the mass**. This illustrates sensitivity to our assumptions. It has no assigned confidence level.
+
+### Could the telescope favour the brighter asteroid?
+
+Yes. Changing how we model Gaia’s response moves the inferred mass share from 44% to 36% even on the same 26 passes. One combination of response and brightness favours the 22% model, although both predictions fit poorly in that case. The ground result changes by about half a percentage point in a similar test of image blurring. **The ground observations carry the most weight in our interpretation.**
+
+### Could the reference orbit have absorbed the wobble?
+
+Some early ground measurements may have contributed to the orbit we used to subtract the pair’s motion around the Sun. The 529 site-nights after that orbit’s data cutoff give essentially the same result. Using a different published orbit for the motion of the two asteroids around each other changes the inferred mass share by less than 0.1 percentage point.
+
+## Discussion
+
+The distinction matters when the pair passes in front of a star. Changing Menoetius’s mass share from 22% to 43.8% moves the predicted position of **each asteroid by about 150 km** at fixed separation and balance point. This can change which observers expect to see the star disappear behind each body. It says nothing about the accuracy of Lucy’s current navigation solution.
+
+[Occultation observers](https://iotaoccultations.groups.io/g/main/topic/ukoccultations_occultation/121327240) had already pointed out the 44% expectation from the volumes. [Liu et al. (2026)](https://doi.org/10.5194/epsc2026-207) also studied the pair with Gaia. Their accessible abstract gives no numerical mass split, so **priority remains unresolved**. Our contribution is to test the predicted direction and size of the wobble against a separate ground archive.
+
+## Conclusion and Future Observations
+
+We classify a mass share of roughly two-fifths for Menoetius as **probable**. The evidence for equal densities remains **inconclusive**.
+
+Resolved images at more viewing angles would show how much the brightness ratio varies. We could also test each body’s predicted position against stellar occultations that were left out of the orbit fit.
+
+[Full selection, failures and injection counts](JOURNAL.md) · [Offline verification and archive rebuild](REPRODUCE.md)
+
+## Appendix A. Prior measurements and physical properties
 
 | Source | Earlier information | Comparison here |
 |---|---|---|
@@ -30,15 +109,19 @@ Menoetius supplies about **44% of the visible light**. If it carried only **22% 
 
 Masses in 10¹⁸ kg, densities in g/cm³. The rows translate assumptions into physical quantities. For separation *a*, changing the fraction by Δ*b* shifts both individual coordinates by *a*Δ*b* while leaving their relative separation unchanged. The 32–51% stress range corresponds to roughly (0.46–0.73) × 10¹⁸ kg for Menoetius at fixed total mass. Densities depend cubically on uncertain dimensions. [Lucy’s science goals](https://doi.org/10.3847/PSJ/abf840) include separating the individual masses. Establishing whether the two bodies have very different porosities will require better shapes as well.
 
-## How the test works
+## Appendix B. Measurements and figure details
+
+*The Hubble images share one brightness scale. Time runs left to right. In B and C the same smooth orbit terms have been removed from the data and each prediction, so plotted separations can exceed the original selection interval. A milliarcsecond (mas) is 1/1,000 of an arcsecond. B shows median visits with scaled within-visit median absolute deviations. C shows east only, with weighted means in separation bins and the larger of formal or year-block errors. The fit includes both coordinates and all off-scale data. D compares overlapping analyses, with uncertainties from position measurements only. The two reference values in D assume 44.4% light.*
 
 Let **x** point from Patroclus to Menoetius. The balance point is *b*x from Patroclus, the light centre *l*x. An unresolved telescope therefore measures **(*l* − *b*)x** about the smooth solar orbit. Compare +0.22377 and +0.00593 at *l* = 0.444. No search for a period, phase or preferred site enters that comparison. We infer a light-minus-mass coefficient first. Interpreting it as a mass demands the separate light measurement.
 
 **Light.** Of [96 Hubble WFC3 images](frames.csv), 12 saturated, 34 more lacked two peaks and 14 more had fitted separations below three pixels. We found peaks before using any predicted direction, fitted two common-shape Moffat profiles and used the relative orbit to identify the bodies. The 24 qualifying F555W frames yield visit shares 0.444, 0.440, 0.466 and 0.444. The other 12 qualifying frames cover F438W and F814W. All 160 simulated pairs passed separation and light tolerances. Fitting a circular profile gives 0.446. Measuring the outer halves of the two images gives 0.442–0.477 in F555W. Shared images check extraction, not sky variability.
 
-**Gaia DR4.** Of 261 CCD positions in 42 transits, 176 meet the image-quality cuts. Of 29 transits with ≥3 such CCDs, 26 have predicted absolute along-scan separation ≤80 mas. Include orbit-fit rejections. Use equal-weight transit medians and remove six solar-orbit tangent columns from both axes. Noise-only tests on 33 comparator objects gave coefficient scatter 0.0042, formal scatter 0.0076 on the target and a larger 0.0160 deleting each of 14 one-day groups. The free linear slope is +0.0045 ± 0.0160. A known benchmark, Orcus–Vanth, returns 0.134 mass share against [0.137 ± 0.013 from ALMA](https://arxiv.org/abs/2307.04848) after registering its phase to Hubble. The literal phase fit failed. See the [calibration record](JOURNAL.md).
+**Gaia DR4.** Of 261 CCD positions in 42 transits, 176 meet the image-quality cuts. Of 29 transits with ≥3 such CCDs, 26 have predicted absolute along-scan separation ≤80 mas. We include measurements rejected by the orbit fit. We use equal-weight transit medians and remove six solar-orbit tangent columns from both axes. Noise-only tests on 33 comparator objects gave coefficient scatter 0.0042, formal scatter 0.0076 on the target and a larger 0.0160 deleting each of 14 one-day groups. The free linear slope is +0.0045 ± 0.0160. As a partial benchmark, Orcus–Vanth returns 0.134 mass share against [0.137 ± 0.013 from ALMA](https://arxiv.org/abs/2307.04848) after registering its phase to Hubble. The original phase fit failed. This checks the sign of the motion, but the larger brightness contrast of Orcus–Vanth limits its use for calibrating Gaia’s response to this pair. See the [calibration record](JOURNAL.md).
 
-**Ground.** We compare 4,055 [Minor Planet Center measurements](positions.csv.gz) from nine sites with topocentric, light-time-corrected JPL #82 system positions. Form site-night medians of residuals and of the component **difference**. Keep ≥5 nights per site segment separated by gaps over 90 days. Fit offset and drift per coordinate per segment to 993 site-nights in 43 segments, with the same projection for each prediction. Use each site’s RMS scatter for weights and repeat with median absolute deviation (MAD) and equal weights. The annual, site and segment jackknives reach 0.021 across RMS and MAD analyses. Ground images are independent of Gaia’s target transits. Some reference stars use Gaia catalogues and some early measurements can enter the smooth JPL orbit. Results survive removing either overlap separately.
+**Ground.** We compare 4,055 [Minor Planet Center measurements](positions.csv.gz) from nine sites with topocentric, light-time-corrected JPL #82 system positions. Form site-night medians of residuals and of the component **difference**. Gaps over 90 days separate site segments. We keep segments with at least five nights. We fit an offset and drift per coordinate per segment to 993 site-nights in 43 segments, with the same projection for each prediction. We use each site’s root-mean-square (RMS) scatter for weights and repeat with median absolute deviation (MAD) and equal weights. The annual, site and segment jackknives reach 0.021 across RMS and MAD analyses. Ground images are independent of Gaia’s target transits. Some reference stars use Gaia catalogues and some early measurements can enter the smooth JPL orbit. Results survive removing either overlap separately.
+
+## Appendix C. Comparing the predictions
 
 | Test | Fitted light minus mass | Cost for zero | For 43.8% | For 22.0% |
 |---|---:|---:|---:|---:|
@@ -48,13 +131,11 @@ Let **x** point from Patroclus to Menoetius. The balance point is *b*x from Patr
 
 Gaia cost is summed squared residual in mas². Ground cost divides each squared residual by its site variance, estimated on the same data. Compare **within** a row. The ground zero cost is set by the weighting procedure. The difference of squared slope errors, scaled by the conservative block errors, favors the equal-density reference by 188 and 87, above the planned thresholds of 9 and 4. Those numbers are screening statistics, not calibrated χ² probabilities. In joint injections with a common uncertain light split and empirical block noise, neither side won falsely in both instruments in 16,384 trials per truth per response. With the narrowest response, 5,509 low-mass trials were undecided. The simulation cannot test a systematic outside its inputs.
 
-## What could overturn this?
+### Stress tests
 
 1. **Menoetius could contribute much less light at the relevant phases.** The low-mass model needs an effective share of ~25% on the ground. In a linear check using nightly means, even allowing *any* light split for 685 exposures at projected separations below 330 km and 40–49% elsewhere leaves a predicted coefficient ≥0.166 versus 0.020 measured. To match the central value by moving the light around on the surfaces alone would require coherent shifts of up to ~79 km, larger than their nominal radii. This geometric check assumes a linear detector response. It is not a statistical exclusion.
 2. **The detector can favor the brighter peak.** This is visible in Gaia. Including all 29 transits shifts the linear mass fit from 0.440 to 0.518 and ruins the fit. With a 55 mas Gaussian peak response it gives 0.399. At 45 mas width and 40% light even the primary sample prefers 22% over 43.8%, though both fit poorly. Profiling a common width and light fraction gives squared residuals 225 versus 37 mas² in favor of 43.8%. The ground comparison carries the physical distinction. Its 0.8″ seeing stress changes the slope by 0.005.
 3. **A wrong reference or survey bias could hide the wobble.** The coefficient is +0.027 after 2021, +0.041 excluding ATLAS and +0.036 on older reference grids. One small site, D29, favors a larger slope, driven by five nights in 2013–14. Even letting the 2018 circular orbit take any phase leaves the 22% prediction at least 166 ground cost units worse than zero at 40% light. The 217 short pairs use the same ground archive with a different way of removing drift.
-
-[Full selection, failures and injection counts](JOURNAL.md) · [Offline verification and archive rebuild](REPRODUCE.md)
 
 ## External Handoff
 
